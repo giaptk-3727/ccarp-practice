@@ -1,0 +1,590 @@
+[
+{
+  "id": "D4-201", "domain": 4, "type": "single", "topic": "Truncated output diagnosis",
+  "source": "M1 S02; platform docs: Reducing latency (max_tokens)", "difficulty": 2, "objective": "D4.4",
+  "q_en": "A logistics company's bill-of-lading extraction service returns JSON that a downstream system parses. About 3% of responses fail parsing, all of them on manifests with many line items. Traces show that every failing response has the stop reason max_tokens and the JSON ends mid-object. Which diagnosis and fix is best?",
+  "q_vi": "Dịch vụ trích xuất vận đơn của một công ty logistics trả về JSON để hệ thống downstream parse. Khoảng 3% response parse lỗi, tất cả đều là manifest có rất nhiều dòng hàng. Trace cho thấy mọi response lỗi đều có stop reason là max_tokens và JSON bị cắt giữa chừng một object. Chẩn đoán và cách sửa nào là tốt nhất?",
+  "options": [
+    {"en": "Hallucination: ground the extraction by retrieving each manifest from the shipping database before generation.", "vi": "Hallucination: grounding việc trích xuất bằng cách truy xuất từng manifest từ cơ sở dữ liệu vận chuyển trước khi sinh."},
+    {"en": "Model mismatch: move the extraction route to Opus so it can handle large manifests reliably.", "vi": "Model mismatch: chuyển route trích xuất sang Opus để xử lý manifest lớn một cách tin cậy."},
+    {"en": "Prompt failure: add the instruction 'always return valid, complete JSON' to the system prompt.", "vi": "Prompt failure: thêm chỉ dẫn 'luôn trả về JSON hợp lệ, đầy đủ' vào system prompt."},
+    {"en": "The output hit the max_tokens cap and was cut off: size the cap from the long-tail output length, or split long manifests into smaller calls.", "vi": "Output chạm trần max_tokens và bị cắt: đặt trần theo độ dài output ở phần đuôi dài, hoặc split long manifests thành các lần gọi nhỏ hơn."}
+  ],
+  "answer": [3],
+  "keywords": ["max_tokens cap", "split long manifests"],
+  "explain": {
+    "answer_vi": "Đáp án: D — Stop reason max_tokens cho thấy output bị cắt do chạm trần, không phải lỗi năng lực hay hallucination.",
+    "why_correct_vi": "Bằng chứng nằm ngay trong trace: chỉ manifest dài mới lỗi và stop reason luôn là max_tokens, JSON dừng giữa object. Khi response chạm max_tokens, API cắt output ở bất kỳ đâu, kể cả giữa câu hay giữa cấu trúc. Cách sửa là đặt trần theo phân phối độ dài output thực tế (gồm phần đuôi dài) hoặc chia manifest dài thành nhiều lần gọi nhỏ.",
+    "why_wrong_vi": "A: Không có dấu hiệu nội dung bịa — dữ liệu đúng nhưng bị cắt; grounding không làm output ngắn lại. B: Model mạnh hơn vẫn bị cắt ở cùng trần max_tokens. C: Chỉ dẫn 'trả JSON đầy đủ' không thể vượt qua giới hạn cứng mà API áp đặt.",
+    "concept_vi": "Luôn đọc stop reason trước khi phân loại lỗi: max_tokens = output bị cắt do cấu hình, không phải prompt failure, hallucination hay model mismatch.",
+    "tip_vi": "Lỗi chỉ xảy ra trên input lớn + stop reason max_tokens ⇒ nghĩ ngay đến trần output, đừng vội đổi model."
+  }
+},
+{
+  "id": "D4-202", "domain": 4, "type": "single", "topic": "Non-determinism misdiagnosed as a bug",
+  "source": "M1 S02", "difficulty": 2, "objective": "D4.4",
+  "q_en": "A health insurer uses Claude to assign a priority label (urgent, standard, low) to prior-authorization requests. During an audit, a reviewer resubmits 200 already-labeled requests unchanged, and 9 receive a different label. The engineering lead opens a ticket to find the code defect that 'must have changed the input'. What is the architect's best response?",
+  "q_vi": "Một công ty bảo hiểm sức khỏe dùng Claude gán nhãn ưu tiên (urgent, standard, low) cho các yêu cầu phê duyệt trước. Trong đợt audit, người kiểm tra gửi lại nguyên vẹn 200 yêu cầu đã được gán nhãn và 9 yêu cầu nhận nhãn khác. Trưởng nhóm kỹ thuật mở ticket để tìm lỗi code 'chắc chắn đã làm thay đổi input'. Phản hồi tốt nhất của architect là gì?",
+  "options": [
+    {"en": "Explain that identical inputs can yield different outputs; move hard urgency rules into deterministic code, constrain the label with explicit criteria, and measure label consistency across repeated runs in the eval.", "vi": "Giải thích rằng input giống hệt vẫn có thể cho output khác; chuyển các quy tắc khẩn cấp cứng vào deterministic code, ràng buộc nhãn bằng tiêu chí rõ ràng, và đo label consistency qua nhiều lần chạy trong eval."},
+    {"en": "Search the request pipeline for the defect, because identical input must produce identical output from a correctly working model.", "vi": "Tìm lỗi trong pipeline xử lý request, vì một model hoạt động đúng thì input giống hệt phải cho output giống hệt."},
+    {"en": "Upgrade to the most capable model tier, because a stronger model always returns the same label for the same request.", "vi": "Nâng lên tier model mạnh nhất, vì model mạnh hơn luôn trả cùng một nhãn cho cùng một request."},
+    {"en": "Store each request's first label and return it on every later run, so audits always see a consistent result.", "vi": "Lưu nhãn đầu tiên của mỗi request và trả lại nó ở mọi lần chạy sau, để audit luôn thấy kết quả nhất quán."}
+  ],
+  "answer": [0],
+  "keywords": ["deterministic code", "label consistency"],
+  "explain": {
+    "answer_vi": "Đáp án: A — Đây là tính non-determinism vốn có của model; phải thiết kế quanh nó chứ không đi tìm bug.",
+    "why_correct_vi": "Next-token prediction khiến cùng một input có thể cho output khác nhau giữa các lần chạy; đây là thuộc tính, không phải lỗi. Architect nên đưa phần quy tắc chính xác (ngưỡng khẩn cấp) cho deterministic code, ràng buộc nhãn bằng tiêu chí cụ thể, và đưa độ nhất quán qua nhiều lần chạy vào eval để chứng nhận hành vi.",
+    "why_wrong_vi": "B: Giả định sai rằng model là xác định — chính sai lầm trong tình huống 'demo chạy sạch 5 lần'. C: Không tier nào đảm bảo output xác định; đổi model không giải quyết thiết kế. D: Che giấu biến thiên thay vì xử lý; nhãn sai ở lần đầu sẽ bị 'đóng băng' và vấn đề độ tin cậy vẫn còn.",
+    "concept_vi": "Non-determinism là lý do eval tồn tại: không thể chứng nhận hành vi chỉ quan sát một lần. Logic cần chính xác tuyệt đối nên thuộc về code hoặc tool.",
+    "tip_vi": "Đáp án nào giả định 'model đúng thì phải luôn ra cùng kết quả' gần như luôn là bẫy."
+  }
+},
+{
+  "id": "D4-203", "domain": 4, "type": "single", "topic": "Letter vs intent prompt failure",
+  "source": "M1 S02 (Steerability); M2 S14 failure taxonomy", "difficulty": 2, "objective": "D4.4",
+  "q_en": "A telecom's billing-dispute assistant was updated with the instruction 'Keep every reply under 80 words.' Replies are now short, but about one in five omits the required statement on whether the customer is eligible for a service credit. Traces show the eligibility facts were present in the context. Which fix is best?",
+  "q_vi": "Trợ lý xử lý khiếu nại hóa đơn của một nhà mạng được cập nhật chỉ dẫn 'Giữ mọi câu trả lời dưới 80 từ.' Câu trả lời giờ ngắn, nhưng khoảng 1/5 bỏ sót câu bắt buộc nêu khách hàng có đủ điều kiện nhận bù cước hay không. Trace cho thấy dữ kiện về điều kiện đã có trong context. Cách sửa nào tốt nhất?",
+  "options": [
+    {"en": "Move to a larger model tier so it can fit more information into each 80-word reply.", "vi": "Chuyển sang tier model lớn hơn để nhồi được nhiều thông tin hơn vào mỗi câu trả lời 80 từ."},
+    {"en": "Restate the goal alongside the constraint: list the mandatory elements every reply must contain, say they take priority over length, and add an eval check for them.", "vi": "Restate the goal cùng với ràng buộc: liệt kê các mandatory elements mọi câu trả lời phải có, nói rõ chúng được ưu tiên hơn độ dài, và thêm eval check cho chúng."},
+    {"en": "Add retrieval so the service-credit policy document is fetched and inserted on every request.", "vi": "Thêm retrieval để tài liệu chính sách bù cước được lấy và chèn vào mọi request."},
+    {"en": "Remove the length limit entirely and let customers skim longer replies for the information they need.", "vi": "Bỏ hẳn giới hạn độ dài và để khách hàng tự đọc lướt câu trả lời dài để tìm thông tin."}
+  ],
+  "answer": [1],
+  "keywords": ["restate the goal", "mandatory elements"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Model tuân theo câu chữ (ngắn) nhưng lệch ý định (đủ thông tin bắt buộc); sửa ở prompt.",
+    "why_correct_vi": "Dữ kiện đã có trong context nên đây không phải lỗi knowledge hay retrieval; đây là prompt failure kiểu 'follow the letter, drift from the intent'. Cách giảm thiểu theo Steerability là nêu lại mục tiêu cạnh chỉ dẫn, liệt kê rõ phần bắt buộc và thứ tự ưu tiên, rồi khóa lại bằng eval kiểm tra sự hiện diện của câu bắt buộc.",
+    "why_wrong_vi": "A: Lỗi nằm ở chỉ dẫn mơ hồ về ưu tiên, không phải năng lực model. C: Thông tin đã có trong context; thêm retrieval không sửa xung đột giữa độ dài và nội dung bắt buộc. D: Bỏ ràng buộc làm mất yêu cầu kinh doanh hợp lệ và đẩy gánh nặng cho khách hàng.",
+    "concept_vi": "Prompt failure: chỉ dẫn mơ hồ/thiếu ưu tiên và model lấp khoảng trống. Sửa ở prompt (mục tiêu, phần bắt buộc, ưu tiên), không ở model.",
+    "tip_vi": "Khi trace cho thấy dữ kiện có trong context mà output vẫn thiếu, hãy nghi prompt trước, retrieval sau."
+  }
+},
+{
+  "id": "D4-204", "domain": 4, "type": "single", "topic": "Fallback chain model mismatch",
+  "source": "M2 S05 (fallback chains); M2 S14 failure taxonomy", "difficulty": 3, "objective": "D4.4",
+  "q_en": "A travel agency's itinerary-planning assistant runs on Sonnet, with a fallback chain that routes requests to Haiku when the primary returns 529 overloaded errors. Weekly reviews show that complaints about missed connection constraints cluster on Monday mornings, the peak booking window. Off-peak quality is unchanged, and no prompt or code was deployed. What should the architect check first?",
+  "q_vi": "Trợ lý lập lịch trình của một đại lý du lịch chạy trên Sonnet, có fallback chain chuyển request sang Haiku khi model chính trả lỗi 529 overloaded. Review hàng tuần cho thấy khiếu nại về việc bỏ sót ràng buộc chuyến nối tập trung vào sáng thứ Hai, khung giờ đặt chỗ cao điểm. Chất lượng ngoài giờ cao điểm không đổi và không có thay đổi prompt hay code nào được deploy. Architect nên kiểm tra điều gì trước tiên?",
+  "options": [
+    {"en": "Whether the retrieval index of airline schedules was refreshed late on Monday mornings.", "vi": "Liệu index retrieval lịch bay có được làm mới muộn vào sáng thứ Hai hay không."},
+    {"en": "Whether Monday users write longer requests that need a separately tuned prompt.", "vi": "Liệu người dùng thứ Hai có viết request dài hơn, cần một prompt tinh chỉnh riêng hay không."},
+    {"en": "The per-request model field in the traces: whether failing requests were served by the fallback tier, which was never evaluated on itinerary tasks.", "vi": "Trường model trên từng request trong trace: liệu các request lỗi có được phục vụ bởi fallback tier, vốn never evaluated trên tác vụ lịch trình hay không."},
+    {"en": "Whether the circuit breaker threshold is too high, and lower it so fewer requests reach the model at peak.", "vi": "Liệu ngưỡng circuit breaker có quá cao không, và hạ nó xuống để ít request đến model hơn lúc cao điểm."}
+  ],
+  "answer": [2],
+  "keywords": ["fallback tier", "never evaluated"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Lỗi chỉ xảy ra lúc cao điểm (khi 529 kích hoạt fallback) ⇒ nghi model mismatch do tier dự phòng chưa được eval.",
+    "why_correct_vi": "Mẫu hình 'chỉ lỗi lúc tải cao, không có thay đổi deploy' trùng với thời điểm fallback chain chuyển sang Haiku. Trường model/model version trong request-level trace cho phép xác nhận ngay. Nếu đúng, đây là model mismatch: tier dự phòng chưa từng được eval cho tác vụ suy luận ràng buộc chuyến bay; hành vi fallback phải được kiểm thử trong eval suite.",
+    "why_wrong_vi": "A: Index trễ sẽ ảnh hưởng mọi người dùng sau thời điểm đó, không chỉ khung cao điểm; và không giải thích được tương quan với tải. B: Giả thuyết về prompt không có bằng chứng và bỏ qua thay đổi thực sự lúc cao điểm — model phục vụ. D: Circuit breaker là kiểm soát độ tin cậy; hạ ngưỡng làm nhiều request thất bại nhanh hơn chứ không sửa chất lượng.",
+    "concept_vi": "Model mismatch không chỉ đến từ việc đổi model có chủ đích; fallback chain cũng là một 'model swap' tự động và phải được gate bằng eval.",
+    "tip_vi": "Lỗi tương quan với tải/giờ cao điểm ⇒ kiểm tra fallback và model thực sự phục vụ request trong trace."
+  }
+},
+{
+  "id": "D4-205", "domain": 4, "type": "single", "topic": "Fabricated citations control",
+  "source": "M1 S02 (Next-token prediction); M2 S14 failure taxonomy", "difficulty": 2, "objective": "D4.4",
+  "q_en": "A law firm's research assistant drafts memos that include case citations. Partners occasionally find citations to cases that do not exist, complete with plausible names, years and reporter numbers. The system prompt already says 'Only cite real cases.' Which control most directly addresses this failure?",
+  "q_vi": "Trợ lý nghiên cứu của một hãng luật soạn memo có trích dẫn án lệ. Các partner thỉnh thoảng phát hiện trích dẫn tới những vụ án không tồn tại, kèm tên, năm và số tập án lệ trông rất hợp lý. System prompt đã ghi 'Chỉ trích dẫn án lệ có thật.' Biện pháp kiểm soát nào xử lý trực tiếp nhất lỗi này?",
+  "options": [
+    {"en": "Enable extended thinking so the model reasons more carefully before it writes each citation.", "vi": "Bật extended thinking để model suy luận kỹ hơn trước khi viết mỗi trích dẫn."},
+    {"en": "Strengthen the instruction in capital letters and repeat it at the end of the prompt.", "vi": "Nhấn mạnh chỉ dẫn bằng chữ in hoa và lặp lại nó ở cuối prompt."},
+    {"en": "Lower max_tokens so memos contain fewer citations and therefore fewer errors.", "vi": "Hạ max_tokens để memo có ít trích dẫn hơn và do đó ít lỗi hơn."},
+    {"en": "Add a generator-verifier step that checks every citation against an authoritative case-law database via a tool call and flags any it cannot verify.", "vi": "Thêm bước generator-verifier kiểm tra mọi trích dẫn với authoritative case-law database qua tool call và đánh dấu trích dẫn không xác minh được."}
+  ],
+  "answer": [3],
+  "keywords": ["generator-verifier", "authoritative case-law database"],
+  "explain": {
+    "answer_vi": "Đáp án: D — Hallucination về chi tiết cụ thể (tên, năm, trích dẫn) cần verification với nguồn chính thống, không phải chỉ dẫn mạnh hơn.",
+    "why_correct_vi": "Rủi ro của next-token prediction tập trung ở tên, ngày, trích dẫn và số liệu: model viết ra văn bản trông chính xác nhưng không có thật. Biện pháp giảm thiểu là generator-verifier loop và định tuyến tra cứu sự thật qua tool/nguồn chính thống — ở đây là đối chiếu từng trích dẫn với cơ sở dữ liệu án lệ và gắn cờ cái không xác minh được.",
+    "why_wrong_vi": "A: Suy luận thêm không tạo ra nguồn sự thật; model vẫn có thể bịa trích dẫn một cách tự tin, lại tốn thêm chi phí và latency. B: Prompt đã có chỉ dẫn này; hallucination không được giải quyết bằng chỉ dẫn mạnh hơn. C: Giảm số lượng không loại bỏ trích dẫn bịa và có thể cắt cụt memo.",
+    "concept_vi": "Confidence is not validity: model sai với cùng giọng điệu tự tin như khi đúng. Fix hallucination = grounding/verification.",
+    "tip_vi": "Nếu đáp án chỉ 'nhấn mạnh chỉ dẫn' cho lỗi bịa nội dung, gần như chắc chắn là sai."
+  }
+},
+{
+  "id": "D4-206", "domain": 4, "type": "matrix", "topic": "Context-window edge errors",
+  "source": "M1 S02 (Working memory); M1 S21", "difficulty": 3, "objective": "D4.4",
+  "q_en": "A due-diligence platform sends entire data-room bundles to Claude in a single prompt. Operations sees several kinds of failed jobs. For each statement about diagnosing them, select Yes if it is correct, otherwise No.",
+  "q_vi": "Một nền tảng due diligence gửi toàn bộ gói tài liệu data room cho Claude trong một prompt duy nhất. Bộ phận vận hành thấy nhiều loại job thất bại. Với mỗi nhận định về việc chẩn đoán chúng, chọn Yes nếu đúng, ngược lại chọn No.",
+  "statements": [
+    {"en": "A job that fails with a 400 invalid_request_error saying the prompt is too long was rejected before any generation happened.", "vi": "Job lỗi 400 invalid_request_error báo prompt quá dài đã bị rejected before any generation happened (bị từ chối trước khi sinh).", "answer": true},
+    {"en": "A job that returns with a model_context_window_exceeded stop reason fit the window, but its generation ran into the ceiling and the output is truncated.", "vi": "Job trả về với stop reason model_context_window_exceeded đã vừa context window, nhưng quá trình sinh chạm trần và output bị cắt.", "answer": true},
+    {"en": "A 413 request_too_large error means the model's answer exceeded the max_tokens setting.", "vi": "Lỗi 413 request_too_large nghĩa là câu trả lời của model vượt quá thiết lập max_tokens.", "answer": false},
+    {"en": "Because these are capability failures, moving the jobs to a more capable model tier is the primary fix.", "vi": "Vì đây là lỗi năng lực, chuyển các job sang tier model mạnh hơn là cách sửa chính.", "answer": false}
+  ],
+  "keywords": ["rejected before any generation", "model_context_window_exceeded"],
+  "explain": {
+    "answer_vi": "Đáp án: Yes – Yes – No – No.",
+    "why_correct_vi": "Có hai lỗi khác nhau ở rìa context window: request quá lớn bị từ chối trước khi sinh (400 invalid_request_error khi vượt giới hạn token), và prompt vừa nhưng phần sinh chạm trần nên dừng sớm với stop reason model_context_window_exceeded và output bị cắt. Phân biệt đúng giúp chọn cách sửa: giảm/chia input hoặc chiến lược context progressive.",
+    "why_wrong_vi": "Nhận định 3 sai: 413 request_too_large là do body request vượt giới hạn byte của API, không liên quan max_tokens của output. Nhận định 4 sai: đây là lỗi working memory (giới hạn cứng), không phải năng lực; model mạnh hơn không làm context vô hạn. Cách sửa là chunking, progressive loading, kiểm tra trường usage và token-counting API trước khi gửi.",
+    "concept_vi": "Working memory là thuộc tính có 'rìa cứng nhất': mọi thứ hoạt động cho đến khi không còn. Context window là trần, không phải mục tiêu thiết kế.",
+    "tip_vi": "400 'prompt too long' = từ chối trước sinh; 413 = quá giới hạn byte; model_context_window_exceeded = sinh bị cắt. Đừng nhầm với max_tokens."
+  }
+},
+{
+  "id": "D4-207", "domain": 4, "type": "single", "topic": "Silent subagent drop",
+  "source": "M1 S13–S14; M2 S05 (Orchestrator-workers)", "difficulty": 2, "objective": "D4.4",
+  "q_en": "A pharmaceutical company's orchestrator fans out a literature review to one subagent per clinical trial (60 trials). The final synthesis reads well and no errors are logged, but a scientist notices that 4 trials are missing from the report entirely. Which design change best prevents this failure class?",
+  "q_vi": "Orchestrator của một công ty dược phân chia việc tổng quan tài liệu cho mỗi subagent một thử nghiệm lâm sàng (60 thử nghiệm). Bản tổng hợp cuối đọc rất mượt và không có lỗi nào được log, nhưng một nhà khoa học nhận ra 4 thử nghiệm hoàn toàn vắng mặt trong báo cáo. Thay đổi thiết kế nào ngăn chặn tốt nhất loại lỗi này?",
+  "options": [
+    {"en": "Reconcile coverage at synthesis so results equal the units submitted, propagate a shared trace ID across all agents, and make failed subagents retry or flag.", "vi": "Reconcile coverage ở bước tổng hợp để số kết quả bằng số đơn vị đã gửi, truyền shared trace ID qua mọi agent, và buộc subagent lỗi phải retry hoặc gắn cờ."},
+    {"en": "Ask the orchestrator in its prompt to double-check that it has not forgotten any trials before writing.", "vi": "Yêu cầu orchestrator trong prompt tự kiểm tra lại xem có quên thử nghiệm nào không trước khi viết."},
+    {"en": "Move every subagent to Opus so they are less likely to fail on difficult or very long papers.", "vi": "Chuyển mọi subagent sang Opus để chúng ít thất bại hơn với các bài báo khó hoặc rất dài."},
+    {"en": "Give the orchestrator a larger context budget so that all subagent outputs fit into one synthesis call.", "vi": "Cho orchestrator ngân sách context lớn hơn để mọi output của subagent vừa trong một lần gọi tổng hợp."}
+  ],
+  "answer": [0],
+  "keywords": ["reconcile coverage", "shared trace ID"],
+  "explain": {
+    "answer_vi": "Đáp án: A — Lỗi orchestrator-workers: subagent rơi rụng im lặng ở bước tổng hợp; cần đối soát độ phủ và trace xuyên suốt.",
+    "why_correct_vi": "Với kiến trúc orchestrator-workers, thứ hỏng đầu tiên là ranh giới lỗi bị mờ, trace phân mảnh và subagent bị drop thất bại im lặng. Biện pháp chuẩn: đối soát số kết quả với số đơn vị đã giao (60 = 60), shared trace ID cho mọi agent để quy trách nhiệm, và phân định lỗi recoverable ở subagent (retry hoặc gắn cờ) với lỗi unrecoverable ở orchestrator.",
+    "why_wrong_vi": "B: Tự kiểm tra bằng prompt là kiểm soát xác suất, không đảm bảo; đối soát số lượng nên là logic xác định. C: Model mạnh hơn không loại bỏ khả năng subagent lỗi hoặc timeout, và vẫn không có gì phát hiện việc thiếu. D: Vấn đề không phải thiếu chỗ chứa — 4 kết quả chưa từng về tới orchestrator.",
+    "concept_vi": "Fan-out cần coverage reconciliation: kết quả tổng hợp phải bằng số đơn vị được gửi đi, nếu không lỗi sẽ ẩn sau một báo cáo trông hoàn chỉnh.",
+    "tip_vi": "'Không có lỗi log nhưng thiếu dữ liệu' trong multi-agent ⇒ đáp án có reconcile/trace ID."
+  }
+},
+{
+  "id": "D4-208", "domain": 4, "type": "dropdown", "topic": "Symptom-to-cause runbook",
+  "source": "M5 S06", "difficulty": 2, "objective": "D4.4",
+  "q_en": "An architect is writing the first runbook for a retail support deployment so that first-line engineers can act without escalating. Match each reported symptom to the most appropriate first action.",
+  "q_vi": "Một architect đang viết runbook đầu tiên cho hệ thống hỗ trợ khách hàng bán lẻ để kỹ sư tuyến đầu có thể xử lý mà không cần escalate. Ghép mỗi triệu chứng được báo cáo với hành động đầu tiên phù hợp nhất.",
+  "choices": [
+    {"en": "Compare against the eval set and check what changed in model, prompt or corpus", "vi": "So sánh với eval set và kiểm tra thay đổi ở model, prompt hoặc corpus"},
+    {"en": "Find the slowest span in request traces (token counts, slowest tool call, cache behavior)", "vi": "Tìm slowest span trong request trace (số token, tool call chậm nhất, hành vi cache)"},
+    {"en": "Trace one failed tool call end to end and inspect its auth and rate limits", "vi": "Trace một tool call lỗi từ đầu đến cuối và kiểm tra auth và rate limit của nó"},
+    {"en": "Check per-request model tier and cache hit rate against the budget model", "vi": "Kiểm tra model tier trên từng request và cache hit rate so với mô hình ngân sách"}
+  ],
+  "items": [
+    {"en": "Answer quality has slipped steadily over six weeks, and the deploy log shows no code changes.", "vi": "Chất lượng câu trả lời giảm đều trong sáu tuần, và log deploy không có thay đổi code nào.", "answer": 0},
+    {"en": "The order-lookup tool fails on roughly one call in twenty, with no pattern by user.", "vi": "Tool tra cứu đơn hàng lỗi khoảng 1/20 lần gọi, không có quy luật theo người dùng.", "answer": 2},
+    {"en": "The monthly bill is up 40% while request volume and user count are flat.", "vi": "Hóa đơn tháng tăng 40% trong khi lưu lượng request và số người dùng không đổi.", "answer": 3},
+    {"en": "p95 response time doubled this week, although the error rate is unchanged.", "vi": "Thời gian phản hồi p95 tăng gấp đôi trong tuần này, dù error rate không đổi.", "answer": 1}
+  ],
+  "keywords": ["eval set", "slowest span", "cache hit rate"],
+  "explain": {
+    "answer_vi": "Đáp án: 1 → So sánh eval set; 2 → Trace tool call lỗi; 3 → Kiểm tra model tier và cache hit rate; 4 → Tìm slowest span.",
+    "why_correct_vi": "Bảng symptom → cause → first action của M5: chất lượng giảm dần không có thay đổi code thường do model/prompt thay đổi hoặc retrieval drift khi corpus lớn lên; tool lỗi chập chờn do auth, rate limit hoặc nhánh lỗi chưa xử lý; chi phí tăng không kèm tăng sử dụng do model tier bị 'leo thang' hoặc caching hỏng; latency tăng do context phình to, tool chậm hoặc cache ngừng hit.",
+    "why_wrong_vi": "Ghép nhầm sẽ dẫn đến điều tra sai chỗ: ví dụ xem tool auth cho vấn đề chi phí, hay so eval set cho vấn đề latency trong khi error rate và chất lượng không đổi. Mỗi triệu chứng có điểm bắt đầu riêng trong trace/telemetry.",
+    "concept_vi": "Vai trò của architect khi hỗ trợ vận hành là 'dịch' triệu chứng sang nguyên nhân kiến trúc và ghi thành runbook để đội tự xử lý lần sau.",
+    "tip_vi": "Chi phí tăng mà lưu lượng phẳng ⇒ tier hoặc cache; latency tăng ⇒ slowest span; chất lượng trôi dần ⇒ eval set + cái gì đã thay đổi."
+  }
+},
+{
+  "id": "D4-209", "domain": 4, "type": "multi", "topic": "Claimed action without tool call",
+  "source": "M1 S02 (Confidence is not validity); M2 S11 observability (outcome)", "difficulty": 3, "objective": "D4.4",
+  "q_en": "A bank's service agent can call an update_address tool. Customers report that the agent replied 'Your address has been updated', yet the core banking system shows no change. Traces for these sessions show no update_address call at all. Which changes best address this? (Choose TWO.)",
+  "q_vi": "Agent dịch vụ của một ngân hàng có thể gọi tool update_address. Khách hàng báo rằng agent trả lời 'Địa chỉ của bạn đã được cập nhật', nhưng hệ thống core banking không có thay đổi nào. Trace của các phiên này hoàn toàn không có lời gọi update_address. Những thay đổi nào xử lý tốt nhất vấn đề này? (Chọn HAI.)",
+  "options": [
+    {"en": "Upgrade the agent to the most capable model so it no longer forgets to call its tools.", "vi": "Nâng agent lên model mạnh nhất để nó không còn quên gọi tool."},
+    {"en": "Raise max_tokens so the agent has room to both call the tool and write its reply.", "vi": "Tăng max_tokens để agent có đủ chỗ vừa gọi tool vừa viết câu trả lời."},
+    {"en": "Generate the confirmation only from a successful tool result, so the agent cannot confirm an action with no matching call.", "vi": "Chỉ sinh câu xác nhận từ một successful tool result, để agent không thể xác nhận một hành động không có lời gọi tương ứng."},
+    {"en": "Add 'Never say you updated an address unless you did' to the system prompt as the fix.", "vi": "Thêm 'Không bao giờ nói đã cập nhật địa chỉ nếu chưa làm' vào system prompt làm cách sửa."},
+    {"en": "Log outcomes by comparing actions claimed in the reply with tool calls and downstream acceptance, and alert on mismatches.", "vi": "Log kết quả bằng cách so sánh hành động claimed in the reply với tool call và việc hệ thống downstream chấp nhận, và cảnh báo khi lệch."}
+  ],
+  "answer": [2, 4],
+  "keywords": ["successful tool result", "claimed in the reply"],
+  "explain": {
+    "answer_vi": "Đáp án: C, E — Ràng buộc xác nhận vào kết quả tool thật và giám sát outcome để phát hiện lệch giữa lời nói và hành động.",
+    "why_correct_vi": "Agent 'xác nhận' một hành động chưa từng xảy ra là hallucination về hành động: nội dung tự tin nhưng không có căn cứ. C đặt căn cứ (grounding) vào kết quả tool: không có kết quả thành công thì không có câu xác nhận. E là lớp outcome trong observability: so sánh điều agent tuyên bố với tool call và việc hệ thống downstream chấp nhận, giúp phát hiện sớm thay vì chờ khách hàng phàn nàn.",
+    "why_wrong_vi": "A: Không model nào đảm bảo luôn gọi tool; không có kiểm soát thì lỗi vẫn im lặng. B: Trace không cho thấy bị cắt cụt; max_tokens không liên quan việc bỏ qua tool call. D: Chỉ dẫn mạnh hơn không giải quyết hallucination và không tạo ra bằng chứng để giám sát.",
+    "concept_vi": "Với agent có hành động, 'outcome' (hệ thống downstream có chấp nhận không) là một trong bốn thứ cần log; lời tuyên bố của model không phải bằng chứng.",
+    "tip_vi": "Khi model nói đã làm điều gì đó, hãy hỏi: bằng chứng nằm ở đâu ngoài lời của model?"
+  }
+},
+{
+  "id": "D4-210", "domain": 4, "type": "multi", "topic": "Underspecified summary prompt",
+  "source": "M1 S24 (underspecification); M2 S14 failure taxonomy", "difficulty": 1, "objective": "D4.4",
+  "q_en": "An insurer's claims-notes summarizer uses the instruction 'Summarize the adjuster's notes.' Reviewers report that summaries range from two lines to a full page, sometimes include settlement recommendations nobody asked for, and change field order between runs. Traces show the notes are complete and accurate. Which changes best address the root cause? (Choose TWO.)",
+  "q_vi": "Công cụ tóm tắt ghi chú bồi thường của một công ty bảo hiểm dùng chỉ dẫn 'Tóm tắt ghi chú của chuyên viên giám định.' Người review báo bản tóm tắt dài từ hai dòng đến cả trang, đôi khi kèm khuyến nghị mức bồi thường không ai yêu cầu, và thứ tự trường thay đổi giữa các lần chạy. Trace cho thấy ghi chú đầy đủ và chính xác. Những thay đổi nào xử lý tốt nhất nguyên nhân gốc? (Chọn HAI.)",
+  "options": [
+    {"en": "Add RAG over past claim files so the model has more context for each summary.", "vi": "Thêm RAG trên hồ sơ bồi thường cũ để model có thêm context cho mỗi bản tóm tắt."},
+    {"en": "Define a fixed set of fields in a fixed order and return them as structured output.", "vi": "Định nghĩa một tập trường cố định theo thứ tự cố định và trả về dưới dạng structured output."},
+    {"en": "Switch to Opus, since inconsistent output is a sign of a capability gap.", "vi": "Chuyển sang Opus, vì output không nhất quán là dấu hiệu thiếu năng lực."},
+    {"en": "State explicit length limits in sentences per field and say what must not be included, such as settlement recommendations.", "vi": "Nêu length limits rõ ràng theo số câu mỗi trường và nói rõ những gì không được đưa vào, như khuyến nghị mức bồi thường."},
+    {"en": "Enable extended thinking so the model plans each summary before writing it.", "vi": "Bật extended thinking để model lên kế hoạch cho mỗi bản tóm tắt trước khi viết."}
+  ],
+  "answer": [1, 3],
+  "keywords": ["structured output", "length limits"],
+  "explain": {
+    "answer_vi": "Đáp án: B, D — Đây là prompt failure do chỉ dẫn thiếu đặc tả; sửa bằng định dạng, độ dài và phạm vi rõ ràng.",
+    "why_correct_vi": "Input đầy đủ và chính xác, nhưng chỉ dẫn không nêu định dạng, độ dài hay phạm vi nên model tự lấp khoảng trống. Steerability tốt nhất với chỉ dẫn ngắn, cụ thể, kiểm chứng được: tập trường cố định qua structured output (B) và giới hạn độ dài theo câu kèm danh sách loại trừ (D).",
+    "why_wrong_vi": "A: Thiếu context không phải vấn đề — ghi chú đã đầy đủ; thêm RAG còn tăng chi phí và nhiễu. C: Fix của prompt failure nằm ở prompt, không ở model. E: Thêm lượt suy luận tốn token và latency mà không bổ sung đặc tả bị thiếu.",
+    "concept_vi": "Prompt failure: chỉ dẫn mơ hồ/thiếu đặc tả và model lấp chỗ trống. Sửa bằng role, định dạng, giới hạn độ dài và phạm vi rõ ràng.",
+    "tip_vi": "Biến thiên lớn về độ dài/định dạng + input tốt ⇒ prompt. Đừng chọn đổi model hay bật thinking khi chưa sửa đặc tả."
+  }
+},
+{
+  "id": "D4-211", "domain": 4, "type": "single", "topic": "Nightly bulk job via batch",
+  "source": "platform docs: Batch processing; M2 S05", "difficulty": 1, "objective": "D4.5",
+  "q_en": "A marketplace re-scores about 150,000 seller listings each night for policy compliance; results are needed before the 8 a.m. review shift. The job uses synchronous Messages API calls, constantly hits rate limits, and is one of the largest lines on the bill. Which change fits best?",
+  "q_vi": "Một sàn thương mại chấm lại khoảng 150.000 tin đăng của người bán mỗi đêm về tuân thủ chính sách; kết quả cần có trước ca review lúc 8 giờ sáng. Job dùng các lời gọi Messages API đồng bộ, liên tục chạm rate limit và là một trong những khoản lớn nhất trên hóa đơn. Thay đổi nào phù hợp nhất?",
+  "options": [
+    {"en": "Enable streaming so each response starts returning sooner and the overall job finishes faster.", "vi": "Bật streaming để mỗi response bắt đầu trả về sớm hơn và toàn bộ job xong nhanh hơn."},
+    {"en": "Submit the job through the Message Batches API, split within the per-batch size limit, and match results to listings by custom_id.", "vi": "Gửi job qua Message Batches API, chia trong giới hạn kích thước mỗi batch, và ghép kết quả với tin đăng theo custom_id."},
+    {"en": "Move the job to the most capable model tier so that each listing needs fewer retries.", "vi": "Chuyển job sang tier model mạnh nhất để mỗi tin đăng cần ít lần retry hơn."},
+    {"en": "Raise client-side concurrency until rate limits stop the job, then retry immediately after each 429.", "vi": "Tăng concurrency phía client đến khi rate limit chặn job, rồi retry ngay sau mỗi lỗi 429."}
+  ],
+  "answer": [1],
+  "keywords": ["Message Batches API", "custom_id"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Khối lượng lớn, không cần phản hồi tức thì ⇒ Message Batches API (xử lý bất đồng bộ, giảm chi phí).",
+    "why_correct_vi": "Tài liệu batch processing nêu Message Batches API phù hợp cho tác vụ khối lượng lớn không cần phản hồi ngay, giảm chi phí so với giá chuẩn và tăng throughput; phần lớn batch hoàn tất trong chưa đến 1 giờ (tối đa 24 giờ trước khi hết hạn), vừa với hạn 8 giờ sáng. Mỗi batch giới hạn 100.000 request hoặc 256 MB nên cần chia làm nhiều batch; kết quả có thể trả về không theo thứ tự nên phải ghép bằng custom_id.",
+    "why_wrong_vi": "A: Streaming cải thiện độ phản hồi cảm nhận cho người dùng tương tác, không giảm chi phí hay áp lực rate limit của job đêm. C: Tier mạnh nhất đắt hơn và không giải quyết rate limit. D: Retry ngay lập tức không có backoff biến nghẽn ngắn thành sự cố kéo dài, và không giảm chi phí.",
+    "concept_vi": "Đánh đổi latency lấy chi phí: workload không cần trả lời tức thì là ứng viên số một cho batch processing.",
+    "tip_vi": "Thấy 'qua đêm', 'không cần ngay', 'khối lượng lớn' ⇒ nghĩ đến Batches API; nhớ ghép kết quả bằng custom_id."
+  }
+},
+{
+  "id": "D4-212", "domain": 4, "type": "single", "topic": "Cache write overhead not amortized",
+  "source": "M1 S26; platform docs: Prompt caching", "difficulty": 3, "objective": "D4.5",
+  "q_en": "A compliance team's report checker sends an 8,000-token fixed rubric followed by the report being checked. It is called about six times a day, at irregular times several hours apart. After the team enabled prompt caching with the default lifetime, input cost went up slightly. What explains this, and what should the team do?",
+  "q_vi": "Công cụ kiểm tra báo cáo của đội compliance gửi một rubric cố định 8.000 token, theo sau là báo cáo cần kiểm tra. Nó được gọi khoảng sáu lần mỗi ngày, vào các thời điểm bất định cách nhau vài giờ. Sau khi đội bật prompt caching với thời gian sống mặc định, chi phí input lại tăng nhẹ. Điều gì giải thích hiện tượng này và đội nên làm gì?",
+  "options": [
+    {"en": "The rubric is below the minimum cacheable length, so it should be shortened further to qualify.", "vi": "Rubric dưới độ dài tối thiểu có thể cache, nên cần rút ngắn hơn nữa để đủ điều kiện."},
+    {"en": "Other organizations with similar prompts are evicting the entries, so a dedicated cache must be requested.", "vi": "Các tổ chức khác có prompt tương tự đang đẩy entry ra khỏi cache, nên cần yêu cầu một cache riêng."},
+    {"en": "Each call writes a new cache entry that expires before the next call, and writes cost more than base input; disable caching for this low-frequency prompt.", "vi": "Mỗi lần gọi writes a new cache entry rồi hết hạn trước lần gọi sau, và writes cost more than base input; tắt caching cho prompt tần suất thấp này."},
+    {"en": "The report should be placed before the rubric so that the cache breakpoint also covers the report.", "vi": "Nên đặt báo cáo trước rubric để cache breakpoint bao luôn cả báo cáo."}
+  ],
+  "answer": [2],
+  "keywords": ["writes a new cache entry", "writes cost more"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Gọi thưa hơn TTL nên mỗi lần đều trả phí ghi cache mà không bao giờ đọc lại; caching không đáng ở đây.",
+    "why_correct_vi": "TTL mặc định là 5 phút; các lần gọi cách nhau hàng giờ nên entry luôn hết hạn trước khi được đọc. Mỗi lần gọi phải trả phí ghi cache, cao hơn giá input chuẩn, mà không có lần đọc nào bù lại. M1 S26 nêu rõ: prompt gọi thưa có thể không bao giờ bù được chi phí ghi; caching là quyết định thiết kế, không phải mặc định bật khắp nơi. Ngay cả TTL 1 giờ cũng không bù được khoảng cách nhiều giờ và còn đắt hơn khi ghi.",
+    "why_wrong_vi": "A: 8.000 token vượt mức tối thiểu của các model; và nếu dưới mức tối thiểu thì request chỉ không được cache, không làm chi phí tăng. B: Cache không bao giờ được chia sẻ giữa các tổ chức. D: Đặt nội dung động trước sẽ phá prefix ổn định — chính là lỗi 'cache không bao giờ hit'.",
+    "concept_vi": "Kinh tế học của caching phụ thuộc tần suất gọi và kích thước prefix: hit thì tiết kiệm mạnh, không hit thì tốn thêm.",
+    "tip_vi": "Prefix dài nhưng gọi thưa hơn TTL ⇒ caching có thể làm tăng chi phí."
+  }
+},
+{
+  "id": "D4-213", "domain": 4, "type": "single", "topic": "Tool list invalidates cache",
+  "source": "platform docs: Prompt caching (invalidation hierarchy); M1 S26", "difficulty": 3, "objective": "D4.5",
+  "q_en": "A SaaS support agent had a high cache hit rate until a release that builds the tool list per user: tools are filtered by plan tier and then sorted by each user's recent usage. Since then, cache_read_input_tokens is near zero on most requests, and both cost and latency have risen. Which fix is best?",
+  "q_vi": "Một agent hỗ trợ SaaS từng có cache hit rate cao cho đến bản phát hành dựng danh sách tool theo từng người dùng: tool được lọc theo gói dịch vụ rồi sắp xếp theo mức sử dụng gần đây của từng người. Từ đó, cache_read_input_tokens gần bằng 0 ở hầu hết request, chi phí và latency đều tăng. Cách sửa nào tốt nhất?",
+  "options": [
+    {"en": "Make each plan tier's tool list deterministic, with fixed content in a fixed order, so requests in a tier share a stable prefix; tool changes invalidate tools, system and messages.", "vi": "Làm danh sách tool của mỗi gói trở nên xác định, nội dung cố định theo fixed order, để các request cùng gói dùng chung stable prefix; thay đổi tool làm mất hiệu lực cache của tools, system và messages."},
+    {"en": "Add a second cache breakpoint on the latest user message so the per-user part of the prompt is cached as well.", "vi": "Thêm cache breakpoint thứ hai ở tin nhắn mới nhất của người dùng để phần riêng theo người dùng cũng được cache."},
+    {"en": "Switch to the 1-hour cache lifetime so that cache entries survive longer between requests.", "vi": "Chuyển sang thời gian sống cache 1 giờ để entry tồn tại lâu hơn giữa các request."},
+    {"en": "Remove caching from the tool definitions and cache only the conversation messages from now on.", "vi": "Bỏ caching cho phần định nghĩa tool và từ nay chỉ cache các tin nhắn hội thoại."}
+  ],
+  "answer": [0],
+  "keywords": ["fixed order", "stable prefix"],
+  "explain": {
+    "answer_vi": "Đáp án: A — Tool được sắp xếp theo từng người dùng làm prefix khác nhau mỗi request; cần danh sách tool ổn định.",
+    "why_correct_vi": "Cache khớp theo prefix theo thứ bậc tools → system → messages; bất kỳ thay đổi nào ở định nghĩa tool (tên, mô tả, tham số, thứ tự) làm mất hiệu lực cả tools, system lẫn messages. Sắp xếp theo mức dùng của từng người khiến hầu như không có hai request nào chung prefix. Cố định nội dung và thứ tự tool theo từng gói tạo ra số ít prefix ổn định có thể tái sử dụng, vẫn giữ nguyên tắc chỉ cấp tool phù hợp với gói.",
+    "why_wrong_vi": "B: Breakpoint sau không giúp được vì phần prefix phía trước (tools) đã khác nhau. C: TTL dài hơn vô ích khi prefix không bao giờ lặp lại. D: Tools đứng đầu thứ bậc; nếu tools thay đổi thì system và messages phía sau cũng không thể dùng lại cache.",
+    "concept_vi": "Static trước dynamic, và phần 'static' phải thực sự cố định — kể cả thứ tự tool. Theo dõi cache_read_input_tokens để phát hiện cache regression.",
+    "tip_vi": "Cache hit rate rơi về 0 ngay sau một release ⇒ tìm xem thứ gì trong prefix (tools, system) đã trở nên động."
+  }
+},
+{
+  "id": "D4-214", "domain": 4, "type": "single", "topic": "Load-bearing control",
+  "source": "M1 S23", "difficulty": 2, "objective": "D4.5",
+  "q_en": "An architect has found a configuration for a voice-assistant backend: Sonnet, progressive context, extended thinking off. Monthly cost sits at 55% of the ceiling, while p95 latency sits at 96% of the latency budget. A product manager asks which setting the team must treat as non-negotiable in future change requests. What is the best answer?",
+  "q_vi": "Một architect đã tìm được cấu hình cho backend trợ lý giọng nói: Sonnet, context progressive, tắt extended thinking. Chi phí hàng tháng ở mức 55% trần, còn latency p95 ở mức 96% ngân sách latency. Một product manager hỏi thiết lập nào đội phải coi là không thể thương lượng trong các yêu cầu thay đổi sau này. Câu trả lời tốt nhất là gì?",
+  "options": [
+    {"en": "The call volume, because it is the only input that the team cannot change.", "vi": "Lưu lượng gọi, vì đó là đầu vào duy nhất đội không thể thay đổi."},
+    {"en": "The context strategy, because it always dominates both cost and latency equally.", "vi": "Chiến lược context, vì nó luôn chi phối cả chi phí và latency như nhau."},
+    {"en": "None; once both budgets are met, any setting can be changed freely.", "vi": "Không có; khi cả hai ngân sách đã đạt, mọi thiết lập đều có thể thay đổi tự do."},
+    {"en": "The latency-driving controls, model tier and extended-thinking setting, because latency has the least margin and would breach first.", "vi": "Các điều khiển chi phối latency, model tier và extended-thinking setting, vì latency có least margin và sẽ vỡ trước tiên."}
+  ],
+  "answer": [3],
+  "keywords": ["least margin", "extended-thinking setting"],
+  "explain": {
+    "answer_vi": "Đáp án: D — Ràng buộc chặt nhất là latency (96%), nên tier và extended thinking là điều khiển 'gánh tải'.",
+    "why_correct_vi": "Theo M1 S23, load-bearing control là thiết lập gắn với ngân sách có ít biên nhất. Latency đang ở 96% còn chi phí chỉ 55%, nên bất kỳ thay đổi nào làm tăng latency — nâng tier hoặc bật extended thinking — sẽ vi phạm SLA trước tiên. Gọi tên nó giúp cấu hình 'có thể bảo vệ được' thay vì 'may mắn đạt'.",
+    "why_wrong_vi": "A: Lưu lượng là đầu vào thật nhưng thường kém linh hoạt nhất, không phải điều khiển gánh tải. B: Chiến lược context chủ yếu chi phối chi phí; không có thiết lập nào 'luôn' chi phối đều cả hai. C: Hai ngân sách không độc lập; luôn có một ràng buộc ràng buộc chặt dù cả hai đang xanh.",
+    "concept_vi": "Nếu latency là ràng buộc chặt: tier và extended thinking là gánh tải; nếu chi phí chặt: tier và chiến lược context.",
+    "tip_vi": "Hãy so biên của từng ngân sách; ngân sách gần trần nhất quyết định điều khiển nào phải khóa."
+  }
+},
+{
+  "id": "D4-215", "domain": 4, "type": "single", "topic": "Measured vs estimated tokens",
+  "source": "M1 S21 (context sizing); M1 S02", "difficulty": 2, "objective": "D4.5",
+  "q_en": "A Vietnamese public-services portal's cost model estimated tokens by dividing character counts by a fixed characters-per-token ratio taken from an English-language blog post. After launch, request volume matches the forecast, but the invoice is substantially higher than the model predicted. What should the architect do?",
+  "q_vi": "Mô hình chi phí của một cổng dịch vụ công tiếng Việt ước tính token bằng cách chia số ký tự cho một tỷ lệ ký tự/token cố định lấy từ một bài blog tiếng Anh. Sau khi ra mắt, lưu lượng request khớp dự báo, nhưng hóa đơn cao hơn đáng kể so với mô hình. Architect nên làm gì?",
+  "options": [
+    {"en": "Switch every route to the smallest model tier so that the cost gap is absorbed.", "vi": "Chuyển mọi route sang tier model nhỏ nhất để bù khoản chênh chi phí."},
+    {"en": "Rebuild the cost model from measured counts: the usage field on real responses and the token-counting API on representative inputs.", "vi": "Xây lại mô hình chi phí từ số đo thực: usage field trên response thật và token-counting API trên input đại diện."},
+    {"en": "Re-estimate with a more conservative characters-per-token ratio from a different English benchmark.", "vi": "Ước tính lại bằng một tỷ lệ ký tự/token thận trọng hơn từ một benchmark tiếng Anh khác."},
+    {"en": "Cap max_tokens at a low value so that the bill fits the original estimate.", "vi": "Đặt trần max_tokens thấp để hóa đơn khớp với ước tính ban đầu."}
+  ],
+  "answer": [1],
+  "keywords": ["usage field", "token-counting API"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Đo, đừng ước: số token thực đến từ trường usage và token-counting API.",
+    "why_correct_vi": "M1 S21 nhấn mạnh số ký tự trên mỗi token thay đổi theo thế hệ model, tokenizer và ngôn ngữ; mọi tỷ lệ cố định chỉ là minh họa. Mỗi response API trả về số token thực trong trường usage, và đó chính là con số áp dụng cho giới hạn context và tính tiền. Dùng token-counting API trên mẫu input tiếng Việt đại diện cho phép dự báo đúng trước khi gửi.",
+    "why_wrong_vi": "A: Hạ tier mà không eval là đổi chất lượng lấy chi phí một cách mù quáng, và vẫn chưa sửa mô hình sai. C: Vẫn là ước lượng dựa trên tiếng Anh; sai số theo ngôn ngữ vẫn còn. D: Cắt output không sửa chi phí input bị ước lượng sai và có thể làm câu trả lời bị cắt cụt.",
+    "concept_vi": "Context là tài nguyên hữu hạn tính bằng token; quyết định chi phí và giới hạn phải dựa trên số token đo được.",
+    "tip_vi": "Đáp án có 'đo bằng usage/token counting' thường thắng mọi đáp án 'ước lượng lại bằng tỷ lệ khác'."
+  }
+},
+{
+  "id": "D4-216", "domain": 4, "type": "multi", "topic": "Batch plus caching for offline evals",
+  "source": "platform docs: Batch processing; Prompt caching", "difficulty": 3, "objective": "D4.5",
+  "q_en": "A team runs a nightly regression eval of 20,000 test cases. Each case is sent with the same 10,000-token grading rubric and reference material, followed by a short case-specific input. Nobody needs the results until the next morning. Which changes reduce cost most appropriately? (Choose TWO.)",
+  "q_vi": "Một đội chạy regression eval hàng đêm gồm 20.000 test case. Mỗi case được gửi kèm cùng một rubric chấm điểm và tài liệu tham chiếu dài 10.000 token, theo sau là một input ngắn riêng cho từng case. Không ai cần kết quả trước sáng hôm sau. Những thay đổi nào giảm chi phí phù hợp nhất? (Chọn HAI.)",
+  "options": [
+    {"en": "Run the eval through the Message Batches API instead of synchronous calls.", "vi": "Chạy eval qua Message Batches API thay vì các lời gọi đồng bộ."},
+    {"en": "Read results back in submission order, since batch results map one-to-one to the request order.", "vi": "Đọc kết quả theo thứ tự đã gửi, vì kết quả batch khớp một-một với thứ tự request."},
+    {"en": "Put the shared rubric first as a cached prefix and use the 1-hour cache lifetime, because batches can take longer than 5 minutes.", "vi": "Đặt rubric dùng chung lên đầu làm prefix được cache và dùng 1-hour cache lifetime, vì batch có thể chạy lâu hơn 5 phút."},
+    {"en": "Enable streaming on each request to reduce the number of tokens billed per test case.", "vi": "Bật streaming cho mỗi request để giảm số token bị tính tiền trên mỗi test case."},
+    {"en": "Move the eval to Opus so that fewer test cases are needed to reach a reliable verdict.", "vi": "Chuyển eval sang Opus để cần ít test case hơn mà vẫn ra kết luận tin cậy."}
+  ],
+  "answer": [0, 2],
+  "keywords": ["Message Batches API", "1-hour cache lifetime"],
+  "explain": {
+    "answer_vi": "Đáp án: A, C — Batch cho workload không cần ngay, cộng caching prefix dùng chung với TTL 1 giờ.",
+    "why_correct_vi": "Eval qua đêm là ví dụ điển hình cho Message Batches API (tài liệu nêu rõ 'large-scale evaluations'), với chi phí giảm so với giá chuẩn. Tài liệu cũng khuyến nghị dùng TTL 1 giờ khi batch có context dùng chung, vì batch có thể chạy lâu hơn 5 phút; rubric 10.000 token lặp lại 20.000 lần là prefix lý tưởng để cache. Lưu ý cache hit trong batch là best-effort.",
+    "why_wrong_vi": "B: Kết quả batch có thể trả về theo bất kỳ thứ tự nào; phải ghép bằng custom_id. D: Streaming không giảm token bị tính tiền, chỉ thay đổi cách nhận output. E: Số test case do độ phủ phân phối và độ tin cậy thống kê quyết định, không phải tier model; Opus còn đắt hơn.",
+    "concept_vi": "Batch và prompt caching có thể kết hợp; với batch, TTL dài hơn giúp tăng khả năng cache hit.",
+    "tip_vi": "Bẫy 'đọc theo thứ tự gửi' — kết quả batch không đảm bảo thứ tự."
+  }
+},
+{
+  "id": "D4-217", "domain": 4, "type": "multi", "topic": "Growing conversation cost",
+  "source": "M1 S21 (progressive, compaction, retrieval)", "difficulty": 2, "objective": "D4.5",
+  "q_en": "A mortgage advisory assistant resends the full transcript plus three complete product brochures on every turn. Cost per conversation grows steeply after turn 20, and p95 latency on long conversations misses the SLA. Which changes best address this? (Choose TWO.)",
+  "q_vi": "Một trợ lý tư vấn vay mua nhà gửi lại toàn bộ lịch sử hội thoại cùng ba brochure sản phẩm đầy đủ ở mỗi lượt. Chi phí mỗi cuộc hội thoại tăng vọt sau lượt 20, và latency p95 trên hội thoại dài không đạt SLA. Những thay đổi nào xử lý tốt nhất? (Chọn HAI.)",
+  "options": [
+    {"en": "Move to a model with a larger context window so long conversations no longer hit limits.", "vi": "Chuyển sang model có context window lớn hơn để hội thoại dài không còn chạm giới hạn."},
+    {"en": "Compact earlier turns into a summary that keeps load-bearing details such as loan amounts, quoted rates and decisions, with recent turns verbatim.", "vi": "Compaction các lượt cũ thành bản tóm tắt giữ load-bearing details như số tiền vay, lãi suất đã báo và quyết định, còn các lượt gần nhất giữ nguyên văn."},
+    {"en": "Disable prompt caching, because a growing transcript makes cached prefixes unreliable.", "vi": "Tắt prompt caching, vì lịch sử hội thoại dài dần làm prefix được cache không đáng tin."},
+    {"en": "Retrieve only the brochure sections relevant to the current question just in time, instead of resending all three brochures.", "vi": "Chỉ truy xuất các phần brochure liên quan tới câu hỏi hiện tại just in time, thay vì gửi lại cả ba brochure."},
+    {"en": "Raise max_tokens so the assistant can resolve long conversations in fewer turns.", "vi": "Tăng max_tokens để trợ lý giải quyết hội thoại dài trong ít lượt hơn."}
+  ],
+  "answer": [1, 3],
+  "keywords": ["load-bearing details", "just in time"],
+  "explain": {
+    "answer_vi": "Đáp án: B, D — Chuyển từ monolithic sang progressive: compaction cho lịch sử, retrieval just-in-time cho tài liệu.",
+    "why_correct_vi": "Chiến lược monolithic làm chi phí và latency tăng tuyến tính theo độ dài input khi context tích lũy qua từng lượt. Compaction giữ trạng thái gần đây và các chi tiết mang tải (định danh, số liệu, quyết định) mà không mang theo toàn bộ transcript; retrieval just-in-time chỉ đưa phần brochure cần cho câu hỏi hiện tại. Kết hợp các chiến lược là cách hệ thống production thường làm.",
+    "why_wrong_vi": "A: Cửa sổ lớn hơn chỉ dời điểm vỡ; chi phí và latency vẫn tăng theo input, và chất lượng attention có thể giảm trên context rất dài. C: Phần brochure/system ổn định vẫn hưởng lợi từ caching; tắt nó làm chi phí tăng thêm. E: max_tokens điều khiển output, không giảm input đang phình to.",
+    "concept_vi": "Context window là trần chứ không phải mục tiêu; progressive là mặc định đúng cho hội thoại nhiều lượt. Rủi ro của compaction là đánh rơi chi tiết mang tải.",
+    "tip_vi": "Chi phí tăng theo số lượt ⇒ input tích lũy; đáp án đúng giảm input, không phải tăng cửa sổ hay output."
+  }
+},
+{
+  "id": "D4-218", "domain": 4, "type": "matrix", "topic": "Latency and cost levers",
+  "source": "platform docs: Reducing latency; Batch processing; M2 S05", "difficulty": 2, "objective": "D4.5",
+  "q_en": "An architect is reviewing a proposal of latency and cost levers for a customer-facing writing assistant. For each statement, select Yes if it is correct, otherwise No.",
+  "q_vi": "Một architect đang review đề xuất các đòn bẩy latency và chi phí cho một trợ lý viết dành cho khách hàng. Với mỗi nhận định, chọn Yes nếu đúng, ngược lại chọn No.",
+  "statements": [
+    {"en": "Streaming improves perceived responsiveness by delivering output as it is generated, but it does not reduce the number of tokens billed.", "vi": "Streaming cải thiện perceived responsiveness bằng cách gửi output ngay khi được sinh, nhưng không giảm số token bị tính tiền.", "answer": true},
+    {"en": "The Message Batches API suits the assistant's interactive replies, because it lowers cost without affecting response time.", "vi": "Message Batches API phù hợp cho các câu trả lời tương tác của trợ lý, vì nó giảm chi phí mà không ảnh hưởng thời gian phản hồi.", "answer": false},
+    {"en": "Prompt caching savings grow with both the length of the cached prefix and how often that prefix is reused.", "vi": "Mức tiết kiệm từ prompt caching tăng theo cả độ dài prefix được cache và how often that prefix is reused.", "answer": true},
+    {"en": "Asking for an exact word limit controls output length more reliably than asking for a set number of sentences or paragraphs.", "vi": "Yêu cầu giới hạn số từ chính xác kiểm soát độ dài output đáng tin hơn so với yêu cầu số câu hoặc số đoạn.", "answer": false}
+  ],
+  "keywords": ["perceived responsiveness", "how often that prefix is reused"],
+  "explain": {
+    "answer_vi": "Đáp án: Yes – No – Yes – No.",
+    "why_correct_vi": "Tài liệu reduce latency: streaming cho phép bắt đầu gửi response trước khi output hoàn tất, cải thiện độ phản hồi cảm nhận (time to first token) chứ không đổi số token sinh ra. M2 S05: tiết kiệm từ caching tăng theo độ dài prefix và tần suất tái sử dụng.",
+    "why_wrong_vi": "Nhận định 2 sai: Batch xử lý bất đồng bộ, phần lớn xong trong dưới 1 giờ và có thể tới 24 giờ — không dùng được cho trả lời tương tác. Nhận định 4 sai: vì model đếm token chứ không đếm từ, tài liệu khuyên giới hạn theo số câu/đoạn hiệu quả hơn giới hạn số từ chính xác.",
+    "concept_vi": "Mỗi đòn bẩy giải quyết một chiều khác nhau: streaming (latency cảm nhận), batch (chi phí cho việc không gấp), caching (chi phí + latency cho prefix ổn định), độ dài output (chi phí + latency).",
+    "tip_vi": "Batch ≠ tương tác. Streaming ≠ giảm chi phí."
+  }
+},
+{
+  "id": "D4-219", "domain": 4, "type": "dropdown", "topic": "Matching workload to optimization lever",
+  "source": "platform docs: Batch processing, Prompt caching, Reducing latency; M1 S21", "difficulty": 1, "objective": "D4.5",
+  "q_en": "A media group runs several Claude workloads. Match each workload to the lever that best improves its cost or latency.",
+  "q_vi": "Một tập đoàn truyền thông chạy nhiều workload Claude. Ghép mỗi workload với đòn bẩy cải thiện tốt nhất chi phí hoặc latency của nó.",
+  "choices": [
+    {"en": "Message Batches API", "vi": "Message Batches API"},
+    {"en": "Prompt caching", "vi": "Prompt caching"},
+    {"en": "Streaming", "vi": "Streaming"},
+    {"en": "Smaller model tier (eval-gated)", "vi": "Tier model nhỏ hơn (có eval gate)"}
+  ],
+  "items": [
+    {"en": "Re-tagging a ten-year article archive with topic labels; results are needed next week.", "vi": "Gắn lại nhãn chủ đề cho kho bài viết mười năm; kết quả cần vào tuần sau.", "answer": 0},
+    {"en": "A newsroom style assistant called thousands of times an hour with the same 6,000-token style guide as its prefix.", "vi": "Trợ lý văn phong của tòa soạn được gọi hàng nghìn lần mỗi giờ với cùng một style guide 6.000 token làm prefix.", "answer": 1},
+    {"en": "Editors complain that the headline-drafting tool shows a blank panel for several seconds before any text appears.", "vi": "Biên tập viên phàn nàn công cụ soạn tít hiển thị khung trống vài giây trước khi có chữ nào xuất hiện.", "answer": 2},
+    {"en": "High-volume sentiment tagging of reader comments, where the eval shows the smaller tier meets the accuracy bar.", "vi": "Gắn nhãn cảm xúc khối lượng lớn cho bình luận độc giả, khi eval cho thấy tier nhỏ hơn đạt ngưỡng độ chính xác.", "answer": 3}
+  ],
+  "keywords": ["Message Batches API", "Prompt caching", "Streaming"],
+  "explain": {
+    "answer_vi": "Đáp án: 1 → Message Batches API; 2 → Prompt caching; 3 → Streaming; 4 → Tier model nhỏ hơn (có eval gate).",
+    "why_correct_vi": "Kho lưu trữ không cần kết quả ngay ⇒ batch, xử lý bất đồng bộ với chi phí thấp hơn. Prefix 6.000 token ổn định, gọi dày đặc ⇒ caching, đòn bẩy chi phí/latency mạnh nhất. Khung trống trước khi có chữ là vấn đề time to first token ⇒ streaming. Tác vụ đơn giản, khối lượng lớn mà eval xác nhận tier nhỏ đạt chuẩn ⇒ hạ tier.",
+    "why_wrong_vi": "Batch cho công cụ soạn tít tương tác sẽ làm người dùng chờ lâu hơn; caching cho kho lưu trữ chỉ là phụ nếu không có prefix chung lớn; hạ tier cho trợ lý văn phong mà không có eval là thay đổi chất lượng không đo lường; streaming không giảm chi phí cho tác vụ gắn nhãn.",
+    "concept_vi": "Chọn đòn bẩy theo hình dạng workload: độ khẩn cấp, mức lặp lại của prefix, trải nghiệm chờ, và độ khó tác vụ đã được eval.",
+    "tip_vi": "Hạ tier luôn phải đi kèm eval — từ khóa 'eval shows' là tín hiệu cho phép."
+  }
+},
+{
+  "id": "D4-220", "domain": 4, "type": "single", "topic": "Per-tenant attribution",
+  "source": "M2 S11 (Observability, Cost·Complexity·Risk)", "difficulty": 2, "objective": "D4.6",
+  "q_en": "An HR-tech vendor serves 40 client companies from one Claude integration that uses a single API key. During a payroll-week peak, the organization rate limit trips and every client sees errors. The dashboard shows the spike but not which client generated it. Which change best closes this observability gap?",
+  "q_vi": "Một nhà cung cấp HR-tech phục vụ 40 công ty khách hàng từ một tích hợp Claude dùng chung một API key. Trong đợt cao điểm tuần tính lương, rate limit cấp tổ chức bị chạm và mọi khách hàng đều gặp lỗi. Dashboard cho thấy đỉnh tải nhưng không biết khách hàng nào gây ra. Thay đổi nào khắc phục tốt nhất lỗ hổng observability này?",
+  "options": [
+    {"en": "Add a larger retry budget with exponential backoff so that every client can ride out the limit.", "vi": "Thêm ngân sách retry lớn hơn với exponential backoff để mọi khách hàng vượt qua được giới hạn."},
+    {"en": "Ask for a higher organization rate limit before the next payroll week arrives.", "vi": "Xin nâng rate limit cấp tổ chức trước tuần tính lương tiếp theo."},
+    {"en": "Issue a separate API key per tenant so usage and rate-limit breaches can be attributed to, and isolated by, the tenant causing them.", "vi": "Cấp separate API key per tenant để mức sử dụng và các lần vượt rate limit có thể quy cho, và cô lập theo, đúng tenant gây ra."},
+    {"en": "Log only aggregate requests per minute, which is enough to confirm that the spike occurred.", "vi": "Chỉ log tổng số request mỗi phút, đủ để xác nhận đỉnh tải đã xảy ra."}
+  ],
+  "answer": [2],
+  "keywords": ["separate API key per tenant"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Dùng chung một key thì không thể quy nguồn gốc vi phạm rate limit; cần key riêng cho mỗi tenant.",
+    "why_correct_vi": "M2 S11 nêu rõ: hệ thống multi-tenant dùng chung API key không thể quy một lần vượt rate limit cho tenant gây ra; đỉnh tải nhìn thấy được nhưng nguồn thì không, và mọi tenant đều chịu ảnh hưởng. Key riêng cho từng tenant là yêu cầu để vừa quy trách nhiệm (attribution) vừa cô lập (isolation).",
+    "why_wrong_vi": "A: Backoff là kiểm soát độ tin cậy, không trả lời câu hỏi 'ai gây ra', và một tenant ồn ào vẫn ảnh hưởng tất cả. B: Nâng hạn mức chỉ dời vấn đề, không tạo khả năng quy nguồn. D: Số liệu tổng hợp chính là thứ đang thiếu thông tin quy nguồn.",
+    "concept_vi": "Observability phải trả lời được 'ai/cái gì gây ra' chứ không chỉ 'có xảy ra'. Multi-tenant ⇒ cô lập và quy nguồn theo tenant.",
+    "tip_vi": "Câu hỏi về observability trong multi-tenant: tìm đáp án tạo ra chiều phân tách theo tenant."
+  }
+},
+{
+  "id": "D4-221", "domain": 4, "type": "single", "topic": "Verifying cache behavior from logs",
+  "source": "platform docs: Prompt caching (usage fields); M2 S11", "difficulty": 3, "objective": "D4.6",
+  "q_en": "A team says prompt caching is 'on' for its contract-drafting service, but the monthly bill has not moved. Which observability check would best confirm whether caching is working?",
+  "q_vi": "Một đội nói prompt caching đã 'bật' cho dịch vụ soạn hợp đồng, nhưng hóa đơn hàng tháng không hề thay đổi. Kiểm tra observability nào xác nhận tốt nhất caching có hoạt động hay không?",
+  "options": [
+    {"en": "Compare average latency before and after enabling caching; if latency did not fall, caching is off.", "vi": "So sánh latency trung bình trước và sau khi bật caching; nếu latency không giảm thì caching đang tắt."},
+    {"en": "Log usage per response: non-zero cache_creation_input_tokens with zero cache_read_input_tokens means entries are never reused; both zero means nothing was cached.", "vi": "Log usage trên mỗi response: cache_creation_input_tokens khác 0 mà cache_read_input_tokens bằng 0 nghĩa là entry không bao giờ được tái dùng; cả hai bằng 0 nghĩa là không có gì được cache."},
+    {"en": "Count how many requests carry the cache_control marker, since a marked request is always served from cache.", "vi": "Đếm số request có gắn cache_control, vì request đã gắn luôn được phục vụ từ cache."},
+    {"en": "Ask Claude in each response whether it used the cached prompt, and record that answer in the logs.", "vi": "Hỏi Claude trong mỗi response xem nó có dùng prompt đã cache không, và ghi câu trả lời đó vào log."}
+  ],
+  "answer": [1],
+  "keywords": ["cache_read_input_tokens", "cache_creation_input_tokens"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Trường usage cho biết chính xác token được ghi vào và đọc từ cache trên từng request.",
+    "why_correct_vi": "Tài liệu prompt caching: cache_creation_input_tokens là token được ghi vào cache, cache_read_input_tokens là token đọc từ cache. Ghi mà không bao giờ đọc ⇒ prefix thay đổi hoặc hết TTL trước lần gọi sau; cả hai bằng 0 ⇒ prompt không được cache, thường vì dưới độ dài tối thiểu (API không báo lỗi). 'Có caching được áp dụng không' cũng là một trường cần log theo M2 S11.",
+    "why_wrong_vi": "A: Latency bị nhiều yếu tố khác chi phối; là tín hiệu gián tiếp, không xác nhận được. C: Gắn cache_control không đảm bảo hit — prompt dưới mức tối thiểu được xử lý không cache mà không báo lỗi, và prefix thay đổi thì không hit. D: Model không có thông tin đáng tin về cơ chế cache của hạ tầng; lời tự báo cáo không phải telemetry.",
+    "concept_vi": "Đo bằng telemetry, không suy đoán: cache hit rate tính từ trường usage là chỉ số cần theo dõi cho mọi hệ thống dựa vào caching.",
+    "tip_vi": "Bất kỳ đáp án 'hỏi model xem nó đã làm gì' cho câu hỏi observability đều là bẫy."
+  }
+},
+{
+  "id": "D4-222", "domain": 4, "type": "single", "topic": "Technical-to-business metric translation",
+  "source": "M2 S14 (Connecting observability data to business value)", "difficulty": 2, "objective": "D4.6",
+  "q_en": "Six weeks after launching a claims-intake assistant, the COO asks why average handling time per claim fell in two regions but not in the third. The team's dashboards show latency p50/p95, error rate and token cost, with no link to business KPIs, so answering requires weeks of reconstruction. What should have been built at design time?",
+  "q_vi": "Sáu tuần sau khi ra mắt trợ lý tiếp nhận hồ sơ bồi thường, COO hỏi vì sao thời gian xử lý trung bình mỗi hồ sơ giảm ở hai vùng nhưng không giảm ở vùng thứ ba. Dashboard của đội chỉ có latency p50/p95, error rate và chi phí token, không liên kết với KPI kinh doanh, nên trả lời cần nhiều tuần dựng lại dữ liệu. Lẽ ra cần xây dựng gì ở giai đoạn thiết kế?",
+  "options": [
+    {"en": "A larger set of technical alerts, so that any latency change in any region pages the on-call engineer.", "vi": "Thêm nhiều cảnh báo kỹ thuật, để bất kỳ thay đổi latency nào ở vùng nào cũng gọi kỹ sư trực."},
+    {"en": "A monthly export of raw request traces for the business team to analyze on its own.", "vi": "Xuất trace request thô hàng tháng để đội kinh doanh tự phân tích."},
+    {"en": "A translation layer mapping technical metrics to the KPIs they drive, such as task success to first-contact resolution and latency to handling time, segmented as the business reads it.", "vi": "Một translation layer ánh xạ chỉ số kỹ thuật sang KPI mà chúng tác động, như task success sang first-contact resolution và latency sang thời gian xử lý, phân đoạn theo cách kinh doanh đọc."},
+    {"en": "A quarterly executive review in which the architect explains any metric changes from memory.", "vi": "Một buổi review với lãnh đạo hàng quý, trong đó architect giải thích các thay đổi chỉ số theo trí nhớ."}
+  ],
+  "answer": [2],
+  "keywords": ["translation layer"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Cần lớp chuyển đổi nối chỉ số kỹ thuật với KPI kinh doanh ngay từ lúc thiết kế.",
+    "why_correct_vi": "M2 S14: người tài trợ đọc dashboard KPI, không đọc trace. Lớp chuyển đổi ánh xạ task success rate sang first-contact resolution và latency sang handle time, để câu hỏi của COO được trả lời bằng một truy vấn trực tiếp thay vì dựng lại hồi cứu. Phải xây khi thiết kế hệ thống, không phải sau buổi review kinh doanh đầu tiên.",
+    "why_wrong_vi": "A: Thêm cảnh báo kỹ thuật không liên kết được với chỉ số kinh doanh và gây mệt mỏi vì cảnh báo. B: Đẩy việc diễn giải sang đội không có ngữ cảnh kỹ thuật, và trace thô có thể chứa dữ liệu nhạy cảm. D: Dựa vào trí nhớ chính là 'design rationale nằm trong đầu architect' — không tái lập được.",
+    "concept_vi": "Observability phục vụ hai đối tượng: kỹ sư (trace, chỉ số) và người tài trợ (KPI). Lớp chuyển đổi là cầu nối.",
+    "tip_vi": "Câu hỏi đến từ COO/sponsor ⇒ đáp án thường liên quan đến KPI mapping, không phải thêm chỉ số kỹ thuật."
+  }
+},
+{
+  "id": "D4-223", "domain": 4, "type": "single", "topic": "Agent audit trail coverage",
+  "source": "M2 S11 (Observability: audit trail)", "difficulty": 2, "objective": "D4.6",
+  "q_en": "A manufacturer wants an agent to create and approve purchase-order changes in its ERP. The security review board refuses to sign off, citing 'no trustworthy audit trail'. The agent will run across two surfaces whose logging differs. What should the architect do first?",
+  "q_vi": "Một nhà sản xuất muốn một agent tạo và phê duyệt thay đổi đơn mua hàng trong ERP. Hội đồng review bảo mật từ chối phê duyệt, với lý do 'không có audit trail đáng tin cậy'. Agent sẽ chạy trên hai bề mặt (surface) có cơ chế log khác nhau. Architect nên làm gì trước tiên?",
+  "options": [
+    {"en": "Verify which agentic actions each surface records in its audit logs, close the gaps so every action the agent can take is logged, and show that coverage to the board.", "vi": "Xác minh những hành động agent nào được mỗi surface ghi vào audit logs, lấp các khoảng trống để every action agent có thể thực hiện đều được log, và trình bày độ phủ đó cho hội đồng."},
+    {"en": "Have the agent describe each action it took in its final reply, so users can read the history.", "vi": "Yêu cầu agent mô tả từng hành động đã thực hiện trong câu trả lời cuối, để người dùng đọc lại lịch sử."},
+    {"en": "Move the agent to a more capable model tier so that it makes fewer incorrect purchase-order changes.", "vi": "Chuyển agent sang tier model mạnh hơn để nó ít tạo thay đổi đơn mua hàng sai hơn."},
+    {"en": "Reduce request-level logging so that fewer records contain sensitive purchasing data.", "vi": "Giảm log ở cấp request để ít bản ghi chứa dữ liệu mua hàng nhạy cảm hơn."}
+  ],
+  "answer": [0],
+  "keywords": ["audit logs", "every action"],
+  "explain": {
+    "answer_vi": "Đáp án: A — Observability là điều kiện tiên quyết để agent được phép hành động; phải chứng minh độ phủ audit log trên mọi surface.",
+    "why_correct_vi": "M2 S11: các tổ chức bảo mật ngày càng coi observability là điều kiện tiên quyết để cho phép agent; không có audit trail đáng tin thì hệ thống tự động không được phê duyệt. Độ phủ log khác nhau giữa các surface, và với người review bảo mật, một hành động không được log là hành động không thể cho phép. Vì vậy bước đầu là kiểm kê và lấp khoảng trống.",
+    "why_wrong_vi": "B: Lời tự thuật của model không phải audit trail — có thể sai, thiếu và không chống sửa đổi. C: Độ chính xác cao hơn không thay thế được khả năng truy vết. D: Đi ngược yêu cầu; dữ liệu nhạy cảm nên được redaction chứ không bỏ luôn audit.",
+    "concept_vi": "Với agent có quyền ghi, audit trail là kiểm soát bắt buộc trong design review: kiểm tra hành động nào được ghi trên từng surface.",
+    "tip_vi": "Hội đồng bảo mật nêu 'audit trail' ⇒ đáp án đúng nói về độ phủ log, không phải năng lực model."
+  }
+},
+{
+  "id": "D4-224", "domain": 4, "type": "multi", "topic": "RAG observability design",
+  "source": "M2 S18 (Decision 4); M2 S05 (RAG failure mode)", "difficulty": 2, "objective": "D4.6",
+  "q_en": "An engineering consultancy runs a RAG assistant over 15,000 project reports, some under client NDA. It wants observability that reveals retrieval degradation early and shows whether the assistant delivers value. Which additions belong in the design? (Choose TWO.)",
+  "q_vi": "Một công ty tư vấn kỹ thuật vận hành trợ lý RAG trên 15.000 báo cáo dự án, một số thuộc NDA với khách hàng. Họ muốn observability phát hiện sớm suy giảm retrieval và cho thấy trợ lý có tạo ra giá trị hay không. Những bổ sung nào thuộc về thiết kế? (Chọn HAI.)",
+  "options": [
+    {"en": "Log the full text of every retrieved NDA document with each trace so incidents can be replayed exactly.", "vi": "Log toàn văn mọi tài liệu NDA được truy xuất cùng mỗi trace để có thể replay chính xác sự cố."},
+    {"en": "Record retrieval precision per request against the grounding documents, and alert when it falls below threshold.", "vi": "Ghi retrieval precision per request so với tài liệu grounding, và cảnh báo khi nó xuống dưới ngưỡng."},
+    {"en": "Rely on error rate and uptime alone, because retrieval problems surface as API errors.", "vi": "Chỉ dựa vào error rate và uptime, vì vấn đề retrieval sẽ hiện ra dưới dạng lỗi API."},
+    {"en": "Capture whether the consultant accepted or substantially revised each draft as the outcome signal.", "vi": "Ghi nhận việc chuyên viên tư vấn chấp nhận hay sửa đáng kể mỗi bản nháp làm outcome signal."},
+    {"en": "Log the user's self-reported role from the chat instead of the role verified server-side.", "vi": "Log vai trò người dùng tự khai trong chat thay vì vai trò được xác minh phía server."}
+  ],
+  "answer": [1, 3],
+  "keywords": ["retrieval precision per request", "outcome signal"],
+  "explain": {
+    "answer_vi": "Đáp án: B, D — Theo dõi chất lượng retrieval như chỉ số hệ thống và đo outcome bằng hành vi chấp nhận của người dùng.",
+    "why_correct_vi": "Failure mode đặc trưng của RAG là retrieval quality drift, vốn không gây lỗi API; M2 yêu cầu theo dõi retrieval precision/recall như system metric và cảnh báo khi giảm (B). Mô hình đáp án M2 S18 dùng việc chuyên viên chấp nhận hay sửa bản nháp làm tín hiệu outcome, nối observability với giá trị kinh doanh (D).",
+    "why_wrong_vi": "A: Đưa tài liệu NDA vào log làm lộ dữ liệu bảo mật qua hệ thống log — chi phí xử lý dữ liệu đắt nhất. C: Suy giảm retrieval là im lặng; output vẫn trôi chảy nhưng sai, error rate vẫn phẳng. E: Vai trò phải được xác minh phía server (ví dụ qua SSO); log vai trò tự khai làm hỏng cả audit lẫn phân quyền.",
+    "concept_vi": "Hệ thống LLM không crash khi sai; nó trả lời sai một cách tinh vi. Cần chỉ số chất lượng tầng giữa (retrieval) và tín hiệu outcome.",
+    "tip_vi": "Với RAG, đáp án observability tốt luôn có chỉ số retrieval; đáp án log dữ liệu nhạy cảm nguyên văn luôn sai."
+  }
+},
+{
+  "id": "D4-225", "domain": 4, "type": "matrix", "topic": "Feedback loop and SLA governance",
+  "source": "M4 S08–S09", "difficulty": 2, "objective": "D4.6",
+  "q_en": "A pension fund is setting up monitoring governance for a member-correspondence assistant. For each statement, select Yes if it is correct, otherwise No.",
+  "q_vi": "Một quỹ hưu trí đang thiết lập quản trị giám sát cho trợ lý soạn thư gửi thành viên. Với mỗi nhận định, chọn Yes nếu đúng, ngược lại chọn No.",
+  "statements": [
+    {"en": "Once dashboards and alerts are live, the feedback loop is in place, because the observability stack decides which signals matter.", "vi": "Khi dashboard và cảnh báo đã chạy, feedback loop đã có, vì observability stack quyết định tín hiệu nào quan trọng.", "answer": false},
+    {"en": "A scheduled data-residency confirmation should fire on its calendar date even if every metric is healthy.", "vi": "Xác nhận data residency theo lịch phải được kích hoạt đúng calendar date kể cả khi mọi chỉ số đều tốt.", "answer": true},
+    {"en": "The latency SLA threshold should trace back to the user-experience expectation captured earlier, not to a number that merely sounds reasonable.", "vi": "Ngưỡng SLA latency phải truy về user-experience expectation đã ghi nhận trước đó, không phải một con số chỉ nghe có vẻ hợp lý.", "answer": true},
+    {"en": "A slow, weeks-long decline in eval score needs no trigger of its own as long as the error rate stays flat.", "vi": "Điểm eval giảm chậm trong nhiều tuần không cần trigger riêng miễn là error rate vẫn phẳng.", "answer": false}
+  ],
+  "keywords": ["calendar date", "user-experience expectation"],
+  "explain": {
+    "answer_vi": "Đáp án: No – Yes – Yes – No.",
+    "why_correct_vi": "M4 S08: checkpoint quy định (như xác nhận data residency) chạy theo lịch bất kể chỉ số — trigger là lịch, không phải ngưỡng. Ngưỡng SLA phải truy được về nguồn cụ thể: latency từ kỳ vọng trải nghiệm người dùng, availability từ mức quan trọng với doanh nghiệp, chất lượng từ kết quả eval và tiêu chí chấp nhận.",
+    "why_wrong_vi": "Nhận định 1 sai: dashboard chỉ thu thập và hiển thị; feedback loop là lớp quyết định ánh xạ mỗi tín hiệu tới trigger, owner và hành động — công cụ không thể tự phán đoán tín hiệu nào là nhiễu. Nhận định 4 sai: đó chính là lỗi trong M4 S09 — drift chất lượng không có trigger sẽ vô hình cho đến review quý.",
+    "concept_vi": "Monitoring không phải feedback loop. Governance table phải có cả drift chậm lẫn lỗi cứng, và tồn tại trước khi ra mắt.",
+    "tip_vi": "Nhận định gợi ý 'công cụ tự quyết định' hoặc 'error rate phẳng là đủ' thường là sai."
+  }
+},
+{
+  "id": "D4-226", "domain": 4, "type": "dropdown", "topic": "Change attribution",
+  "source": "M2 S14 (Change attribution)", "difficulty": 3, "objective": "D4.6",
+  "q_en": "A retailer's product-Q&A system pins its model version and logs model version, prompt ID and input features per request, and it reruns a frozen eval set weekly. Classify each finding by its most likely cause so that the right mitigation is applied.",
+  "q_vi": "Hệ thống hỏi đáp sản phẩm của một nhà bán lẻ pin phiên bản model, log model version, prompt ID và đặc trưng input trên từng request, và chạy lại một eval set cố định hàng tuần. Phân loại mỗi phát hiện theo nguyên nhân khả dĩ nhất để áp dụng đúng biện pháp khắc phục.",
+  "choices": [
+    {"en": "Model drift", "vi": "Model drift"},
+    {"en": "Data drift", "vi": "Data drift"},
+    {"en": "Model update effect", "vi": "Model update effect"}
+  ],
+  "items": [
+    {"en": "The configured model version was changed last Tuesday, and answers on the frozen eval inputs changed from that day on.", "vi": "Phiên bản model trong cấu hình được đổi vào thứ Ba tuần trước, và câu trả lời trên input eval cố định thay đổi từ ngày đó.", "answer": 2},
+    {"en": "A new marketplace launch brought many questions in Thai; accuracy on that slice is lower, while frozen-eval results are unchanged.", "vi": "Ra mắt thị trường mới mang đến nhiều câu hỏi tiếng Thái; độ chính xác ở nhóm này thấp hơn, trong khi kết quả eval cố định không đổi.", "answer": 1},
+    {"en": "Version, prompt ID and inputs are unchanged, yet periodic distribution comparison shows outputs on the frozen eval inputs gradually shifting.", "vi": "Phiên bản, prompt ID và input không đổi, nhưng so sánh phân phối định kỳ cho thấy output trên input eval cố định dịch chuyển dần.", "answer": 0},
+    {"en": "The holiday season shifted the question mix toward returns and gift receipts; frozen-eval results are stable.", "vi": "Mùa lễ làm cơ cấu câu hỏi nghiêng về đổi trả và hóa đơn quà tặng; kết quả eval cố định ổn định.", "answer": 1}
+  ],
+  "keywords": ["Model drift", "Data drift", "Model update effect"],
+  "explain": {
+    "answer_vi": "Đáp án: 1 → Model update effect; 2 → Data drift; 3 → Model drift; 4 → Data drift.",
+    "why_correct_vi": "M2 S14 phân biệt ba nguyên nhân: model drift (hành vi trên input ổn định thay đổi), data drift (phân phối input thay đổi), model update effect (phiên bản model đổi và phiên bản mới xử lý khác trên input hiện có). Eval set cố định là 'nhóm đối chứng': nếu nó ổn định mà chỉ số production đổi ⇒ input đã thay đổi; nếu nó đổi ngay sau khi đổi version ⇒ update effect; nếu nó đổi dần mà version/prompt không đổi ⇒ model drift.",
+    "why_wrong_vi": "Nhầm data drift thành model drift dẫn đến rollback hoặc đổi model vô ích trong khi cần mở rộng eval/prompt cho nhóm input mới; nhầm update effect thành data drift khiến bỏ qua việc chạy lại eval gate hoặc rollback phiên bản.",
+    "concept_vi": "Ba nguyên nhân có ba biện pháp khác nhau; trộn lẫn chúng dẫn đến cách sửa sai. Cần log model version, prompt ID và đặc trưng input để quy nguyên nhân.",
+    "tip_vi": "Hỏi hai câu: eval cố định có đổi không? version có đổi không? — là phân loại được."
+  }
+},
+{
+  "id": "D4-227", "domain": 4, "type": "dropdown", "topic": "Observability layers",
+  "source": "M2 S14 (Observability at scale)", "difficulty": 1, "objective": "D4.6",
+  "q_en": "An architect is designing observability for a utility company's outage-information assistant so it can answer four questions: what is the system doing, how well is it performing, when did it change, and why did it change. Match each component to the instrumentation layer it belongs to.",
+  "q_vi": "Một architect thiết kế observability cho trợ lý thông tin mất điện của công ty điện lực để trả lời bốn câu hỏi: hệ thống đang làm gì, hoạt động tốt đến đâu, thay đổi khi nào, và vì sao thay đổi. Ghép mỗi thành phần với lớp instrumentation tương ứng.",
+  "choices": [
+    {"en": "Request-level tracing", "vi": "Request-level tracing"},
+    {"en": "Metric aggregation", "vi": "Metric aggregation"},
+    {"en": "Anomaly detection", "vi": "Anomaly detection"},
+    {"en": "Change attribution", "vi": "Change attribution"}
+  ],
+  "items": [
+    {"en": "A record for every call with model version, input and output tokens, latency, stop reason and tool calls.", "vi": "Một bản ghi cho mỗi lời gọi gồm model version, token input và output, latency, stop reason và tool call.", "answer": 0},
+    {"en": "A dashboard of cost per request, latency p50/p95, task success rate and error rate by error type.", "vi": "Dashboard chi phí mỗi request, latency p50/p95, task success rate và error rate theo loại lỗi.", "answer": 1},
+    {"en": "An alert that fires when daily cost exceeds 150% of its 7-day average.", "vi": "Cảnh báo kích hoạt khi chi phí trong ngày vượt 150% mức trung bình 7 ngày.", "answer": 2},
+    {"en": "Analysis that tells whether a metric shift came from a new model version or from a changed input mix.", "vi": "Phân tích cho biết một dịch chuyển chỉ số đến từ phiên bản model mới hay từ cơ cấu input thay đổi.", "answer": 3}
+  ],
+  "keywords": ["Request-level tracing", "Anomaly detection"],
+  "explain": {
+    "answer_vi": "Đáp án: 1 → Request-level tracing; 2 → Metric aggregation; 3 → Anomaly detection; 4 → Change attribution.",
+    "why_correct_vi": "M2 S14 mô tả bốn lớp tương ứng bốn câu hỏi: trace từng request là nguyên liệu thô (làm gì); tổng hợp thành chỉ số dashboard (tốt đến đâu); cảnh báo ngưỡng như chi phí vượt 150% trung bình 7 ngày hay p95 vượt SLA (khi nào thay đổi); quy nguyên nhân giữa model drift, data drift và model update (vì sao thay đổi).",
+    "why_wrong_vi": "Dashboard tổng hợp không phải anomaly detection nếu không có ngưỡng cảnh báo; một cảnh báo không cho biết nguyên nhân; trace từng request là đầu vào cho mọi lớp khác chứ không tự trả lời 'vì sao'.",
+    "concept_vi": "Thiếu lớp nào thì câu hỏi tương ứng không trả lời được. Per-request decomposition quan trọng vì chỉ số tổng hợp có thể trông ổn trong khi một phần nhỏ request ngốn phần lớn ngân sách.",
+    "tip_vi": "Nhớ chuỗi: what (trace) → how well (aggregate) → when (anomaly) → why (attribution)."
+  }
+}
+]

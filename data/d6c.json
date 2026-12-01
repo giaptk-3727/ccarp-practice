@@ -1,0 +1,517 @@
+[
+{
+ "id": "D6-201", "domain": 6, "type": "single", "topic": "Assumption labeling", "source": "M4 S11", "difficulty": 2, "objective": "D6.4",
+ "q_en": "Eight months after handoff, an Architect returns to a contract-summarization deployment at a law firm. The design document states as fact: “Contracts are under 60 pages, so the full contract fits in a single request.” A new client now sends 200-page contracts, and nobody can find who confirmed the 60-page figure. Which documentation practice would have prevented this confusion?",
+ "q_vi": "Tám tháng sau handoff, Architect quay lại hệ thống tóm tắt hợp đồng tại một công ty luật. Tài liệu thiết kế ghi như một sự thật: “Hợp đồng dưới 60 trang, nên toàn bộ hợp đồng vừa trong một request.” Một khách hàng mới gửi hợp đồng 200 trang, và không ai tìm ra người đã xác nhận con số 60 trang. Thực hành tài liệu nào lẽ ra đã ngăn được sự nhầm lẫn này?",
+ "options": [
+  {"en": "Adding a more detailed architecture diagram that shows the single-request context flow.", "vi": "Bổ sung sơ đồ kiến trúc chi tiết hơn thể hiện luồng context trong một request."},
+  {"en": "Storing the design-session recordings in the shared drive for later review.", "vi": "Lưu bản ghi các buổi thiết kế trong shared drive để xem lại sau."},
+  {"en": "Recording the 60-page figure as an assumption, with an owner and resolution criteria for confirming it.", "vi": "Ghi con số 60 trang như một assumption, kèm owner và resolution criteria để xác nhận nó."},
+  {"en": "Moving the 60-page statement into the deployment runbook so operators see it daily.", "vi": "Chuyển câu về 60 trang vào runbook triển khai để người vận hành thấy hằng ngày."}
+ ],
+ "answer": [2],
+ "keywords": ["as an assumption", "resolution criteria"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Con số 60 trang phải được gắn nhãn là assumption, có owner và tiêu chí xác nhận.",
+  "why_correct_vi": "Con số 60 trang chưa từng được stakeholder xác nhận nhưng lại được viết như sự thật, nên khi đầu vào thay đổi không ai biết nó chỉ là giả định. Tài liệu dành cho người quay lại sau nhiều tháng phải tách bạch assumption khỏi fact, và mỗi hạng mục mở cần owner cùng resolution criteria. Khi đó, hợp đồng 200 trang sẽ bị nhận ra ngay là vi phạm một giả định cần kiểm chứng.",
+  "why_wrong_vi": "A: sơ đồ chi tiết hơn vẫn chỉ cho biết hệ thống là gì, không cho biết con số nào là giả định. B: bản ghi họp khó tra cứu và không gắn nhãn assumption trong tài liệu sống. D: chuyển câu vào runbook chỉ lặp lại “sự thật” sai, không có owner hay tiêu chí xác nhận.",
+  "concept_vi": "Requirement truy về điều stakeholder thực sự nói; assumption là điều thiết kế mặc định nhưng chưa ai nói. Assumption không có nguồn là loại nguy hiểm nhất vì không ai nhớ đã quyết định nó.",
+  "tip_vi": "Khi đề nói “không ai tìm ra ai đã xác nhận”, hãy chọn đáp án gắn nhãn assumption kèm owner và resolution criteria."
+ }
+},
+{
+ "id": "D6-202", "domain": 6, "type": "single", "topic": "When to write rationale", "source": "M4 S12", "difficulty": 1, "objective": "D6.4",
+ "q_en": "A team building a procurement assistant for a manufacturer plans to “write all documentation in the final sprint, once the design has stopped changing.” The Architect will rotate off immediately after that sprint. What should the Architect recommend instead?",
+ "q_vi": "Một nhóm xây dựng trợ lý mua sắm cho một nhà sản xuất dự định “viết toàn bộ tài liệu ở sprint cuối, khi thiết kế đã ngừng thay đổi.” Architect sẽ rời dự án ngay sau sprint đó. Architect nên đề xuất điều gì thay thế?",
+ "options": [
+  {"en": "Record each decision, its rejected alternatives and the tradeoff it resolved at the time the decision is made, while the reasoning is still held.", "vi": "Ghi lại mỗi quyết định, các rejected alternatives và tradeoff nó giải quyết ngay tại thời điểm ra quyết định, khi lập luận vẫn còn nắm rõ."},
+  {"en": "Keep the final-sprint plan but reconstruct the rationale from email threads and meeting chat history.", "vi": "Giữ kế hoạch sprint cuối nhưng dựng lại rationale từ chuỗi email và lịch sử chat các cuộc họp."},
+  {"en": "Skip written rationale and schedule a one-hour handover call with the successor in the final week.", "vi": "Bỏ rationale bằng văn bản và lên lịch một cuộc gọi bàn giao một giờ với người kế nhiệm ở tuần cuối."},
+  {"en": "Document only the final architecture, since rejected options no longer matter once the design is settled.", "vi": "Chỉ tài liệu hóa kiến trúc cuối cùng, vì các phương án bị loại không còn quan trọng khi thiết kế đã chốt."}
+ ],
+ "answer": [0],
+ "keywords": ["at the time the decision is made", "rejected alternatives"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Viết rationale ngay khi ra quyết định, lúc lập luận còn trong đầu.",
+  "why_correct_vi": "Rationale rời đi cùng người nắm giữ nó: để đến sprint cuối thì nhiều lý do đã bị quên hoặc bị coi là “hiển nhiên”. Ghi quyết định, phương án bị loại và tradeoff ngay lúc quyết định giúp tài liệu mang theo lập luận vào handoff, để người kế nhiệm không đảo ngược nhầm một quyết định load-bearing.",
+  "why_wrong_vi": "B: dựng lại từ email là đúng cái chi phí mà module cảnh báo — tốn kém và thường thất bại. C: một cuộc gọi không để lại tài liệu sống, người đến sau nữa sẽ không có gì. D: bỏ rejected alternatives khiến người kế nhiệm không biết quyết định nào giải quyết tradeoff nào.",
+  "concept_vi": "Chi phí viết rationale lúc thiết kế nhỏ hơn nhiều so với chi phí một lần đảo ngược sai trong production. “Nếu không bao giờ được viết ra, nó sẽ rời đi cùng bạn.”",
+  "tip_vi": "Đáp án nào trì hoãn tài liệu đến cuối hoặc thay bằng cuộc gọi/họp thường là bẫy."
+ }
+},
+{
+ "id": "D6-203", "domain": 6, "type": "dropdown", "topic": "Documentation checklist readers", "source": "M4 S11", "difficulty": 2, "objective": "D6.4",
+ "q_en": "An Architect is building the documentation completeness checklist for a utility company's outage-communication assistant. Match each checklist field to the reader it primarily serves.",
+ "q_vi": "Architect đang xây dựng documentation completeness checklist cho trợ lý thông báo sự cố mất điện của một công ty điện lực. Ghép mỗi trường của checklist với người đọc mà nó chủ yếu phục vụ.",
+ "choices": [
+  {"en": "Handoff recipient", "vi": "Người nhận bàn giao"},
+  {"en": "Compliance reviewer", "vi": "Người đánh giá tuân thủ"},
+  {"en": "All three readers", "vi": "Cả ba người đọc"}
+ ],
+ "items": [
+  {"en": "Decision: the architectural choice that was made, including its date.", "vi": "Decision: lựa chọn kiến trúc đã đưa ra, kèm ngày tháng.", "answer": 2},
+  {"en": "Rejected alternatives: the options that were considered but not chosen.", "vi": "Rejected alternatives: các phương án đã cân nhắc nhưng không chọn.", "answer": 0},
+  {"en": "Evidence artifact: what demonstrates that a control is actually operating.", "vi": "Evidence artifact: thứ chứng minh một control đang thực sự vận hành.", "answer": 1},
+  {"en": "Audit-ready status: whether the available evidence is current and sufficient.", "vi": "Audit-ready status: bằng chứng hiện có còn mới và đủ hay không.", "answer": 1}
+ ],
+ "keywords": ["rejected alternatives", "evidence artifact"],
+ "explain": {
+  "answer_vi": "Đáp án: Decision → Cả ba; Rejected alternatives → Người nhận bàn giao; Evidence artifact → Người đánh giá tuân thủ; Audit-ready status → Người đánh giá tuân thủ.",
+  "why_correct_vi": "Quyết định có ngày tháng là nền tảng cho cả người kế nhiệm, auditor và Architect quay lại. Phương án bị loại giúp người nhận bàn giao hiểu vì sao thiết kế có hình dạng như vậy. Evidence artifact và trạng thái audit-ready là thứ người đánh giá tuân thủ cần, vì họ không chấp nhận lời khẳng định suông.",
+  "why_wrong_vi": "Gán rejected alternatives cho compliance reviewer là nhầm: auditor cần bằng chứng control vận hành, không cần lý do loại phương án. Gán evidence artifact cho người nhận bàn giao bỏ qua việc đây là thứ phục vụ kiểm toán. Gán Decision chỉ cho một người đọc là sai vì mọi người đọc đều cần nó.",
+  "concept_vi": "Một tài liệu kiến trúc phục vụ ba người đọc: kỹ sư kế nhiệm, auditor và Architect quay lại. Phục vụ chỉ một người là chưa đầy đủ dù rất chi tiết.",
+  "tip_vi": "“Evidence”/“audit” → compliance reviewer; “rejected/why” → handoff recipient; “decision + date” → tất cả."
+ }
+},
+{
+ "id": "D6-204", "domain": 6, "type": "single", "topic": "Audit-ready status", "source": "M4 S11", "difficulty": 3, "objective": "D6.4",
+ "q_en": "During an annual review of a pharmacy chain's refill-reminder assistant, the control register links the “human approval of outbound clinical messages” control to an evidence artifact: an approval-log query run 14 months ago. The approval workflow was reconfigured last quarter. What should the documentation show?",
+ "q_vi": "Trong đợt rà soát hằng năm trợ lý nhắc mua lại thuốc của một chuỗi nhà thuốc, control register liên kết control “con người phê duyệt tin nhắn lâm sàng gửi đi” với một evidence artifact: một truy vấn approval log chạy 14 tháng trước. Quy trình phê duyệt đã được cấu hình lại vào quý trước. Tài liệu nên thể hiện điều gì?",
+ "options": [
+  {"en": "Nothing new; the register already links an evidence artifact, so the row is complete.", "vi": "Không cần gì mới; register đã liên kết evidence artifact nên dòng này đã đầy đủ."},
+  {"en": "A note on the architecture diagram that the approval step was reconfigured last quarter.", "vi": "Một ghi chú trên sơ đồ kiến trúc rằng bước phê duyệt đã được cấu hình lại quý trước."},
+  {"en": "A written statement from the control owner confirming that the control still operates.", "vi": "Một văn bản của control owner khẳng định control vẫn đang vận hành."},
+  {"en": "The row marked as not audit-ready until the named owner produces a current evidence artifact.", "vi": "Dòng đó được đánh dấu chưa audit-ready cho đến khi owner được chỉ định tạo ra một evidence artifact hiện hành."}
+ ],
+ "answer": [3],
+ "keywords": ["not audit-ready", "current evidence artifact"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Bằng chứng cũ hơn lần cấu hình lại không còn chứng minh control hiện tại; phải đánh dấu chưa audit-ready.",
+  "why_correct_vi": "Trường audit-ready status trả lời câu hỏi bằng chứng có còn hiện hành và đủ hay không. Truy vấn 14 tháng trước có trước lần cấu hình lại, nên nó không chứng minh control đang chạy với cấu hình mới. Đánh dấu rõ trạng thái và giao cho owner tạo bằng chứng mới giữ cho register trung thực với auditor.",
+  "why_wrong_vi": "A: có artifact chưa đủ, artifact phải còn hiện hành. B: sơ đồ là tài liệu ý định, không phải bằng chứng vận hành. C: văn bản khẳng định của owner vẫn là assertion, không phải evidence như log query trả về.",
+  "concept_vi": "Control được khẳng định mà không có artifact là lời tuyên bố, không phải bằng chứng. Và bằng chứng cũng có hạn dùng khi hệ thống thay đổi.",
+  "tip_vi": "Thấy “cấu hình lại” sau thời điểm thu bằng chứng → nghĩ ngay đến audit-ready status."
+ }
+},
+{
+ "id": "D6-205", "domain": 6, "type": "multi", "topic": "Runbook and escalation path", "source": "M5 S06", "difficulty": 2, "objective": "D6.4",
+ "q_en": "An Architect is handing a retail chain's product-Q&A deployment to an internal platform team. The goal is for the team to resolve recurring issues without calling the Architect. Which TWO items should the implementation guidance include? (Choose TWO.)",
+ "q_vi": "Architect đang bàn giao hệ thống hỏi đáp sản phẩm của một chuỗi bán lẻ cho nhóm platform nội bộ. Mục tiêu là nhóm tự xử lý các sự cố lặp lại mà không phải gọi Architect. HAI mục nào nên có trong hướng dẫn triển khai? (Chọn HAI.)",
+ "options": [
+  {"en": "The Architect's personal contact as the first responder for any production issue.", "vi": "Thông tin liên hệ cá nhân của Architect làm người phản hồi đầu tiên cho mọi sự cố production."},
+  {"en": "Runbook entries mapping each known symptom to its likely architecture cause and first action.", "vi": "Các mục runbook ánh xạ mỗi triệu chứng đã biết tới nguyên nhân kiến trúc khả dĩ và hành động đầu tiên."},
+  {"en": "A printout of the prompt templates exactly as they looked on launch day.", "vi": "Bản in các prompt template đúng như ngày launch."},
+  {"en": "A list of every dashboard URL so the team can watch the signals directly.", "vi": "Danh sách mọi URL dashboard để nhóm theo dõi tín hiệu trực tiếp."},
+  {"en": "An escalation path stating who handles what, and when an issue leaves the team.", "vi": "Một escalation path nêu ai xử lý việc gì và khi nào một sự cố vượt ra khỏi nhóm."}
+ ],
+ "answer": [1, 4],
+ "keywords": ["symptom", "escalation path"],
+ "explain": {
+  "answer_vi": "Đáp án: B, E — Runbook triệu chứng → nguyên nhân → hành động, cùng escalation path rõ ràng.",
+  "why_correct_vi": "Runbook ghi lại các đường đi đã biết từ triệu chứng tới nguyên nhân kiến trúc và hành động đầu tiên, để nhóm tự xử lý sự cố lặp lại. Escalation path cho nhóm biết ranh giới việc mình xử lý được và việc phải chuyển lên. Hai thứ này biến hỗ trợ thành năng lực tự chủ của nhóm thay vì phụ thuộc vào Architect.",
+  "why_wrong_vi": "A: biến Architect thành người chữa cháy cho mọi sự cố, ngược với mục tiêu. C: prompt ngày launch là ảnh chụp tĩnh, không dạy cách chẩn đoán. D: dashboard cho thấy tín hiệu nhưng không cho biết tín hiệu nghĩa là gì và làm gì tiếp.",
+  "concept_vi": "Tự xử lý một sự cố là firefighting; dạy nhóm con đường symptom-to-cause để họ lặp lại được là hỗ trợ bền vững. Mục tiêu: nhóm chỉ cần Architect cho vấn đề mới.",
+  "tip_vi": "Câu hỏi về self-sufficiency: chọn runbook + escalation path, loại các đáp án giữ Architect làm điểm nghẽn."
+ }
+},
+{
+ "id": "D6-206", "domain": 6, "type": "single", "topic": "Decision log tradeoff field", "source": "M4 S11", "difficulty": 2, "objective": "D6.4",
+ "q_en": "A decision-log entry for a travel agency's itinerary assistant reads: “Decision (2026-03-02): use retrieval over chunked supplier contracts. Rejected alternative: load all contracts into context on every call. Owner: platform team.” A successor now proposes going back to full context because retrieval “adds complexity.” Which missing element would most help the successor judge that proposal?",
+ "q_vi": "Một mục decision log của trợ lý lịch trình cho một công ty du lịch ghi: “Quyết định (2026-03-02): dùng retrieval trên các hợp đồng nhà cung cấp đã chunk. Phương án bị loại: đưa toàn bộ hợp đồng vào context ở mọi lần gọi. Owner: nhóm platform.” Người kế nhiệm nay đề xuất quay lại full context vì retrieval “thêm phức tạp.” Yếu tố còn thiếu nào giúp người kế nhiệm đánh giá đề xuất này tốt nhất?",
+ "options": [
+  {"en": "The chunk sizes and overlap settings used in the current index.", "vi": "Kích thước chunk và cấu hình overlap của index hiện tại."},
+  {"en": "The tradeoff the decision resolved: what it gained, what it gave up, and what reversing it would cost.", "vi": "Tradeoff mà quyết định đã giải quyết: được gì, mất gì, và đảo ngược sẽ tốn bao nhiêu."},
+  {"en": "The name of the vendor that supplied the vector database at the time.", "vi": "Tên nhà cung cấp vector database tại thời điểm đó."},
+  {"en": "A screenshot of the retrieval latency dashboard from launch week.", "vi": "Ảnh chụp dashboard latency của retrieval trong tuần launch."}
+ ],
+ "answer": [1],
+ "keywords": ["tradeoff", "reversing it would cost"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Mục log đã có quyết định, ngày, phương án bị loại, owner; thiếu tradeoff được nêu tên.",
+  "why_correct_vi": "Người kế nhiệm thấy retrieval “phức tạp” nhưng không biết sự phức tạp đó đổi lấy điều gì (ví dụ chi phí token, giới hạn context). Trường “Tradeoff named” ghi lợi ích, cái phải bỏ và chi phí đảo ngược, giúp họ thấy đề xuất có đang tái tạo vấn đề mà thiết kế gốc đã giải quyết hay không.",
+  "why_wrong_vi": "A: thông số chunk là chi tiết triển khai, không giải thích vì sao chọn retrieval. C: tên vendor không liên quan đến lý do kiến trúc. D: ảnh latency tuần launch là dữ liệu quan sát, không phải rationale.",
+  "concept_vi": "Checklist completeness gồm: Decision (có ngày), Rejected alternatives, Tradeoff named, Owner, Evidence artifact, Audit-ready status. Tradeoff phục vụ cả người nhận bàn giao lẫn Architect quay lại.",
+  "tip_vi": "Bài “tìm trường còn thiếu”: đối chiếu từng trường đã có trong đề với checklist, đáp án là trường duy nhất vắng mặt."
+ }
+},
+{
+ "id": "D6-207", "domain": 6, "type": "matrix", "topic": "Control register at handoff", "source": "M4 S11", "difficulty": 2, "objective": "D6.4",
+ "q_en": "A bank is handing off a KYC document-review assistant that is subject to a regulatory audit requirement. For each statement about the control register in the handoff documentation, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một ngân hàng đang bàn giao trợ lý rà soát hồ sơ KYC chịu yêu cầu kiểm toán theo quy định. Với mỗi nhận định về control register trong tài liệu bàn giao, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "Each row should map a regulatory obligation to its technical control, an accountable owner, and an evidence artifact.", "vi": "Mỗi dòng nên ánh xạ một nghĩa vụ pháp lý tới technical control, owner chịu trách nhiệm và một evidence artifact.", "answer": true},
+  {"en": "A control described in the design document and signed off by the Architect is acceptable proof that the control is operating.", "vi": "Một control được mô tả trong tài liệu thiết kế và có chữ ký của Architect là bằng chứng chấp nhận được rằng control đang vận hành.", "answer": false},
+  {"en": "The control register should be carried forward as the living document that governs the deployment's production life.", "vi": "Control register nên được mang tiếp như một living document điều chỉnh vòng đời production của hệ thống.", "answer": true},
+  {"en": "After handoff the register can be archived, because the auditor will request fresh evidence directly from the team.", "vi": "Sau handoff có thể lưu trữ register, vì auditor sẽ yêu cầu bằng chứng mới trực tiếp từ nhóm.", "answer": false}
+ ],
+ "keywords": ["evidence artifact", "living document"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes, No, Yes, No.",
+  "why_correct_vi": "Control register là bảng nghĩa vụ → control → owner → evidence artifact, và ở giai đoạn tài liệu nó trở thành living document điều chỉnh đời sống production của hệ thống KYC. Nhờ đó nhóm tiếp nhận biết control nào cần giữ và bằng chứng nào phải duy trì.",
+  "why_wrong_vi": "Câu 2 sai: mô tả trong tài liệu thiết kế, dù có chữ ký, vẫn là assertion — auditor cần artifact như log query, màn hình cấu hình, hồ sơ phê duyệt. Câu 4 sai: lưu trữ register làm mất ánh xạ obligation–control–owner; auditor sẽ đến tìm đúng hồ sơ đó.",
+  "concept_vi": "Evidence artifact là bằng chứng cụ thể (thỏa thuận đã ký, màn hình cấu hình, hồ sơ phê duyệt, kết quả truy vấn log). Control không có artifact chỉ là một tuyên bố.",
+  "tip_vi": "Bất kỳ câu nào coi “mô tả/chữ ký/email” là bằng chứng → No."
+ }
+},
+{
+ "id": "D6-208", "domain": 6, "type": "single", "topic": "Shared Skill handoff guidance", "source": "M5 S02", "difficulty": 3, "objective": "D6.4",
+ "q_en": "A consulting firm's handoff pack for a proposal-drafting deployment includes a “proposal-formatting” Skill that six practice groups will use. Previously it was shared as a loose file, and a bad edit spread to every group before anyone could undo it. What should the implementation guidance specify for this Skill?",
+ "q_vi": "Bộ bàn giao hệ thống soạn đề xuất của một công ty tư vấn có một Skill “proposal-formatting” mà sáu nhóm nghiệp vụ sẽ dùng. Trước đây nó được chia sẻ dưới dạng file rời, và một lần sửa lỗi đã lan tới mọi nhóm trước khi ai đó kịp hoàn tác. Hướng dẫn triển khai nên quy định gì cho Skill này?",
+ "options": [
+  {"en": "Ask each practice group to keep its own private copy so that a bad edit cannot spread.", "vi": "Yêu cầu mỗi nhóm giữ bản sao riêng để một lần sửa lỗi không thể lan ra."},
+  {"en": "Upload it as an org-provisioned Skill so everyone in the organization receives updates at once.", "vi": "Tải lên dưới dạng org-provisioned Skill để mọi người trong tổ chức nhận cập nhật cùng lúc."},
+  {"en": "Distribute it in an organization-managed plugin assigned to those groups, with a named owner and version-controlled updates for rollback.", "vi": "Phân phối trong một plugin do tổ chức quản lý, gán cho các nhóm đó, có owner được chỉ định và version-controlled updates để rollback."},
+  {"en": "Paste the Skill's prompt text into the runbook so teams can retype it if something breaks.", "vi": "Dán nội dung prompt của Skill vào runbook để các nhóm gõ lại khi có sự cố."}
+ ],
+ "answer": [2],
+ "keywords": ["named owner", "version-controlled updates"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Tài sản dùng chung cần versioning, group targeting và rollback: phân phối qua plugin có owner.",
+  "why_correct_vi": "Sự cố trước đó xảy ra vì Skill không có phiên bản và không có đường lùi. Plugin do tổ chức quản lý cho phép gán theo nhóm, cập nhật có kiểm soát phiên bản từ repo kết nối và rollback; owner được chỉ định chịu trách nhiệm thay đổi. Ghi rõ điều này trong hướng dẫn bàn giao giúp nhóm tiếp nhận không lặp lại sự cố.",
+  "why_wrong_vi": "A: bản sao riêng gây drift giữa các nhóm và mất chuẩn chung. B: org-provisioned Skill tới toàn tổ chức nhưng không có version pinning hay rollback gốc, cập nhật phải tải lại thủ công. D: gõ lại prompt là thủ công, dễ sai, không phải governance.",
+  "concept_vi": "Tài sản dùng chung không có version và không có đường lùi là rủi ro ngay khi hơn một người phụ thuộc vào nó.",
+  "tip_vi": "Từ khóa “bad edit spread” + “undo” → cần versioning/rollback → plugin có owner, không phải org-provisioned."
+ }
+},
+{
+ "id": "D6-209", "domain": 6, "type": "dropdown", "topic": "Requirement vs assumption vs decision", "source": "M4 S11", "difficulty": 2, "objective": "D6.4",
+ "q_en": "An Architect is writing the design document for an e-commerce returns assistant and wants every entry typed correctly so a successor can tell fact from guess. Match each entry to how it should be recorded.",
+ "q_vi": "Architect đang viết tài liệu thiết kế cho trợ lý xử lý đổi trả của một sàn thương mại điện tử và muốn mỗi mục được phân loại đúng để người kế nhiệm phân biệt được sự thật và phỏng đoán. Ghép mỗi mục với cách nó nên được ghi lại.",
+ "choices": [
+  {"en": "Requirement (traces to a stakeholder statement)", "vi": "Requirement (truy về phát biểu của stakeholder)"},
+  {"en": "Assumption (labeled, pending confirmation)", "vi": "Assumption (gắn nhãn, chờ xác nhận)"},
+  {"en": "Decision with rationale", "vi": "Decision kèm rationale"}
+ ],
+ "items": [
+  {"en": "Refund answers must cite the policy clause, as stated by the customer-service director in workshop 2.", "vi": "Câu trả lời hoàn tiền phải trích điều khoản chính sách, theo phát biểu của giám đốc CSKH ở workshop 2.", "answer": 0},
+  {"en": "Most customers will write in English; nobody stated this, to be confirmed with the support lead by 15 May.", "vi": "Phần lớn khách hàng sẽ viết bằng tiếng Anh; chưa ai nói điều này, cần xác nhận với trưởng nhóm hỗ trợ trước 15/5.", "answer": 1},
+  {"en": "Chose a smaller model tier for routing; rejected the largest tier because routing met the eval bar at lower cost.", "vi": "Chọn tier model nhỏ hơn cho routing; loại tier lớn nhất vì routing đã đạt ngưỡng eval với chi phí thấp hơn.", "answer": 2},
+  {"en": "Peak volume is about 3,000 chats per day, estimated from pilot traffic; owner to verify with operations.", "vi": "Lưu lượng đỉnh khoảng 3.000 cuộc chat/ngày, ước tính từ pilot; owner sẽ xác minh với bộ phận vận hành.", "answer": 1}
+ ],
+ "keywords": ["stated by", "to be confirmed"],
+ "explain": {
+  "answer_vi": "Đáp án: Trích điều khoản → Requirement; Tiếng Anh → Assumption; Tier model → Decision; Lưu lượng đỉnh → Assumption.",
+  "why_correct_vi": "Mục trích điều khoản truy về phát biểu cụ thể của stakeholder nên là requirement. Ngôn ngữ khách hàng và lưu lượng đỉnh chưa được ai xác nhận (một cái không ai nói, một cái ước tính từ pilot) nên phải gắn nhãn assumption kèm owner/thời hạn. Mục chọn tier có phương án bị loại và lý do nên là decision kèm rationale.",
+  "why_wrong_vi": "Xếp lưu lượng đỉnh thành requirement là nhầm phổ biến: con số ước tính từ pilot chưa phải điều stakeholder cam kết. Xếp mục chọn tier thành requirement bỏ mất phương án bị loại và tradeoff. Xếp mục trích điều khoản thành assumption bỏ qua nguồn đã rõ ràng.",
+  "concept_vi": "Requirement có nguồn; assumption không có nguồn và phải được gắn nhãn; decision ghi lựa chọn, phương án bị loại và tradeoff.",
+  "tip_vi": "Hỏi “ai đã nói điều này?”: có người nói → requirement; chưa ai nói/ước tính → assumption; có “chọn… loại…” → decision."
+ }
+},
+{
+ "id": "D6-210", "domain": 6, "type": "single", "topic": "Verification checklist guidance", "source": "M5 S04", "difficulty": 2, "objective": "D6.4",
+ "q_en": "After handoff, an insurer's internal team will maintain a claims-triage service and use Claude Code to generate most code changes. The Architect is writing implementation guidance to keep those changes trustworthy. What should the guidance center on?",
+ "q_vi": "Sau handoff, nhóm nội bộ của một công ty bảo hiểm sẽ bảo trì dịch vụ phân loại hồ sơ bồi thường và dùng Claude Code để sinh phần lớn thay đổi code. Architect đang viết hướng dẫn triển khai để giữ các thay đổi đó đáng tin cậy. Hướng dẫn nên xoay quanh điều gì?",
+ "options": [
+  {"en": "A verification checklist covering correctness, security, maintainability, and human understanding, automated with tests and evals where possible.", "vi": "Một verification checklist bao gồm correctness, security, maintainability và human understanding, tự động hóa bằng test và eval khi có thể."},
+  {"en": "A rule that AI-generated changes may skip code review whenever all existing unit tests pass.", "vi": "Quy tắc cho phép thay đổi do AI sinh bỏ qua code review khi mọi unit test hiện có đều pass."},
+  {"en": "A recommendation to use the most capable model for code generation so fewer review cycles are needed.", "vi": "Khuyến nghị dùng model mạnh nhất để sinh code nhằm giảm số vòng review."},
+  {"en": "A weekly count of AI-generated lines of code, reported to the sponsor as a productivity signal.", "vi": "Báo cáo hằng tuần số dòng code do AI sinh cho sponsor như tín hiệu năng suất."}
+ ],
+ "answer": [0],
+ "keywords": ["verification checklist", "human understanding"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Verification checklist bốn chiều, tự động hóa bằng test/eval.",
+  "why_correct_vi": "Diligence nghĩa là chịu trách nhiệm kiểm chứng đầu ra AI trước khi dùng. Checklist bốn chiều giữ code AI sinh ở cùng chuẩn với code viết tay, đặc biệt chiều human understanding: người merge phải giải thích được code làm gì và vì sao. Test và eval biến các kiểm tra thành cổng chạy trên mọi thay đổi.",
+  "why_wrong_vi": "B: test xanh nhưng không ai hiểu code chính là kịch bản rò rỉ dữ liệu mà module cảnh báo. C: model mạnh hơn không thay thế được trách nhiệm kiểm chứng. D: đếm dòng code đo khối lượng, không đo độ tin cậy, và còn khuyến khích bỏ qua review.",
+  "concept_vi": "Judgment erosion: nhóm ship đầu ra mình không còn hiểu vì nó trông đúng và qua kiểm tra nông. Verification checklist là sản phẩm cụ thể của diligence.",
+  "tip_vi": "Đáp án có “skip review” hoặc “bigger model” trong câu hỏi về độ tin cậy là bẫy."
+ }
+},
+{
+ "id": "D6-211", "domain": 6, "type": "single", "topic": "Dated decisions for returning Architect", "source": "M4 S11", "difficulty": 1, "objective": "D6.4",
+ "q_en": "An Architect returns after nine months to a university's admissions-FAQ assistant. The decision log holds two entries about prompt caching: one says “cache the policy-handbook prefix,” the other says “disable caching; handbook changes daily.” Neither entry has a date, and no open item explains the conflict. Which documentation practice was missing?",
+ "q_vi": "Architect quay lại trợ lý hỏi đáp tuyển sinh của một trường đại học sau chín tháng. Decision log có hai mục về prompt caching: một ghi “cache prefix sổ tay chính sách,” mục kia ghi “tắt caching; sổ tay thay đổi hằng ngày.” Không mục nào có ngày, và không có open item nào giải thích mâu thuẫn. Thực hành tài liệu nào đã bị thiếu?",
+ "options": [
+  {"en": "Embedding the caching configuration directly in the architecture diagram.", "vi": "Nhúng cấu hình caching trực tiếp vào sơ đồ kiến trúc."},
+  {"en": "Keeping only the newest entry and deleting older ones to avoid confusion.", "vi": "Chỉ giữ mục mới nhất và xóa các mục cũ để tránh nhầm lẫn."},
+  {"en": "Announcing each decision verbally in the weekly status meeting.", "vi": "Thông báo mỗi quyết định bằng lời trong họp trạng thái hằng tuần."},
+  {"en": "Dating each decision and giving open items an owner and resolution criteria.", "vi": "Ghi ngày cho mỗi quyết định và gán owner cùng resolution criteria cho các open item."}
+ ],
+ "answer": [3],
+ "keywords": ["dating each decision", "resolution criteria"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Quyết định phải có ngày; open item phải có owner và tiêu chí giải quyết.",
+  "why_correct_vi": "Không có ngày, Architect quay lại không biết quyết định nào thay thế quyết định nào. Nếu mâu thuẫn được ghi thành open item có owner và resolution criteria, người đọc sẽ biết nó đã được giải quyết hay chưa. Đây chính là yêu cầu “navigable without a briefing” cho người quay lại.",
+  "why_wrong_vi": "A: sơ đồ chỉ chứa trạng thái, không chứa lịch sử và lý do. B: xóa mục cũ làm mất rationale và phương án bị loại. C: thông báo miệng không để lại hồ sơ cho người đến sau chín tháng.",
+  "concept_vi": "Với Architect quay lại: quyết định có ngày, assumption được gắn nhãn, open item có owner và resolution criteria — tài liệu phải tự đứng được mà không cần briefing.",
+  "tip_vi": "Mâu thuẫn giữa hai mục không ngày → đáp án liên quan đến “dated decisions” và “open items with owners”."
+ }
+},
+{
+ "id": "D6-212", "domain": 6, "type": "multi", "topic": "Outcome document scope and owner", "source": "M4 S14", "difficulty": 2, "objective": "D6.4",
+ "q_en": "An outcome document for a telecom's billing-dispute assistant already includes dispute-resolution time before and after deployment, measured with the same definition, and the timestamped agent-approval log that makes the comparison auditable. The engagement closes next week, and the sponsor wants the document to stay usable in future quarters. Which TWO fields are still missing? (Choose TWO.)",
+ "q_vi": "Outcome document cho trợ lý xử lý khiếu nại hóa đơn của một nhà mạng đã có thời gian giải quyết khiếu nại trước và sau triển khai, đo cùng một định nghĩa, và approval log có timestamp giúp so sánh có thể kiểm toán. Dự án đóng vào tuần tới, và sponsor muốn tài liệu còn dùng được trong các quý sau. HAI trường nào còn thiếu? (Chọn HAI.)",
+ "options": [
+  {"en": "The use case with its scope boundary: what the assistant handles and what it does not.", "vi": "Use case kèm scope boundary: trợ lý xử lý gì và không xử lý gì."},
+  {"en": "The p99 latency of each model call during the first month.", "vi": "Latency p99 của từng lần gọi model trong tháng đầu."},
+  {"en": "A full list of prompt versions deployed during the engagement.", "vi": "Danh sách đầy đủ các phiên bản prompt đã triển khai trong dự án."},
+  {"en": "The measurement owner responsible for ongoing measurement after the engagement closes.", "vi": "Measurement owner chịu trách nhiệm đo lường liên tục sau khi dự án đóng."},
+  {"en": "Raw request logs attached as an appendix for completeness.", "vi": "Log request thô đính kèm làm phụ lục cho đầy đủ."}
+ ],
+ "answer": [0, 3],
+ "keywords": ["scope boundary", "measurement owner"],
+ "explain": {
+  "answer_vi": "Đáp án: A, D — Còn thiếu use case có scope boundary và measurement owner.",
+  "why_correct_vi": "Template outcome document gồm: use case + scope boundary, metric before, metric after, control, measurement owner, reuse potential. Đề đã có before/after và control. Scope boundary cho người đọc sau biết kết quả áp dụng cho phạm vi nào; measurement owner đảm bảo con số tiếp tục được đo sau khi Architect rời đi, nên tài liệu còn giá trị trong các quý sau.",
+  "why_wrong_vi": "B: p99 latency là metric kỹ thuật, không phải trường của outcome document. C: danh sách phiên bản prompt là hồ sơ kỹ thuật, không giúp sponsor. E: log thô không làm giá trị dễ hiểu hơn với người không tham gia xây dựng.",
+  "concept_vi": "Outcome document làm giá trị của hệ thống dễ hiểu với người không tham gia build; nó cần owner đo lường lâu dài để không chết cùng dự án.",
+  "tip_vi": "Liệt kê sáu trường template, gạch những trường đề đã có — phần còn lại là đáp án (trừ reuse potential thuộc Partner Track)."
+ }
+},
+{
+ "id": "D6-213", "domain": 6, "type": "dropdown", "topic": "Lifecycle phase mapping", "source": "M4 S01", "difficulty": 1, "objective": "D6.5",
+ "q_en": "An Architect is mapping a logistics client's engagement activities onto the deployment lifecycle (discovery → design → handoff → monitoring → iteration). Match each activity to the phase it belongs to.",
+ "q_vi": "Architect đang ánh xạ các hoạt động trong dự án của một khách hàng logistics vào deployment lifecycle (discovery → design → handoff → monitoring → iteration). Ghép mỗi hoạt động với giai đoạn tương ứng.",
+ "choices": [
+  {"en": "Discovery", "vi": "Discovery"},
+  {"en": "Design", "vi": "Design"},
+  {"en": "Handoff", "vi": "Handoff"},
+  {"en": "Monitoring and iteration", "vi": "Monitoring và iteration"}
+ ],
+ "items": [
+  {"en": "Turning the sponsor's wish for a “seamless” experience into a testable, bounded constraint.", "vi": "Chuyển mong muốn trải nghiệm “liền mạch” của sponsor thành một ràng buộc có thể kiểm thử và có giới hạn.", "answer": 0},
+  {"en": "Presenting retrieval versus full context to the COO with the gain, the give-up, and the reversal cost.", "vi": "Trình bày retrieval so với full context cho COO với lợi ích, cái phải bỏ và chi phí đảo ngược.", "answer": 1},
+  {"en": "Writing the decision log and carrying the control register forward for the team taking over.", "vi": "Viết decision log và mang control register tiếp cho nhóm tiếp nhận.", "answer": 2},
+  {"en": "Diagnosing a sustained eval-score decline flagged by a governance-table trigger.", "vi": "Chẩn đoán sự sụt giảm eval score kéo dài do một trigger trong governance table báo hiệu.", "answer": 3}
+ ],
+ "keywords": ["testable, bounded", "governance-table trigger"],
+ "explain": {
+  "answer_vi": "Đáp án: Seamless → Discovery; Tradeoff cho COO → Design; Decision log + control register → Handoff; Chẩn đoán eval → Monitoring và iteration.",
+  "why_correct_vi": "Module 4 ánh xạ: discovery và tradeoff framing làm công việc discovery-design (dịch sở thích thành ràng buộc thuộc discovery, trình bày tradeoff thuộc design); documentation là handoff; feedback loop là monitoring-and-iteration.",
+  "why_wrong_vi": "Xếp tradeoff vào discovery là nhầm: discovery thu thập và dịch yêu cầu, còn tradeoff là quyết định thiết kế trình cho stakeholder. Xếp decision log vào design bỏ qua việc tài liệu là cơ chế của handoff (dù nên viết dần từ lúc thiết kế). Chẩn đoán eval drift là việc của feedback loop.",
+  "concept_vi": "Lifecycle: discovery → design → handoff → monitoring → iteration; xác định một quyết định thuộc giai đoạn nào giúp đánh giá khi nào được chuyển giai đoạn.",
+  "tip_vi": "Ghi nhớ ánh xạ: translation = discovery, tradeoff = design, documentation = handoff, feedback loop = monitoring/iteration."
+ }
+},
+{
+ "id": "D6-214", "domain": 6, "type": "single", "topic": "Discovery-to-design gate", "source": "M4 S02", "difficulty": 2, "objective": "D6.5",
+ "q_en": "After one discovery call, a hotel group's sponsor says: “You've heard enough, start designing the guest-messaging assistant this week.” The Architect's notes contain “must feel instant,” “on-brand,” and “safe for VIP guests,” none of them translated yet. What should determine whether discovery is ready to move into design?",
+ "q_vi": "Sau một cuộc gọi discovery, sponsor của một tập đoàn khách sạn nói: “Anh đã nghe đủ rồi, tuần này bắt đầu thiết kế trợ lý nhắn tin cho khách đi.” Ghi chép của Architect có “phải cảm thấy tức thì,” “đúng thương hiệu,” và “an toàn cho khách VIP,” chưa mục nào được dịch. Điều gì nên quyết định discovery đã sẵn sàng chuyển sang design hay chưa?",
+ "options": [
+  {"en": "Whether the sponsor has formally approved a design start date.", "vi": "Sponsor đã chính thức phê duyệt ngày bắt đầu thiết kế hay chưa."},
+  {"en": "Whether each stated preference is captured as a testable, bounded requirement, with assumptions labeled.", "vi": "Mỗi sở thích đã nêu đã được ghi thành requirement có thể kiểm thử và có giới hạn, với assumption được gắn nhãn hay chưa."},
+  {"en": "Whether the Architect already sees a clean architecture pattern that fits the notes.", "vi": "Architect đã thấy một pattern kiến trúc gọn gàng phù hợp với ghi chép hay chưa."},
+  {"en": "Whether a capabilities demo has been shown to the sponsor's executive team.", "vi": "Đã trình diễn capabilities demo cho ban điều hành của sponsor hay chưa."}
+ ],
+ "answer": [1],
+ "keywords": ["testable, bounded", "assumptions labeled"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Cổng chuyển giai đoạn là mọi sở thích đã được dịch thành requirement kiểm thử được, assumption có nhãn.",
+  "why_correct_vi": "“Tức thì”, “đúng thương hiệu”, “an toàn cho VIP” là sở thích, là tín hiệu cần hỏi thêm chứ chưa phải requirement. Discovery chỉ xong khi mỗi mục có một dòng trong translation table: phát biểu, ràng buộc ngụ ý, quyết định kiến trúc cần thiết và assumption cần xác nhận. Khi đó thiết kế mới truy được về business case.",
+  "why_wrong_vi": "A: ngày phê duyệt là áp lực lịch, không chứng minh yêu cầu đã rõ. C: thấy pattern sớm chính là cái bẫy “discovery biến thành design session”. D: capabilities demo trả lời “hệ thống làm được gì”, không làm rõ yêu cầu của khách sạn.",
+  "concept_vi": "Một requirement hữu ích phải testable và bounded. Bản phác thảo hợp lý xuất hiện quá sớm nguy hiểm vì stakeholder tưởng các câu hỏi đã được trả lời.",
+  "tip_vi": "Câu hỏi về gate giữa các phase: chọn artifact/điều kiện đầu ra của phase hiện tại, không chọn áp lực lịch hay trực giác."
+ }
+},
+{
+ "id": "D6-215", "domain": 6, "type": "single", "topic": "POC-to-production cost gate", "source": "M2 S08", "difficulty": 2, "objective": "D6.5",
+ "q_en": "A prototype of a research-summary assistant for an investment firm impresses the sponsor, who wants to commit to production. The Architect's cost model, built from expected production call volume and token counts, projects monthly spend above the cost ceiling in the production readiness checklist. What is the right next step?",
+ "q_vi": "Prototype trợ lý tóm tắt nghiên cứu cho một công ty đầu tư gây ấn tượng với sponsor, người muốn cam kết đưa lên production. Cost model của Architect, dựng từ lưu lượng gọi và số token dự kiến ở production, cho thấy chi phí hằng tháng vượt trần chi phí trong production readiness checklist. Bước tiếp theo đúng là gì?",
+ "options": [
+  {"en": "Proceed with the build and revisit cost once the first real invoices show actual spend.", "vi": "Tiếp tục xây dựng và xem lại chi phí khi hóa đơn thật đầu tiên cho thấy chi tiêu thực tế."},
+  {"en": "Start building now and add budget alerts after launch to catch any overrun.", "vi": "Bắt đầu xây ngay và thêm budget alert sau launch để bắt mọi khoản vượt."},
+  {"en": "Change the architecture, for example caching or a cheaper tier where quality allows, before committing to build.", "vi": "Thay đổi kiến trúc, ví dụ caching hoặc tier rẻ hơn khi chất lượng cho phép, trước khi cam kết xây dựng."},
+  {"en": "Raise the ceiling quietly, since the sponsor is enthusiastic about the prototype.", "vi": "Lặng lẽ nâng trần chi phí, vì sponsor đang rất hào hứng với prototype."}
+ ],
+ "answer": [2],
+ "keywords": ["change the architecture", "before committing"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Dự báo vượt trần thì kiến trúc phải thay đổi trước khi viết dòng code nào.",
+  "why_correct_vi": "Sizing tạo cost model trước khi code để kiểm chứng kiến trúc với ngân sách. Nếu dự báo vượt trần trong checklist, kiến trúc cần thay đổi (caching phần prefix ổn định, model tiering, hoặc Batch nếu SLA cho phép xử lý bất đồng bộ) trước khi chuyển từ prototype sang production.",
+  "why_wrong_vi": "A và B: đẩy câu hỏi chi phí sang sau launch, đúng lúc hệ thống đã được xây quanh kiến trúc đắt và chi phí đảo ngược cao. D: nâng trần lặng lẽ phá vỡ sự minh bạch với stakeholder; thay đổi ngân sách phải là một tradeoff được trình bày rõ.",
+  "concept_vi": "Production readiness gồm cả chất lượng đầu ra (eval) và độ tin cậy hệ thống; cost model so với trần là cổng trước khi cam kết build.",
+  "tip_vi": "“Vượt trần” trong giai đoạn trước build → thay đổi kiến trúc ngay, không “xem lại sau”."
+ }
+},
+{
+ "id": "D6-216", "domain": 6, "type": "multi", "topic": "Production readiness bars", "source": "M2 S08", "difficulty": 1, "objective": "D6.5",
+ "q_en": "A city government's permit-assistance prototype is being assessed before it moves from prototype to production. Which TWO statements describe what the production readiness checklist must cover? (Choose TWO.)",
+ "q_vi": "Prototype trợ lý hướng dẫn cấp phép của một chính quyền thành phố đang được đánh giá trước khi chuyển từ prototype sang production. HAI nhận định nào mô tả điều production readiness checklist phải bao quát? (Chọn HAI.)",
+ "options": [
+  {"en": "A successful live demo to the city council, showing stakeholder buy-in.", "vi": "Một buổi demo trực tiếp thành công trước hội đồng thành phố, cho thấy stakeholder ủng hộ."},
+  {"en": "Output quality validated through evals against the agreed acceptance criteria.", "vi": "Chất lượng đầu ra được kiểm chứng bằng eval theo acceptance criteria đã thống nhất."},
+  {"en": "A migration to the most capable model tier to maximize the quality margin.", "vi": "Chuyển sang tier model mạnh nhất để tối đa biên chất lượng."},
+  {"en": "A capabilities walkthrough showing every feature the platform supports.", "vi": "Một buổi giới thiệu capabilities trình bày mọi tính năng nền tảng hỗ trợ."},
+  {"en": "System reliability validated through controls such as retries, fallbacks, and circuit breakers.", "vi": "Độ tin cậy hệ thống được kiểm chứng qua các control như retries, fallbacks và circuit breakers."}
+ ],
+ "answer": [1, 4],
+ "keywords": ["evals", "retries, fallbacks"],
+ "explain": {
+  "answer_vi": "Đáp án: B, E — Hai thanh chắn: chất lượng đầu ra (eval) và độ tin cậy hệ thống (retries, fallbacks, circuit breakers).",
+  "why_correct_vi": "Module 2 định nghĩa production readiness là đạt cả hai: chất lượng đầu ra của model được kiểm chứng bằng eval, và độ tin cậy của hệ thống xung quanh được kiểm chứng bằng các control kiến trúc. Thiếu một trong hai thì prototype chưa sẵn sàng cho người dân dùng.",
+  "why_wrong_vi": "A: sự ủng hộ của hội đồng không chứng minh chất lượng hay độ tin cậy. C: model mạnh hơn không phải tiêu chí sẵn sàng và có thể phá trần chi phí. D: capabilities walkthrough cho thấy nền tảng làm được gì, không cho thấy hệ thống này đạt chuẩn.",
+  "concept_vi": "Production readiness = output quality (evals) + system reliability (retries, fallbacks, circuit breakers), cùng cost model nằm trong trần.",
+  "tip_vi": "Đáp án dựa trên cảm xúc stakeholder hay “model lớn hơn” hầu như không bao giờ là tiêu chí readiness."
+ }
+},
+{
+ "id": "D6-217", "domain": 6, "type": "multi", "topic": "Iterate vs re-architect", "source": "M4 S08; M5 S06", "difficulty": 3, "objective": "D6.5",
+ "q_en": "Four months into the monitoring phase of a legal-research assistant, the eval score crosses its threshold. There was no code change. An engineer proposes immediately re-architecting into a multi-agent system. Which TWO actions should come first? (Choose TWO.)",
+ "q_vi": "Bốn tháng sau khi vào giai đoạn monitoring của một trợ lý nghiên cứu pháp lý, eval score vượt ngưỡng. Không có thay đổi code nào. Một kỹ sư đề xuất tái kiến trúc ngay thành hệ thống multi-agent. HAI hành động nào nên làm trước? (Chọn HAI.)",
+ "options": [
+  {"en": "Compare current outputs against the eval set to confirm and characterize the decline.", "vi": "So sánh đầu ra hiện tại với eval set để xác nhận và mô tả rõ sự sụt giảm."},
+  {"en": "Start the multi-agent redesign in parallel to save time if the decline persists.", "vi": "Bắt đầu thiết kế lại multi-agent song song để tiết kiệm thời gian nếu sụt giảm kéo dài."},
+  {"en": "Switch to a larger model tier to restore quality while the team investigates.", "vi": "Chuyển sang tier model lớn hơn để khôi phục chất lượng trong lúc điều tra."},
+  {"en": "Check what changed in the model, the prompt, or the retrieval corpus since the last good score.", "vi": "Kiểm tra điều gì đã thay đổi ở model, prompt hoặc retrieval corpus kể từ lần điểm tốt gần nhất."},
+  {"en": "Loosen the eval threshold so the alert stops firing during the investigation.", "vi": "Nới ngưỡng eval để cảnh báo ngừng kích hoạt trong lúc điều tra."}
+ ],
+ "answer": [0, 3],
+ "keywords": ["eval set", "retrieval corpus"],
+ "explain": {
+  "answer_vi": "Đáp án: A, D — Chẩn đoán nguyên nhân (prompt, data, model drift) trước, rồi mới quyết định iterate hay re-architect.",
+  "why_correct_vi": "Governance table quy định khi eval score vượt ngưỡng: chẩn đoán nguyên nhân là prompt, dữ liệu hay model drift, rồi mới quyết định iterate hay re-architect. Khi chất lượng giảm mà không có thay đổi code, nguyên nhân thường là thay đổi model/prompt hoặc retrieval drift do corpus tăng; hành động đầu tiên là so với eval set và kiểm tra những gì đã thay đổi.",
+  "why_wrong_vi": "B: tái kiến trúc trước khi biết nguyên nhân có thể tốn kém mà không sửa đúng lỗi (ví dụ index không theo kịp corpus). C: đổi model che triệu chứng và làm nhiễu chẩn đoán. E: nới ngưỡng tắt tín hiệu thay vì xử lý nó.",
+  "concept_vi": "Trong giai đoạn monitoring/iteration, quyết định iterate hay re-architect phải dựa trên chẩn đoán; phần lớn nguyên nhân cục bộ được xử lý bằng iteration.",
+  "tip_vi": "“No code change” + chất lượng giảm dần → nghĩ tới model/prompt change hoặc retrieval drift; luôn chẩn đoán trước khi tái thiết kế."
+ }
+},
+{
+ "id": "D6-218", "domain": 6, "type": "single", "topic": "Triage before escalation", "source": "M4 S08-S09", "difficulty": 2, "objective": "D6.5",
+ "q_en": "A grocery chain's order-support assistant shows a one-day dip in eval score; the next day the score is back at baseline. The project manager wants to email the executive sponsor immediately. Using the feedback loop (Signals → Triage → Decide → Act → Review), what is the appropriate response?",
+ "q_vi": "Trợ lý hỗ trợ đơn hàng của một chuỗi siêu thị có eval score giảm trong một ngày; hôm sau điểm đã về mức baseline. Project manager muốn email ngay cho sponsor cấp cao. Theo feedback loop (Signals → Triage → Decide → Act → Review), phản ứng phù hợp là gì?",
+ "options": [
+  {"en": "Triage it as likely noise and keep watching; escalate to an Architect review if the decline is sustained, then to the sponsor once diagnosis confirms it.", "vi": "Triage là nhiều khả năng nhiễu và tiếp tục theo dõi; chuyển lên Architect review nếu sụt giảm kéo dài, rồi tới sponsor khi chẩn đoán xác nhận."},
+  {"en": "Email the sponsor now, because any movement in quality should be escalated immediately.", "vi": "Email sponsor ngay, vì mọi biến động chất lượng đều cần báo lên lập tức."},
+  {"en": "Ignore eval-score movement entirely, because only error-rate alerts indicate real problems.", "vi": "Bỏ qua hoàn toàn biến động eval score, vì chỉ cảnh báo error rate mới cho thấy vấn đề thật."},
+  {"en": "Roll back the latest prompt change at once, even though no change was deployed this week.", "vi": "Rollback ngay thay đổi prompt gần nhất, dù tuần này không có thay đổi nào được triển khai."}
+ ],
+ "answer": [0],
+ "keywords": ["triage", "once diagnosis confirms"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Một lần giảm đơn lẻ có thể là nhiễu; leo thang theo bậc khi drift kéo dài và được chẩn đoán xác nhận.",
+  "why_correct_vi": "Bước Triage quyết định việc gì cần xử lý ngay và việc gì có thể chờ: một spike có thể là nhiễu. Trong ví dụ 90 ngày của module, drift kéo dài lẽ ra phải lên Architect review rồi lên stakeholder review khi chẩn đoán xác nhận. Áp dụng cho chuỗi siêu thị: theo dõi tiếp, chỉ leo thang khi xu hướng giảm được duy trì.",
+  "why_wrong_vi": "B: báo mọi biến động làm sponsor mất niềm tin vào tín hiệu và biến loop thành báo động giả. C: bỏ qua eval score là đúng lỗi khiến drift chậm bị bỏ sót vì error rate vẫn phẳng. D: rollback khi không có thay đổi là hành động không dựa trên chẩn đoán.",
+  "concept_vi": "Feedback loop là lớp quyết định phía trên observability: không phải tín hiệu nào cũng là quyết định; triage phân biệt nhiễu, drift và sự cố thật.",
+  "tip_vi": "“Một ngày rồi hồi phục” → triage/theo dõi; “giảm đều nhiều tuần” → leo thang."
+ }
+},
+{
+ "id": "D6-219", "domain": 6, "type": "matrix", "topic": "Feedback loop steps", "source": "M4 S08", "difficulty": 2, "objective": "D6.5",
+ "q_en": "A public-transit operator's trip-planning assistant is entering the monitoring and iteration phase. For each statement about how the team should run its feedback loop, select Yes if it is correct, otherwise No.",
+ "q_vi": "Trợ lý lập lộ trình của một đơn vị vận tải công cộng đang bước vào giai đoạn monitoring và iteration. Với mỗi nhận định về cách nhóm vận hành feedback loop, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "The Decide step chooses between a team fix, a stakeholder review, or no action.", "vi": "Bước Decide chọn giữa team fix, stakeholder review hoặc không hành động.", "answer": true},
+  {"en": "Once a fix ships in the Act step, the loop for that issue is complete.", "vi": "Khi bản sửa được triển khai ở bước Act, vòng lặp cho vấn đề đó đã hoàn tất.", "answer": false},
+  {"en": "The Review step checks whether the response worked and whether the trigger rule itself needs to change.", "vi": "Bước Review kiểm tra phản ứng có hiệu quả không và bản thân trigger rule có cần thay đổi không.", "answer": true},
+  {"en": "Observability tooling can reliably decide on its own which signals are noise, so human triage is optional.", "vi": "Công cụ observability có thể tự quyết định tin cậy tín hiệu nào là nhiễu, nên triage của con người là tùy chọn.", "answer": false}
+ ],
+ "keywords": ["team fix", "trigger rule"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes, No, Yes, No.",
+  "why_correct_vi": "Năm bước của loop: Signals (hệ thống cho thấy gì), Triage (cái gì cần ngay), Decide (team fix, stakeholder review hay không làm gì), Act (sửa, cập nhật guardrail, leo thang), Review (phản ứng có hiệu quả và luật có cần đổi). Câu 1 và 3 mô tả đúng Decide và Review.",
+  "why_wrong_vi": "Câu 2 sai: sau Act còn Review — nếu không kiểm tra, nhóm không biết bản sửa có hiệu quả và ngưỡng có phù hợp. Câu 4 sai: module nhấn mạnh phần khó nhất là quyết định tín hiệu nào đáng chú ý, và công cụ observability không thể đưa ra phán đoán đó thay bạn.",
+  "concept_vi": "Signals → Triage → Decide → Act → Review: lớp phán đoán biến hệ thống từ “đo được” thành “quản lý được”.",
+  "tip_vi": "Câu nào bỏ qua bước Review hoặc giao phán đoán cho công cụ → No."
+ }
+},
+{
+ "id": "D6-220", "domain": 6, "type": "single", "topic": "Post-handoff rollout pattern", "source": "M5 S02", "difficulty": 1, "objective": "D6.5",
+ "q_en": "A Claude Code setup for a 300-engineer insurer has just been handed off with a shared CLAUDE.md and an agreed set of MCP servers. The sponsor wants to enable all five departments on Monday with a single announcement email. Which rollout should the Architect recommend for this phase?",
+ "q_vi": "Cấu hình Claude Code cho một công ty bảo hiểm 300 kỹ sư vừa được bàn giao với CLAUDE.md dùng chung và bộ MCP server đã thống nhất. Sponsor muốn bật cho cả năm phòng ban vào thứ Hai bằng một email thông báo. Architect nên đề xuất cách rollout nào cho giai đoạn này?",
+ "options": [
+  {"en": "Enable everyone on Monday as planned and collect feedback through a survey after one month.", "vi": "Bật cho mọi người vào thứ Hai như kế hoạch và thu phản hồi qua khảo sát sau một tháng."},
+  {"en": "Enable only the platform team permanently, since other departments rarely benefit from AI tooling.", "vi": "Chỉ bật vĩnh viễn cho nhóm platform, vì các phòng khác hiếm khi hưởng lợi từ công cụ AI."},
+  {"en": "Delay the rollout until every engineer has completed a formal certification course.", "vi": "Hoãn rollout đến khi mọi kỹ sư hoàn thành một khóa chứng chỉ chính thức."},
+  {"en": "Enable a champion in each department first to prove a real workflow, then expand batch by batch.", "vi": "Bật trước cho một champion ở mỗi phòng để chứng minh một workflow thực tế, rồi mở rộng theo từng batch."}
+ ],
+ "answer": [3],
+ "keywords": ["champion", "batch by batch"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Champion mỗi phòng ban trước, rồi mở rộng theo batch.",
+  "why_correct_vi": "Adoption hiếm khi thành công bằng một lần bật toàn bộ. Champion hấp thụ ma sát ban đầu, xây ví dụ cục bộ, tinh chỉnh CLAUDE.md và trở thành tuyến hỗ trợ đầu tiên, nên khi mở rộng mỗi phòng đã có workflow chạy được và một chuyên gia tại chỗ — Architect không phải là người duy nhất trả lời câu hỏi.",
+  "why_wrong_vi": "A: một email đại trà thường tạo ra loạt prompt bối rối và sự quay về thói quen cũ. B: giới hạn vĩnh viễn gây lumpy adoption và bỏ lỡ giá trị. C: chứng chỉ không thay thế được việc chứng minh workflow thực tế trong từng phòng.",
+  "concept_vi": "Sau handoff, adoption phải được thiết kế: champion-and-batch tránh lumpy adoption và giảm tải hỗ trợ cho Architect.",
+  "tip_vi": "Câu hỏi rollout cho nhóm lớn: đáp án thường là champion → batch, không phải all-hands switch-on."
+ }
+},
+{
+ "id": "D6-221", "domain": 6, "type": "single", "topic": "New constraint re-enters discovery", "source": "M4 S01; M4 S14", "difficulty": 3, "objective": "D6.5",
+ "q_en": "A retailer's live customer-service deployment, running on the direct Claude API, is in its monitoring and iteration phase. The sponsor now asks to extend it to a new country whose regulator requires customer data to stay in-region. How should the Architect treat this request?",
+ "q_vi": "Hệ thống chăm sóc khách hàng đang chạy của một nhà bán lẻ, dùng Claude API trực tiếp, đang ở giai đoạn monitoring và iteration. Sponsor nay muốn mở rộng sang một quốc gia mới có cơ quan quản lý yêu cầu dữ liệu khách hàng phải ở trong khu vực. Architect nên xử lý yêu cầu này thế nào?",
+ "options": [
+  {"en": "As a routine iteration: copy the current configuration to the new country and tune prompts afterward.", "vi": "Như một iteration thông thường: sao chép cấu hình hiện tại sang quốc gia mới rồi tinh chỉnh prompt sau."},
+  {"en": "As a new constraint that goes back through discovery and design: record the requirement, reassess the entry point, and update the decision log and entry-point map.", "vi": "Như một ràng buộc mới phải quay lại qua discovery và design: ghi requirement, đánh giá lại entry point, cập nhật decision log và entry-point map."},
+  {"en": "As a monitoring issue: add a residency dashboard to the existing observability stack.", "vi": "Như một vấn đề monitoring: thêm dashboard residency vào observability stack hiện có."},
+  {"en": "As an SLA change only: add a residency clause to the SLA and keep the architecture unchanged.", "vi": "Chỉ là thay đổi SLA: thêm điều khoản residency vào SLA và giữ nguyên kiến trúc."}
+ ],
+ "answer": [1],
+ "keywords": ["back through discovery", "entry-point map"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Ràng buộc residency mới không có trong discovery ban đầu, nên phải quay lại discovery/design.",
+  "why_correct_vi": "Xác định một quyết định thuộc phase nào giúp biết làm gì tiếp. Yêu cầu residency là ràng buộc mới có thể thay đổi entry point (ví dụ route có cấu hình vùng rõ ràng) và thiết kế dữ liệu, nên cần một requirement row mới, đánh giá lại route theo latency/compliance/cost, và cập nhật decision log cùng entry-point-responsibility map trước khi triển khai.",
+  "why_wrong_vi": "A: sao chép cấu hình bỏ qua ràng buộc residency — đúng kiểu cấu hình mặc định âm thầm phá residency. C: dashboard chỉ quan sát, không giải quyết thiết kế. D: thêm điều khoản vào SLA mà không đổi kiến trúc là cam kết không có control đứng sau.",
+  "concept_vi": "Lifecycle không chỉ đi một chiều: một ràng buộc mới trong giai đoạn iteration đưa công việc quay lại discovery và design.",
+  "tip_vi": "Thấy “regulator/residency mới” trong hệ thống đang chạy → đáp án có requirement mới + đánh giá lại entry point + cập nhật tài liệu."
+ }
+},
+{
+ "id": "D6-222", "domain": 6, "type": "multi", "topic": "Pre-launch lifecycle prerequisites", "source": "M4 S08; M4 S14", "difficulty": 2, "objective": "D6.5",
+ "q_en": "A pension administrator is two weeks from launching a member-letter drafting assistant. Which THREE items must be in place before launch rather than after? (Choose THREE.)",
+ "q_vi": "Một đơn vị quản lý quỹ hưu trí còn hai tuần nữa là launch trợ lý soạn thư gửi thành viên. BA mục nào phải có trước launch thay vì sau? (Chọn BA.)",
+ "options": [
+  {"en": "The baseline business metric, such as letter turnaround time, measured before deployment.", "vi": "Business metric baseline, ví dụ thời gian hoàn thành một lá thư, đo trước khi triển khai."},
+  {"en": "The after metric for the outcome document, measured using the same definition.", "vi": "Metric after cho outcome document, đo theo cùng định nghĩa."},
+  {"en": "A governance table mapping each production signal to a review trigger, an owner, and an action.", "vi": "Một governance table ánh xạ mỗi tín hiệu production tới review trigger, owner và hành động."},
+  {"en": "A consumption forecast at expected production volume, with the spend-control posture named.", "vi": "Một consumption forecast ở lưu lượng production dự kiến, kèm spend-control posture được nêu rõ."},
+  {"en": "The completed outcome document with reuse notes for the expansion case.", "vi": "Outcome document hoàn chỉnh với ghi chú reuse cho đề xuất mở rộng."}
+ ],
+ "answer": [0, 2, 3],
+ "keywords": ["baseline", "governance table", "consumption forecast"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C, D — Baseline, governance table và consumption forecast phải có trước launch.",
+  "why_correct_vi": "Không đo baseline trước triển khai thì sau này không có câu chuyện before-after. Governance table phải tồn tại trước launch vì nó biến chính sách thành quy trình vận hành. Chi phí là kỳ vọng hay vỡ nhất sau launch, nên consumption forecast ở lưu lượng production và spend-control posture phải được đưa cho stakeholder trước hóa đơn đầu tiên.",
+  "why_wrong_vi": "B: metric after chỉ đo được sau khi hệ thống chạy đủ lâu. E: outcome document hoàn chỉnh cần dữ liệu sau triển khai; trước launch chỉ có thể chuẩn bị baseline, control và owner.",
+  "concept_vi": "Một số artifact là đầu vào của giai đoạn monitoring (baseline, governance table, forecast) và phải có trước launch; một số là đầu ra của nó (metric after, outcome document).",
+  "tip_vi": "Hỏi “có thể có giá trị này trước khi hệ thống chạy không?” — after metric và outcome document hoàn chỉnh thì không."
+ }
+},
+{
+ "id": "D6-223", "domain": 6, "type": "single", "topic": "Governance ownership at handoff", "source": "M4 S08; M4 S17", "difficulty": 2, "objective": "D6.5",
+ "q_en": "As handoff of an energy company's field-report summarizer approaches, the governance table lists the departing Architect as the owner of every row, including the quarterly output audit. What should change before the Architect leaves?",
+ "q_vi": "Khi sắp bàn giao trợ lý tóm tắt báo cáo hiện trường của một công ty năng lượng, governance table ghi Architect sắp rời đi là owner của mọi dòng, kể cả đợt audit đầu ra hằng quý. Điều gì cần thay đổi trước khi Architect rời đi?",
+ "options": [
+  {"en": "Nothing; the Architect's name can stay because the rows record who designed each trigger.", "vi": "Không cần gì; tên Architect có thể giữ vì các dòng ghi ai đã thiết kế mỗi trigger."},
+  {"en": "Remove the owner column, because the dashboards already alert the operations team.", "vi": "Bỏ cột owner, vì dashboard đã cảnh báo cho nhóm vận hành."},
+  {"en": "Reassign each row to a named owner in the team that will run the deployment, including the audit row.", "vi": "Giao lại mỗi dòng cho một owner được chỉ định trong nhóm sẽ vận hành hệ thống, kể cả dòng audit."},
+  {"en": "Convert the quarterly audit into an alert that fires only when the eval score drops.", "vi": "Chuyển audit hằng quý thành cảnh báo chỉ kích hoạt khi eval score giảm."}
+ ],
+ "answer": [2],
+ "keywords": ["named owner"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Mỗi dòng governance cần owner thuộc nhóm tiếp tục vận hành sau handoff.",
+  "why_correct_vi": "Feedback loop ánh xạ mỗi tín hiệu tới trigger, owner và hành động. Nếu owner là người đã rời đi, trigger sẽ kích hoạt mà không ai hành động — đặc biệt nguy hiểm với audit theo lịch, vốn phải chạy bất kể điểm số. Giao lại cho owner cụ thể (ví dụ compliance lead cho audit) giữ cho loop sống qua giai đoạn chuyển từ handoff sang monitoring.",
+  "why_wrong_vi": "A: governance table ghi người chịu trách nhiệm hành động, không phải người thiết kế. B: dashboard thu tín hiệu nhưng không quyết định ai làm gì — monitoring không phải feedback loop. D: audit theo quy định phải chạy theo lịch, không phụ thuộc ngưỡng metric.",
+  "concept_vi": "Một trigger không có owner còn hoạt động thì cũng như không có trigger; handoff phải chuyển quyền sở hữu, không chỉ chuyển tài liệu.",
+  "tip_vi": "Đáp án biến checkpoint theo lịch thành alert theo ngưỡng là bẫy quen thuộc trong bối cảnh có quy định."
+ }
+},
+{
+ "id": "D6-224", "domain": 6, "type": "matrix", "topic": "Lifecycle phase responsibilities", "source": "M4 S01; M4 S11; M5 S06", "difficulty": 2, "objective": "D6.5",
+ "q_en": "An Architect is reviewing the lifecycle plan for a freight forwarder's customs-document assistant. For each statement, select Yes if it is correct, otherwise No.",
+ "q_vi": "Architect đang rà soát kế hoạch lifecycle cho trợ lý chứng từ hải quan của một công ty giao nhận vận tải. Với mỗi nhận định, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "Documentation is the handoff phase, but its rationale should be written during design while the reasoning is still held.", "vi": "Tài liệu thuộc giai đoạn handoff, nhưng rationale nên được viết trong lúc design khi lập luận còn được nắm rõ.", "answer": true},
+  {"en": "The feedback loop is the monitoring-and-iteration phase of the lifecycle.", "vi": "Feedback loop là giai đoạn monitoring-and-iteration của lifecycle.", "answer": true},
+  {"en": "The Architect's lifecycle work ends at handoff; monitoring and iteration belong only to the operating team.", "vi": "Công việc lifecycle của Architect kết thúc ở handoff; monitoring và iteration chỉ thuộc về nhóm vận hành.", "answer": false},
+  {"en": "Identifying which phase a decision belongs to stops mattering once the system is in production.", "vi": "Việc xác định một quyết định thuộc giai đoạn nào không còn quan trọng khi hệ thống đã ở production.", "answer": false}
+ ],
+ "keywords": ["during design", "monitoring-and-iteration"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes, Yes, No, No.",
+  "why_correct_vi": "Module 4 xác định documentation là giai đoạn handoff, nhưng rationale phải được ghi khi còn nắm lập luận, nên thực tế được viết dần từ design. Feedback loop chính là giai đoạn monitoring-and-iteration.",
+  "why_wrong_vi": "Câu 3 sai: Architect vẫn có vai trò trong monitoring (governance table, leo thang tới Architect review) và hỗ trợ vận hành theo hướng xây dựng self-sufficiency cho nhóm. Câu 4 sai: xác định phase của quyết định là cách biết khi nào một phase sẵn sàng chuyển sang phase tiếp theo, kể cả khi ràng buộc mới đưa công việc quay lại discovery.",
+  "concept_vi": "Lifecycle: discovery → design → handoff → monitoring → iteration, và xác định phase của mỗi quyết định giúp đánh giá cổng chuyển giai đoạn.",
+  "tip_vi": "Câu nói “vai trò Architect kết thúc ở handoff” gần như luôn sai trong đề CCAR-P."
+ }
+},
+{
+ "id": "D6-225", "domain": 6, "type": "single", "topic": "Latency budget escalation", "source": "M4 S08", "difficulty": 3, "objective": "D6.5",
+ "q_en": "An HR-policy assistant's p95 latency has been over budget for three weeks. The investigation finds no bottleneck worth tuning, and new user research shows employees submit questions and read answers hours later, so the original near-instant budget was set for a usage pattern that does not exist. What should the Architect do?",
+ "q_vi": "Latency p95 của một trợ lý chính sách nhân sự đã vượt ngân sách trong ba tuần. Điều tra không tìm thấy nút thắt nào đáng tinh chỉnh, và nghiên cứu người dùng mới cho thấy nhân viên gửi câu hỏi rồi vài giờ sau mới đọc câu trả lời, nên ngân sách gần như tức thì ban đầu được đặt cho một kiểu sử dụng không tồn tại. Architect nên làm gì?",
+ "options": [
+  {"en": "Bring the budget to a stakeholder review with the evidence, since the budget itself appears to be wrong.", "vi": "Đưa ngân sách latency ra stakeholder review kèm bằng chứng, vì bản thân ngân sách có vẻ sai."},
+  {"en": "Keep tuning the pipeline until p95 meets the original budget, whatever the cost.", "vi": "Tiếp tục tinh chỉnh pipeline đến khi p95 đạt ngân sách ban đầu, bất kể chi phí."},
+  {"en": "Quietly raise the latency budget in the SLA so the breaches stop appearing.", "vi": "Lặng lẽ nâng ngân sách latency trong SLA để các vi phạm không còn xuất hiện."},
+  {"en": "Switch to the fastest model tier to meet the budget, accepting any drop in answer quality.", "vi": "Chuyển sang tier model nhanh nhất để đạt ngân sách, chấp nhận mọi suy giảm chất lượng câu trả lời."}
+ ],
+ "answer": [0],
+ "keywords": ["stakeholder review"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Khi bản thân ngân sách sai, leo thang lên stakeholder review thay vì tiếp tục tune.",
+  "why_correct_vi": "Governance table ghi cho latency p95: điều tra nút thắt, rồi tinh chỉnh hoặc leo thang lên stakeholder review nếu chính ngân sách sai. Ngưỡng latency phải truy về kỳ vọng trải nghiệm người dùng; nghiên cứu mới cho thấy kỳ vọng đó đã thay đổi, nên đây là quyết định của stakeholder, có bằng chứng đi kèm.",
+  "why_wrong_vi": "B: tối ưu cho một kỳ vọng không tồn tại lãng phí chi phí. C: đổi SLA lặng lẽ phá vỡ tính minh bạch và khả năng truy nguồn của ngưỡng. D: đánh đổi chất lượng để đạt một ngân sách sai là tradeoff không ai được hỏi ý kiến.",
+  "concept_vi": "Ngưỡng SLA phải truy được về nguồn (trải nghiệm người dùng, mức độ quan trọng, acceptance criteria); khi nguồn thay đổi, ngưỡng được xem lại qua stakeholder review chứ không bị sửa âm thầm.",
+  "tip_vi": "“Không có nút thắt để tune” + “kỳ vọng người dùng đã khác” → leo thang lên stakeholder, không tune tiếp."
+ }
+}
+]

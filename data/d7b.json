@@ -1,0 +1,537 @@
+[
+  {
+    "id": "D7-101",
+    "domain": 7,
+    "type": "single",
+    "topic": "CLAUDE.md locations: local scope",
+    "source": "CCiA L2 (A CLAUDE.md That Follows)",
+    "difficulty": 1,
+    "objective": "D7.1",
+    "q_en": "A developer at a logistics company is doing a three-week refactor of the routing engine on her own branch. She wants Claude Code to keep several architectural decisions in mind (for example, 'the new RouteSolver interface replaces LegacyPlanner') whenever she works in this repository. Her teammates must not be affected, and the notes must not go into version control. Where should these notes live?",
+    "q_vi": "Một developer ở công ty logistics đang refactor routing engine trong ba tuần trên branch riêng của cô. Cô muốn Claude Code luôn ghi nhớ một số quyết định kiến trúc (ví dụ 'interface RouteSolver mới thay thế LegacyPlanner') mỗi khi cô làm việc trong repository này. Đồng đội không được bị ảnh hưởng và các ghi chú này không được đưa vào version control. Các ghi chú này nên đặt ở đâu?",
+    "options": [
+      {"en": "In the project CLAUDE.md checked into the repository, under a 'Refactor notes' heading.", "vi": "Trong CLAUDE.md của project được check vào repository, dưới tiêu đề 'Refactor notes'."},
+      {"en": "In her user-level CLAUDE.md, so the notes load in every session on her machine.", "vi": "Trong CLAUDE.md cấp user của cô, để ghi chú được nạp trong mọi phiên trên máy cô."},
+      {"en": "In the local CLAUDE.md for this repository, which is ignored by git and applies only to her.", "vi": "Trong CLAUDE.md local của repository này, file bị git bỏ qua và chỉ áp dụng cho riêng cô."},
+      {"en": "In the managed policy CLAUDE.md, so the decisions cannot be excluded during the refactor.", "vi": "Trong CLAUDE.md managed policy, để các quyết định không thể bị loại trừ trong suốt quá trình refactor."}
+    ],
+    "answer": [2],
+    "keywords": ["local CLAUDE.md", "ignored by git"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Ghi chú cá nhân, chỉ cho repo này và không commit → CLAUDE.md local (bị git ignore).",
+      "why_correct_vi": "CLAUDE.md có bốn vị trí: managed policy, user, project và local; tất cả được nạp cùng lúc khi khởi động và cộng dồn. Vị trí local bị git bỏ qua và chỉ dành cho một repository của riêng người dùng — đúng ba điều kiện của đề: chỉ repo này, không ảnh hưởng đồng đội, không vào version control. Khóa học CCiA dùng chính ví dụ refactor trên branch riêng để minh họa vị trí local.",
+      "why_wrong_vi": "A: CLAUDE.md của project được commit và chia sẻ cho cả team — vi phạm cả 'không ảnh hưởng đồng đội' lẫn 'không vào version control'. B: CLAUDE.md cấp user đi theo cô sang MỌI project trên máy, nên ghi chú về RouteSolver sẽ lẫn vào các repo không liên quan. D: managed policy là file do platform team kiểm soát cho cả tổ chức, không phải chỗ cho ghi chú cá nhân và một developer thường không được sửa.",
+      "concept_vi": "Bốn tầng CLAUDE.md: Managed policy (tổ chức, không loại trừ được) → User (cá nhân, mọi project) → Project (team, commit vào repo) → Local (cá nhân, một repo, git-ignored). Chúng xếp chồng, không thay thế nhau.",
+      "tip_vi": "Đọc kỹ hai trục: 'ai thấy' (mình/team/tổ chức) và 'phạm vi' (một repo/mọi repo). 'Chỉ mình + chỉ repo này + không commit' → local."
+    }
+  },
+  {
+    "id": "D7-102",
+    "domain": 7,
+    "type": "multi",
+    "topic": "Plugin vetting before install",
+    "source": "CCiA L9 (Plugins)",
+    "difficulty": 2,
+    "objective": "D7.1",
+    "q_en": "A consulting team wants to adopt a community plugin because it ships useful test-generation skills. The plugin also contains hooks, a subagent, and a settings.json that sets the agent key. Which actions best manage the risk before the team enables it across its laptops? (Choose TWO.)",
+    "q_vi": "Một team consulting muốn dùng một plugin cộng đồng vì nó có các skill sinh test hữu ích. Plugin này còn chứa hooks, một subagent và một settings.json đặt key agent. Những hành động nào quản lý rủi ro tốt nhất trước khi team bật plugin trên các laptop? (Chọn HAI.)",
+    "options": [
+      {"en": "Open the plugin's details and read its hooks, agents, and MCP servers before installing, since its hooks run with the developer's privileges.", "vi": "Mở phần chi tiết của plugin và đọc hooks, agents và MCP server của nó trước khi cài, vì hooks của plugin chạy với quyền của developer."},
+      {"en": "Rely on namespacing: because plugin components are namespaced, its hooks cannot interfere with the team's own hooks.", "vi": "Dựa vào namespacing: vì các thành phần plugin được đặt namespace, hooks của nó không thể can thiệp vào hooks của team."},
+      {"en": "Treat a listing on the community marketplace as evidence that Anthropic has security-reviewed the plugin's code.", "vi": "Coi việc plugin có mặt trên community marketplace là bằng chứng Anthropic đã review bảo mật mã của plugin."},
+      {"en": "Check what the agent key does, since it can promote one of the plugin's subagents to the main thread with its own prompt, tools, and model.", "vi": "Kiểm tra key agent làm gì, vì nó có thể đưa một subagent của plugin lên main thread cùng system prompt, tool và model riêng."},
+      {"en": "Install it now, because a plugin's hooks replace the team's existing PreToolUse hooks only while the plugin is enabled.", "vi": "Cài ngay, vì hooks của plugin chỉ thay thế các PreToolUse hook hiện có của team trong lúc plugin được bật."}
+    ],
+    "answer": [0, 3],
+    "keywords": ["read its hooks, agents, and MCP servers", "promote one of the plugin's subagents"],
+    "explain": {
+      "answer_vi": "Đáp án: A và D — Đọc kỹ hooks/agents/MCP server trước khi cài và hiểu tác động của key agent.",
+      "why_correct_vi": "Theo CCiA, plugin chạy code trên máy với quyền của người dùng; hooks của nó kích hoạt trên mọi tool call khớp, nên cài vì skill vẫn kéo theo PreToolUse/Stop hook dù có đọc hay không. Vì vậy phải đọc chi tiết plugin (Claude Code hiển thị những gì sẽ được cài và cảnh báo Anthropic không kiểm soát nội dung plugin bên thứ ba). Riêng key agent trong settings.json của plugin có thể đẩy một subagent lên main thread kèm system prompt, giới hạn tool và model — tức là bật plugin có thể đổi hành vi mặc định của Claude Code.",
+      "why_wrong_vi": "B: namespacing chỉ áp dụng cho skills, agents, commands để tránh trùng tên; hooks thì cộng dồn — hook của plugin và hook của team đều chạy. C: plugin vào community marketplace vì tác giả gửi lên; 'được liệt kê' không đồng nghĩa 'đáng tin'. E: sai về cơ chế — hooks của plugin không thay thế mà chạy song song với hooks của team.",
+      "concept_vi": "Plugin = một đơn vị cài đặt gồm skills, subagents, hooks, MCP config. Thành phần của plugin chạy cạnh cấu hình của bạn (hooks stack), và settings.json của plugin chỉ được tôn trọng ở vài key như agent — nhưng key đó đủ để đổi agent chính.",
+      "tip_vi": "Quy tắc vàng: 'read before you install' và chỉ thêm marketplace từ nguồn thật sự tin cậy. Đáp án nói 'namespace nên an toàn' hay 'listed nên trusted' là bẫy."
+    }
+  },
+  {
+    "id": "D7-103",
+    "domain": 7,
+    "type": "single",
+    "topic": "Packaging a team setup as a plugin",
+    "source": "CCiA L9 (Plugins); M5 S02",
+    "difficulty": 2,
+    "objective": "D7.1",
+    "q_en": "A 15-person platform team has a well-tuned .claude directory — several skills, two subagents, hooks/hooks.json, and an .mcp.json — that other squads copy between laptops by hand. The copies have drifted and no one can tell which version a given developer runs. Which approach best distributes this setup to the other squads?",
+    "q_vi": "Một platform team 15 người có thư mục .claude được tinh chỉnh tốt — vài skill, hai subagent, hooks/hooks.json và một .mcp.json — mà các squad khác chép thủ công giữa các laptop. Các bản sao đã lệch nhau và không ai biết mỗi developer đang chạy phiên bản nào. Cách nào phân phối thiết lập này cho các squad khác tốt nhất?",
+    "options": [
+      {"en": "Package the directory as a plugin with a versioned .claude-plugin/plugin.json manifest and publish it through a private marketplace that squads add once.", "vi": "Đóng gói thư mục thành plugin với manifest .claude-plugin/plugin.json có version và phát hành qua một private marketplace mà các squad chỉ cần thêm một lần."},
+      {"en": "Zip the .claude directory to a shared drive each sprint and ask every squad to overwrite its local copy.", "vi": "Nén thư mục .claude lên ổ chung mỗi sprint và yêu cầu mọi squad ghi đè bản local của mình."},
+      {"en": "Merge the skills, subagent prompts, and hook rules into one long project CLAUDE.md so there is a single file to copy.", "vi": "Gộp skills, prompt của subagent và luật của hook vào một CLAUDE.md project thật dài để chỉ còn một file cần chép."},
+      {"en": "Publish a wiki page describing each skill and hook so squads can recreate them in their own words.", "vi": "Đăng một trang wiki mô tả từng skill và hook để các squad tự tạo lại theo cách của mình."}
+    ],
+    "answer": [0],
+    "keywords": ["versioned", "private marketplace"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Đóng gói .claude thành plugin có version và phân phối qua private marketplace.",
+      "why_correct_vi": "CCiA: plugin là cách Claude Code đóng gói một thiết lập (skills, subagents, hooks, MCP config) thành một đơn vị cài đặt — 'one version, one install'. Plugin dùng đúng cấu trúc .claude sẵn có; manifest plugin.json giữ name và version để theo dõi cập nhật. Thêm private marketplace một lần (/plugin marketplace add) cho team khám phá, theo dõi version và cập nhật tập trung — giải quyết đúng vấn đề drift và 'không biết ai chạy bản nào'.",
+      "why_wrong_vi": "B: vẫn là chép tay, không có version tracking; chỉ cần một squad quên ghi đè là drift quay lại. C: CLAUDE.md là hướng dẫn, không thể chứa hook (code chạy thật) hay MCP config; file dài còn khiến Claude bỏ sót luật. D: tự tạo lại theo cách riêng chính là nguồn gốc của drift.",
+      "concept_vi": "Một thiết lập .claude đã chạy tốt → đóng gói thành plugin ngay; manifest chỉ bắt buộc trường name (namespace skill thành /plugin-name:skill-name), version giúp cập nhật và tracking.",
+      "tip_vi": "Từ khóa 'copy-paste giữa máy', 'drift', 'không biết version' → plugin + marketplace. CLAUDE.md không thay được hook hay MCP config."
+    }
+  },
+  {
+    "id": "D7-104",
+    "domain": 7,
+    "type": "matrix",
+    "topic": "Keeping a team CLAUDE.md followable",
+    "source": "CCiA L2 (A CLAUDE.md That Follows)",
+    "difficulty": 2,
+    "objective": "D7.1",
+    "q_en": "A 60-developer SaaS company's project CLAUDE.md has grown to 900 lines, and developers report that Claude ignores some rules. The Architect is reviewing proposed changes. For each statement, select Yes if it is correct, otherwise No.",
+    "q_vi": "CLAUDE.md của project tại một công ty SaaS 60 developer đã dài tới 900 dòng, và developer báo rằng Claude bỏ qua một số quy tắc. Architect đang xem xét các đề xuất thay đổi. Với mỗi phát biểu, chọn Yes nếu đúng, ngược lại chọn No.",
+    "statements": [
+      {"en": "Splitting the file into imports such as @.claude/conventions/testing.md will reduce the amount of context Claude loads at launch.", "vi": "Tách file thành các import như @.claude/conventions/testing.md sẽ giảm lượng context mà Claude nạp khi khởi động.", "answer": false},
+      {"en": "Because CLAUDE.md is guidance rather than enforced configuration, a hard rule like 'never push to main' belongs in a PreToolUse hook.", "vi": "Vì CLAUDE.md là hướng dẫn chứ không phải cấu hình được enforce, một luật cứng như 'không bao giờ push lên main' nên nằm trong PreToolUse hook.", "answer": true},
+      {"en": "Prefixing every rule with IMPORTANT will make Claude follow all of them more reliably.", "vi": "Thêm IMPORTANT trước mọi quy tắc sẽ khiến Claude tuân thủ tất cả đáng tin cậy hơn.", "answer": false},
+      {"en": "The managed policy, user, project, and local CLAUDE.md files all load together at launch and stack rather than replace each other.", "vi": "Các file CLAUDE.md managed policy, user, project và local đều được nạp cùng lúc khi khởi động và cộng dồn, không thay thế nhau.", "answer": true}
+    ],
+    "keywords": ["PreToolUse hook", "load together"],
+    "explain": {
+      "answer_vi": "Đáp án: No – Yes – No – Yes.",
+      "why_correct_vi": "(2) Đúng: CCiA nhấn mạnh CLAUDE.md không phải cấu hình được enforce; luật 'không bao giờ push lên main' cần hook chạy trước hành động và có thể chặn nó. (4) Đúng: bốn vị trí CLAUDE.md được nạp cùng nhau khi khởi động, không cái nào bị bỏ — chúng xếp chồng.",
+      "why_wrong_vi": "(1) Sai: import được mở rộng inline ngay tại chỗ tham chiếu, mọi thứ vẫn nạp từ đầu — import giúp tổ chức file, không giảm context. (3) Sai: emphasis là một 'ngân sách'; nếu mọi luật đều hét lên thì không luật nào nổi bật, nên chỉ dành IMPORTANT cho 2-3 luật gây hại nặng nhất khi bị vi phạm.",
+      "concept_vi": "File càng gọn Claude càng tuân thủ: chuyển luật cứng sang hook, viết luật cụ thể/kiểm tra được và nêu cách thay thế, dùng import để tổ chức (không để thu nhỏ), và liên tục sửa file khi Claude làm sai.",
+      "tip_vi": "Bẫy kinh điển: 'import giúp giảm token' — sai. Và 'nhấn mạnh tất cả' — phản tác dụng."
+    }
+  },
+  {
+    "id": "D7-105",
+    "domain": 7,
+    "type": "dropdown",
+    "topic": "Which instruction surface owns which rule",
+    "source": "CCiA L3 (Verification Skills), L5 (Hooks)",
+    "difficulty": 2,
+    "objective": "D7.1",
+    "q_en": "An Architect is reorganizing a payments team's Claude Code instructions so that each rule lives on the right surface. Match each rule to the surface that should own it.",
+    "q_vi": "Một Architect đang tổ chức lại các chỉ dẫn Claude Code của một team thanh toán để mỗi quy tắc nằm đúng chỗ. Ghép mỗi quy tắc với nơi nên sở hữu nó.",
+    "choices": [
+      {"en": "Project CLAUDE.md", "vi": "CLAUDE.md của project"},
+      {"en": "Skill", "vi": "Skill"},
+      {"en": "Hook", "vi": "Hook"}
+    ],
+    "items": [
+      {"en": "Use named exports, not default exports, in every TypeScript module.", "vi": "Dùng named exports, không dùng default exports, trong mọi module TypeScript.", "answer": 0},
+      {"en": "The nine-step procedure for cutting a release: bump the version, update the changelog, tag, and run the smoke suite.", "vi": "Quy trình chín bước để ra một bản release: tăng version, cập nhật changelog, gắn tag và chạy smoke suite.", "answer": 1},
+      {"en": "Claude must never run git push to the main branch, even on a long unattended run.", "vi": "Claude không bao giờ được chạy git push lên branch main, kể cả trong một lượt chạy dài không giám sát.", "answer": 2},
+      {"en": "Run the formatter after every file edit, with no exceptions.", "vi": "Chạy formatter sau mỗi lần sửa file, không có ngoại lệ.", "answer": 2}
+    ],
+    "keywords": ["named exports", "never run git push", "after every file edit"],
+    "explain": {
+      "answer_vi": "Đáp án: named exports → CLAUDE.md; quy trình release → Skill; cấm push main → Hook; format sau mỗi lần sửa → Hook.",
+      "why_correct_vi": "CCiA: quy ước áp dụng mọi lúc (đặt tên, vị trí file, named exports) thuộc CLAUDE.md. Quy trình và tài liệu gắn với một loại tác vụ cụ thể (release checklist) thuộc Skill — chỉ phần description nạp vào context cho tới khi cần. Quy tắc mà Claude không được phép bỏ qua (cấm push main) thuộc hook, vì CLAUDE.md và skill đều là chỉ dẫn Claude 'làm theo', còn hook là code thực sự chạy. 'Format sau mỗi lần sửa, không ngoại lệ' là trường hợp điển hình của PostToolUse hook.",
+      "why_wrong_vi": "Đưa quy trình release vào CLAUDE.md làm file phình to và chiếm context mọi lúc dù hiếm khi release. Đưa luật cấm push main vào CLAUDE.md hay skill chỉ là 'yêu cầu lịch sự' — 'thường thì' Claude nghe, nhưng không đủ cho hành động nguy hiểm. Đưa 'named exports' vào hook là quá nặng cho một quy ước mềm, nên để CLAUDE.md.",
+      "concept_vi": "Ba bề mặt: CLAUDE.md = quy ước luôn bật; Skill = quy trình theo tác vụ, nạp khi cần; Hook = code xác định, không thể bỏ qua.",
+      "tip_vi": "Hỏi: 'Nếu Claude bỏ qua một lần thì có chấp nhận được không?' Không → hook. Có, và áp dụng mọi lúc → CLAUDE.md. Có, nhưng chỉ cho một loại việc → skill."
+    }
+  },
+  {
+    "id": "D7-106",
+    "domain": 7,
+    "type": "multi",
+    "topic": "Managed Code Review setup and limits",
+    "source": "CCiA L7 (GitHub Actions and Code Review)",
+    "difficulty": 2,
+    "objective": "D7.1",
+    "q_en": "A retailer on a Claude Team plan wants automated review on 30 GitHub repositories, with nothing for its engineers to build or host. Which statements describe the correct setup and expectations? (Choose TWO.)",
+    "q_vi": "Một nhà bán lẻ dùng gói Claude Team muốn review tự động cho 30 repository GitHub, và kỹ sư không phải xây dựng hay host gì. Những phát biểu nào mô tả đúng cách thiết lập và kỳ vọng? (Chọn HAI.)",
+    "options": [
+      {"en": "Add a .github/workflows file that runs anthropics/claude-code-action@v1 with a review prompt on every pull request in each repository.", "vi": "Thêm file .github/workflows chạy anthropics/claude-code-action@v1 với prompt review trên mọi pull request ở từng repository."},
+      {"en": "An Owner of the Claude organization turns on Code review in the Claude Code admin settings, and the Claude GitHub app is installed on the chosen repositories.", "vi": "Một Owner của tổ chức Claude bật Code review trong Claude Code admin settings, và Claude GitHub app được cài trên các repository đã chọn."},
+      {"en": "Make Claude's approval a required check in branch protection so that pull requests cannot merge until Claude approves them.", "vi": "Đặt việc Claude approve làm check bắt buộc trong branch protection để pull request không thể merge cho tới khi Claude approve."},
+      {"en": "Expect Code Review to push fix commits for each finding, so developers only need to merge the pull request.", "vi": "Kỳ vọng Code Review tự push commit sửa cho từng phát hiện, nên developer chỉ cần merge pull request."},
+      {"en": "Expect findings to arrive as inline comments tagged by severity, while a human still decides whether to merge.", "vi": "Kỳ vọng các phát hiện được đăng dưới dạng inline comments gắn mức độ nghiêm trọng, trong khi con người vẫn quyết định có merge hay không."}
+    ],
+    "answer": [1, 4],
+    "keywords": ["Owner", "Claude GitHub app", "inline comments"],
+    "explain": {
+      "answer_vi": "Đáp án: B và E — Owner bật Code review và cài GitHub app; phát hiện là inline comment, con người quyết định merge.",
+      "why_correct_vi": "CCiA mô tả Code Review là dịch vụ do Anthropic host, review PR qua Claude GitHub app, không phải xây hay host gì; có trên gói Team và Enterprise. Owner của tổ chức Claude bật nó trong phần Code review của Claude Code admin settings, cài app, chọn repo và thời điểm chạy. Kết quả là inline comment trên đúng dòng, gắn mức độ nghiêm trọng, kèm bảng tóm tắt trong check run.",
+      "why_wrong_vi": "A: claude-code-action là con đường tự làm (DIY) cho CI tùy biến — trái với yêu cầu 'không phải xây gì'. C: Code Review không bao giờ approve hay block PR, nên không thể làm check 'chờ Claude approve'. D: dịch vụ chỉ đăng phát hiện, không push bản sửa; muốn sửa thì developer tự sửa và push (có thể dùng /code-review --fix ở terminal).",
+      "concept_vi": "Hai con đường: Code Review (managed, chỉ review, không approve/không push) và GitHub Action (DIY, làm được nhiều hơn review như implement từ comment, báo cáo theo lịch).",
+      "tip_vi": "Bắt đầu bằng dịch vụ managed cho review; chuyển sang Action khi cần Claude 'làm' gì đó trong CI. Đáp án nào để Claude tự approve/auto-merge gần như luôn sai."
+    }
+  },
+  {
+    "id": "D7-107",
+    "domain": 7,
+    "type": "single",
+    "topic": "Reproducible CI setup with --bare",
+    "source": "CCiA L6 (Scheduled tasks and headless)",
+    "difficulty": 3,
+    "objective": "D7.1",
+    "q_en": "A company runs claude -p in CI on a pool of self-hosted runners. Some runners still have plugins and user-level hooks left by previous engineers, so the same job behaves differently depending on which runner picks it up, and startup is slow. The team wants every runner to start from an identical, explicitly defined setup. Which change best fits?",
+    "q_vi": "Một công ty chạy claude -p trong CI trên một nhóm runner tự host. Một số runner vẫn còn plugin và hook cấp user do các kỹ sư trước để lại, nên cùng một job chạy khác nhau tùy runner nào nhận, và khởi động chậm. Team muốn mọi runner bắt đầu từ một thiết lập giống hệt nhau, được khai báo tường minh. Thay đổi nào phù hợp nhất?",
+    "options": [
+      {"en": "Add a line to the project CLAUDE.md telling Claude to ignore any plugins and hooks it finds on the runner.", "vi": "Thêm một dòng vào CLAUDE.md của project yêu cầu Claude bỏ qua mọi plugin và hook mà nó tìm thấy trên runner."},
+      {"en": "Run the job in bypassPermissions mode so that differences between runners' hooks no longer interrupt the job.", "vi": "Chạy job ở chế độ bypassPermissions để khác biệt về hook giữa các runner không còn làm gián đoạn job."},
+      {"en": "Replace the CI job with an interactive session that an engineer supervises on each runner.", "vi": "Thay CI job bằng một phiên tương tác mà một kỹ sư giám sát trên từng runner."},
+      {"en": "Run with --bare and pass the needed configuration explicitly with --settings and --mcp-config, authenticating with ANTHROPIC_API_KEY.", "vi": "Chạy với --bare và truyền cấu hình cần thiết một cách tường minh qua --settings và --mcp-config, xác thực bằng ANTHROPIC_API_KEY."}
+    ],
+    "answer": [3],
+    "keywords": ["--bare", "--settings", "ANTHROPIC_API_KEY"],
+    "explain": {
+      "answer_vi": "Đáp án: D — --bare bỏ auto-discovery, cấu hình được truyền tường minh, xác thực bằng API key.",
+      "why_correct_vi": "CCiA: tự thân -p vẫn nạp cùng context như phiên tương tác (hooks, skills, plugins, MCP server, CLAUDE.md) — đó là lý do runner 'bẩn' cho kết quả khác nhau. --bare bỏ qua auto-discovery những thứ đó; Claude chỉ có Bash, đọc file, sửa file cộng với những gì truyền qua --settings hoặc --mcp-config, nên mọi máy bắt đầu như nhau và khởi động nhanh hơn. Bare mode không dùng subscription login nên phải đặt ANTHROPIC_API_KEY.",
+      "why_wrong_vi": "A: CLAUDE.md là hướng dẫn, không gỡ được hook — hook là code chạy bởi client, không phụ thuộc Claude 'đồng ý'. B: bypassPermissions bỏ qua kiểm tra quyền, chỉ nên chạy trong container/VM cô lập; nó không làm thiết lập đồng nhất mà còn làm rủi ro lớn hơn. C: đi ngược mục tiêu tự động hóa CI và vẫn không giải quyết drift giữa các runner.",
+      "concept_vi": "Thang tự động hóa: cloud scheduled task (không host gì) → headless -p (pipeline của bạn) → --bare (CI cần thiết lập giống nhau trên mọi máy) → Agent SDK (nhúng vào sản phẩm).",
+      "tip_vi": "Thấy 'mỗi máy CI chạy khác nhau / cần thiết lập giống hệt' → --bare. Nhớ chi tiết: bare không dùng subscription login."
+    }
+  },
+  {
+    "id": "D7-108",
+    "domain": 7,
+    "type": "dropdown",
+    "topic": "Choosing the automation mechanism",
+    "source": "CCiA L6 (Scheduled tasks and headless), L7 (GitHub Actions)",
+    "difficulty": 2,
+    "objective": "D7.1",
+    "q_en": "A media company's engineering team wants to automate four recurring jobs with Claude Code. Match each job to the mechanism that best fits it.",
+    "q_vi": "Team kỹ thuật của một công ty truyền thông muốn tự động hóa bốn công việc lặp lại bằng Claude Code. Ghép mỗi công việc với cơ chế phù hợp nhất.",
+    "choices": [
+      {"en": "Cloud scheduled task", "vi": "Cloud scheduled task"},
+      {"en": "Headless mode (claude -p) in their own pipeline", "vi": "Headless mode (claude -p) trong pipeline riêng"},
+      {"en": "GitHub Action (claude-code-action)", "vi": "GitHub Action (claude-code-action)"},
+      {"en": "Agent SDK", "vi": "Agent SDK"}
+    ],
+    "items": [
+      {"en": "A weekday 9 a.m. dependency audit of one repository, with no machine or workflow file for the team to maintain.", "vi": "Kiểm tra dependency lúc 9 giờ sáng các ngày trong tuần cho một repository, team không phải duy trì máy chủ hay file workflow nào.", "answer": 0},
+      {"en": "A step in the company's existing Jenkins pipeline that pipes a build log into Claude and passes the result to a shell script.", "vi": "Một bước trong pipeline Jenkins sẵn có, pipe build log vào Claude và chuyển kết quả cho một shell script.", "answer": 1},
+      {"en": "When a reviewer comments '@claude add tests for this' on a pull request, Claude implements the change and pushes commits.", "vi": "Khi reviewer comment '@claude add tests for this' trên pull request, Claude implement thay đổi và push commit.", "answer": 2},
+      {"en": "An internal developer portal written in TypeScript where Claude Code runs as a feature of the product with its own allowedTools.", "vi": "Một developer portal nội bộ viết bằng TypeScript, trong đó Claude Code chạy như một tính năng của sản phẩm với allowedTools riêng.", "answer": 3}
+    ],
+    "keywords": ["no machine or workflow file", "pipes a build log", "@claude", "feature of the product"],
+    "explain": {
+      "answer_vi": "Đáp án: audit buổi sáng → Cloud scheduled task; bước Jenkins → Headless -p; '@claude' trên PR → GitHub Action; developer portal → Agent SDK.",
+      "why_correct_vi": "CCiA: cloud scheduled task gói prompt + repo + connectors + trigger và chạy trên hạ tầng Anthropic — không có máy hay workflow file phải duy trì. Headless (-p) dành cho khi job cần môi trường/pipeline của bạn và pipe dữ liệu qua script. GitHub Action lắng nghe trigger phrase (mặc định @claude) trên comment PR/issue, có thể push commit và đăng comment. Agent SDK nhúng Claude Code vào ứng dụng TypeScript/Python của bạn với query function, allowedTools, system prompt và permission mode.",
+      "why_wrong_vi": "Dùng GitHub Action cho audit buổi sáng vẫn được nhưng phải duy trì workflow file — trái yêu cầu. Cloud scheduled task không chạy bên trong Jenkins của công ty. Code Review managed không implement thay đổi hay push commit nên không thay được Action cho '@claude add tests'. Headless -p là lệnh một lần, không phải thư viện để nhúng vào sản phẩm.",
+      "concept_vi": "Bắt đầu từ cloud scheduled task (ít phải xây nhất) và chỉ đi xuống thang (headless → --bare → Agent SDK) khi job cần thêm quyền kiểm soát.",
+      "tip_vi": "Tìm từ khóa: 'không phải host/duy trì' → scheduled task; 'pipeline/script của mình' → -p; 'comment @claude trên PR' → Action; 'bên trong sản phẩm' → Agent SDK."
+    }
+  },
+  {
+    "id": "D7-109",
+    "domain": 7,
+    "type": "single",
+    "topic": "Directed compaction in long sessions",
+    "source": "CCiA L1 (Steering Long Sessions)",
+    "difficulty": 2,
+    "objective": "D7.2",
+    "q_en": "A developer spent the first two hours of a session debugging a flaky cache test, then moved on to implementing a new pagination API. The context window is nearly full. The last time she ran a plain /compact, the summary kept the debugging chatter and Claude forgot the agreed pagination contract. What should she do now?",
+    "q_vi": "Một developer dành hai giờ đầu của phiên để debug một cache test chập chờn, rồi chuyển sang implement API phân trang mới. Context window gần đầy. Lần trước cô chạy /compact trơn, bản tóm tắt giữ lại phần trao đổi debug còn Claude thì quên mất hợp đồng API phân trang đã thống nhất. Bây giờ cô nên làm gì?",
+    "options": [
+      {"en": "Run /clear and re-explain the pagination contract from memory in a new prompt.", "vi": "Chạy /clear và giải thích lại hợp đồng phân trang theo trí nhớ trong một prompt mới."},
+      {"en": "Run /compact followed by instructions such as 'Focus on the pagination API contract and the remaining implementation steps'.", "vi": "Chạy /compact kèm chỉ dẫn phía sau, ví dụ 'Focus on the pagination API contract and the remaining implementation steps'."},
+      {"en": "Open the rewind menu, go back to the first checkpoint, and choose Restore code and conversation.", "vi": "Mở menu rewind, quay về checkpoint đầu tiên và chọn Restore code and conversation."},
+      {"en": "Copy the pagination contract into her user-level CLAUDE.md so it loads in every project.", "vi": "Chép hợp đồng phân trang vào CLAUDE.md cấp user để nó được nạp trong mọi project."}
+    ],
+    "answer": [1],
+    "keywords": ["/compact followed by instructions"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Compact có định hướng: viết chỉ dẫn sau /compact để bản tóm tắt giữ đúng phần quan trọng.",
+      "why_correct_vi": "CCiA: compact tóm tắt hội thoại, dùng bản tóm tắt làm context mới và xóa tin nhắn cũ; rủi ro là chi tiết quan trọng bị rơi. Cách khắc phục là thêm chỉ dẫn sau lệnh — mọi thứ viết sau /compact định hình những gì được giữ lại. Ở đây phần debug đã xong, chỉ cần giữ hợp đồng API và các bước còn lại.",
+      "why_wrong_vi": "A: /clear xóa toàn bộ context và phụ thuộc trí nhớ của người dùng, dễ sai lệch với hợp đồng đã thống nhất. C: Restore code and conversation về checkpoint đầu tiên sẽ xóa luôn phần implement đã làm — đi lùi chứ không phải giải phóng context. D: CLAUDE.md cấp user đi theo mọi project, đưa thông tin của một tính năng vào đó làm ô nhiễm các repo khác.",
+      "concept_vi": "Compact là 'vô lăng cho context': luôn kèm chỉ dẫn về điều cần giữ. Rewind còn có 'Summarize up to here/from here' để nén một đoạn cụ thể.",
+      "tip_vi": "Đề nói 'compact trước đó làm mất thứ quan trọng' → đáp án là compact CÓ chỉ dẫn, không phải bỏ compact hay xóa sạch."
+    }
+  },
+  {
+    "id": "D7-110",
+    "domain": 7,
+    "type": "single",
+    "topic": "Rewind: restore code only",
+    "source": "CCiA L1 (Steering Long Sessions)",
+    "difficulty": 2,
+    "objective": "D7.2",
+    "q_en": "In a session on a billing service, Claude implemented a developer's proposal to use a database trigger and edited seven files. Testing shows the trigger approach cannot work with the team's replication setup. The developer wants the files back exactly as they were before that prompt, but wants to keep the conversation — where the reasons the trigger failed are now documented — so Claude does not repeat the idea. What is the most efficient action?",
+    "q_vi": "Trong một phiên làm việc trên billing service, Claude đã implement đề xuất dùng database trigger của developer và sửa bảy file. Test cho thấy cách dùng trigger không thể hoạt động với cơ chế replication của team. Developer muốn các file trở về đúng như trước prompt đó, nhưng muốn giữ lại hội thoại — nơi đã ghi rõ lý do trigger thất bại — để Claude không lặp lại ý tưởng này. Hành động hiệu quả nhất là gì?",
+    "options": [
+      {"en": "Ask Claude in a new prompt to manually undo every edit it made across the seven files.", "vi": "Yêu cầu Claude trong một prompt mới tự hoàn tác từng chỉnh sửa đã làm trên bảy file."},
+      {"en": "Run git reset --hard and start a new session, re-describing why triggers fail with replication.", "vi": "Chạy git reset --hard và mở phiên mới, mô tả lại vì sao trigger không hợp với replication."},
+      {"en": "Open the rewind menu, pick the checkpoint before that prompt, and choose Restore conversation.", "vi": "Mở menu rewind, chọn checkpoint trước prompt đó và chọn Restore conversation."},
+      {"en": "Double-tap Escape on an empty prompt, pick the checkpoint before that prompt, and choose Restore code.", "vi": "Nhấn Escape hai lần trên prompt trống, chọn checkpoint trước prompt đó và chọn Restore code."}
+    ],
+    "answer": [3],
+    "keywords": ["Restore code", "Double-tap Escape"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Rewind về checkpoint trước prompt và chỉ khôi phục code, giữ nguyên hội thoại.",
+      "why_correct_vi": "CCiA: mỗi prompt của người dùng tạo một checkpoint; nhấn Escape hai lần trên prompt trống để mở menu rewind. 'Restore code' chỉ đưa các file về trạng thái checkpoint mà không động tới hội thoại — đúng nhu cầu: file như cũ, còn bài học 'trigger không hợp replication' vẫn nằm trong context.",
+      "why_wrong_vi": "A: 'nhắc' Claude tự undo chậm và dễ sót — chính là kiểu 'prompt your way back out' mà rewind sinh ra để tránh. B: git reset --hard có thể xóa cả các thay đổi chưa commit khác, và phiên mới làm mất toàn bộ hội thoại. C: Restore conversation làm ngược lại — lùi phần chat nhưng giữ nguyên các file đã sửa sai.",
+      "concept_vi": "Menu rewind có: Restore code and conversation, Restore conversation, Restore code, Summarize from here, Summarize up to here — chọn đúng 'trục' cần khôi phục.",
+      "tip_vi": "Đọc kỹ đề muốn giữ cái gì: giữ chat bỏ code → Restore code; giữ code bỏ chat → Restore conversation."
+    }
+  },
+  {
+    "id": "D7-111",
+    "domain": 7,
+    "type": "multi",
+    "topic": "Designing a verification skill",
+    "source": "CCiA L3 (Verification Skills); M5 S04",
+    "difficulty": 2,
+    "objective": "D7.2",
+    "q_en": "A healthcare software team wants every refactor Claude Code makes to be checked the same way, without anyone having to remember to ask. They are designing a verification skill. Which design choices best fit? (Choose THREE.)",
+    "q_vi": "Một team phần mềm y tế muốn mọi lần refactor do Claude Code thực hiện đều được kiểm tra theo cùng một cách, mà không ai phải nhớ để yêu cầu. Họ đang thiết kế một verification skill. Những lựa chọn thiết kế nào phù hợp nhất? (Chọn BA.)",
+    "options": [
+      {"en": "Write a skill description that matches refactoring work, so the skill triggers on its own when a refactor finishes.", "vi": "Viết description của skill khớp với công việc refactor, để skill tự kích hoạt khi một lần refactor hoàn tất."},
+      {"en": "Paste past test-run logs and the full style guide into SKILL.md so Claude always has all the detail in context.", "vi": "Dán log của các lần chạy test trước và toàn bộ style guide vào SKILL.md để Claude luôn có đủ chi tiết trong context."},
+      {"en": "Have the skill run the test suite, read the diff, confirm no test was weakened, and report pass or fail with evidence.", "vi": "Cho skill chạy test suite, đọc diff, xác nhận không test nào bị nới lỏng, và báo pass hoặc fail kèm bằng chứng."},
+      {"en": "Keep a check.sh script in the skill folder for Claude to execute, and commit the skill to the project's .claude/skills.", "vi": "Đặt script check.sh trong thư mục skill để Claude thực thi, và commit skill vào .claude/skills của project."},
+      {"en": "Have the skill accept Claude's own summary of the refactor as the proof that the change is complete.", "vi": "Cho skill chấp nhận bản tóm tắt của chính Claude về lần refactor làm bằng chứng thay đổi đã hoàn tất."}
+    ],
+    "answer": [0, 2, 3],
+    "keywords": ["triggers on its own", "no test was weakened", ".claude/skills"],
+    "explain": {
+      "answer_vi": "Đáp án: A, C, D — Description để tự kích hoạt, các bước kiểm tra có bằng chứng, script trong thư mục skill và commit vào repo.",
+      "why_correct_vi": "CCiA: description là thứ kích hoạt skill, nên khi thay đổi khớp description, skill tự chạy mà không cần ai nhớ hỏi (A). Hình dạng chuẩn của verification skill: chạy test, đọc diff, kiểm tra test không bị nới lỏng, báo pass/fail kèm bằng chứng (C). Script trong thư mục skill được Claude thực thi chứ không nạp nội dung vào context; check vào .claude/skills của project giúp cả team kế thừa cùng cách kiểm tra (D).",
+      "why_wrong_vi": "B: SKILL.md nên gọn; tài liệu nặng đặt trong file phụ như reference.md và chỉ đọc khi cần — nhồi log và style guide vào làm phình context. E: 'done' không phải là bản tóm tắt nghe hợp lý; done là các gate đã được chạy và quan sát, kết quả được nêu rõ.",
+      "concept_vi": "Skill = thư mục có SKILL.md (name, description, quy trình) + file phụ (reference, script). Chỉ description nạp vào context cho tới khi cần. Nếu một kiểm tra tuyệt đối không được bỏ qua, hãy dùng hook (ví dụ Stop hook chạy test).",
+      "tip_vi": "Quy tắc nhanh: đã gõ cùng một chỉ dẫn nhiều bước hai lần → đóng thành skill. Đáp án 'tin vào tóm tắt' luôn là bẫy."
+    }
+  },
+  {
+    "id": "D7-112",
+    "domain": 7,
+    "type": "single",
+    "topic": "Writing a checkable /goal condition",
+    "source": "CCiA L1 (Steering Long Sessions)",
+    "difficulty": 3,
+    "objective": "D7.2",
+    "q_en": "An engineer wants Claude Code to keep working on a large type migration in a ledger service without stopping after each partial fix. She sets: /goal the migration is complete and the code is clean. Claude's runs end inconsistently — sometimes far too early, sometimes with no clear sign of progress. Which change best fits how /goal works?",
+    "q_vi": "Một kỹ sư muốn Claude Code tiếp tục làm một đợt migration kiểu dữ liệu lớn trong ledger service mà không dừng sau mỗi bản sửa nhỏ. Cô đặt: /goal the migration is complete and the code is clean. Các lượt chạy kết thúc thất thường — có lúc dừng quá sớm, có lúc không thấy tiến triển rõ ràng. Thay đổi nào phù hợp nhất với cách /goal hoạt động?",
+    "options": [
+      {"en": "Rewrite the condition so it is checkable from output Claude produces, for example 'the type checker reports zero errors and all tests in src/ledger pass'.", "vi": "Viết lại điều kiện sao cho kiểm tra được từ output Claude tạo ra, ví dụ 'the type checker reports zero errors and all tests in src/ledger pass'."},
+      {"en": "Replace /goal with /loop on a fixed five-minute interval so Claude keeps retrying until it decides it is done.", "vi": "Thay /goal bằng /loop với chu kỳ cố định năm phút để Claude tiếp tục thử lại cho tới khi nó tự cho là xong."},
+      {"en": "Make the condition more emphatic by adding IMPORTANT and YOU MUST in front of it.", "vi": "Làm điều kiện mạnh hơn bằng cách thêm IMPORTANT và YOU MUST phía trước."},
+      {"en": "Remove the goal and add 'never stop until the migration is done' to the project CLAUDE.md.", "vi": "Bỏ goal và thêm 'never stop until the migration is done' vào CLAUDE.md của project."}
+    ],
+    "answer": [0],
+    "keywords": ["checkable from output", "zero errors"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Điều kiện /goal phải kiểm tra được từ những gì xuất hiện trong transcript.",
+      "why_correct_vi": "CCiA: /goal đặt một điều kiện hoàn thành; Claude tiếp tục qua nhiều lượt cho tới khi một evaluator nhanh xác nhận điều kiện đã đạt. Ràng buộc quan trọng: evaluator chỉ đọc transcript. 'Code is clean' không thể xác minh từ transcript; 'type checker báo 0 lỗi và test trong src/ledger pass' thì có thể thấy trực tiếp từ output khi Claude chạy chúng.",
+      "why_wrong_vi": "B: /loop chạy prompt theo chu kỳ để poll thứ bên ngoài (CI, deploy) — không định nghĩa 'done' và 'cho tới khi nó tự cho là xong' chính là vấn đề cần tránh. C: emphasis không biến điều kiện mơ hồ thành điều kiện kiểm tra được. D: CLAUDE.md là hướng dẫn chung, không có cơ chế evaluator xác nhận hoàn thành.",
+      "concept_vi": "Dùng /goal khi bạn mô tả được 'done' tốt hơn mô tả các bước; điều kiện phải quan sát được trong output (kết quả test, type check). Hủy bằng /goal clear.",
+      "tip_vi": "Điều kiện chứa từ chủ quan ('clean', 'tốt', 'xong xuôi') → bẫy. Chọn điều kiện có con số/kết quả lệnh kiểm chứng được."
+    }
+  },
+  {
+    "id": "D7-113",
+    "domain": 7,
+    "type": "single",
+    "topic": "Parallel sessions with worktrees",
+    "source": "CCiA L1 (Steering Long Sessions)",
+    "difficulty": 2,
+    "objective": "D7.2",
+    "q_en": "A team runs three Claude Code sessions in parallel on the same repository: one builds a feature, one writes tests, and one updates the docs. The sessions keep overwriting each other's changes. Each session also needs the git-ignored .env.local file to run the app. Which setup fits best?",
+    "q_vi": "Một team chạy song song ba phiên Claude Code trên cùng một repository: một phiên làm tính năng, một phiên viết test, một phiên cập nhật tài liệu. Các phiên liên tục ghi đè thay đổi của nhau. Mỗi phiên cũng cần file .env.local (bị git ignore) để chạy ứng dụng. Thiết lập nào phù hợp nhất?",
+    "options": [
+      {"en": "Run the three sessions one after another in the same checkout so they never touch files at the same time.", "vi": "Chạy lần lượt ba phiên trong cùng một checkout để chúng không bao giờ chạm file cùng lúc."},
+      {"en": "Commit .env.local so it is available everywhere, and keep all three sessions in one shared checkout.", "vi": "Commit .env.local để nó có ở mọi nơi, và giữ cả ba phiên trong một checkout dùng chung."},
+      {"en": "Give each session its own worktree and list .env.local in a .worktreeinclude file at the repository root.", "vi": "Cho mỗi phiên một worktree riêng và liệt kê .env.local trong file .worktreeinclude ở thư mục gốc repository."},
+      {"en": "Put all three sessions in plan mode so that none of them edits files at the same time as another.", "vi": "Đặt cả ba phiên ở plan mode để không phiên nào sửa file cùng lúc với phiên khác."}
+    ],
+    "answer": [2],
+    "keywords": ["own worktree", ".worktreeinclude"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Mỗi phiên một worktree; .worktreeinclude chép các file git-ignored cần thiết vào từng worktree.",
+      "why_correct_vi": "CCiA: khi nhiều agent làm trên cùng codebase, mỗi phiên nên có một cây file độc lập (worktree) để không ghi đè lẫn nhau; worktree sạch tự được dọn khi phiên kết thúc. File .worktreeinclude ở gốc repo liệt kê các file bị git ignore cần chép vào mỗi worktree — đúng trường hợp .env.local cần có nhưng không được commit.",
+      "why_wrong_vi": "A: tránh được xung đột nhưng bỏ mất lợi ích song song — chính là mục tiêu của team. B: commit file môi trường đưa secret/config local vào version control, và checkout chung vẫn gây ghi đè. D: plan mode không sửa file nên không làm được việc; nó không phải cơ chế điều phối song song.",
+      "concept_vi": "Song song an toàn = cô lập cây file (worktree), không phải xếp hàng hay khóa quyền ghi.",
+      "tip_vi": "'Nhiều phiên giẫm chân nhau' → worktree. 'File git-ignored cần trong mỗi worktree' → .worktreeinclude."
+    }
+  },
+  {
+    "id": "D7-114",
+    "domain": 7,
+    "type": "matrix",
+    "topic": "Auto mode plus a Stop hook",
+    "source": "CCiA L4 (Permission Modes), L8 (Verifying Unsupervised Runs)",
+    "difficulty": 3,
+    "objective": "D7.2",
+    "q_en": "A team wants Claude Code to run a long refactor of its payments service on a developer laptop with minimal interruption, and proposes auto mode. For each statement about this plan, select Yes if it is correct, otherwise No.",
+    "q_vi": "Một team muốn Claude Code chạy một đợt refactor dài cho payments service trên laptop developer với ít gián đoạn nhất, và đề xuất dùng auto mode. Với mỗi phát biểu về kế hoạch này, chọn Yes nếu đúng, ngược lại chọn No.",
+    "statements": [
+      {"en": "In auto mode, a separate classifier model reviews most actions before they run and is designed to block moves such as force pushes and production deploys.", "vi": "Ở auto mode, một classifier model riêng review phần lớn hành động trước khi chạy và được thiết kế để chặn các thao tác như force push và deploy production.", "answer": true},
+      {"en": "Because the classifier reviews each action, auto mode also confirms that the refactored code is functionally correct.", "vi": "Vì classifier review từng hành động, auto mode cũng xác nhận code sau refactor đúng về chức năng.", "answer": false},
+      {"en": "Pairing auto mode with a Stop hook that runs the test suite adds a correctness check when Claude tries to finish.", "vi": "Kết hợp auto mode với một Stop hook chạy test suite sẽ bổ sung kiểm tra tính đúng khi Claude định kết thúc.", "answer": true},
+      {"en": "For hands-off work on a laptop, bypass permissions is preferable to auto mode because it removes prompts with no added risk.", "vi": "Với công việc không giám sát trên laptop, bypass permissions tốt hơn auto mode vì nó bỏ hết prompt mà không thêm rủi ro.", "answer": false}
+    ],
+    "keywords": ["separate classifier model", "Stop hook that runs the test suite"],
+    "explain": {
+      "answer_vi": "Đáp án: Yes – No – Yes – No.",
+      "why_correct_vi": "(1) Đúng: CCiA mô tả auto mode chấp nhận mọi thứ nhưng có classifier model riêng review phần lớn hành động, chặn các bước vượt quá yêu cầu như deploy production, force push, gửi dữ liệu nhạy cảm ra ngoài. (3) Đúng: Stop hook chạy test và có thể từ chối cho Claude kết thúc turn khi test fail — bảo vệ tính đúng sau khi làm xong.",
+      "why_wrong_vi": "(2) Sai: classifier kiểm tra Ý ĐỊNH, không kiểm tra TÍNH ĐÚNG; code xác thực bị viết hỏng vẫn được cho qua vì 'hỏng' không phải 'nguy hiểm'. (4) Sai: bypass permissions bỏ qua mọi kiểm tra và chỉ nên dùng trong container hoặc VM cô lập; với chạy không giám sát ở nơi làm việc, nên giữ auto mode để còn lưới an toàn classifier.",
+      "concept_vi": "Hai lớp bổ trợ: auto mode canh ý định TRƯỚC hành động; Stop hook (test) canh tính đúng SAU khi Claude làm xong.",
+      "tip_vi": "Bẫy hay gặp: nghĩ classifier 'review' nghĩa là review chất lượng code. Không — nó chỉ chặn hành động nguy hiểm."
+    }
+  },
+  {
+    "id": "D7-115",
+    "domain": 7,
+    "type": "single",
+    "topic": "Structured output from headless runs",
+    "source": "CCiA L6 (Scheduled tasks and headless)",
+    "difficulty": 2,
+    "objective": "D7.2",
+    "q_en": "A nightly script runs claude -p to list deprecated API calls in a repository and loads them into a tracking database. The script parses Claude's prose answer with regular expressions and breaks whenever the wording changes slightly. What is the best fix?",
+    "q_vi": "Một script chạy hằng đêm dùng claude -p để liệt kê các lời gọi API đã deprecated trong repository rồi nạp vào cơ sở dữ liệu theo dõi. Script phân tích câu trả lời dạng văn xuôi của Claude bằng regular expression và bị hỏng mỗi khi cách diễn đạt thay đổi một chút. Cách khắc phục tốt nhất là gì?",
+    "options": [
+      {"en": "Add a CLAUDE.md rule asking Claude to always phrase the answer in exactly the same sentence format.", "vi": "Thêm quy tắc vào CLAUDE.md yêu cầu Claude luôn diễn đạt câu trả lời theo đúng một định dạng câu cố định."},
+      {"en": "Use --output-format json with a --json-schema that describes the list, and read the result from the structured_output field.", "vi": "Dùng --output-format json kèm --json-schema mô tả danh sách, và đọc kết quả từ trường structured_output."},
+      {"en": "Switch to an interactive session so a developer can copy the list into the database by hand each morning.", "vi": "Chuyển sang phiên tương tác để mỗi sáng một developer chép tay danh sách vào cơ sở dữ liệu."},
+      {"en": "Move to a more capable model so the prose answer stays more consistent between runs.", "vi": "Chuyển sang model mạnh hơn để câu trả lời văn xuôi nhất quán hơn giữa các lần chạy."}
+    ],
+    "answer": [1],
+    "keywords": ["--json-schema", "structured_output"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Ghép JSON schema với output JSON; đối tượng khớp schema nằm ở structured_output.",
+      "why_correct_vi": "CCiA: headless mode pipe như mọi công cụ shell; khi cần dữ liệu có cấu trúc, ghép --json-schema với --output-format json và Claude sẽ ràng buộc output theo schema. Đối tượng khớp schema nằm trong trường structured_output của JSON trả về, có thể trích bằng jq rồi đưa vào database — loại bỏ việc parse văn xuôi dễ vỡ.",
+      "why_wrong_vi": "A: CLAUDE.md chỉ là hướng dẫn, không đảm bảo định dạng; regex vẫn vỡ khi Claude diễn đạt khác. C: đi ngược mục tiêu tự động hóa hằng đêm. D: model mạnh hơn không biến văn xuôi thành hợp đồng dữ liệu; vấn đề nằm ở giao diện output, không phải năng lực model.",
+      "concept_vi": "Tự động hóa cần hợp đồng output: schema + structured_output. Với tác vụ nhiều bước, lưu session_id từ JSON và --resume ở bước sau.",
+      "tip_vi": "Thấy 'parse văn xuôi bằng regex bị vỡ' → đáp án là output có cấu trúc theo schema, không phải 'nhắc Claude viết đều hơn'."
+    }
+  },
+  {
+    "id": "D7-116",
+    "domain": 7,
+    "type": "single",
+    "topic": "Hook did not block: exit code 1",
+    "source": "CCiA L5 (Hooks)",
+    "difficulty": 2,
+    "objective": "D7.3",
+    "q_en": "A team added a PreToolUse hook on the Bash tool that detects git push to main, prints a warning to stderr, and exits with code 1. During a session review, they find that a push to main still happened. What is the most likely cause, and the fix?",
+    "q_vi": "Một team thêm PreToolUse hook cho Bash tool để phát hiện git push lên main, in cảnh báo ra stderr và thoát với exit code 1. Khi rà soát một phiên, họ thấy một lần push lên main vẫn xảy ra. Nguyên nhân khả dĩ nhất và cách sửa là gì?",
+    "options": [
+      {"en": "Exit code 1 is a non-blocking error, so the command ran anyway; exit with code 2, or print JSON with permissionDecision deny and exit 0.", "vi": "Exit code 1 là lỗi không chặn nên lệnh vẫn chạy; hãy thoát với code 2, hoặc in JSON với permissionDecision deny và thoát 0."},
+      {"en": "PreToolUse fires after the tool call completes, so the check must move to a PostToolUse hook to stop the push.", "vi": "PreToolUse chạy sau khi tool call hoàn tất, nên phải chuyển kiểm tra sang PostToolUse hook để chặn push."},
+      {"en": "Hooks are only enforced in plan mode, so sessions should switch to plan mode whenever they might push.", "vi": "Hook chỉ được enforce ở plan mode, nên các phiên phải chuyển sang plan mode mỗi khi có thể push."},
+      {"en": "The warning must be printed to stdout as plain text so that Claude reads it and decides not to push.", "vi": "Cảnh báo phải in ra stdout dạng văn bản thường để Claude đọc và tự quyết định không push."}
+    ],
+    "answer": [0],
+    "keywords": ["exit with code 2", "permissionDecision deny"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Exit 1 không chặn; cần exit 2 hoặc trả JSON permissionDecision: deny.",
+      "why_correct_vi": "CCiA: với hook không trả JSON, exit 0 là thành công, exit 2 là blocking error (stderr được đưa lại cho Claude làm context), còn mọi code khác — kể cả 1 — là non-blocking: stderr được log và Claude chạy tiếp. Đây đúng là bẫy 'exit 1 trông như lỗi nhưng không chặn'. Cách khác là in JSON hookSpecificOutput với permissionDecision 'deny' và exit 0.",
+      "why_wrong_vi": "B: sai thứ tự — PreToolUse chạy TRƯỚC tool call; PostToolUse chạy sau khi tool đã chạy nên quá muộn để chặn push. C: không có quy tắc hook chỉ chạy ở plan mode; hook chạy theo event và matcher. D: với PreToolUse, văn bản thường trên stdout bị bỏ qua (chỉ SessionStart, UserPromptSubmit, UserPromptExpansion đưa plain text vào context), và 'để Claude tự quyết' lại biến enforcement thành yêu cầu mềm.",
+      "concept_vi": "Exit code của hook: 0 = thành công (JSON trên stdout được parse), 2 = chặn, khác = không chặn. permissionDecision có allow / deny / ask (và defer cho -p).",
+      "tip_vi": "Hook 'đã viết mà không chặn' → kiểm tra exit code trước tiên. Nhớ: chặn là 2, không phải 1."
+    }
+  },
+  {
+    "id": "D7-117",
+    "domain": 7,
+    "type": "single",
+    "topic": "Re-injecting state after compaction",
+    "source": "CCiA L5 (Hooks)",
+    "difficulty": 3,
+    "objective": "D7.3",
+    "q_en": "In long sessions, a team's Claude Code loses track of which files it was working on after compaction. The team added a PostCompact hook that prints a short list of the working files, but Claude still resumes as if starting cold. What should they change?",
+    "q_vi": "Trong các phiên dài, Claude Code của một team mất dấu những file đang làm sau khi compaction. Team đã thêm một PostCompact hook in ra danh sách ngắn các file đang làm, nhưng Claude vẫn tiếp tục như thể bắt đầu từ đầu. Họ nên thay đổi gì?",
+    "options": [
+      {"en": "Add the working-file list to the project CLAUDE.md in capital letters so it carries more weight.", "vi": "Thêm danh sách file đang làm vào CLAUDE.md của project bằng chữ in hoa để nó có trọng số lớn hơn."},
+      {"en": "Make the PostCompact hook exit with code 2 so its output is forced back into the conversation.", "vi": "Cho PostCompact hook thoát với code 2 để output của nó bị buộc đưa lại vào hội thoại."},
+      {"en": "Move the script to a SessionStart hook with the compact matcher, whose plain-text output is added to context after compaction.", "vi": "Chuyển script sang SessionStart hook với matcher compact, vì output văn bản thường của nó được thêm vào context sau compaction."},
+      {"en": "Stop compacting and instead start a fresh session whenever the context window fills up.", "vi": "Ngừng compact và thay vào đó mở phiên mới mỗi khi context window đầy."}
+    ],
+    "answer": [2],
+    "keywords": ["SessionStart hook with the compact matcher"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Dùng SessionStart với matcher compact để đưa trạng thái trở lại context.",
+      "why_correct_vi": "CCiA nêu rõ điểm hay vấp: muốn tiêm lại context sau compaction thì KHÔNG dùng PostCompact mà dùng SessionStart với matcher compact — đó là hook có output thực sự quay lại hội thoại. Với SessionStart, văn bản thường in ra khi exit 0 được thêm vào context, nên một tóm tắt ngắn các file đang làm giúp Claude tiếp tục đúng chỗ.",
+      "why_wrong_vi": "A: đưa trạng thái tạm thời của một phiên vào CLAUDE.md chung làm ô nhiễm file của cả team và phải sửa tay liên tục; viết hoa không giải quyết gì. B: exit 2 là cơ chế chặn, không phải cơ chế 'tiêm' context; PostCompact vẫn là sai event. D: phiên mới bắt đầu lạnh hoàn toàn — đúng là triệu chứng cần khắc phục.",
+      "concept_vi": "PreCompact/PostCompact chạy trước/sau compaction, nhưng 'state preserver' đúng là SessionStart + matcher compact. SessionStart cũng có source startup nếu chỉ muốn chạy khi khởi động mới.",
+      "tip_vi": "Đáp án nghe 'hợp lý theo tên' (PostCompact) là bẫy; nhớ quy tắc cụ thể của tài liệu."
+    }
+  },
+  {
+    "id": "D7-118",
+    "domain": 7,
+    "type": "multi",
+    "topic": "Verifying an unattended run",
+    "source": "CCiA L8 (Verifying Unsupervised Runs)",
+    "difficulty": 2,
+    "objective": "D7.3",
+    "q_en": "Overnight, an unattended Claude Code run in auto mode completed a dependency upgrade across a monorepo. Its final summary says 'All tests pass, upgrade complete.' The tech lead must decide whether the work can ship and how to make future runs trustworthy. Which actions best fit? (Choose THREE.)",
+    "q_vi": "Qua đêm, một lượt chạy Claude Code không giám sát ở auto mode đã hoàn tất nâng cấp dependency trên một monorepo. Bản tóm tắt cuối ghi 'All tests pass, upgrade complete.' Tech lead phải quyết định công việc có thể ship hay không và làm sao để các lượt chạy sau đáng tin. Những hành động nào phù hợp nhất? (Chọn BA.)",
+    "options": [
+      {"en": "Accept the summary, because auto mode's classifier reviewed the actions during the run.", "vi": "Chấp nhận bản tóm tắt, vì classifier của auto mode đã review các hành động trong lúc chạy."},
+      {"en": "Start from the diff: run /code-review and read git diff, looking for files changed outside the plan.", "vi": "Bắt đầu từ diff: chạy /code-review và đọc git diff, tìm các file bị thay đổi ngoài kế hoạch."},
+      {"en": "Add a Stop hook that runs the tests and refuses to end the turn on failure, so passing tests are enforced rather than claimed.", "vi": "Thêm Stop hook chạy test và từ chối kết thúc turn khi fail, để việc test pass được enforce chứ không chỉ được tuyên bố."},
+      {"en": "Ask the same session to confirm once more that it really ran every test before finishing.", "vi": "Hỏi lại chính phiên đó để xác nhận một lần nữa rằng nó thực sự đã chạy mọi test trước khi kết thúc."},
+      {"en": "Have a fresh session or subagent with no memory of the run review the changed code.", "vi": "Cho một phiên mới hoặc subagent không có ký ức về lượt chạy review phần code đã thay đổi."}
+    ],
+    "answer": [1, 2, 4],
+    "keywords": ["git diff", "Stop hook", "fresh session"],
+    "explain": {
+      "answer_vi": "Đáp án: B, C, E — Đọc diff, biến test thành gate bằng hook, và lấy ý kiến thứ hai 'lạnh'.",
+      "why_correct_vi": "CCiA: kiểm tra tương xứng với mức độ không giám sát — lượt chạy qua đêm cần kiểm tra thật. Bắt đầu từ diff chứ không phải tóm tắt (/code-review rồi tự đọc git diff) vì tóm tắt gọn gàng có thể che một file bị sửa ngoài dự kiến. Test phải là gate: Stop hook chạy test và exit 2 để từ chối kết thúc khi fail, nên Claude không thể chỉ 'nói' đã chạy. Một phiên/subagent mới không biết cách code được viết sẽ bắt được những gì tác giả đã tự hợp lý hóa.",
+      "why_wrong_vi": "A: classifier chỉ chặn hành động nguy hiểm, không bao giờ đánh giá code có đúng không — nên không thay được bước xác minh. D: hỏi lại chính phiên đó vẫn là dựa vào lời khai của tác giả; nó có cùng 'điểm mù' và không tạo bằng chứng mới.",
+      "concept_vi": "'Càng ít theo dõi, càng phải xác minh nhiều': đọc diff, test là gate bằng hook, xác minh lượt headless bằng JSON result và exit code, và lấy ý kiến thứ hai không thiên vị.",
+      "tip_vi": "Mọi đáp án 'tin vào tóm tắt' hoặc 'tin vì classifier đã duyệt' đều là bẫy."
+    }
+  },
+  {
+    "id": "D7-119",
+    "domain": 7,
+    "type": "dropdown",
+    "topic": "Symptom to hook event",
+    "source": "CCiA L5 (Hooks), L8 (Verifying Unsupervised Runs)",
+    "difficulty": 2,
+    "objective": "D7.3",
+    "q_en": "A team is troubleshooting recurring problems in its Claude Code sessions and wants a deterministic fix for each. Match each symptom to the hook event that should own the fix.",
+    "q_vi": "Một team đang xử lý các vấn đề lặp lại trong các phiên Claude Code và muốn một cách sửa xác định cho từng vấn đề. Ghép mỗi triệu chứng với hook event nên đảm nhận cách sửa.",
+    "choices": [
+      {"en": "PreToolUse", "vi": "PreToolUse"},
+      {"en": "PostToolUse", "vi": "PostToolUse"},
+      {"en": "Stop", "vi": "Stop"}
+    ],
+    "items": [
+      {"en": "Claude ends its turn saying the feature is done while the test suite is failing.", "vi": "Claude kết thúc turn và nói tính năng đã xong trong khi test suite đang fail.", "answer": 2},
+      {"en": "Edited files keep failing lint and type checks that reviewers only catch days later.", "vi": "Các file vừa sửa liên tục lỗi lint và type check mà reviewer chỉ phát hiện vài ngày sau.", "answer": 1},
+      {"en": "A Bash command containing a live sk_live_ key must still run, but with the key replaced by a placeholder.", "vi": "Một lệnh Bash chứa key sk_live_ thật vẫn phải chạy, nhưng key được thay bằng placeholder.", "answer": 0},
+      {"en": "Claude occasionally deletes directories outside the project, and this must be stopped before the command executes.", "vi": "Claude thỉnh thoảng xóa thư mục bên ngoài project, và việc này phải bị chặn trước khi lệnh thực thi.", "answer": 0}
+    ],
+    "keywords": ["test suite is failing", "lint and type checks", "replaced by a placeholder", "before the command executes"],
+    "explain": {
+      "answer_vi": "Đáp án: test fail mà vẫn báo xong → Stop; lỗi lint/type sau khi sửa → PostToolUse; thay key bằng placeholder → PreToolUse; chặn xóa thư mục → PreToolUse.",
+      "why_correct_vi": "CCiA: Stop chạy khi Claude muốn kết thúc turn, và exit 2 có thể từ chối ('chưa xong') — phù hợp gate bằng test. PostToolUse chạy sau tool call thành công, là chỗ cho auto-lint/type check sau mỗi lần sửa; lỗi được đưa lại để Claude tự sửa. PreToolUse là primitive enforcement trước tool call: có thể deny, hoặc trả updatedInput để viết lại lệnh — thay sk_live_ bằng placeholder mà lệnh vẫn chạy.",
+      "why_wrong_vi": "Dùng PostToolUse để chặn xóa thư mục là quá muộn vì lệnh đã chạy. Dùng PreToolUse cho lint là sai thời điểm — chưa có gì để lint. Dùng Stop để bắt secret thì secret đã đi qua lệnh từ trước. Với updatedInput cần nhớ: nó thay thế toàn bộ object input, phải trả lại cả các field không đổi.",
+      "concept_vi": "Trước hành động (chặn/viết lại) → PreToolUse; sau hành động (format, lint, phản hồi) → PostToolUse; khi định kết thúc (gate hoàn thành) → Stop.",
+      "tip_vi": "Đặt câu hỏi 'cần can thiệp lúc nào?' — trước, sau, hay khi kết thúc — là chọn được event."
+    }
+  },
+  {
+    "id": "D7-120",
+    "domain": 7,
+    "type": "single",
+    "topic": "Skills not visible on Enterprise",
+    "source": "Claude 101 L7 (Working with skills)",
+    "difficulty": 2,
+    "objective": "D7.3",
+    "q_en": "A law firm on a Claude Enterprise plan created a custom contract-review Skill for its attorneys. After rollout, attorneys report that they see no Skills section in Settings > Capabilities, so they cannot turn the Skill on. What should the Architect check first?",
+    "q_vi": "Một công ty luật dùng gói Claude Enterprise đã tạo một custom Skill review hợp đồng cho các luật sư. Sau khi triển khai, luật sư báo rằng họ không thấy phần Skills trong Settings > Capabilities nên không bật được Skill. Architect nên kiểm tra điều gì trước tiên?",
+    "options": [
+      {"en": "Whether the Skill's instructions were written in the attorneys' preferred language.", "vi": "Liệu phần chỉ dẫn của Skill có được viết bằng ngôn ngữ mà luật sư ưa dùng hay không."},
+      {"en": "Whether each attorney uploaded the Skill file into the knowledge base of every project they use.", "vi": "Liệu mỗi luật sư đã tải file Skill lên knowledge base của từng project họ dùng hay chưa."},
+      {"en": "Whether the firm should move to a different plan, since Skills are not offered on Enterprise.", "vi": "Liệu công ty có nên chuyển sang gói khác không, vì Skills không có trên gói Enterprise."},
+      {"en": "Whether an organization Owner has enabled both Code execution and Skills in Admin settings, which Enterprise requires first.", "vi": "Liệu một Owner của tổ chức đã bật cả Code execution và Skills trong Admin settings chưa — điều mà gói Enterprise yêu cầu trước tiên."}
+    ],
+    "answer": [3],
+    "keywords": ["Code execution and Skills", "Admin settings"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Với Enterprise, Owner phải bật Code execution và Skills ở Admin settings trước khi thành viên dùng được.",
+      "why_correct_vi": "Claude 101: Skills cần môi trường sandbox thực thi code, nên phải bật 'Code execution and file creation'. Với gói Enterprise, Owner của tổ chức phải bật cả Code execution lẫn Skills trong Admin settings trước thì thành viên mới truy cập được (gói Team bật mặc định ở cấp tổ chức). Triệu chứng 'không thấy phần Skills' chỉ thẳng vào thiết lập cấp tổ chức này.",
+      "why_wrong_vi": "A: ngôn ngữ của Skill không ảnh hưởng việc mục Skills có hiển thị trong settings hay không. B: nhầm Skills với Projects — project lưu kiến thức (the what), skill định nghĩa quy trình (the how); tải file skill vào knowledge base không bật được skill. C: sai sự thật — Skills có trên mọi gói.",
+      "concept_vi": "Debug theo tầng: thiếu cả mục tính năng → kiểm tra cấu hình cấp tổ chức/admin trước, rồi mới tới cài đặt cá nhân (Settings > Capabilities) và nội dung skill.",
+      "tip_vi": "Triệu chứng 'cả tổ chức không thấy tính năng' gần như luôn là cấu hình admin, không phải lỗi nội dung."
+    }
+  }
+]

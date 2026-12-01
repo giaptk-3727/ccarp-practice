@@ -1,0 +1,458 @@
+[
+{
+ "id": "D2-101", "domain": 2, "type": "single", "topic": "Load-bearing control", "source": "M1 S23", "difficulty": 2, "objective": "D2.1",
+ "q_en": "A partner's voice-based order-status assistant must meet a strict median latency target written into the SLA, while monthly cost has comfortable headroom. The current configuration (Opus, extended thinking on for every call, progressive context) meets the cost ceiling but misses the latency target. Which setting should the architect treat as load-bearing when adjusting the configuration?",
+ "q_vi": "Trợ lý tra cứu trạng thái đơn hàng bằng giọng nói của một đối tác phải đạt mục tiêu latency trung vị nghiêm ngặt ghi trong SLA, trong khi chi phí hàng tháng còn dư địa thoải mái. Cấu hình hiện tại (Opus, bật extended thinking cho mọi call, context progressive) đạt trần chi phí nhưng trượt mục tiêu latency. Khi điều chỉnh cấu hình, kiến trúc sư nên coi thiết lập nào là load-bearing (chịu lực chính)?",
+ "options": [
+  {"en": "The call volume, because it is the one input the partner cannot negotiate down.", "vi": "Số lượng call, vì đây là đầu vào duy nhất đối tác không thể thương lượng giảm."},
+  {"en": "The context strategy, because switching to a monolithic context always lowers latency.", "vi": "Chiến lược context, vì chuyển sang context monolithic luôn giảm latency."},
+  {"en": "The model tier and the extended-thinking setting, because latency is the binding constraint and they move it most directly.", "vi": "Tier model và thiết lập extended thinking, vì latency là ràng buộc chặt và hai thiết lập này tác động trực tiếp nhất lên nó."},
+  {"en": "No single setting; once both budgets pass, any setting can be changed freely.", "vi": "Không có thiết lập nào cụ thể; khi cả hai ngân sách đều đạt thì có thể đổi bất kỳ thiết lập nào tùy ý."}
+ ],
+ "answer": [2],
+ "keywords": ["model tier", "extended-thinking setting", "binding constraint"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Latency là ràng buộc chặt, nên tier model và extended thinking là các control load-bearing.",
+  "why_correct_vi": "Trong tình huống này chi phí còn dư, còn latency đang trượt mục tiêu SLA, nên latency là ràng buộc có ít biên độ nhất. Các control tác động trực tiếp nhất lên latency là tier model (Opus chậm hơn các tier thấp hơn) và extended thinking (sinh thêm thinking token trước câu trả lời). Đây là thiết lập cần được kiểm chứng bằng eval và gọi tên rõ ràng để cấu hình 'có thể bảo vệ được' chứ không phải 'may mắn'.",
+  "why_wrong_vi": "A: Số lượng call là đầu vào cố định, không phải control kiến trúc sư điều chỉnh để kéo latency mỗi call xuống. B: Context monolithic làm input dài hơn, cost và latency tăng theo độ dài input — ngược với mục tiêu. D: Ngay cả khi cả hai chỉ số đã xanh, vẫn phải biết thiết lập nào sẽ làm vỡ ngân sách đầu tiên nếu bị nới lỏng.",
+  "concept_vi": "Control load-bearing là thiết lập gắn với ngân sách có ít biên độ nhất. Nếu latency là ràng buộc chặt → tier model và extended thinking; nếu cost là ràng buộc chặt → tier model và chiến lược context.",
+  "tip_vi": "Xác định trước ràng buộc nào đang 'chặt' (cost hay latency), rồi mới chọn control; đừng bị đánh lạc hướng bởi đáp án 'volume' hay 'không thiết lập nào'."
+ }
+},
+{
+ "id": "D2-102", "domain": 2, "type": "multi", "topic": "Eval gate components", "source": "M1 S21", "difficulty": 2, "objective": "D2.1",
+ "q_en": "A logistics company plans to move its invoice-extraction step from Sonnet to Haiku to reduce cost. Before the migration decision is made, which elements must be in place? (Choose THREE.)",
+ "q_vi": "Một công ty logistics dự định chuyển bước trích xuất hóa đơn từ Sonnet sang Haiku để giảm chi phí. Trước khi đưa ra quyết định chuyển đổi, những yếu tố nào bắt buộc phải có? (Chọn BA.)",
+ "options": [
+  {"en": "A curated test set of representative invoices with known-good outputs, stratified by the invoice types seen in production.", "vi": "Một test set được tuyển chọn gồm các hóa đơn đại diện với kết quả đúng đã biết (known-good outputs), phân tầng theo các loại hóa đơn xuất hiện trong production."},
+  {"en": "A grading function, model-graded against a rubric or programmatic where the check can be expressed in code.", "vi": "Một grading function, chấm bằng model theo rubric hoặc chấm bằng chương trình khi phép kiểm tra có thể viết thành code."},
+  {"en": "A rollback threshold agreed after the first results arrive, so it reflects what Haiku can realistically achieve.", "vi": "Một ngưỡng rollback được thống nhất sau khi có kết quả đầu tiên, để phản ánh mức Haiku thực tế đạt được."},
+  {"en": "A delta threshold set before the eval runs, below which the migration does not ship.", "vi": "Một ngưỡng delta được đặt trước khi chạy eval, dưới ngưỡng đó thì không triển khai việc chuyển đổi."},
+  {"en": "A week of production traffic on Haiku so that users can report any regressions directly.", "vi": "Một tuần chạy traffic production trên Haiku để người dùng tự báo cáo các regression."}
+ ],
+ "answer": [0, 1, 3],
+ "keywords": ["known-good outputs", "grading function", "set before the eval runs"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B, D — Test set đại diện, grading function và ngưỡng delta đặt trước khi chạy eval.",
+  "why_correct_vi": "Một lần đổi model là một lần thay đổi hành vi hệ thống, phải được gate như một release. Tối thiểu cần: test set bao phủ phân phối công việc thực tế (phân tầng theo loại hóa đơn để điểm từng loại có ý nghĩa), một hàm chấm điểm nhất quán cho cả hai model, và ngưỡng delta đặt TRƯỚC khi có dữ liệu để quyết định không bị 'thương lượng' sau.",
+  "why_wrong_vi": "C: Đặt ngưỡng sau khi thấy kết quả là viết tiêu chí nghiệm thu sau khi đã build — không còn là tiêu chuẩn. E: Để người dùng phát hiện regression trong production nghĩa là regression đã không được phát hiện; người dùng thấy trước bạn.",
+  "concept_vi": "Eval gate cho model change gồm ba phần: test set có known-good outputs, grading function, và delta/rollback threshold đặt trước. Phân tầng test set giúp lộ ra phương án migration một phần mà điểm trung bình che mất.",
+  "tip_vi": "Bẫy kinh điển là chữ 'after' — mọi ngưỡng được đặt sau khi xem kết quả đều sai."
+ }
+},
+{
+ "id": "D2-103", "domain": 2, "type": "single", "topic": "Effort as a lever", "source": "Docs: Choosing a model", "difficulty": 2, "objective": "D2.1",
+ "q_en": "An internal coding assistant runs on a high-tier model that supports the effort parameter. On the team's eval set, quality is well above the agreed bar, but developers complain that simple requests are slow and token usage is above budget. What is the most appropriate first step?",
+ "q_vi": "Một trợ lý lập trình nội bộ chạy trên một model tier cao có hỗ trợ tham số effort. Trên eval set của nhóm, chất lượng cao hơn hẳn mức đã thống nhất, nhưng developer phàn nàn rằng các yêu cầu đơn giản bị chậm và lượng token vượt ngân sách. Bước đầu tiên phù hợp nhất là gì?",
+ "options": [
+  {"en": "Lower the effort setting and compare levels on the existing eval set, since effort trades intelligence for latency and cost within one model.", "vi": "Hạ effort setting và so sánh các mức trên eval set hiện có, vì effort đánh đổi trí tuệ lấy latency và chi phí ngay trong một model."},
+  {"en": "Switch immediately to the lowest-cost tier, since the quality headroom proves any smaller model will pass.", "vi": "Chuyển ngay sang tier rẻ nhất, vì biên độ chất lượng chứng tỏ model nhỏ nào cũng sẽ đạt."},
+  {"en": "Allocate a larger manual thinking budget so the model finishes simple tasks with fewer retries.", "vi": "Cấp ngân sách thinking thủ công lớn hơn để model hoàn thành các tác vụ đơn giản với ít lần thử lại hơn."},
+  {"en": "Move every request to a monolithic context so the model has everything it needs in one call.", "vi": "Chuyển mọi request sang context monolithic để model có đủ mọi thứ trong một lần gọi."}
+ ],
+ "answer": [0],
+ "keywords": ["effort setting", "existing eval set"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Hạ effort và kiểm chứng trên eval set trước khi nghĩ tới đổi model.",
+  "why_correct_vi": "Tài liệu chọn model của Anthropic nêu effort là đòn bẩy đánh đổi trí tuệ lấy latency và chi phí trong cùng một model, và thường là đòn bẩy tốt hơn việc đổi model. Chất lượng đang dư nhiều so với bar, nên giảm effort là bước nhỏ nhất, đo được bằng eval sẵn có, xử lý đúng triệu chứng chậm và tốn token.",
+  "why_wrong_vi": "B: Dư chất lượng trên tier hiện tại không chứng minh được tier thấp hơn sẽ đạt; mọi lần đổi tier phải có eval. C: Tăng thinking làm tăng token và latency — ngược mục tiêu. D: Context monolithic làm input dài hơn, tăng cả chi phí lẫn latency.",
+  "concept_vi": "Trước khi đổi tier, hãy dùng các đòn bẩy trong cùng model (effort, prompt) và đo trên eval. Đổi model là quyết định lớn hơn, cũng phải được eval gate.",
+  "tip_vi": "Khi đề bài nhấn mạnh 'quality well above the bar' + 'slow/costly', hãy tìm đáp án giảm bớt công suất có kiểm chứng, không phải nhảy tier mù quáng."
+ }
+},
+{
+ "id": "D2-104", "domain": 2, "type": "matrix", "topic": "What a tier cannot fix", "source": "M1 S02", "difficulty": 2, "objective": "D2.1",
+ "q_en": "A pharmacy chain is designing an assistant that answers staff questions about this week's formulary changes and computes dose-adjusted dispensing quantities. The team proposes running everything on the most capable model tier 'to be safe'. For each statement about the proposed design, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một chuỗi nhà thuốc đang thiết kế trợ lý trả lời câu hỏi của nhân viên về các thay đổi danh mục thuốc (formulary) trong tuần này và tính số lượng cấp phát đã điều chỉnh theo liều. Nhóm đề xuất chạy mọi thứ trên tier model mạnh nhất 'cho an toàn'. Với mỗi nhận định về thiết kế đề xuất, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "Moving to the most capable tier will make answers about this week's formulary changes reliable without any external data source.", "vi": "Chuyển lên tier mạnh nhất sẽ giúp câu trả lời về thay đổi formulary tuần này đáng tin cậy mà không cần nguồn dữ liệu bên ngoài.", "answer": false},
+  {"en": "Formulary data should come from retrieval or a tool call so that an external system is the source of truth, whichever tier is chosen.", "vi": "Dữ liệu formulary nên lấy qua retrieval hoặc tool call để một hệ thống bên ngoài là source of truth, bất kể chọn tier nào.", "answer": true},
+  {"en": "Dose-adjusted quantities should be computed by deterministic code or a tool rather than the model's own arithmetic, even on the most capable tier.", "vi": "Số lượng điều chỉnh theo liều nên được tính bằng deterministic code hoặc tool thay vì để model tự tính, kể cả trên tier mạnh nhất.", "answer": true},
+  {"en": "If the most capable model answers in a confident, assured tone, that tone is a reasonable signal that the answer is valid.", "vi": "Nếu model mạnh nhất trả lời với giọng tự tin, chắc chắn thì giọng điệu đó là tín hiệu hợp lý cho thấy câu trả lời đúng.", "answer": false}
+ ],
+ "keywords": ["source of truth", "deterministic code"],
+ "explain": {
+  "answer_vi": "Đáp án: No – Yes – Yes – No. Tier model không giải quyết được giới hạn kiến thức, độ chính xác số học hay việc 'tự tin không đồng nghĩa đúng'.",
+  "why_correct_vi": "Thay đổi formulary trong tuần là kiến thức mới, thay đổi nhanh — nằm ngoài dữ liệu huấn luyện của mọi tier, nên phải đưa vào qua retrieval/tool để hệ thống bên ngoài là source of truth. Tính toán số học chính xác, rủi ro cao như liều thuốc nên do code tất định hoặc tool đảm nhận. Đây là các thuộc tính của model (Knowledge, Steerability) mà kiến trúc phải thiết kế quanh, không phải lỗi mà model to hơn sẽ sửa.",
+  "why_wrong_vi": "Nhận định 1 sai: tier mạnh hơn không biết dữ liệu sau thời điểm huấn luyện, và vẫn có thể trình bày thông tin cũ với giọng tự tin. Nhận định 4 sai: 'Confidence is not validity' — model có thể trả lời sai với cùng giọng điệu chắc chắn như khi đúng, nên cần verification và human-in-the-loop.",
+  "concept_vi": "Chọn model là đánh đổi capability/cost/latency; nó không thay thế cho việc dùng nguồn dữ liệu bên ngoài với thông tin mới, hay tính toán tất định với số liệu rủi ro cao.",
+  "tip_vi": "Khi thấy 'to be safe' + 'most capable tier', hãy hỏi: vấn đề này là giới hạn về capability, hay về knowledge/precision? Nếu là knowledge/precision thì model lớn hơn không phải lời giải."
+ }
+},
+{
+ "id": "D2-105", "domain": 2, "type": "dropdown", "topic": "Tier decisions from evidence", "source": "Docs: Choosing a model; M1 S21", "difficulty": 3, "objective": "D2.1",
+ "q_en": "A retail group reviews four workloads. For each workload, select the model decision that best fits the evidence described.",
+ "q_vi": "Một tập đoàn bán lẻ review bốn workload. Với mỗi workload, chọn quyết định về model phù hợp nhất với bằng chứng được mô tả.",
+ "choices": [
+  {"en": "Use the lowest-latency tier (Haiku)", "vi": "Dùng tier có latency thấp nhất (Haiku)"},
+  {"en": "Move up to the higher tier (Opus)", "vi": "Nâng lên tier cao hơn (Opus)"},
+  {"en": "Keep the tier; tune effort or the prompt first", "vi": "Giữ tier; tinh chỉnh effort hoặc prompt trước"},
+  {"en": "Combine tiers: lower-cost model for bulk work, higher tier for hard cases", "vi": "Kết hợp tier: model rẻ cho phần việc khối lượng lớn, tier cao cho ca khó"}
+ ],
+ "items": [
+  {"en": "In-app search suggestions must appear almost instantly; on the eval, Haiku stays within the pre-set threshold while Sonnet misses the latency budget.", "vi": "Gợi ý tìm kiếm trong app phải hiện gần như tức thì; trên eval, Haiku nằm trong pre-set threshold còn Sonnet trượt ngân sách latency.", "answer": 0},
+  {"en": "A nightly job triages 50,000 product reviews; most are routine, but a small share involve ambiguous safety claims where the eval shows only the higher tier meets the bar.", "vi": "Một job chạy đêm phân loại 50.000 đánh giá sản phẩm; phần lớn là thông thường, nhưng một phần nhỏ liên quan tới khiếu nại an toàn mơ hồ mà eval cho thấy chỉ tier cao mới đạt bar.", "answer": 3},
+  {"en": "A merchandising-analysis assistant on Sonnet still falls below the quality bar on multi-source synthesis after the prompt has been refined; Opus clears it on the same eval.", "vi": "Trợ lý phân tích merchandising trên Sonnet vẫn dưới quality bar ở tác vụ tổng hợp nhiều nguồn dù prompt đã được tinh chỉnh; Opus vượt qua trên cùng eval.", "answer": 1},
+  {"en": "A store-operations assistant on a model that supports effort has clear quality headroom on the eval, but responses are slower and costlier than needed.", "vi": "Trợ lý vận hành cửa hàng trên một model hỗ trợ effort có dư địa chất lượng rõ ràng trên eval, nhưng phản hồi chậm và tốn hơn mức cần.", "answer": 2}
+ ],
+ "keywords": ["lowest-latency tier", "Combine tiers", "higher tier", "tune effort"],
+ "explain": {
+  "answer_vi": "Đáp án: 1 → Haiku; 2 → Kết hợp tier; 3 → Nâng lên Opus; 4 → Giữ tier, tinh chỉnh effort/prompt trước.",
+  "why_correct_vi": "Mục 1: Haiku đạt ngưỡng đặt trước và chỉ nó đáp ứng latency — đúng vùng 'real-time, high-volume'. Mục 2: Khối lượng lớn nhưng chỉ phần nhỏ khó → mẫu kết hợp model (model rẻ xử lý phần lớn, chuyển ca khó lên tier cao) giúp phần lớn token tính theo giá thấp. Mục 3: Prompt đã được tinh chỉnh mà Sonnet vẫn trượt, Opus đạt trên cùng eval — đủ bằng chứng để nâng tier. Mục 4: Chất lượng dư, vấn đề là tốc độ/chi phí → hạ effort hoặc gọn prompt trước khi đổi model.",
+  "why_wrong_vi": "Mục 2 dễ bị chọn 'Opus' cho toàn bộ — lãng phí trên hàng chục nghìn ca thông thường; chọn 'Haiku' toàn bộ thì trượt bar ở ca an toàn. Mục 4 dễ bị chọn 'Haiku' — nhưng chưa có eval nào cho Haiku, và effort là đòn bẩy nhỏ hơn, rẻ hơn để thử trước. Mục 3 không nên 'tune prompt' nữa vì đề đã nói prompt được tinh chỉnh rồi.",
+  "concept_vi": "Mọi quyết định tier đều dựa vào eval. Ngoài lên/xuống tier còn có hai lựa chọn: tinh chỉnh trong cùng model (effort/prompt) và kết hợp nhiều model theo độ khó của từng ca.",
+  "tip_vi": "Đọc kỹ các cụm 'small share', 'after the prompt has been refined', 'quality headroom' — chúng chỉ thẳng tới lựa chọn đúng."
+ }
+},
+{
+ "id": "D2-106", "domain": 2, "type": "single", "topic": "Model upgrade as a release", "source": "M1 S21; Docs: Prompting best practices (migration)", "difficulty": 3, "objective": "D2.1",
+ "q_en": "A healthcare-scheduling vendor wants to move from its current Claude model to a newer generation in the same tier. An engineer says: 'Same tier, so we just change the model ID.' The request code prefills the assistant turn to force JSON and sets a manual thinking budget. Which plan should the architect require?",
+ "q_vi": "Một nhà cung cấp phần mềm đặt lịch y tế muốn chuyển từ model Claude hiện tại sang một thế hệ mới hơn cùng tier. Một kỹ sư nói: 'Cùng tier, nên chỉ cần đổi model ID.' Code gọi API đang prefill lượt assistant để ép ra JSON và đặt một ngân sách thinking thủ công. Kiến trúc sư nên yêu cầu kế hoạch nào?",
+ "options": [
+  {"en": "Change the model ID in production and watch user complaints for two weeks, rolling back if they rise.", "vi": "Đổi model ID trên production và theo dõi phàn nàn của người dùng trong hai tuần, rollback nếu phàn nàn tăng."},
+  {"en": "Rely on public benchmark results for the new model, since they cover more tasks than the team's own eval set.", "vi": "Dựa vào kết quả benchmark công khai của model mới, vì chúng bao phủ nhiều tác vụ hơn eval set của nhóm."},
+  {"en": "Keep the old model indefinitely, because any model change carries regressions that cannot be measured.", "vi": "Giữ model cũ vô thời hạn, vì mọi thay đổi model đều kéo theo regression không thể đo được."},
+  {"en": "Treat the swap as a release: check request parameters against migration guidance, re-tune the prompt, and gate on the eval with a threshold set in advance.", "vi": "Coi việc đổi model là một release: rà các tham số request theo hướng dẫn migration, tinh chỉnh lại prompt, và gate bằng eval với ngưỡng đặt trước."}
+ ],
+ "answer": [3],
+ "keywords": ["Treat the swap as a release", "migration guidance", "threshold set in advance"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Đổi model là một release: kiểm tra tham số theo hướng dẫn migration, tinh chỉnh prompt, gate bằng eval.",
+  "why_correct_vi": "Một model swap trông như đổi một dòng cấu hình nhưng viết lại hành vi của cả sản phẩm. Ngoài hành vi, thế hệ mới có thể không còn chấp nhận một số tham số cũ — tài liệu của Anthropic ghi nhận các model mới từ chối prefill ở lượt assistant cuối và ngân sách thinking thủ công. Thứ thực sự được ship là cặp prompt–model, nên cần tinh chỉnh prompt và đo trên eval với ngưỡng đặt trước.",
+  "why_wrong_vi": "A: Để người dùng phát hiện regression là không có tín hiệu rollback; regression đến tay người dùng trước. B: Benchmark công khai không đo phân phối công việc riêng của hệ thống đặt lịch; tài liệu chọn model nhấn mạnh test với prompt và dữ liệu thật của bạn. C: Regression đo được bằng eval; né đổi model mãi mãi bỏ lỡ cải thiện và không phải quyết định có cơ sở.",
+  "concept_vi": "Model swap = code deployment. Cần test set, grading function, ngưỡng đặt trước, và rà các thay đổi về API giữa các thế hệ.",
+  "tip_vi": "'Same tier, just change the ID' là câu bẫy — cùng tier không đồng nghĩa cùng hành vi hay cùng tham số được hỗ trợ."
+ }
+},
+{
+ "id": "D2-107", "domain": 2, "type": "single", "topic": "Measuring tokens across models", "source": "M1 S21", "difficulty": 2, "objective": "D2.1",
+ "q_en": "A finance team compares the projected monthly cost of two model generations for a bilingual English–Vietnamese support bot. They convert characters to tokens with one fixed characters-per-token ratio for both models and both languages. Which correction should the architect make?",
+ "q_vi": "Một nhóm tài chính so sánh chi phí dự kiến hàng tháng của hai thế hệ model cho một chatbot hỗ trợ song ngữ Anh–Việt. Họ quy đổi ký tự sang token bằng một tỷ lệ ký tự/token cố định cho cả hai model và cả hai ngôn ngữ. Kiến trúc sư nên điều chỉnh gì?",
+ "options": [
+  {"en": "Keep the ratio but add a fixed safety buffer, because the ratio is stable across languages and generations.", "vi": "Giữ tỷ lệ nhưng cộng thêm một khoản dự phòng cố định, vì tỷ lệ này ổn định giữa các ngôn ngữ và thế hệ model."},
+  {"en": "Measure token counts on representative traffic for each model using token counting and the usage field, since tokenization varies by model generation and language.", "vi": "Đo số token trên traffic đại diện cho từng model bằng token counting và trường usage, vì cách tách token thay đổi theo thế hệ model và ngôn ngữ."},
+  {"en": "Compare the models by word count instead, since billing for non-English text is based on words.", "vi": "So sánh các model theo số từ, vì việc tính phí cho văn bản không phải tiếng Anh dựa trên số từ."},
+  {"en": "Estimate only the system prompt, because conversation history and retrieved documents are not billed.", "vi": "Chỉ ước lượng system prompt, vì lịch sử hội thoại và tài liệu được retrieve không bị tính phí."}
+ ],
+ "answer": [1],
+ "keywords": ["usage field", "varies by model generation"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Đo token thực tế cho từng model thay vì ước lượng bằng tỷ lệ cố định.",
+  "why_correct_vi": "Một token bao nhiêu ký tự phụ thuộc vào thế hệ model, tokenizer và ngôn ngữ, nên một tỷ lệ cố định chỉ là minh họa thô. Với bot song ngữ có tiếng Việt, sai lệch có thể lớn. Mọi response đều báo số token thực trong trường usage, và đó là con số áp dụng cho context limit lẫn hóa đơn — so sánh chi phí giữa hai model phải dựa trên số đo này.",
+  "why_wrong_vi": "A: Tiền đề sai — tỷ lệ không ổn định giữa ngôn ngữ và thế hệ; buffer cố định không sửa được sai lệch có hệ thống. C: Phí tính theo token, không theo từ. D: Mọi thứ vào context window (system prompt, history, tài liệu retrieve, tool output, response) đều tính token và bị tính phí.",
+  "concept_vi": "Đo thay vì ước lượng: dùng token counting trước khi gửi và trường usage sau khi gửi để dự báo chi phí và kiểm soát context.",
+  "tip_vi": "Bất kỳ đáp án nào giả định 'tỷ lệ ký tự/token cố định' hoặc 'phần nào đó không bị tính phí' đều đáng nghi."
+ }
+},
+{
+ "id": "D2-108", "domain": 2, "type": "single", "topic": "Explain why behind rules", "source": "Docs: Prompting best practices", "difficulty": 2, "objective": "D2.2",
+ "q_en": "A hospital's discharge-instructions assistant has the rule 'NEVER use abbreviations.' Reviewers find that outputs avoid the abbreviations they flagged before, but still contain symbols and Latin dosing shorthand. Which revision of the system prompt best helps the model generalize the rule?",
+ "q_vi": "Trợ lý soạn hướng dẫn xuất viện của một bệnh viện có quy tắc 'NEVER use abbreviations.' Người review thấy output đã tránh các chữ viết tắt từng bị đánh dấu, nhưng vẫn chứa ký hiệu và cách viết tắt liều dùng tiếng Latin. Cách sửa system prompt nào giúp model khái quát quy tắc tốt nhất?",
+ "options": [
+  {"en": "Rewrite the rule in capitals and repeat it at both the start and the end of the system prompt.", "vi": "Viết lại quy tắc bằng chữ in hoa và lặp lại ở cả đầu lẫn cuối system prompt."},
+  {"en": "Append an exhaustive list of every abbreviation and symbol the model must never produce.", "vi": "Thêm danh sách đầy đủ mọi chữ viết tắt và ký hiệu mà model không bao giờ được dùng."},
+  {"en": "Explain the reason: patients, often elderly or using screen readers, may not understand shorthand, so every term must be written in plain words.", "vi": "Giải thích lý do: bệnh nhân, thường là người cao tuổi hoặc dùng trình đọc màn hình, có thể không hiểu cách viết tắt, nên mọi thuật ngữ phải viết bằng từ ngữ thông thường."},
+  {"en": "Switch to a more capable model, which can infer the unstated reason without it being written down.", "vi": "Chuyển sang model mạnh hơn, vốn có thể tự suy ra lý do không được viết ra."}
+ ],
+ "answer": [2],
+ "keywords": ["Explain the reason", "plain words"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Nêu lý do đằng sau quy tắc để model khái quát sang các trường hợp chưa liệt kê.",
+  "why_correct_vi": "Tài liệu prompting của Anthropic khuyên cung cấp context/động cơ đằng sau chỉ dẫn (ví dụ: vì sao không dùng dấu ba chấm khi output được đọc bằng text-to-speech); Claude có thể khái quát từ lời giải thích. Ở đây, khi biết người đọc là bệnh nhân không quen thuật ngữ, model sẽ tự tránh cả ký hiệu và viết tắt Latin dù chúng không nằm trong danh sách.",
+  "why_wrong_vi": "A: In hoa và lặp lại không bổ sung thông tin về mục tiêu; model vẫn hiểu quy tắc theo nghĩa hẹp. B: Danh sách liệt kê không bao giờ đầy đủ và vẫn bỏ sót biến thể mới. D: Tài liệu mô tả Claude như một nhân viên giỏi nhưng mới, thiếu context về chuẩn mực của bạn — model mạnh hơn không thay thế việc nói rõ mục đích.",
+  "concept_vi": "Instruction kèm lý do (goal) giúp model áp dụng đúng tinh thần quy tắc, giảm tình trạng 'làm đúng chữ nhưng lệch ý'.",
+  "tip_vi": "Khi model tuân thủ 'theo nghĩa đen' nhưng trượt ý định, đáp án đúng thường là restate goal / thêm lý do, không phải nói to hơn."
+ }
+},
+{
+ "id": "D2-109", "domain": 2, "type": "multi", "topic": "Steering output format", "source": "Docs: Prompting best practices", "difficulty": 2, "objective": "D2.2",
+ "q_en": "A bank's email-drafting assistant has a system prompt written with markdown headers, bold text and nested bullets. It contains the line 'Do not use markdown or bullet points.' Drafts still arrive bulleted, and customers' email clients show raw symbols. Which changes are most likely to fix this? (Choose TWO.)",
+ "q_vi": "Trợ lý soạn email của một ngân hàng có system prompt viết bằng header markdown, chữ in đậm và bullet lồng nhau. Trong đó có dòng 'Do not use markdown or bullet points.' Bản nháp vẫn ra dạng bullet và trình đọc email của khách hàng hiển thị ký hiệu thô. Những thay đổi nào có khả năng khắc phục cao nhất? (Chọn HAI.)",
+ "options": [
+  {"en": "State the desired format positively, for example: 'Write the email body as smoothly flowing prose paragraphs.'", "vi": "Nêu định dạng mong muốn theo hướng khẳng định, ví dụ: 'Viết thân email thành các đoạn văn xuôi liền mạch (flowing prose).'"},
+  {"en": "Rewrite the system prompt itself in plain prose, since the prompt's formatting style can influence the response style.", "vi": "Viết lại chính system prompt bằng văn xuôi thuần, vì phong cách định dạng của prompt có thể ảnh hưởng tới phong cách của câu trả lời."},
+  {"en": "Add 'DO NOT USE MARKDOWN' in capitals three more times throughout the prompt.", "vi": "Thêm 'DO NOT USE MARKDOWN' bằng chữ in hoa ba lần nữa rải khắp prompt."},
+  {"en": "Raise the temperature so the model explores less formatted outputs.", "vi": "Tăng temperature để model thử các output ít định dạng hơn."},
+  {"en": "Move the format rule out of the system prompt into a footnote at the end of the user message.", "vi": "Chuyển quy tắc định dạng khỏi system prompt thành chú thích cuối user message."}
+ ],
+ "answer": [0, 1],
+ "keywords": ["flowing prose", "formatting style"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B — Nói rõ điều cần làm thay vì điều cấm, và để phong cách prompt khớp với output mong muốn.",
+  "why_correct_vi": "Tài liệu prompting của Anthropic nêu hai cách điều khiển định dạng hiệu quả: bảo Claude làm gì thay vì không được làm gì (ví dụ 'flowing prose paragraphs' thay cho 'không dùng markdown'), và cho phong cách prompt khớp với output — bỏ markdown khỏi prompt có thể giảm markdown trong output. Prompt hiện tại vừa dùng câu phủ định vừa tự đầy markdown, nên mâu thuẫn với chính yêu cầu.",
+  "why_wrong_vi": "C: Lặp lại câu cấm bằng chữ in hoa không giải quyết được gốc rễ (câu phủ định + prompt đầy markdown). D: Temperature không phải công cụ điều khiển định dạng và làm output kém ổn định hơn. E: Đẩy quy tắc vào chú thích cuối user message làm nó kém nổi bật hơn chứ không làm rõ hơn; quy tắc ổn định nên nằm ở system prompt.",
+  "concept_vi": "Định dạng output là một phần của output contract: mô tả hình dạng mong muốn bằng câu khẳng định, và làm gương bằng chính phong cách của prompt.",
+  "tip_vi": "Đáp án dùng chữ in hoa, lặp lại hoặc temperature hầu như luôn là distractor trong câu hỏi về định dạng."
+ }
+},
+{
+ "id": "D2-110", "domain": 2, "type": "multi", "topic": "XML-structured templates", "source": "Docs: Prompting best practices", "difficulty": 2, "objective": "D2.2",
+ "q_en": "A procurement team's template mixes instructions, a vendor contract under review, two prior contracts for comparison, and three example risk memos, all as plain paragraphs. The model sometimes treats an example memo as part of the contract, or compares against the wrong prior contract. Which changes best address this? (Choose TWO.)",
+ "q_vi": "Template của một nhóm mua hàng trộn lẫn chỉ dẫn, hợp đồng nhà cung cấp cần review, hai hợp đồng cũ để so sánh và ba bản risk memo mẫu, tất cả viết dạng đoạn văn thường. Model đôi khi coi một memo mẫu là một phần của hợp đồng, hoặc so sánh với nhầm hợp đồng cũ. Những thay đổi nào xử lý tốt nhất? (Chọn HAI.)",
+ "options": [
+  {"en": "Wrap each type of content in its own descriptive tag, such as instructions, examples and documents, and keep tag names consistent across requests.", "vi": "Bọc từng loại nội dung trong tag mô tả riêng, như instructions, examples và documents, và giữ tên tag nhất quán giữa các request."},
+  {"en": "Nest each contract in its own document tag with metadata such as its source and an index, inside a parent documents tag.", "vi": "Lồng mỗi hợp đồng vào một tag document riêng có metadata như source và index, nằm trong tag cha documents."},
+  {"en": "Generate new random tag names on every request so the model cannot overfit to particular tags.", "vi": "Sinh tên tag ngẫu nhiên mới cho mỗi request để model không bị overfit vào tag cụ thể."},
+  {"en": "Remove the example memos entirely, because examples are always confused with input.", "vi": "Bỏ hẳn các memo mẫu, vì ví dụ luôn bị nhầm với đầu vào."},
+  {"en": "Separate the sections with several blank lines, which the model treats as hard boundaries.", "vi": "Ngăn cách các phần bằng nhiều dòng trống, vì model coi đó là ranh giới cứng."}
+ ],
+ "answer": [0, 1],
+ "keywords": ["descriptive tag", "consistent", "source and an index"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B — Dùng XML tag mô tả, nhất quán cho từng loại nội dung và lồng từng tài liệu kèm metadata.",
+  "why_correct_vi": "XML tag giúp Claude phân tách rõ ràng khi prompt trộn chỉ dẫn, context, ví dụ và đầu vào biến đổi. Tài liệu khuyên dùng tên tag nhất quán, mô tả, và lồng tag theo cấu trúc tự nhiên (documents → document có source/index). Nhờ đó memo mẫu không lẫn vào hợp đồng, và mỗi hợp đồng cũ có nhãn để model so sánh đúng.",
+  "why_wrong_vi": "C: Tên tag ngẫu nhiên phá vỡ tính nhất quán — ngược với khuyến nghị và khó bảo trì template. D: Ví dụ là cách đáng tin cậy để định hình output; vấn đề là thiếu ranh giới, không phải có ví dụ. E: Dòng trống không phải ranh giới rõ ràng; đó chính là kiểu cấu trúc mơ hồ đang gây lỗi.",
+  "concept_vi": "Template enterprise nên có cấu trúc rõ ràng: mỗi loại nội dung một tag, tài liệu nhiều bản thì lồng kèm metadata.",
+  "tip_vi": "Khi triệu chứng là 'model nhầm phần này với phần kia', hãy tìm đáp án tạo ranh giới tường minh (XML tag), không phải bỏ nội dung."
+ }
+},
+{
+ "id": "D2-111", "domain": 2, "type": "matrix", "topic": "Multi-tenant template governance", "source": "M1 S24", "difficulty": 2, "objective": "D2.2",
+ "q_en": "A SaaS HR platform offers one reusable prompt template to many tenant companies. Tenants fill {company_context} and {question_style}. The rule 'never reveal another employee's salary or performance data' sits in the fixed scaffolding. The output-contract section is currently editable by each tenant. For each statement about this design, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một nền tảng HR dạng SaaS cung cấp một prompt template dùng lại cho nhiều công ty khách hàng (tenant). Tenant điền {company_context} và {question_style}. Quy tắc 'không bao giờ tiết lộ lương hay dữ liệu đánh giá hiệu suất của nhân viên khác' nằm trong phần scaffolding cố định. Phần output contract hiện cho phép từng tenant chỉnh sửa. Với mỗi nhận định về thiết kế này, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "Because the salary rule lives in the fixed scaffolding, tenants inherit it without having to re-author it.", "vi": "Vì quy tắc về lương nằm trong fixed scaffolding, các tenant thừa hưởng nó mà không cần tự viết lại.", "answer": true},
+  {"en": "Since the template is reviewed once centrally, any ambiguity left in it matters less than ambiguity in an ad-hoc prompt.", "vi": "Vì template được review một lần tập trung, mọi điểm mơ hồ còn lại trong đó ít quan trọng hơn so với một prompt ad-hoc.", "answer": false},
+  {"en": "A vaguely worded guardrail such as 'be careful with sensitive topics' can be worse than none, because it looks like a control without being one.", "vi": "Một guardrail viết mơ hồ như 'hãy cẩn thận với chủ đề nhạy cảm' có thể tệ hơn không có, vì nó trông như một control mà không thực sự là control.", "answer": true},
+  {"en": "Letting each tenant freely edit the output-contract section will improve response consistency across tenants.", "vi": "Cho phép từng tenant tự do sửa phần output contract sẽ cải thiện tính nhất quán của câu trả lời giữa các tenant.", "answer": false}
+ ],
+ "keywords": ["fixed scaffolding", "looks like a control"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes – No – Yes – No. Guardrail đặt trong scaffolding cố định; mơ hồ trong template bị nhân lên; output contract không nên để tenant sửa tự do.",
+  "why_correct_vi": "Mục tiêu thiết kế template là phần scaffolding cố định mang các đảm bảo về tính nhất quán và an toàn, để người dùng chỉ điền nội dung biến đổi và thừa hưởng guardrail. Một guardrail mơ hồ tạo vẻ ngoài của control mà không có thực chất — model có thể lặng lẽ đi vòng qua.",
+  "why_wrong_vi": "Nhận định 2 sai: khi prompt được dùng lại ở quy mô lớn, mơ hồ là lỗi bị nhân lên qua mọi request của mọi tenant — rủi ro lớn hơn chứ không nhỏ hơn. Nhận định 4 sai: output contract là phần định hình hình dạng câu trả lời; để mỗi tenant sửa tự do sẽ phân mảnh định dạng và có thể vô tình gỡ bỏ ràng buộc.",
+  "concept_vi": "Template tốt khiến 'đường an toàn là đường mặc định': slot chỉ chứa nội dung biến đổi, còn ràng buộc và output contract nằm ở phần cố định, được quản trị tập trung.",
+  "tip_vi": "Nhận định có chữ 'freely edit' hoặc 'matters less' về template dùng chung thường là No."
+ }
+},
+{
+ "id": "D2-112", "domain": 2, "type": "dropdown", "topic": "Description gaps", "source": "M1 S24; Claude 101 L3", "difficulty": 2, "objective": "D2.2",
+ "q_en": "A telecom company reviews four defects found in its customer-care prompts. For each defect, select which element of a well-described prompt is missing.",
+ "q_vi": "Một công ty viễn thông review bốn lỗi phát hiện trong các prompt chăm sóc khách hàng. Với mỗi lỗi, chọn thành phần nào của một prompt được mô tả tốt (Description) đang bị thiếu.",
+ "choices": [
+  {"en": "Scope: what is in and out of bounds", "vi": "Scope: điều gì nằm trong và ngoài phạm vi"},
+  {"en": "Format: the exact output contract", "vi": "Format: output contract chính xác"},
+  {"en": "Constraints: rules that must never be violated", "vi": "Constraints: các quy tắc không bao giờ được vi phạm"},
+  {"en": "Goal restated alongside the instruction", "vi": "Mục tiêu được nêu lại kèm chỉ dẫn"}
+ ],
+ "items": [
+  {"en": "The assistant answers detailed questions about competitors' plans, although it is only meant to cover the company's own plans.", "vi": "Trợ lý trả lời chi tiết các câu hỏi về gói cước của đối thủ, dù nó chỉ được thiết kế để nói về gói cước của công ty.", "answer": 0},
+  {"en": "A downstream ticketing parser fails because replies are sometimes a table, sometimes free prose, sometimes a numbered list.", "vi": "Bộ parse ticket phía sau bị lỗi vì câu trả lời lúc là bảng, lúc là văn xuôi, lúc là danh sách đánh số.", "answer": 1},
+  {"en": "Drafts occasionally promise a retention discount that the legal team has prohibited agents from offering.", "vi": "Bản nháp thỉnh thoảng hứa giảm giá giữ chân khách hàng mà bộ phận pháp lý đã cấm nhân viên đưa ra.", "answer": 2},
+  {"en": "The prompt says 'Summarize the call in three bullets'; the model complies but omits whether the customer intends to cancel, which is what supervisors need to act on.", "vi": "Prompt ghi 'Tóm tắt cuộc gọi trong ba bullet'; model tuân thủ nhưng bỏ qua việc khách có ý định hủy dịch vụ hay không — điều mà giám sát viên cần để hành động.", "answer": 3}
+ ],
+ "keywords": ["Scope", "Format", "Constraints", "Goal restated"],
+ "explain": {
+  "answer_vi": "Đáp án: 1 → Scope; 2 → Format; 3 → Constraints; 4 → Mục tiêu được nêu lại.",
+  "why_correct_vi": "Một prompt được mô tả tốt (năng lực Description trong 4D) nêu rõ scope, format và constraints. Lỗi 1 là thiếu ranh giới phạm vi; lỗi 2 là thiếu output contract cho hệ thống phía sau; lỗi 3 là thiếu ràng buộc cứng về điều không được hứa. Lỗi 4 là trường hợp model làm đúng chữ nhưng lệch ý: cách sửa là nêu lại mục tiêu (giám sát viên cần biết rủi ro hủy) bên cạnh chỉ dẫn.",
+  "why_wrong_vi": "Mục 4 dễ bị chọn 'Format' vì có chữ 'three bullets' — nhưng format đã được tuân thủ; điều thiếu là mục đích. Mục 3 dễ bị chọn 'Scope', nhưng giảm giá giữ chân vẫn thuộc chủ đề hợp lệ; vấn đề là một quy tắc cấm không được nêu.",
+  "concept_vi": "Underspecification là khoảng trống model tự lấp bằng giả định riêng, mỗi lần một khác. Chẩn đoán bằng cách hỏi với từng yêu cầu: prompt có thực sự nói ra, hay chỉ hy vọng?",
+  "tip_vi": "Phân biệt 'model làm sai định dạng' (Format) với 'model làm đúng định dạng nhưng sai trọng tâm' (Goal)."
+ }
+},
+{
+ "id": "D2-113", "domain": 2, "type": "single", "topic": "Deterministic guardrails", "source": "M1 S02; M1 S24", "difficulty": 3, "objective": "D2.2",
+ "q_en": "A travel company's expense assistant has this system-prompt guardrail: 'Approve a claim only if its total is at or below the per-diem limit; otherwise route it to a manager.' An audit finds a few approvals slightly above the limit, mostly on multi-currency claims. Which change most reliably enforces the guardrail?",
+ "q_vi": "Trợ lý xử lý chi phí công tác của một công ty du lịch có guardrail trong system prompt: 'Chỉ duyệt khoản yêu cầu nếu tổng tiền bằng hoặc thấp hơn hạn mức per-diem; nếu không thì chuyển cho quản lý.' Kiểm toán phát hiện một số khoản được duyệt vượt hạn mức một chút, chủ yếu là các khoản đa tiền tệ. Thay đổi nào thực thi guardrail này đáng tin cậy nhất?",
+ "options": [
+  {"en": "Compute the total and compare it with the limit in deterministic application code or a tool, let the model draft only the explanation, and keep the prompt rule as defense in depth.", "vi": "Tính tổng và so với hạn mức bằng deterministic application code hoặc một tool, chỉ để model soạn phần giải thích, và giữ quy tắc trong prompt như một lớp phòng thủ bổ sung."},
+  {"en": "Add few-shot examples of claims just above the limit so the model learns exactly where the boundary is.", "vi": "Thêm ví dụ few-shot về các khoản vừa vượt hạn mức để model học chính xác ranh giới."},
+  {"en": "Ask the model to reason step by step through each currency conversion before it decides to approve.", "vi": "Yêu cầu model suy luận từng bước qua mỗi lần quy đổi tiền tệ trước khi quyết định duyệt."},
+  {"en": "Move the workload to the most capable tier, whose arithmetic is reliable enough to own the approval.", "vi": "Chuyển workload lên tier mạnh nhất, vốn tính toán đủ tin cậy để chịu trách nhiệm phê duyệt."}
+ ],
+ "answer": [0],
+ "keywords": ["deterministic application code", "defense in depth"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Quy tắc tất định có ngưỡng số học phải do code/tool thực thi, không giao cho model xác suất.",
+  "why_correct_vi": "Đây là quy tắc tất định với phép tính số chính xác (quy đổi tiền tệ, so ngưỡng). Theo thuộc tính Steerability, các tác vụ đòi hỏi độ chính xác số học/logic nên do tính toán tất định hoặc tool đảm nhận. Đặt so sánh trong code biến guardrail thành ràng buộc cấu trúc mà model không thể 'đi vòng', còn model làm phần nó giỏi là giải thích.",
+  "why_wrong_vi": "B: Ví dụ giúp định hình phán đoán nhưng không biến model xác suất thành bộ so sánh tất định; lỗi biên vẫn xảy ra. C: Chain-of-thought có thể cải thiện nhưng vẫn để model sở hữu phép tính rủi ro cao — không đáng tin cậy bằng code. D: Tier cao hơn không thay đổi bản chất xác suất; đề xuất này nhầm capability với tính tất định.",
+  "concept_vi": "Giao một quy tắc tất định cho hệ thống xác suất là nguồn gốc của 'drift lặng lẽ'. Guardrail quan trọng nên được thực thi bằng cấu trúc (code, schema, tool), prompt chỉ là lớp bổ sung.",
+  "tip_vi": "Khi thấy ngưỡng số, hạn mức, phép tính tiền — hãy tìm đáp án đưa phép tính ra code/tool."
+ }
+},
+{
+ "id": "D2-114", "domain": 2, "type": "single", "topic": "Long-document template layout", "source": "Docs: Prompting best practices (long context)", "difficulty": 2, "objective": "D2.2",
+ "q_en": "An audit firm's template for reviewing long annual reports (well above 20,000 tokens each) is ordered: instructions and question first, then three example findings, then the full reports. Answers on complex multi-report requests are weaker than expected. Which layout follows Anthropic's long-context guidance?",
+ "q_vi": "Template review báo cáo thường niên dài (mỗi báo cáo vượt xa 20.000 token) của một công ty kiểm toán được sắp xếp: chỉ dẫn và câu hỏi trước, sau đó ba ví dụ phát hiện, cuối cùng là toàn bộ báo cáo. Câu trả lời cho các yêu cầu phức tạp nhiều báo cáo yếu hơn kỳ vọng. Bố cục nào tuân theo hướng dẫn long-context của Anthropic?",
+ "options": [
+  {"en": "Keep the order but repeat the question both before and after the examples.", "vi": "Giữ nguyên thứ tự nhưng lặp lại câu hỏi cả trước và sau phần ví dụ."},
+  {"en": "Put the examples first, then the reports, with the instructions placed in the middle.", "vi": "Đặt ví dụ lên đầu, sau đó là báo cáo, còn chỉ dẫn đặt ở giữa."},
+  {"en": "Split each report into separate calls so that instructions always come before content.", "vi": "Tách mỗi báo cáo thành các lần gọi riêng để chỉ dẫn luôn đứng trước nội dung."},
+  {"en": "Place the long reports near the top, each in a document tag with its source, then the instructions and examples, with the query at the end.", "vi": "Đặt các báo cáo dài gần đầu prompt, mỗi báo cáo trong một tag document kèm source, sau đó là chỉ dẫn và ví dụ, với câu hỏi ở cuối."}
+ ],
+ "answer": [3],
+ "keywords": ["near the top", "query at the end"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Tài liệu dài đặt gần đầu, bọc trong tag document có metadata, câu hỏi đặt ở cuối.",
+  "why_correct_vi": "Với đầu vào dài (khoảng 20k token trở lên), tài liệu của Anthropic khuyên đặt dữ liệu dài ở gần đầu prompt, phía trên câu hỏi, chỉ dẫn và ví dụ; đặt câu hỏi ở cuối có thể cải thiện chất lượng đáng kể, đặc biệt với đầu vào nhiều tài liệu phức tạp. Mỗi tài liệu nên được bọc trong tag document với source và các metadata khác.",
+  "why_wrong_vi": "A: Lặp câu hỏi không sửa được việc tài liệu dài nằm cuối và câu hỏi nằm xa. B: Chỉ dẫn ở giữa, tài liệu sau ví dụ — vẫn ngược hướng dẫn. C: Tách call phá vỡ khả năng tổng hợp nhiều báo cáo cùng lúc, chính là loại yêu cầu đang yếu.",
+  "concept_vi": "Bố cục template là một quyết định thiết kế: long-form data trên cùng, câu hỏi cuối cùng, tài liệu có cấu trúc XML kèm metadata.",
+  "tip_vi": "Nhớ cụm 'documents on top, query at the end' cho mọi câu hỏi về prompt với tài liệu dài."
+ }
+},
+{
+ "id": "D2-115", "domain": 2, "type": "single", "topic": "Output contract without prefill", "source": "Docs: Prompting best practices (migrating from prefill)", "difficulty": 3, "objective": "D2.2",
+ "q_en": "A claims-classification template forces JSON output by prefilling the assistant turn with an opening brace. After the team moves to a newer model generation, these requests fail with a 400 error. Which redesign best preserves the output contract?",
+ "q_vi": "Một template phân loại hồ sơ bồi thường ép output JSON bằng cách prefill lượt assistant với dấu ngoặc nhọn mở. Sau khi nhóm chuyển sang một thế hệ model mới hơn, các request này lỗi 400. Cách thiết kế lại nào giữ được output contract tốt nhất?",
+ "options": [
+  {"en": "Move the opening brace into the system prompt and ask the model to continue from it.", "vi": "Chuyển dấu ngoặc nhọn mở vào system prompt và yêu cầu model viết tiếp từ đó."},
+  {"en": "Use structured outputs, or a tool whose input schema has an enum of the valid labels, so a schema enforces the contract.", "vi": "Dùng structured outputs, hoặc một tool có input schema chứa enum các nhãn hợp lệ, để schema thực thi contract."},
+  {"en": "Remove all format instructions and parse whatever text the model returns with regular expressions.", "vi": "Bỏ mọi chỉ dẫn định dạng và dùng regular expression để parse bất cứ văn bản nào model trả về."},
+  {"en": "Revert permanently to the older model, since the newer generation cannot produce JSON.", "vi": "Quay về model cũ vĩnh viễn, vì thế hệ mới không thể tạo JSON."}
+ ],
+ "answer": [1],
+ "keywords": ["structured outputs", "enum of the valid labels"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Dùng structured outputs hoặc tool có enum để schema bảo đảm output contract.",
+  "why_correct_vi": "Tài liệu Anthropic ghi nhận các thế hệ model mới không còn hỗ trợ prefill ở lượt assistant cuối (trả lỗi 400). Hướng migration được khuyến nghị cho việc ép định dạng là structured outputs; với bài toán phân loại, dùng tool có trường enum chứa nhãn hợp lệ hoặc structured outputs. Như vậy output contract được thực thi bằng cấu trúc thay vì mẹo prefill.",
+  "why_wrong_vi": "A: Đặt ký tự vào system prompt không tái tạo cơ chế prefill và không bảo đảm schema. C: Bỏ chỉ dẫn định dạng là xóa output contract; regex trên văn bản tự do rất mong manh. D: Thế hệ mới vẫn tạo JSON tốt khi được yêu cầu hoặc dùng structured outputs; khóa vào model cũ là quyết định không có cơ sở.",
+  "concept_vi": "Output contract nên được thực thi bằng schema (structured outputs, tool input schema) — đây là guardrail cấu trúc bền vững qua các thế hệ model.",
+  "tip_vi": "Câu hỏi về prefill bị lỗi trên model mới → đáp án thường là structured outputs / tool với enum."
+ }
+},
+{
+ "id": "D2-116", "domain": 2, "type": "single", "topic": "Few-shot example quality", "source": "Docs: Prompting best practices (examples)", "difficulty": 2, "objective": "D2.3",
+ "q_en": "A freight forwarder extracts fields from shipping manifests using a few-shot prompt. All five examples come from one carrier's layout, and in every example the 'hazmat class' field is empty. In production the model leaves hazmat class empty even when it is present, and misreads other carriers' layouts. Which fix is best?",
+ "q_vi": "Một công ty giao nhận trích xuất trường dữ liệu từ manifest vận chuyển bằng prompt few-shot. Cả năm ví dụ đều từ bố cục của một hãng vận chuyển, và trong mọi ví dụ trường 'hazmat class' đều trống. Trên production, model để trống hazmat class ngay cả khi có giá trị, và đọc sai bố cục của các hãng khác. Cách sửa nào tốt nhất?",
+ "options": [
+  {"en": "Use a small set of relevant, diverse examples covering other carriers and manifests with a hazmat class present, each wrapped in example tags.", "vi": "Dùng một tập nhỏ ví dụ liên quan và đa dạng, bao phủ các hãng khác và các manifest có hazmat class, mỗi ví dụ bọc trong tag example."},
+  {"en": "Remove the examples and instead tell the model to think step by step about each field.", "vi": "Bỏ các ví dụ và thay bằng yêu cầu model suy nghĩ từng bước về mỗi trường."},
+  {"en": "Add ten more examples from the same carrier to reinforce the expected format.", "vi": "Thêm mười ví dụ nữa từ cùng hãng để củng cố định dạng mong muốn."},
+  {"en": "Add the line 'Do not copy patterns from the examples' and keep the examples unchanged.", "vi": "Thêm dòng 'Không sao chép khuôn mẫu từ ví dụ' và giữ nguyên các ví dụ."}
+ ],
+ "answer": [0],
+ "keywords": ["diverse examples", "hazmat class present"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Ví dụ phải liên quan, đa dạng, bao phủ edge case và được tách bạch bằng tag.",
+  "why_correct_vi": "Ví dụ là cách rất đáng tin cậy để định hình output, nhưng model cũng học cả các khuôn mẫu ngoài ý muốn. Tài liệu Anthropic khuyên ví dụ cần relevant (giống use case thật), diverse (bao phủ edge case, đủ khác nhau để không học nhầm pattern) và structured (bọc trong tag example), thường khoảng 3–5 ví dụ. Ở đây model học được 'hazmat luôn trống' và 'chỉ có một bố cục' — đúng loại pattern ngoài ý muốn.",
+  "why_wrong_vi": "B: Task trích xuất từ bố cục đa dạng là trường hợp 'dễ cho xem hơn là mô tả' — few-shot phù hợp; bỏ ví dụ không xử lý được gốc rễ. C: Thêm ví dụ cùng một kiểu càng củng cố thiên lệch. D: Câu cấm chung chung không trung hòa được tín hiệu mạnh từ các ví dụ đồng nhất.",
+  "concept_vi": "Chất lượng tập ví dụ quan trọng hơn số lượng. Ví dụ cũ hoặc đồng nhất sẽ lặng lẽ lái model sai — chúng là nội dung cần bảo trì.",
+  "tip_vi": "Triệu chứng 'model luôn ra cùng một giá trị giống các ví dụ' → nghĩ ngay tới thiếu đa dạng trong few-shot."
+ }
+},
+{
+ "id": "D2-117", "domain": 2, "type": "multi", "topic": "Chain-of-thought in pipelines", "source": "M1 S25; Docs: Prompting best practices", "difficulty": 3, "objective": "D2.3",
+ "q_en": "A lender's eligibility pipeline added 'think step by step' to its prompt. Now the downstream parser breaks because reasoning text is mixed into the verdict, and median latency has grown. Which actions should the architect take? (Choose TWO.)",
+ "q_vi": "Pipeline đánh giá điều kiện vay của một bên cho vay đã thêm 'think step by step' vào prompt. Giờ parser phía sau bị lỗi vì phần suy luận lẫn vào kết luận, và latency trung vị tăng. Kiến trúc sư nên thực hiện những hành động nào? (Chọn HAI.)",
+ "options": [
+  {"en": "Ask for the reasoning in one tagged section and the final verdict in a separate tag or structured field, and parse only the verdict.", "vi": "Yêu cầu phần suy luận nằm trong một phần có tag riêng và kết luận cuối cùng trong một separate tag hoặc trường có cấu trúc, và chỉ parse kết luận."},
+  {"en": "Measure on the eval set whether reasoning improves verdict accuracy for this task, and remove it if it does not.", "vi": "Đo trên eval set xem suy luận có cải thiện độ chính xác kết luận cho task này không, và bỏ nó nếu không."},
+  {"en": "Raise the temperature so that the reasoning becomes shorter and faster.", "vi": "Tăng temperature để phần suy luận ngắn hơn và nhanh hơn."},
+  {"en": "Replace the reasoning with twenty examples, since examples always outperform reasoning.", "vi": "Thay phần suy luận bằng hai mươi ví dụ, vì ví dụ luôn tốt hơn suy luận."},
+  {"en": "Tell the model to keep its reasoning secret so that it stops emitting any reasoning text.", "vi": "Bảo model giữ bí mật phần suy luận để nó ngừng in ra bất kỳ văn bản suy luận nào."}
+ ],
+ "answer": [0, 1],
+ "keywords": ["separate tag", "eval set"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B — Tách suy luận khỏi kết luận bằng tag/trường cấu trúc, và chỉ giữ chain-of-thought nếu eval chứng minh nó có ích.",
+  "why_correct_vi": "Chain-of-thought hợp với tác vụ nhiều bước mà con đường suy luận quyết định kết quả, nhưng mỗi bước thêm token và latency. Nếu giữ, hãy tách suy luận và kết luận vào các phần có tag riêng (XML format indicators) hoặc trường cấu trúc để parser chỉ đọc kết luận. Đồng thời, việc giữ hay bỏ phải dựa trên eval: nếu độ chính xác không tăng, CoT là 'thuế định kỳ' vô ích.",
+  "why_wrong_vi": "C: Temperature không điều khiển độ dài suy luận và làm output kém ổn định. D: 'Luôn luôn' là sai — kỹ thuật được chọn theo độ phức tạp của task; hai mươi ví dụ cũng thêm token và cần bảo trì. E: Nếu model không xuất suy luận thì không còn chain-of-thought dạng prompt; cách đúng là tách bạch, không phải ẩn đi một cách mơ hồ.",
+  "concept_vi": "Chọn kỹ thuật nhẹ nhất đáp ứng yêu cầu; khi dùng CoT trong pipeline, phải có cấu trúc output tách suy luận và kết quả.",
+  "tip_vi": "Đáp án có 'always' hoặc chỉnh temperature để sửa định dạng thường là distractor."
+ }
+},
+{
+ "id": "D2-118", "domain": 2, "type": "single", "topic": "Prompt chaining for auditability", "source": "Docs: Prompting best practices (chain complex prompts)", "difficulty": 2, "objective": "D2.3",
+ "q_en": "A pharmaceutical marketing team generates promotional copy that must pass a compliance review against a fixed checklist. Auditors need to see what the review flagged and what was changed as a result. Today a single prompt drafts, self-reviews and fixes the copy in one call, returning only the final text. Which design best meets the audit requirement?",
+ "q_vi": "Nhóm marketing của một công ty dược tạo nội dung quảng cáo phải vượt qua bước review tuân thủ theo một checklist cố định. Kiểm toán viên cần thấy bước review đã đánh dấu những gì và những gì đã được sửa theo đó. Hiện tại một prompt duy nhất soạn, tự review và sửa nội dung trong một lần gọi, chỉ trả về văn bản cuối. Thiết kế nào đáp ứng yêu cầu kiểm toán tốt nhất?",
+ "options": [
+  {"en": "Keep a single call but turn on extended thinking so that the review happens internally before the answer.", "vi": "Giữ một lần gọi nhưng bật extended thinking để bước review diễn ra bên trong trước khi trả lời."},
+  {"en": "Add several few-shot examples of compliant copy to the single prompt.", "vi": "Thêm một số ví dụ few-shot về nội dung tuân thủ vào prompt duy nhất đó."},
+  {"en": "Return only the final copy, and have auditors review every piece of copy by hand instead.", "vi": "Chỉ trả về nội dung cuối, và để kiểm toán viên tự review thủ công mọi nội dung."},
+  {"en": "Chain separate calls: draft, review against the checklist, then refine based on the review, logging each step's output.", "vi": "Chain các lần gọi riêng: soạn nháp, review theo checklist, rồi chỉnh sửa dựa trên review, ghi log output từng bước."}
+ ],
+ "answer": [3],
+ "keywords": ["Chain separate calls", "logging each step"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Prompt chaining (draft → review → refine) với log từng bước.",
+  "why_correct_vi": "Tài liệu Anthropic nêu prompt chaining vẫn hữu ích khi cần kiểm tra output trung gian hoặc áp đặt cấu trúc pipeline cụ thể. Mẫu phổ biến nhất là self-correction: tạo bản nháp → review theo tiêu chí → sửa theo review, mỗi bước là một API call riêng để có thể log, đánh giá hoặc rẽ nhánh. Điều này tạo ra đúng dấu vết mà kiểm toán viên cần.",
+  "why_wrong_vi": "A: Thinking diễn ra bên trong một call và API có thể chỉ trả về bản tóm tắt suy nghĩ — không tạo ra bản ghi review/sửa đổi tách bạch cho kiểm toán. B: Ví dụ có thể cải thiện chất lượng nhưng không tạo ra bằng chứng về điều đã được đánh dấu và sửa. C: Đẩy toàn bộ cho con người bỏ qua giá trị tự động hóa và không giải quyết thiết kế.",
+  "concept_vi": "Dùng chaining khi output trung gian cần được kiểm tra, log, hoặc làm điểm gate; dùng thinking khi chỉ cần chất lượng suy luận trong một bước.",
+  "tip_vi": "Từ khóa 'auditors need to see intermediate steps' → chọn chaining với log từng bước."
+ }
+},
+{
+ "id": "D2-119", "domain": 2, "type": "dropdown", "topic": "Technique by symptom", "source": "M1 S25; Claude 101 L3; Docs: Prompting best practices", "difficulty": 2, "objective": "D2.3",
+ "q_en": "A consumer-electronics support team reviews four prompt problems. For each problem, select the prompting technique that most directly addresses it.",
+ "q_vi": "Đội hỗ trợ của một hãng điện tử tiêu dùng review bốn vấn đề về prompt. Với mỗi vấn đề, chọn kỹ thuật prompting giải quyết trực tiếp nhất.",
+ "choices": [
+  {"en": "Clearer zero-shot instruction with added context", "vi": "Chỉ dẫn zero-shot rõ hơn kèm thêm context"},
+  {"en": "Few-shot examples", "vi": "Ví dụ few-shot"},
+  {"en": "Step-by-step reasoning (chain-of-thought)", "vi": "Suy luận từng bước (chain-of-thought)"},
+  {"en": "Prompt chaining", "vi": "Prompt chaining"}
+ ],
+ "items": [
+  {"en": "Replies are generic because the prompt never says who the audience is, what the reply must achieve, or how long it should be.", "vi": "Câu trả lời chung chung vì prompt không nói đối tượng là ai, câu trả lời phải đạt được gì, hay dài bao nhiêu.", "answer": 0},
+  {"en": "Reviewers say the brand's house voice is easier to recognize than to define, and drafts keep missing it.", "vi": "Người review nói giọng văn thương hiệu dễ nhận ra hơn là định nghĩa, và các bản nháp liên tục trượt.", "answer": 1},
+  {"en": "Deciding which of several interacting warranty conditions applies to a claim, where the reasoning path determines the answer.", "vi": "Xác định điều kiện bảo hành nào trong số nhiều điều kiện tương tác áp dụng cho một yêu cầu, khi con đường suy luận quyết định đáp án.", "answer": 2},
+  {"en": "A specialist must approve the extracted list of defects before a customer letter is drafted from that list.", "vi": "Một chuyên viên phải duyệt danh sách lỗi đã trích xuất trước khi soạn thư cho khách hàng từ danh sách đó.", "answer": 3}
+ ],
+ "keywords": ["zero-shot", "Few-shot", "chain-of-thought", "Prompt chaining"],
+ "explain": {
+  "answer_vi": "Đáp án: 1 → Zero-shot rõ hơn + context; 2 → Few-shot; 3 → Chain-of-thought; 4 → Prompt chaining.",
+  "why_correct_vi": "Mục 1 là lỗi thiếu context (đối tượng, mục đích, độ dài) — cách sửa trong 'Getting better results' là bổ sung chi tiết và nói rõ độ dài, chưa cần ví dụ. Mục 2 là đánh giá 'dễ cho xem hơn là mô tả' → few-shot. Mục 3 có nhiều điều kiện tương tác, con đường quan trọng → chain-of-thought. Mục 4 cần kiểm tra/duyệt output trung gian trước bước tiếp theo → chia thành các call nối tiếp.",
+  "why_wrong_vi": "Mục 1 dễ bị chọn few-shot, nhưng gốc rễ là prompt không nói điều cần nói — hãy thử kỹ thuật nhẹ nhất trước. Mục 4 dễ bị chọn chain-of-thought vì 'nhiều bước', nhưng CoT diễn ra trong một call và không tạo điểm duyệt cho con người giữa các bước.",
+  "concept_vi": "Bắt đầu zero-shot, thêm ví dụ khi task cần 'cho xem', thêm suy luận khi cấu trúc task đòi hỏi, và chain khi cần điểm kiểm tra giữa các bước.",
+  "tip_vi": "Phân biệt 'nhiều bước suy luận trong đầu' (CoT) với 'nhiều bước có người/hệ thống duyệt ở giữa' (chaining)."
+ }
+},
+{
+ "id": "D2-120", "domain": 2, "type": "single", "topic": "Quote grounding on long documents", "source": "Docs: Prompting best practices (long context)", "difficulty": 2, "objective": "D2.3",
+ "q_en": "An insurer's assistant answers adjusters' questions about a 150-page policy wording that is fully included in the prompt. Answers often blend in clauses from unrelated sections of the policy. Which prompting technique most directly helps?",
+ "q_vi": "Trợ lý của một công ty bảo hiểm trả lời câu hỏi của chuyên viên giám định về một bộ điều khoản hợp đồng dài 150 trang được đưa toàn bộ vào prompt. Câu trả lời thường trộn lẫn các điều khoản từ những phần không liên quan. Kỹ thuật prompting nào giúp trực tiếp nhất?",
+ "options": [
+  {"en": "Add the sentence 'Ignore irrelevant sections' at the very top of the prompt.", "vi": "Thêm câu 'Bỏ qua các phần không liên quan' ở đầu prompt."},
+  {"en": "Keep only the first twenty pages so the context is shorter and easier to follow.", "vi": "Chỉ giữ hai mươi trang đầu để context ngắn và dễ theo dõi hơn."},
+  {"en": "Ask the model to first extract the quotes relevant to the question into a tagged section, then answer based on those quotes.", "vi": "Yêu cầu model trước tiên trích xuất các đoạn trích (quotes) liên quan tới câu hỏi vào một phần có tag, rồi trả lời dựa trên các đoạn trích đó."},
+  {"en": "Increase max_tokens so the model has more room to consider every section of the policy.", "vi": "Tăng max_tokens để model có thêm chỗ xem xét mọi phần của hợp đồng."}
+ ],
+ "answer": [2],
+ "keywords": ["extract the quotes"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Grounding bằng trích dẫn: trích quote liên quan trước, rồi trả lời dựa trên đó.",
+  "why_correct_vi": "Với tác vụ tài liệu dài, tài liệu của Anthropic khuyên yêu cầu Claude trích dẫn các phần liên quan trước khi thực hiện nhiệm vụ; điều này giúp model tập trung vào nội dung liên quan và bỏ qua phần còn lại. Quote trong tag riêng còn cho chuyên viên giám định kiểm chứng nhanh điều khoản nào được dùng.",
+  "why_wrong_vi": "A: Câu chỉ dẫn chung không cho model một quy trình cụ thể để lọc nội dung. B: Cắt tài liệu tùy tiện có thể bỏ mất đúng điều khoản cần thiết. D: max_tokens giới hạn độ dài output, không cải thiện việc chú ý vào phần liên quan của input.",
+  "concept_vi": "Quote extraction là kỹ thuật grounding cho long context: buộc câu trả lời bám vào bằng chứng cụ thể trong tài liệu.",
+  "tip_vi": "Triệu chứng 'trộn nội dung không liên quan từ tài liệu dài' → nghĩ tới quote grounding (và đặt tài liệu ở đầu, câu hỏi ở cuối)."
+ }
+},
+{
+ "id": "D2-121", "domain": 2, "type": "matrix", "topic": "Lightweight prompt evals", "source": "Claude 101 L3", "difficulty": 1, "objective": "D2.3",
+ "q_en": "A marketing-operations team wants to know whether a new few-shot prompt produces better campaign briefs than their current zero-shot prompt. For each statement about their evaluation plan, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một nhóm marketing operations muốn biết prompt few-shot mới có tạo ra campaign brief tốt hơn prompt zero-shot hiện tại hay không. Với mỗi nhận định về kế hoạch đánh giá, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "Collecting briefs the team has already written and comparing both prompts' outputs against them is a reasonable starting eval.", "vi": "Thu thập các brief mà nhóm đã viết trước đó và so sánh output của cả hai prompt với chúng là một eval khởi đầu hợp lý.", "answer": true},
+  {"en": "One impressive output from the new prompt is sufficient evidence that it is better than the current prompt.", "vi": "Một output ấn tượng từ prompt mới là đủ bằng chứng cho thấy nó tốt hơn prompt hiện tại.", "answer": false},
+  {"en": "Feedback such as 'cut the first two paragraphs and make the conclusion action-oriented' is more useful for refining than 'make it shorter'.", "vi": "Phản hồi như 'bỏ hai đoạn đầu và làm phần kết luận hướng tới hành động' hữu ích hơn để tinh chỉnh so với 'làm ngắn lại'.", "answer": true},
+  {"en": "If briefs come out too generic, the first fix should be a larger model rather than adding audience, role, or constraint details.", "vi": "Nếu brief quá chung chung, cách sửa đầu tiên nên là dùng model lớn hơn thay vì bổ sung chi tiết về đối tượng, vai trò hay ràng buộc.", "answer": false}
+ ],
+ "keywords": ["comparing both prompts", "more useful"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes – No – Yes – No.",
+  "why_correct_vi": "Cách eval đơn giản trong Claude 101: thu thập các ví dụ công việc đã làm, viết prompt test, so sánh output với ví dụ, rồi tinh chỉnh. Phản hồi cụ thể ('bỏ hai đoạn đầu…') giúp vòng lặp tinh chỉnh hiệu quả hơn phản hồi chung chung.",
+  "why_wrong_vi": "Nhận định 2 sai: model không tất định — một lần chạy đẹp không chứng minh được hành vi; cần so sánh trên nhiều ví dụ. Nhận định 4 sai: theo bảng 'common challenges', câu trả lời chung chung là do prompt thiếu context; cách sửa là thêm chi tiết về đối tượng, vai trò, ràng buộc chứ không phải đổi model.",
+  "concept_vi": "Eval không cần hạ tầng phức tạp: 5–10 ví dụ thật, so sánh có hệ thống, rồi tinh chỉnh prompt hoặc thêm ví dụ, và xác định chỗ cần con người review.",
+  "tip_vi": "'One impressive output' và 'larger model first' là hai bẫy kinh điển — luôn là No."
+ }
+},
+{
+ "id": "D2-122", "domain": 2, "type": "single", "topic": "Over-prompting on newer models", "source": "Docs: Prompting best practices (thinking & migration)", "difficulty": 3, "objective": "D2.3",
+ "q_en": "A research agent's prompt, written for an older model, includes: 'CRITICAL: ALWAYS call the search tool. If in doubt, search again.' After moving to a newer, more proactive model, the agent searches excessively, adding latency and cost without improving answers on the eval. Which change is best?",
+ "q_vi": "Prompt của một agent nghiên cứu, viết cho model đời cũ, có dòng: 'CRITICAL: ALWAYS call the search tool. If in doubt, search again.' Sau khi chuyển sang một model mới, chủ động hơn, agent tìm kiếm quá mức, làm tăng latency và chi phí mà không cải thiện câu trả lời trên eval. Thay đổi nào là tốt nhất?",
+ "options": [
+  {"en": "Add another instruction in capitals telling the model to search less often.", "vi": "Thêm một chỉ dẫn nữa bằng chữ in hoa yêu cầu model tìm kiếm ít hơn."},
+  {"en": "Replace the blanket rule with targeted guidance, such as using search when it would improve understanding of the question, then compare on the eval.", "vi": "Thay quy tắc áp dụng đại trà bằng targeted guidance, chẳng hạn dùng search khi nó giúp hiểu câu hỏi tốt hơn, rồi so sánh trên eval."},
+  {"en": "Remove the search tool entirely, because newer models no longer need external information.", "vi": "Bỏ hẳn tool search, vì model mới không còn cần thông tin bên ngoài."},
+  {"en": "Switch back to the older model, because newer models cannot be steered on tool use.", "vi": "Quay lại model cũ, vì model mới không thể điều khiển được việc dùng tool."}
+ ],
+ "answer": [1],
+ "keywords": ["targeted guidance", "compare on the eval"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Thay quy tắc 'luôn luôn' bằng hướng dẫn có điều kiện và kiểm chứng trên eval.",
+  "why_correct_vi": "Tài liệu Anthropic lưu ý các model mới chủ động hơn; những chỉ dẫn từng cần cho model cũ (như 'If in doubt, use [tool]') sẽ gây overtriggering. Khuyến nghị là thay mặc định đại trà bằng chỉ dẫn có mục tiêu và gỡ bỏ over-prompting; hạ effort chỉ là phương án dự phòng. Đây là ví dụ cụ thể cho nguyên tắc 'prompt tối ưu cho model này chỉ là điểm khởi đầu cho model khác'.",
+  "why_wrong_vi": "A: Chồng thêm chỉ dẫn in hoa mâu thuẫn với chỉ dẫn cũ, không xử lý gốc rễ. C: Agent nghiên cứu vẫn cần nguồn bên ngoài cho thông tin mới; bỏ tool làm mất source of truth. D: Hành vi dùng tool của model mới có thể điều khiển qua prompt; quay lại model cũ là phản ứng quá mức và không có cơ sở eval.",
+  "concept_vi": "Cặp prompt–model mới là thứ được ship: khi đổi model, cần gỡ bớt scaffolding và ngôn ngữ cường điệu đã tinh chỉnh cho model cũ, rồi đo lại trên eval.",
+  "tip_vi": "Câu hỏi về 'model mới làm quá tay' → đáp án thường là giảm/nhắm mục tiêu lại chỉ dẫn, không phải thêm chỉ dẫn hay đổi model."
+ }
+}
+]

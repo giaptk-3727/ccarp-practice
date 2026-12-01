@@ -1,0 +1,519 @@
+[
+{
+  "id": "D5-201", "domain": 5, "type": "single", "topic": "Checkpoint gates in agent workflows", "source": "M3 S13", "difficulty": 2, "objective": "D5.3",
+  "q_en": "A data-platform team runs an agent that executes a 40-step database migration plan. Every step waits for an engineer to click Approve. After two weeks, engineers approve each step in under two seconds, and one approval let through a step that dropped a production table. Which redesign best restores meaningful oversight?",
+  "q_vi": "Một đội data-platform vận hành một agent thực thi kế hoạch migration cơ sở dữ liệu gồm 40 bước. Mỗi bước đều chờ một kỹ sư bấm Approve. Sau hai tuần, kỹ sư duyệt mỗi bước trong chưa đầy hai giây, và một lần duyệt đã cho qua một bước xóa bảng production. Thiết kế lại nào khôi phục sự giám sát có ý nghĩa tốt nhất?",
+  "options": [
+    {"en": "Add a second engineer who must also approve every step, so that two people review each action.", "vi": "Thêm một kỹ sư thứ hai cũng phải duyệt mọi bước, để mỗi hành động có hai người review."},
+    {"en": "Have an engineer approve the migration plan up front, place a gate before irreversible steps such as dropping tables, and sample the lower-stakes steps.", "vi": "Cho kỹ sư approve the migration plan ngay từ đầu, đặt gate before irreversible steps như xóa bảng, và lấy mẫu review các bước ít rủi ro."},
+    {"en": "Remove step approvals and rely on a post-action audit of the migration log the next morning.", "vi": "Bỏ duyệt từng bước và dựa vào post-action audit log migration vào sáng hôm sau."},
+    {"en": "Keep per-step approvals but disable the Approve button for 30 seconds on each step.", "vi": "Giữ duyệt từng bước nhưng khóa nút Approve 30 giây ở mỗi bước."}
+  ],
+  "answer": [1],
+  "keywords": ["approve the migration plan", "gate before irreversible steps"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Duyệt ở mức plan, đặt gate trước các bước không đảo ngược được, và sample các bước ít rủi ro.",
+    "why_correct_vi": "Duyệt 40 bước liên tiếp gây consent fatigue: kỹ sư bấm cho qua mà không đọc, nên bước xóa bảng production lọt qua. Chuyển review lên checkpoint giá trị cao (plan review) và chỉ đặt gate trước hành động irreversible/high-stakes giúp sự chú ý của con người dồn vào đúng chỗ, còn các bước rủi ro thấp được lấy mẫu.",
+    "why_wrong_vi": "A: nhân đôi người duyệt từng bước chỉ nhân đôi consent fatigue, không giảm số lần phê duyệt vô nghĩa. C: post-action audit chỉ phát hiện sau khi bảng đã bị xóa — không hợp với hành động không đảo ngược được. D: bắt chờ 30 giây không làm reviewer đọc kỹ hơn; vấn đề là số lượng và việc không phân biệt stakes.",
+    "concept_vi": "Với agent workflow, rule routing trở thành checkpoint pattern: gate tạm dừng thực thi theo rủi ro và khả năng đảo ngược của từng task; giảm phê duyệt từng bước, chuyển review sang plan review hoặc xử lý ngoại lệ (giống plan-level review trong Claude Code).",
+    "tip_vi": "Thấy 'duyệt mọi bước' + tỉ lệ approve gần 100% → nghĩ ngay đến consent fatigue; đáp án đúng thường là gate theo stakes, không phải thêm người hay thêm thời gian chờ."
+  }
+},
+{
+  "id": "D5-202", "domain": 5, "type": "single", "topic": "Weighing conflicting routing variables", "source": "M3 S13", "difficulty": 3, "objective": "D5.3",
+  "q_en": "A retailer's pricing agent proposes two disputed decision classes: (1) bulk price changes on top-selling items, which are high-cost if wrong but can be rolled back within minutes by the existing pricing system; and (2) wording changes to promo badges on low-traffic products, where the model's confidence is often low but a mistake costs almost nothing and is trivial to undo. The review budget covers only one class. How should the architect reason about where to spend it?",
+  "q_vi": "Agent định giá của một nhà bán lẻ đề xuất hai nhóm quyết định đang gây tranh cãi: (1) thay đổi giá hàng loạt cho các mặt hàng bán chạy — tốn kém nếu sai nhưng hệ thống giá hiện có có thể rollback trong vài phút; và (2) thay đổi câu chữ trên badge khuyến mãi của sản phẩm ít truy cập — confidence của model thường thấp nhưng sai thì gần như không tốn gì và dễ sửa. Ngân sách review chỉ đủ cho một nhóm. Architect nên lập luận thế nào về việc dùng ngân sách này?",
+  "options": [
+    {"en": "Spend it on the badge wording, because low confidence is the strongest signal that a decision needs a person.", "vi": "Dùng cho câu chữ badge, vì confidence thấp là tín hiệu mạnh nhất cho thấy quyết định cần con người."},
+    {"en": "Spend it on neither, because the bulk price changes are reversible and therefore carry no real stakes.", "vi": "Không dùng cho nhóm nào, vì thay đổi giá hàng loạt đảo ngược được nên không có stakes thực sự."},
+    {"en": "Spend it on the bulk price changes, because cost and reversibility set the consequences of a mistake; confidence then decides how much of that class can pass unreviewed.", "vi": "Dùng cho thay đổi giá hàng loạt, vì cost and reversibility quyết định hậu quả của sai lầm; sau đó confidence quyết định bao nhiêu phần của nhóm này được cho qua không cần review."},
+    {"en": "Split it evenly between both classes in proportion to their daily volume of decisions.", "vi": "Chia đều cho cả hai nhóm theo tỉ lệ khối lượng quyết định mỗi ngày."}
+  ],
+  "answer": [2],
+  "keywords": ["cost and reversibility", "confidence then decides how much"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Khi các biến mâu thuẫn, cost và reversibility được ưu tiên; confidence chỉ điều tiết khối lượng.",
+    "why_correct_vi": "Nhóm giá hàng loạt có chi phí sai lớn; dù rollback được, khoảng thời gian giá sai vẫn gây thiệt hại. Nhóm badge có confidence thấp nhưng chi phí gần bằng 0 và dễ sửa, nên stakes thấp. Nguyên tắc: khi biến mâu thuẫn, ưu tiên cost và reversibility vì chúng quyết định hậu quả; confidence dùng để quyết định bao nhiêu phần trong nhóm high-stakes có thể cho qua.",
+    "why_wrong_vi": "A: confidence không thay đổi stakes — sai một badge rẻ và dễ sửa thì không đáng tiêu ngân sách review. B: reversible không có nghĩa là không có stakes; chi phí sai vẫn cao. D: chia theo volume chính là routing theo khối lượng thay vì theo stakes.",
+    "concept_vi": "Ba biến: reversibility, cost of a wrong decision (đặt stakes) và confidence (ước lượng khả năng sai). Review là ngân sách hữu hạn — dồn vào chỗ stakes cao nhất.",
+    "tip_vi": "Bẫy phổ biến: chọn đáp án 'confidence thấp nên review'. Hãy hỏi trước: sai thì tốn bao nhiêu và có đảo ngược được không?"
+  }
+},
+{
+  "id": "D5-203", "domain": 5, "type": "single", "topic": "Confidence calibration", "source": "M3 S13", "difficulty": 3, "objective": "D5.3",
+  "q_en": "A medical-supplies distributor routes order-substitution decisions to a pharmacist only when the model's confidence is below 0.8. A quarterly audit finds that 12% of decisions scored above 0.95 were wrong, including substitutions that had already shipped and could not be recalled. What is the best next step?",
+  "q_vi": "Một nhà phân phối vật tư y tế chỉ chuyển quyết định thay thế sản phẩm trong đơn hàng cho dược sĩ khi confidence của model dưới 0.8. Một đợt audit hằng quý phát hiện 12% quyết định có điểm trên 0.95 là sai, bao gồm các lần thay thế đã giao hàng và không thể thu hồi. Bước tiếp theo tốt nhất là gì?",
+  "options": [
+    {"en": "Verify whether the confidence score is calibrated against actual outcomes, and route irreversible or high-cost substitutions to pre-action review regardless of score until it is.", "vi": "Kiểm chứng xem điểm confidence có calibrated so với kết quả thực tế không, và chuyển các thay thế irreversible hoặc high-cost sang pre-action review bất kể điểm số cho đến khi xác nhận được."},
+    {"en": "Raise the routing threshold to 0.97 so that more decisions fall below it and reach the pharmacist.", "vi": "Nâng ngưỡng routing lên 0.97 để nhiều quyết định hơn rơi xuống dưới và đến tay dược sĩ."},
+    {"en": "Ask the model to explain its reasoning in each output so that its confidence score becomes more accurate.", "vi": "Yêu cầu model giải thích lập luận trong mỗi output để điểm confidence chính xác hơn."},
+    {"en": "Switch to sampled review of 10% of all decisions to monitor quality over the next quarter.", "vi": "Chuyển sang sampled review 10% tất cả quyết định để theo dõi chất lượng trong quý tới."}
+  ],
+  "answer": [0],
+  "keywords": ["calibrated", "regardless of score"],
+  "explain": {
+    "answer_vi": "Đáp án: A — Confidence 'tự tin mà sai' cho thấy chưa calibrate; trong lúc kiểm chứng, route theo stakes.",
+    "why_correct_vi": "Rule routing theo confidence chỉ đứng vững khi tín hiệu confidence được calibrate — và xác nhận calibration là một nhiệm vụ riêng. Ở đây điểm >0.95 nhưng sai 12%, nên điểm không đáng tin. Trong khi kiểm chứng, các thay thế không thu hồi được (irreversible) hoặc chi phí cao phải vào pre-action review vì stakes của chúng không phụ thuộc confidence.",
+    "why_wrong_vi": "B: nâng ngưỡng vẫn dựa trên chính điểm số chưa được calibrate — lỗi ở >0.95 vẫn lọt. C: yêu cầu giải thích không tự làm điểm confidence calibrated; cần đo với kết quả thực. D: sampled review giám sát hệ thống, không chặn từng quyết định sai đã giao hàng.",
+    "concept_vi": "Confidence ước lượng khả năng output sai, không đổi stakes; model có thể confidently wrong. Calibration phải được kiểm chứng độc lập.",
+    "tip_vi": "Khi đề nói 'điểm cao nhưng vẫn sai nhiều', từ khóa là calibration — đừng chọn đáp án chỉnh ngưỡng."
+  }
+},
+{
+  "id": "D5-204", "domain": 5, "type": "single", "topic": "Post-action audit vs pre-action approval", "source": "M3 S13", "difficulty": 2, "objective": "D5.3",
+  "q_en": "A treasury-operations assistant initiates outbound vendor payments. To keep throughput high, the team chose post-action audit: payments execute immediately and a controller reviews them the next day. Several duplicate payments to an overseas vendor could not be recovered. Which change best fits this decision class?",
+  "q_vi": "Một trợ lý vận hành ngân quỹ khởi tạo các khoản thanh toán cho nhà cung cấp. Để giữ throughput cao, đội đã chọn post-action audit: thanh toán thực hiện ngay và một controller review vào hôm sau. Một số khoản thanh toán trùng cho nhà cung cấp nước ngoài không thể thu hồi. Thay đổi nào phù hợp nhất với nhóm quyết định này?",
+  "options": [
+    {"en": "Replace the controller with a judge model that reviews every payment the next day, so the audit covers all transactions.", "vi": "Thay controller bằng một judge model review mọi khoản thanh toán vào hôm sau, để audit bao phủ tất cả giao dịch."},
+    {"en": "Keep post-action audit and enlarge the controller's daily sample so that duplicates are spotted sooner.", "vi": "Giữ post-action audit và tăng mẫu review hằng ngày của controller để phát hiện trùng lặp sớm hơn."},
+    {"en": "Upgrade to a larger model so that duplicate payments stop occurring and no review placement is needed.", "vi": "Nâng cấp lên model lớn hơn để không còn thanh toán trùng và không cần vị trí review nào."},
+    {"en": "Move routed payments to pre-action approval, because post-action audit only suits reversible, lower-cost actions.", "vi": "Chuyển các khoản thanh toán được route sang pre-action approval, vì post-action audit chỉ phù hợp với hành động reversible, lower-cost."}
+  ],
+  "answer": [3],
+  "keywords": ["pre-action approval", "reversible, lower-cost"],
+  "explain": {
+    "answer_vi": "Đáp án: D — Thanh toán không thu hồi được cần duyệt trước khi thực hiện.",
+    "why_correct_vi": "Post-action audit giữ throughput cao nhưng khi phát hiện lỗi thì hành động đã có hiệu lực — chỉ hợp với quyết định đảo ngược được và chi phí thấp. Khoản thanh toán ra nước ngoài không thu hồi được là irreversible và high-cost, nên các trường hợp được route phải qua pre-action approval, chấp nhận thêm độ trễ.",
+    "why_wrong_vi": "A: judge model review hôm sau vẫn là post-action — tiền đã đi. B: mẫu lớn hơn chỉ phát hiện sớm hơn, không ngăn được khoản đã chuyển. C: model lớn hơn không thay thế quyết định về vị trí của con người; vẫn có xác suất sai với hậu quả không đảo ngược.",
+    "concept_vi": "Ba vị trí: pre-action approval (an toàn nhất, chậm, không scale), post-action audit (nhanh, chỉ cho quyết định reversible/low-cost), sampled review (giám sát hệ thống, không bảo vệ từng kết quả).",
+    "tip_vi": "Hỏi: 'khi reviewer thấy lỗi, còn sửa được không?' Nếu không — đáp án là pre-action."
+  }
+},
+{
+  "id": "D5-205", "domain": 5, "type": "single", "topic": "Choosing sampled review", "source": "M3 S13", "difficulty": 1, "objective": "D5.3",
+  "q_en": "An online marketplace uses Claude to generate product descriptions for 50,000 new listings a day. Sellers can edit any description at any time, and a wrong description has low cost. Product leadership wants to track quality trends without slowing publication. Which review placement fits best?",
+  "q_vi": "Một sàn thương mại điện tử dùng Claude tạo mô tả sản phẩm cho 50.000 listing mới mỗi ngày. Người bán có thể sửa mô tả bất kỳ lúc nào, và một mô tả sai có chi phí thấp. Lãnh đạo sản phẩm muốn theo dõi xu hướng chất lượng mà không làm chậm việc đăng bài. Vị trí review nào phù hợp nhất?",
+  "options": [
+    {"en": "Pre-action approval of every description by a content editor before it is published.", "vi": "Pre-action approval cho mọi mô tả bởi biên tập viên trước khi đăng."},
+    {"en": "No measurement at all, because every description is reversible by the seller.", "vi": "Không đo lường gì cả, vì người bán có thể đảo ngược mọi mô tả."},
+    {"en": "Sampled review of a fraction of published descriptions to monitor quality over time.", "vi": "Sampled review một phần mô tả đã đăng để monitor quality theo thời gian."},
+    {"en": "Post-action audit of every description by an editor within 24 hours of publication.", "vi": "Post-action audit mọi mô tả bởi biên tập viên trong vòng 24 giờ sau khi đăng."}
+  ],
+  "answer": [2],
+  "keywords": ["sampled review", "monitor quality"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Khối lượng lớn, đảo ngược được, chi phí thấp → sampled review để giám sát chất lượng.",
+    "why_correct_vi": "Mô tả sản phẩm là quyết định reversible, low-cost, khối lượng rất lớn. Yêu cầu là theo dõi xu hướng chất lượng mà không làm chậm — đúng mục đích của sampled review: review một phần quyết định để giám sát hệ thống.",
+    "why_wrong_vi": "A: duyệt trước 50.000 mục/ngày không scale và gây consent fatigue. B: quyết định có thể chạy không cần người, nhưng lãnh đạo muốn theo dõi chất lượng — không đo gì thì không có tín hiệu. D: audit toàn bộ 50.000 mục là routing theo volume, tốn ngân sách review cho quyết định rủi ro thấp.",
+    "concept_vi": "Sampled review giám sát chất lượng hệ thống, không bảo vệ từng kết quả riêng lẻ — phù hợp khi từng lỗi riêng lẻ rẻ và dễ sửa.",
+    "tip_vi": "Từ khóa 'theo dõi xu hướng', 'không làm chậm', 'dễ sửa' → sampled review."
+  }
+},
+{
+  "id": "D5-206", "domain": 5, "type": "multi", "topic": "Reviewer context after routing fix", "source": "M3 S13-S14", "difficulty": 2, "objective": "D5.3",
+  "q_en": "After adopting a stakes-based routing rule, a mortgage servicer's review queue dropped from 500 to 25 items per day. Reviewers now have time, yet an audit still finds that they approve flawed loan-modification recommendations. The reviewer screen shows the model's recommendation and Approve/Reject buttons. Which TWO additions most directly address the remaining failure? (Choose TWO.)",
+  "q_vi": "Sau khi áp dụng rule routing theo stakes, hàng đợi review của một công ty dịch vụ thế chấp giảm từ 500 xuống 25 mục mỗi ngày. Reviewer giờ có đủ thời gian, nhưng audit vẫn thấy họ duyệt các đề xuất điều chỉnh khoản vay bị sai. Màn hình reviewer hiển thị đề xuất của model và nút Approve/Reject. HAI bổ sung nào giải quyết trực tiếp nhất lỗi còn lại? (Chọn HAI.)",
+  "options": [
+    {"en": "The inputs the recommendation was based on, such as the borrower's submitted documents and the retrieved account data.", "vi": "Các inputs the recommendation was based on, như hồ sơ người vay đã nộp và dữ liệu tài khoản được truy xuất."},
+    {"en": "A daily target for the number of items each reviewer must clear.", "vi": "Chỉ tiêu số mục mỗi reviewer phải xử lý mỗi ngày."},
+    {"en": "The reason the item was flagged, such as low confidence on a modification that is hard to reverse.", "vi": "The reason the item was flagged, ví dụ confidence thấp với một điều chỉnh khó đảo ngược."},
+    {"en": "Routing all 500 daily items back to the queue so reviewers can compare against normal traffic.", "vi": "Chuyển lại toàn bộ 500 mục mỗi ngày vào hàng đợi để reviewer so sánh với lưu lượng thông thường."},
+    {"en": "A larger model, so that the recommendations reviewers see are more often correct.", "vi": "Một model lớn hơn, để các đề xuất reviewer thấy đúng thường xuyên hơn."}
+  ],
+  "answer": [0, 2],
+  "keywords": ["inputs the recommendation was based on", "reason the item was flagged"],
+  "explain": {
+    "answer_vi": "Đáp án: A, C — Sửa lỗi thứ hai: reviewer thiếu ngữ cảnh (inputs và lý do bị flag).",
+    "why_correct_vi": "Volume đã được sửa, nhưng còn lỗi độc lập thứ hai: reviewer chỉ thấy output và nút Approve nên không có gì để đối chiếu. Thiếu inputs thì không biết output có đúng không; thiếu flag reason thì không phân biệt được edge case với lưu lượng thường. Reviewer cần đủ ba thứ: inputs, output và lý do bị flag.",
+    "why_wrong_vi": "B: chỉ tiêu số lượng tạo áp lực bấm nhanh, ngược với mục tiêu. D: đưa lại 500 mục tái tạo lỗi volume/rubber-stamp. E: model lớn hơn không cho reviewer khả năng kiểm tra; review vẫn mù.",
+    "concept_vi": "Hai lỗi chồng nhau làm review sụp đổ: volume quá lớn và thiếu ngữ cảnh. Chỉ sửa một lỗi thì review vẫn có thể thất bại.",
+    "tip_vi": "Nếu đề nói 'hàng đợi đã nhỏ nhưng vẫn duyệt sai' → đáp án nằm ở thứ reviewer nhìn thấy trên màn hình."
+  }
+},
+{
+  "id": "D5-207", "domain": 5, "type": "matrix", "topic": "Review placement trade-offs", "source": "M3 S13", "difficulty": 2, "objective": "D5.3",
+  "q_en": "A telecom operator is deciding where humans sit in the flow for several agent actions. For each statement about review placement, select Yes if it is correct, otherwise No.",
+  "q_vi": "Một nhà mạng viễn thông đang quyết định vị trí của con người trong luồng xử lý cho một số hành động của agent. Với mỗi nhận định về vị trí review, chọn Yes nếu đúng, ngược lại chọn No.",
+  "statements": [
+    {"en": "Placing the human earlier in the flow is generally safer but slower.", "vi": "Đặt con người sớm hơn trong luồng thường safer but slower.", "answer": true},
+    {"en": "Pre-action approval scales well to high volume because each approval takes only a few seconds.", "vi": "Pre-action approval scale tốt với khối lượng lớn vì mỗi lần duyệt chỉ mất vài giây.", "answer": false},
+    {"en": "Sampled review monitors the system's quality but does not guard each individual outcome.", "vi": "Sampled review giám sát chất lượng hệ thống nhưng does not guard each individual outcome.", "answer": true},
+    {"en": "Post-action audit is appropriate for an irreversible contract cancellation as long as the audit happens within one hour.", "vi": "Post-action audit phù hợp với việc hủy hợp đồng không đảo ngược được miễn là audit diễn ra trong vòng một giờ.", "answer": false}
+  ],
+  "keywords": ["safer but slower", "does not guard each individual outcome"],
+  "explain": {
+    "answer_vi": "Đáp án: Yes, No, Yes, No — Vị trí của con người là đánh đổi giữa an toàn và tốc độ.",
+    "why_correct_vi": "Nhận định 1 đúng: tham gia sớm hơn thì an toàn hơn nhưng chậm hơn. Nhận định 3 đúng: sampled review chỉ xem một phần nên một quyết định sai có thể lọt qua mà không được lấy mẫu — nó giám sát hệ thống chứ không bảo vệ từng kết quả.",
+    "why_wrong_vi": "Nhận định 2 sai: pre-action approval thêm độ trễ cho mọi quyết định được route và cần người sẵn sàng, nên không scale với khối lượng lớn; 'mỗi lần vài giây' chính là dấu hiệu consent fatigue. Nhận định 4 sai: dù audit nhanh, hợp đồng đã bị hủy khi được phát hiện — post-action chỉ hợp với quyết định reversible, low-cost.",
+    "concept_vi": "Pre-action: không gì irreversible xảy ra khi chưa duyệt; post-action: throughput cao, lỗi đã có hiệu lực; sampled: theo dõi chất lượng không làm chậm.",
+    "tip_vi": "Tốc độ audit không biến hành động irreversible thành reversible — đừng bị 'trong vòng một giờ' đánh lừa."
+  }
+},
+{
+  "id": "D5-208", "domain": 5, "type": "dropdown", "topic": "Diagnosing human-review failures", "source": "M3 S13-S14", "difficulty": 3, "objective": "D5.3",
+  "q_en": "An architect is reviewing four human-review incidents from different teams. Match each symptom to the fix that most directly addresses it.",
+  "q_vi": "Một architect đang xem xét bốn sự cố liên quan đến human review từ các đội khác nhau. Ghép mỗi triệu chứng với biện pháp khắc phục trực tiếp nhất.",
+  "choices": [
+    {"en": "Route by stakes (confidence, reversibility, cost) instead of volume", "vi": "Route by stakes (confidence, reversibility, cost) thay vì theo khối lượng"},
+    {"en": "Show reviewers the inputs and the flag reason", "vi": "Cho reviewer thấy inputs và flag reason"},
+    {"en": "Validate the calibration of the confidence signal", "vi": "Kiểm chứng calibration của tín hiệu confidence"},
+    {"en": "Move the routed cases to pre-action approval", "vi": "Chuyển các trường hợp được route sang pre-action approval"}
+  ],
+  "items": [
+    {"en": "A reviewer receives 450 items a day and approves almost all of them within seconds.", "vi": "Một reviewer nhận 450 mục mỗi ngày và duyệt gần như tất cả trong vài giây.", "answer": 0},
+    {"en": "A reviewer with a short queue cannot tell whether an item is an edge case or routine traffic.", "vi": "Một reviewer có hàng đợi ngắn nhưng không phân biệt được mục nào là edge case hay lưu lượng thường.", "answer": 1},
+    {"en": "Decisions the model scored as highly confident turn out to be wrong far more often than the score implies.", "vi": "Các quyết định model chấm confidence cao lại sai thường xuyên hơn nhiều so với điểm số ngụ ý.", "answer": 2},
+    {"en": "Wrong irreversible account closures are caught only in the next-day audit, after customers were affected.", "vi": "Các lần đóng tài khoản sai (không đảo ngược được) chỉ bị phát hiện ở audit ngày hôm sau, khi khách hàng đã bị ảnh hưởng.", "answer": 3}
+  ],
+  "keywords": ["route by stakes", "flag reason", "calibration", "pre-action approval"],
+  "explain": {
+    "answer_vi": "Đáp án: 1→Route theo stakes; 2→Inputs + flag reason; 3→Calibration; 4→Pre-action approval.",
+    "why_correct_vi": "450 mục/ngày duyệt trong vài giây là lỗi volume → sửa bằng rule routing theo stakes. Hàng đợi ngắn mà không phân biệt edge case là lỗi thiếu ngữ cảnh → hiển thị inputs và lý do bị flag. Điểm confidence cao mà sai nhiều là lỗi calibration. Hành động irreversible bị bắt sau khi đã có hiệu lực là sai vị trí review → chuyển sang pre-action.",
+    "why_wrong_vi": "Ghép nhầm, ví dụ dùng calibration cho lỗi volume, không giải quyết việc reviewer bị ngập; hay thêm ngữ cảnh cho lỗi post-action vẫn để hành động sai có hiệu lực trước khi ai đó xem.",
+    "concept_vi": "Mỗi lỗi human review có một nguyên nhân riêng: volume, ngữ cảnh, calibration, hoặc placement. Chẩn đoán đúng nguyên nhân trước khi chọn biện pháp.",
+    "tip_vi": "Đọc kỹ chi tiết phân biệt: 'hàng đợi ngắn' loại trừ lỗi volume; 'sau khi khách bị ảnh hưởng' chỉ ra placement."
+  }
+},
+{
+  "id": "D5-209", "domain": 5, "type": "multi", "topic": "Diligence under automation pressure", "source": "M3 S13", "difficulty": 2, "objective": "D5.3",
+  "q_en": "A claims-processing deployment has run for a year. To hit cost targets, the operations team has gradually raised auto-approval thresholds and removed two review checkpoints, and no incidents have been reported so far. Which TWO actions best reflect the Diligence competency for this deployment? (Choose TWO.)",
+  "q_vi": "Một hệ thống xử lý hồ sơ bồi thường đã chạy được một năm. Để đạt mục tiêu chi phí, đội vận hành đã dần nâng ngưỡng tự động phê duyệt và gỡ bỏ hai checkpoint review, và đến nay chưa có sự cố nào được báo cáo. HAI hành động nào thể hiện tốt nhất năng lực Diligence cho hệ thống này? (Chọn HAI.)",
+  "options": [
+    {"en": "Audit the workflow for points where the AI now acts without review, especially those created as automation scaled.", "vi": "Audit the workflow for points where the AI now acts without review, đặc biệt những điểm phát sinh khi tự động hóa mở rộng."},
+    {"en": "Treat the absence of reported incidents as evidence that the removed checkpoints were unnecessary.", "vi": "Coi việc chưa có sự cố được báo cáo là bằng chứng các checkpoint bị gỡ là không cần thiết."},
+    {"en": "Recognize the cost-driven threshold changes as automation pressure, and confirm that explicit human accountability checkpoints remain before high-stakes, irreversible actions.", "vi": "Nhận diện việc đổi ngưỡng vì chi phí là automation pressure, và xác nhận các explicit human accountability checkpoints vẫn còn trước các hành động high-stakes, không đảo ngược được."},
+    {"en": "Restore per-decision approval on every claim to rebuild confidence in the system.", "vi": "Khôi phục phê duyệt từng quyết định cho mọi hồ sơ để lấy lại niềm tin vào hệ thống."},
+    {"en": "Rely on the model provider's safety training to cover claims decisions now that checkpoints are fewer.", "vi": "Dựa vào safety training của nhà cung cấp model để bao quát quyết định bồi thường khi checkpoint ít đi."}
+  ],
+  "answer": [0, 2],
+  "keywords": ["audit the workflow for points where the AI now acts without review", "explicit human accountability checkpoints"],
+  "explain": {
+    "answer_vi": "Đáp án: A, C — Diligence = duy trì checkpoint trách nhiệm rõ ràng, nhận diện áp lực tự động hóa, audit các khoảng trống AI hành động không có review.",
+    "why_correct_vi": "Diligence (một trong bốn năng lực AI Fluency) khi áp dụng vào triển khai nghĩa là giữ các checkpoint trách nhiệm của con người, nhận ra khi áp lực tự động hóa đang bào mòn giám sát, và audit workflow tìm chỗ AI hành động không qua review — đặc biệt khi tự động hóa mở rộng. A và C làm đúng điều đó.",
+    "why_wrong_vi": "B: 'chưa thấy sự cố' không chứng minh không có lỗi — có thể chỉ là chưa ai nhìn. D: duyệt mọi hồ sơ là routing theo volume, gây consent fatigue. E: safety training của model không biết chính sách bồi thường của đối tác; giám sát triển khai là trách nhiệm của đội.",
+    "concept_vi": "Áp lực chi phí làm checkpoint bị gỡ dần — đúng tình huống Diligence phải phát hiện; mục tiêu là giữ gate trước hành động rủi ro cao, không phải duyệt mọi thứ.",
+    "tip_vi": "Câu trả lời về Diligence thường chứa động từ 'audit', 'recognize', 'maintain checkpoints'; bẫy là 'review tất cả' hoặc 'giao cho vendor'."
+  }
+},
+{
+  "id": "D5-210", "domain": 5, "type": "single", "topic": "FedRAMP route and model availability", "source": "M1 S28; M3 S16", "difficulty": 2, "objective": "D5.4",
+  "q_en": "A US federal civilian agency needs a document-summarization workload at FedRAMP High. The program team wants the newest Claude model, released on the commercial API last month, and proposes running the workload on the commercial route until the authorized environment catches up. What is the best guidance?",
+  "q_vi": "Một cơ quan dân sự liên bang Mỹ cần một workload tóm tắt tài liệu ở mức FedRAMP High. Đội dự án muốn dùng model Claude mới nhất vừa ra trên API thương mại tháng trước, và đề xuất chạy workload trên route thương mại cho đến khi môi trường được cấp phép theo kịp. Hướng dẫn tốt nhất là gì?",
+  "options": [
+    {"en": "Keep the workload on a route authorized at the required impact level, and confirm which model that route currently offers before committing to it.", "vi": "Giữ workload trên một route authorized at the required impact level, và confirm which model that route currently offers trước khi cam kết."},
+    {"en": "Run on the commercial route temporarily, but encrypt all traffic so that the security posture matches FedRAMP High.", "vi": "Tạm thời chạy trên route thương mại, nhưng mã hóa toàn bộ lưu lượng để tư thế bảo mật tương đương FedRAMP High."},
+    {"en": "Run on the commercial route, and record the decision as an accepted risk in the design document.", "vi": "Chạy trên route thương mại và ghi quyết định như một rủi ro được chấp nhận trong tài liệu thiết kế."},
+    {"en": "Choose whichever route offers the newest model, because the impact level is set by the model version, not the workload.", "vi": "Chọn route nào có model mới nhất, vì impact level do phiên bản model quyết định chứ không phải workload."}
+  ],
+  "answer": [0],
+  "keywords": ["authorized at the required impact level", "confirm which model that route currently offers"],
+  "explain": {
+    "answer_vi": "Đáp án: A — Ràng buộc FedRAMP loại bỏ route chưa được cấp phép; model mới đến môi trường chính phủ muộn hơn.",
+    "why_correct_vi": "Mức FedRAMP do workload quyết định, và route phải được cấp phép ở mức đó trở lên; mọi đường đi không nằm trên môi trường được cấp phép đều bị loại. Môi trường chính phủ được cấp phép có độ trễ về model so với bản thương mại, nên architect phải xác nhận route đó đang cung cấp model nào rồi mới cam kết — thay vì đổi route để lấy model mới.",
+    "why_wrong_vi": "B: mã hóa không biến một route chưa được cấp phép thành được cấp phép. C: ghi 'chấp nhận rủi ro' trong tài liệu không tạo ra authorization record — đó là một tuyên bố, không phải bằng chứng. D: sai bản chất — impact level do độ nhạy của workload quyết định.",
+    "concept_vi": "Ràng buộc quản trị loại bỏ lựa chọn trước sở thích (model mới, chi phí). Bằng chứng cho FedRAMP là authorization record của route và xác nhận workload chạy hoàn toàn trên đó.",
+    "tip_vi": "Khi đề đặt 'model mới nhất' đối lập với 'route được cấp phép', ràng buộc compliance luôn thắng."
+  }
+},
+{
+  "id": "D5-211", "domain": 5, "type": "single", "topic": "Internal approved-vendor policy", "source": "M1 S28", "difficulty": 2, "objective": "D5.4",
+  "q_en": "A manufacturer's CIO has approved only one cloud provider for all production workloads. The engineering team argues that Claude on a different cloud has an integration they prefer and would be faster to build on. How should the architect treat the delivery-route decision?",
+  "q_vi": "CIO của một nhà sản xuất chỉ phê duyệt một nhà cung cấp cloud cho mọi workload production. Đội kỹ thuật cho rằng Claude trên một cloud khác có tích hợp họ thích hơn và xây dựng nhanh hơn. Architect nên xử lý quyết định delivery route thế nào?",
+  "options": [
+    {"en": "Run a technical bake-off across clouds and select the route that scores highest on features and integration speed.", "vi": "Tổ chức bake-off kỹ thuật giữa các cloud và chọn route có điểm cao nhất về tính năng và tốc độ tích hợp."},
+    {"en": "Split the workload across both clouds so that engineering gets its preferred integration and the approved provider is still used.", "vi": "Chia workload ra hai cloud để đội kỹ thuật có tích hợp mong muốn mà vẫn dùng nhà cung cấp được duyệt."},
+    {"en": "Treat it as a procurement constraint that rules out routes outside the approved vendor list before engineering preference, and use the route on the approved cloud.", "vi": "Coi đây là procurement constraint, loại các route nằm ngoài approved vendor list trước sở thích kỹ thuật, và dùng route trên cloud được duyệt."},
+    {"en": "Ask the CIO to approve the second cloud, since an internal policy carries less weight than a regulation.", "vi": "Đề nghị CIO duyệt thêm cloud thứ hai, vì chính sách nội bộ có trọng lượng thấp hơn quy định pháp luật."}
+  ],
+  "answer": [2],
+  "keywords": ["procurement constraint", "approved vendor list"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Chính sách nhà cung cấp nội bộ là ràng buộc loại trừ, quyết định bởi procurement chứ không phải kỹ thuật.",
+    "why_correct_vi": "Chính sách data-residency/nhà cung cấp nội bộ loại bỏ các route ngoài danh sách được duyệt bất kể năng lực kỹ thuật. Đây là bài toán procurement: route đúng là route CIO đã phê duyệt. Ràng buộc loại lựa chọn trước, sau đó mới cân nhắc sở thích.",
+    "why_wrong_vi": "A: bake-off để sở thích kỹ thuật quyết định trước ràng buộc — sai thứ tự. B: chia workload vẫn đưa một phần ra ngoài cloud được duyệt, vi phạm chính sách. D: chính sách nội bộ vẫn là ràng buộc cứng trong phạm vi quyết định của architect; không phải lý do để vận động bỏ qua.",
+    "concept_vi": "Thứ tự chọn: để ràng buộc quản trị (privilege, HIPAA, GDPR, FedRAMP, chính sách nội bộ) loại trừ lựa chọn trước khi xét chi phí, công thái học hay công sức xây dựng.",
+    "tip_vi": "Câu nào để 'nhanh hơn/thích hơn' quyết định trước ràng buộc quản trị thường là bẫy."
+  }
+},
+{
+  "id": "D5-212", "domain": 5, "type": "single", "topic": "Obligation as a pre-filter", "source": "M1 S28; M3 S16", "difficulty": 2, "objective": "D5.4",
+  "q_en": "An architect compares delivery routes for a hospital's PHI workload with a weighted scorecard: cost 30%, latency 25%, developer experience 25%, compliance 20%. A route whose configuration is not covered by a BAA ranks first because of its cost and developer-experience scores. What is the flaw in this method?",
+  "q_vi": "Một architect so sánh các delivery route cho workload PHI của bệnh viện bằng bảng điểm có trọng số: chi phí 30%, độ trễ 25%, trải nghiệm developer 25%, compliance 20%. Một route có cấu hình không được BAA bao phủ xếp hạng nhất nhờ điểm chi phí và trải nghiệm developer. Lỗi của phương pháp này là gì?",
+  "options": [
+    {"en": "Compliance should carry at least 50% of the weight so that it dominates the total score.", "vi": "Compliance nên chiếm ít nhất 50% trọng số để chi phối tổng điểm."},
+    {"en": "The governing obligation should act as a pre-filter that eliminates non-covered routes before cost, latency, or developer experience are weighed.", "vi": "Nghĩa vụ chi phối nên đóng vai trò pre-filter, eliminates non-covered routes trước khi cân nhắc chi phí, độ trễ hay trải nghiệm developer."},
+    {"en": "Latency should be removed from the scorecard because it does not matter for PHI workloads.", "vi": "Nên bỏ độ trễ khỏi bảng điểm vì nó không quan trọng với workload PHI."},
+    {"en": "The scorecard is sound; the team can negotiate BAA coverage for the configuration after launch.", "vi": "Bảng điểm hợp lý; đội có thể đàm phán BAA cho cấu hình đó sau khi ra mắt."}
+  ],
+  "answer": [1],
+  "keywords": ["pre-filter", "eliminates non-covered routes"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Nghĩa vụ HIPAA là bộ lọc loại trừ, không phải một tiêu chí có trọng số.",
+    "why_correct_vi": "Với HIPAA, mọi entry point không có BAA cho đúng cấu hình đang dùng đều bị loại. Đặt compliance thành một trọng số cho phép điểm chi phí bù cho việc không tuân thủ — điều không thể xảy ra. Đúng cách: dùng nghĩa vụ làm pre-filter loại route, rồi mới chấm các route còn lại.",
+    "why_wrong_vi": "A: tăng trọng số vẫn để một route không tuân thủ có thể thắng nếu điểm khác đủ cao — vẫn là sai mô hình. C: độ trễ có thể quan trọng; vấn đề không nằm ở tiêu chí này. D: xử lý PHI qua cấu hình không có BAA là không tuân thủ, không thể 'bổ sung sau'.",
+    "concept_vi": "Nghĩa vụ quản trị loại trừ lựa chọn trước khi chi phí hay sở thích kỹ thuật được bàn tới; nó là cổng vào, không phải điểm cộng.",
+    "tip_vi": "Thấy 'compliance' là một cột có trọng số trong bảng điểm → nghi ngay; compliance phải là bộ lọc."
+  }
+},
+{
+  "id": "D5-213", "domain": 5, "type": "single", "topic": "BAA configuration scope", "source": "M1 S28; M3 S16", "difficulty": 2, "objective": "D5.4",
+  "q_en": "A health insurer has BAA coverage for Claude on its AWS Bedrock configuration, which runs its claims-summarization pipeline. A clinical team now wants to paste member records into a separate Claude.ai Team workspace they set up themselves, arguing, 'We already have a BAA for Claude.' What is the best response?",
+  "q_vi": "Một công ty bảo hiểm sức khỏe có BAA bao phủ Claude trên cấu hình AWS Bedrock dùng cho pipeline tóm tắt hồ sơ bồi thường. Một nhóm lâm sàng giờ muốn dán hồ sơ thành viên vào một workspace Claude.ai Team riêng do họ tự lập, với lý lẽ: 'Chúng ta đã có BAA cho Claude rồi.' Phản hồi tốt nhất là gì?",
+  "options": [
+    {"en": "Allow it, because BAA coverage for a model extends to every way the organization accesses that model.", "vi": "Cho phép, vì BAA cho một model mở rộng tới mọi cách tổ chức truy cập model đó."},
+    {"en": "Allow it, as long as the Team plan's commitment not to train on customer content is in place.", "vi": "Cho phép, miễn là cam kết không train trên nội dung khách hàng của gói Team được áp dụng."},
+    {"en": "Allow it, but instruct Claude in the workspace prompt not to repeat member names in its answers.", "vi": "Cho phép, nhưng hướng dẫn Claude trong prompt của workspace không lặp lại tên thành viên trong câu trả lời."},
+    {"en": "Rule it out: a BAA for one configuration does not extend to another, so PHI may flow only through a BAA-covered configuration with eligible features in scope.", "vi": "Loại bỏ: a BAA for one configuration does not extend to another, nên PHI chỉ được đi qua cấu hình được BAA bao phủ với các tính năng đủ điều kiện."}
+  ],
+  "answer": [3],
+  "keywords": ["a BAA for one configuration does not extend to another"],
+  "explain": {
+    "answer_vi": "Đáp án: D — BAA gắn với cấu hình cụ thể, không gắn với 'Claude' nói chung.",
+    "why_correct_vi": "BAA tồn tại cho một cấu hình không mở rộng sang cấu hình khác; một route không được bao phủ bị loại ngay cả khi đối tác có BAA ở nơi khác. Workspace Team tự lập không phải cấu hình đã được BAA bao phủ, nên PHI không được đi qua đó. Ngoài ra chỉ các tính năng đủ điều kiện mới nằm trong phạm vi.",
+    "why_wrong_vi": "A: đúng là cách hiểu sai mà đề cài vào — BAA không áp cho 'mọi cách truy cập'. B: cam kết không train là một khẳng định khác, không thay thế BAA; dữ liệu vẫn có thể được lưu giữ. C: hướng dẫn trong prompt không phải control tuân thủ và không tạo ra bằng chứng.",
+    "concept_vi": "Với HIPAA: control là cấu hình HIPAA-ready/first-party API có BAA đã ký, bật HIPAA compliance, chỉ dùng tính năng đủ điều kiện; bằng chứng là BAA đã ký + màn hình cấu hình + danh sách tính năng đủ điều kiện.",
+    "tip_vi": "Cụm 'chúng ta đã có BAA rồi' trong đề gần như luôn là cái bẫy về phạm vi cấu hình."
+  }
+},
+{
+  "id": "D5-214", "domain": 5, "type": "single", "topic": "Audit-ready register row", "source": "M3 S16-S17", "difficulty": 2, "objective": "D5.4",
+  "q_en": "An architect reviews four candidate rows for the data-residency obligation in a control register for an EU deployment. Which row is audit-ready?",
+  "q_vi": "Một architect xem xét bốn dòng ứng viên cho nghĩa vụ data residency trong control register của một triển khai tại EU. Dòng nào sẵn sàng cho audit?",
+  "options": [
+    {"en": "Control: regional processing configured. Owner: 'Platform team (shared)'. Evidence: section 4.2 of the design document, written at launch.", "vi": "Control: đã cấu hình xử lý theo vùng. Owner: 'Đội platform (dùng chung)'. Evidence: mục 4.2 của tài liệu thiết kế, viết lúc ra mắt."},
+    {"en": "Control: regional processing and storage, with logs, caches, and monitoring validated in-boundary. Owner: a named data owner. Evidence: residency configuration plus a data-flow record of every copy, revalidated on a set cadence.", "vi": "Control: xử lý và lưu trữ theo vùng, log, cache và monitoring được kiểm chứng nằm trong ranh giới. Owner: named data owner. Evidence: cấu hình residency cùng data-flow record của mọi bản sao, revalidated on a set cadence."},
+    {"en": "Control: the system prompt instructs Claude not to transfer data outside the EU. Owner: a named architect. Evidence: the current system prompt text.", "vi": "Control: system prompt yêu cầu Claude không chuyển dữ liệu ra ngoài EU. Owner: một architect có tên. Evidence: nội dung system prompt hiện tại."},
+    {"en": "Control: regional processing configured. Owner: a named data owner. Evidence: a vendor statement that customer data is excluded from model training by default.", "vi": "Control: đã cấu hình xử lý theo vùng. Owner: một data owner có tên. Evidence: tuyên bố của vendor rằng dữ liệu khách hàng mặc định không dùng để train model."}
+  ],
+  "answer": [1],
+  "keywords": ["named data owner", "data-flow record", "revalidated on a set cadence"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Có đủ control cụ thể, owner có tên và evidence sống được kiểm chứng lại định kỳ.",
+    "why_correct_vi": "Mỗi nghĩa vụ phải thành ba thứ: control kỹ thuật cụ thể, owner chịu trách nhiệm, và evidence artifact chứng minh control đang chạy. Với residency, control phải bao cả log, cache, monitoring và retention; evidence là cấu hình residency + data-flow record cho thấy mọi bản sao nằm ở đâu; register phải được revalidate định kỳ vì cấu hình bị drift.",
+    "why_wrong_vi": "A: owner 'dùng chung' không phải người chịu trách nhiệm cụ thể, và tài liệu thiết kế là lời khẳng định chứ không phải bằng chứng. C: chỉ dẫn trong prompt không phải control kỹ thuật cho residency. D: 'không dùng để train' và 'lưu ở đâu' là hai khẳng định khác nhau — không chứng minh dữ liệu ở trong vùng.",
+    "concept_vi": "Control register = obligation → control → owner → evidence. Thiếu owner hoặc evidence thì control vô hình khi audit.",
+    "tip_vi": "Loại ngay các dòng có evidence là 'design document', 'system prompt' hoặc 'không train' — chúng không chứng minh control đang hoạt động."
+  }
+},
+{
+  "id": "D5-215", "domain": 5, "type": "multi", "topic": "Residency constraint eliminating routes", "source": "M1 S28; M3 S16", "difficulty": 3, "objective": "D5.4",
+  "q_en": "An EU insurer must keep personal data within an approved EU boundary. The architect lists five candidate designs. Which TWO must be eliminated by the residency constraint? (Choose TWO.)",
+  "q_vi": "Một công ty bảo hiểm tại EU phải giữ dữ liệu cá nhân trong một ranh giới EU được phê duyệt. Architect liệt kê năm thiết kế ứng viên. HAI thiết kế nào phải bị loại bởi ràng buộc residency? (Chọn HAI.)",
+  "options": [
+    {"en": "A delivery route on which the region of model execution cannot be pinned.", "vi": "Một delivery route mà region of model execution cannot be pinned."},
+    {"en": "A CSP-mediated route with the region pinned to an EU jurisdiction and DPA terms inherited from the existing cloud contract.", "vi": "Một route qua CSP với region được pin vào khu vực pháp lý EU và điều khoản DPA kế thừa từ hợp đồng cloud hiện có."},
+    {"en": "A route pinned to the EU whose prompt and response logs are exported to an observability tool hosted outside the approved boundary.", "vi": "Một route pin tại EU nhưng log prompt và response được xuất sang công cụ observability hosted outside the approved boundary."},
+    {"en": "A Foundry route whose hosting form and compliance posture for the specific model were verified against current documentation as staying in the approved region.", "vi": "Một route Foundry mà hình thức hosting và tư thế compliance của model cụ thể đã được kiểm chứng với tài liệu hiện hành là nằm trong vùng được duyệt."},
+    {"en": "A route pinned to the EU that also writes each decision to an access-controlled decision log hosted in the EU.", "vi": "Một route pin tại EU và ghi mỗi quyết định vào decision log có kiểm soát truy cập, đặt tại EU."}
+  ],
+  "answer": [0, 2],
+  "keywords": ["region of model execution cannot be pinned", "hosted outside the approved boundary"],
+  "explain": {
+    "answer_vi": "Đáp án: A, C — Loại route không pin được vùng thực thi và route có dữ liệu rời ranh giới ở bất kỳ bước nào.",
+    "why_correct_vi": "Ràng buộc GDPR/residency loại bỏ các route không pin được vùng thực thi model (A) và các route mà dữ liệu rời ranh giới được duyệt ở bất kỳ bước nào (C) — log gửi sang công cụ observability ngoài vùng là một bản sao rời ranh giới, dù lời gọi model đã pin đúng.",
+    "why_wrong_vi": "B: đây chính là mẫu thường vượt qua review — route qua CSP, pin vùng, DPA kế thừa. D: Foundry là route cần kiểm chứng, không tự động bị loại; ở đây đã kiểm chứng. E: decision log nằm trong EU và có kiểm soát truy cập là cách quản trị log đúng, không vi phạm residency.",
+    "concept_vi": "Residency áp dụng cho mọi bản sao — log, cache, monitoring, retention — không chỉ lời gọi model.",
+    "tip_vi": "Bẫy kinh điển: 'model call đã pin vùng' nhưng log/monitoring đi nơi khác. Luôn lần theo mọi bản sao dữ liệu."
+  }
+},
+{
+  "id": "D5-216", "domain": 5, "type": "multi", "topic": "Acceptable evidence artifacts", "source": "M3 S16", "difficulty": 2, "objective": "D5.4",
+  "q_en": "A security and legal reviewer is auditing a regulated Claude deployment. Which THREE items would the reviewer accept as evidence that a control is live? (Choose THREE.)",
+  "q_vi": "Một reviewer bảo mật và pháp lý đang audit một triển khai Claude trong ngành được quản lý. BA mục nào reviewer sẽ chấp nhận làm bằng chứng rằng một control đang hoạt động? (Chọn BA.)",
+  "options": [
+    {"en": "The authorization record for the delivery route that the government workload runs on.", "vi": "Authorization record của delivery route mà workload chính phủ đang chạy trên đó."},
+    {"en": "An architecture diagram that labels the LLM gateway as 'compliant'.", "vi": "Một sơ đồ kiến trúc ghi nhãn LLM gateway là 'tuân thủ'."},
+    {"en": "The admin configuration screen showing the relevant compliance setting enabled.", "vi": "Admin configuration screen cho thấy thiết lập compliance tương ứng đã được bật."},
+    {"en": "A query against the live decision log that returns the reconstruction of a sampled decision.", "vi": "Một truy vấn trên live decision log trả về bản tái dựng của một quyết định được lấy mẫu."},
+    {"en": "A design-review slide describing each control and the intent behind it.", "vi": "Một slide design review mô tả từng control và ý định đằng sau nó."}
+  ],
+  "answer": [0, 2, 3],
+  "keywords": ["authorization record", "admin configuration screen", "live decision log"],
+  "explain": {
+    "answer_vi": "Đáp án: A, C, D — Bằng chứng là thứ reviewer có thể kiểm tra trực tiếp: hồ sơ cấp phép, màn hình cấu hình, kết quả truy vấn log.",
+    "why_correct_vi": "Reviewer chấp nhận bằng chứng control đang sống: thỏa thuận đã ký, màn hình cấu hình, authorization record, hoặc một truy vấn log trả về kết quả. A, C, D đều là artifact có thể kiểm tra trong hệ thống đang chạy.",
+    "why_wrong_vi": "B: nhãn 'tuân thủ' trên sơ đồ chỉ là tuyên bố trong tài liệu thiết kế. E: slide mô tả ý định không chứng minh control đang chạy — control không ai chứng minh được thì không phân biệt được với control không chạy.",
+    "concept_vi": "Control nêu trong tài liệu thiết kế mà không có artifact là một claim, không phải proof. Evidence artifact là phần hay bị bỏ sót nhất.",
+    "tip_vi": "Hỏi: 'reviewer có thể mở ra và kiểm chứng điều này trong hệ thống thật không?' Nếu chỉ là mô tả → loại."
+  }
+},
+{
+  "id": "D5-217", "domain": 5, "type": "matrix", "topic": "FedRAMP control and evidence", "source": "M3 S16; M1 S28", "difficulty": 3, "objective": "D5.4",
+  "q_en": "A contractor for a US federal agency is designing a Claude workload that handles government data. For each statement, select Yes if it is correct, otherwise No.",
+  "q_vi": "Một nhà thầu cho cơ quan liên bang Mỹ đang thiết kế workload Claude xử lý dữ liệu chính phủ. Với mỗi nhận định, chọn Yes nếu đúng, ngược lại chọn No.",
+  "statements": [
+    {"en": "The required FedRAMP impact level is set by the workload, and the delivery route must be authorized at or above it.", "vi": "Mức FedRAMP yêu cầu do workload quyết định, và delivery route phải được authorized at or above mức đó.", "answer": true},
+    {"en": "A commercial route with strong encryption and SSO is acceptable for a FedRAMP High workload if its controls look equivalent.", "vi": "Một route thương mại có mã hóa mạnh và SSO là chấp nhận được cho workload FedRAMP High nếu các control trông tương đương.", "answer": false},
+    {"en": "Evidence for this obligation includes the authorization record for the chosen route and confirmation that the workload runs exclusively on it.", "vi": "Bằng chứng cho nghĩa vụ này gồm authorization record của route được chọn và xác nhận workload runs exclusively on it.", "answer": true},
+    {"en": "Authorized government environments receive new Claude models on the same day as the commercial release, so model availability does not need checking.", "vi": "Môi trường chính phủ được cấp phép nhận model Claude mới cùng ngày với bản thương mại, nên không cần kiểm tra model có sẵn.", "answer": false}
+  ],
+  "keywords": ["authorized at or above", "runs exclusively on it"],
+  "explain": {
+    "answer_vi": "Đáp án: Yes, No, Yes, No — Route phải được cấp phép ở mức workload yêu cầu; bằng chứng là authorization record + xác nhận chạy hoàn toàn trên route đó.",
+    "why_correct_vi": "Nhận định 1 đúng: mức FedRAMP do độ nhạy workload quyết định; route phải được cấp phép ở mức đó trở lên. Nhận định 3 đúng: đây là evidence reviewer chấp nhận trong control register — hồ sơ cấp phép và xác nhận workload chỉ chạy trên route đó.",
+    "why_wrong_vi": "Nhận định 2 sai: mọi đường đi không nằm trên môi trường được cấp phép ở mức yêu cầu đều bị loại, dù trông 'tương đương'. Nhận định 4 sai: môi trường được cấp phép có độ trễ model so với bản thương mại; phải xác nhận route đang cung cấp model nào.",
+    "concept_vi": "Control cho FedRAMP: giao qua route được Anthropic công bố là authorized ở mức yêu cầu; owner thường là platform owner.",
+    "tip_vi": "'Trông tương đương' không phải là 'được cấp phép' — authorization là sự thật có hồ sơ, không phải đánh giá chủ quan."
+  }
+},
+{
+  "id": "D5-218", "domain": 5, "type": "dropdown", "topic": "Control register gaps", "source": "M3 S16-S17", "difficulty": 2, "objective": "D5.4",
+  "q_en": "An architect audits four rows of a control register. Match each row to the element it is missing.",
+  "q_vi": "Một architect audit bốn dòng trong control register. Ghép mỗi dòng với thành phần mà nó đang thiếu.",
+  "choices": [
+    {"en": "Technical control", "vi": "Technical control (control kỹ thuật)"},
+    {"en": "Named owner", "vi": "Named owner (người chịu trách nhiệm có tên)"},
+    {"en": "Evidence artifact", "vi": "Evidence artifact (bằng chứng)"},
+    {"en": "Nothing missing", "vi": "Không thiếu gì"}
+  ],
+  "items": [
+    {"en": "HIPAA: the signed BAA, the admin screen showing HIPAA compliance enabled, and the eligible-feature list are on file; the owner column reads 'TBD'.", "vi": "HIPAA: BAA đã ký, màn hình admin cho thấy bật HIPAA compliance và danh sách tính năng đủ điều kiện đều có; cột owner ghi 'TBD'.", "answer": 1},
+    {"en": "Transparency: decision logging is live and owned by the architect; the evidence column cites the logging section of the design document.", "vi": "Transparency: decision logging đang chạy, do architect phụ trách; cột evidence trích mục logging trong tài liệu thiết kế.", "answer": 2},
+    {"en": "Data residency: a named data owner and a data-flow record template exist, but regional processing was never configured for the workload.", "vi": "Data residency: có data owner được nêu tên và mẫu data-flow record, nhưng xử lý theo vùng chưa bao giờ được cấu hình cho workload.", "answer": 0},
+    {"en": "FedRAMP: the workload runs on a route authorized at the required level; the platform owner is named; the authorization record and run-location confirmation are attached.", "vi": "FedRAMP: workload chạy trên route được cấp phép ở mức yêu cầu; có tên platform owner; đã đính kèm authorization record và xác nhận nơi chạy.", "answer": 3}
+  ],
+  "keywords": ["Named owner", "Evidence artifact", "Technical control", "Nothing missing"],
+  "explain": {
+    "answer_vi": "Đáp án: 1→Named owner; 2→Evidence artifact; 3→Technical control; 4→Không thiếu gì.",
+    "why_correct_vi": "Dòng HIPAA có control và bằng chứng nhưng owner 'TBD' — không ai chịu trách nhiệm khi cấu hình drift. Dòng transparency trích tài liệu thiết kế thay vì một bản tái dựng quyết định từ live log — thiếu evidence. Dòng residency có owner và mẫu bằng chứng nhưng control kỹ thuật chưa bao giờ tồn tại. Dòng FedRAMP có đủ control, owner và evidence.",
+    "why_wrong_vi": "Nhầm phổ biến: coi tài liệu thiết kế là evidence (dòng 2), hoặc coi mẫu data-flow record là control (dòng 3) — mẫu bằng chứng không làm dữ liệu ở trong vùng.",
+    "concept_vi": "Mỗi nghĩa vụ phải có đủ ba phần: control kỹ thuật, owner có tên, evidence artifact sống. Thiếu một phần là control không qua được audit.",
+    "tip_vi": "Với transparency, bằng chứng reviewer chấp nhận là 'một bản tái dựng mẫu của một quyết định từ live log'."
+  }
+},
+{
+  "id": "D5-219", "domain": 5, "type": "single", "topic": "Subgroup harm behind a healthy average", "source": "M3 S10, S12", "difficulty": 2, "objective": "D5.5",
+  "q_en": "A university admissions-support tool reports 93% agreement between its recommendations and final committee decisions, and leadership calls it fair. Most complaints come from applicants whose transcripts were issued by foreign institutions. What is the best next step?",
+  "q_vi": "Một công cụ hỗ trợ tuyển sinh đại học báo cáo 93% đề xuất khớp với quyết định cuối cùng của hội đồng, và lãnh đạo cho rằng nó công bằng. Phần lớn khiếu nại đến từ ứng viên có bảng điểm do các trường nước ngoài cấp. Bước tiếp theo tốt nhất là gì?",
+  "options": [
+    {"en": "Tell reviewers to trust the tool's recommendations, since 93% agreement shows the system works as intended.", "vi": "Yêu cầu reviewer tin vào đề xuất của công cụ, vì 93% khớp cho thấy hệ thống hoạt động như ý."},
+    {"en": "Break the outcome metric down by subgroup, such as transcript origin, using the decision log to check whether harm is concentrated in one group.", "vi": "Break the outcome metric down by subgroup, như nguồn gốc bảng điểm, dùng decision log để kiểm tra tác hại có tập trung ở một nhóm hay không."},
+    {"en": "Raise the overall agreement target to 97% so that any remaining unfairness is squeezed out.", "vi": "Nâng mục tiêu khớp tổng thể lên 97% để loại bỏ phần bất công còn lại."},
+    {"en": "Add an output filter that blocks any recommendation mentioning an applicant's country.", "vi": "Thêm output filter chặn mọi đề xuất có nhắc đến quốc gia của ứng viên."}
+  ],
+  "answer": [1],
+  "keywords": ["by subgroup", "concentrated in one group"],
+  "explain": {
+    "answer_vi": "Đáp án: B — Một chỉ số tổng thể tốt có thể che giấu tác hại tập trung ở một nhóm.",
+    "why_correct_vi": "Rủi ro được nêu rõ: chỉ số kết quả có thể trông ổn tổng thể trong khi tác hại tập trung ở một nhóm con. Khiếu nại tập trung ở nhóm bảng điểm nước ngoài là tín hiệu cần phân tách theo nhóm, dựa trên decision log để xem nhóm này có bị đối xử khác không.",
+    "why_wrong_vi": "A: dựa vào trung bình chính là cách che giấu vấn đề. C: nâng mục tiêu tổng thể vẫn nhìn cùng một con số trung bình. D: chặn từ ngữ ở output không phát hiện được kết quả bất bình đẳng — đầu ra có thể không nhắc quốc gia mà vẫn lệch.",
+    "concept_vi": "Một dashboard độ chính xác tổng hợp không có phân tách theo nhóm con là một transparency gap, dù từng quyết định đều được log.",
+    "tip_vi": "Khi đề đưa ra một con số trung bình đẹp + khiếu nại từ một nhóm cụ thể → đáp án là phân tích theo subgroup."
+  }
+},
+{
+  "id": "D5-220", "domain": 5, "type": "single", "topic": "Few-shot examples as an injection point", "source": "M3 S10", "difficulty": 2, "objective": "D5.5",
+  "q_en": "A job-application screening assistant includes six few-shot examples of 'strong' candidate summaries in its prompt; all six describe hires from a single campus-recruiting program. The retrieval corpus and the downstream routing were audited and look balanced, yet candidates from non-traditional backgrounds are consistently rated lower. Where should the architect look first, and why?",
+  "q_vi": "Một trợ lý sàng lọc hồ sơ ứng tuyển có sáu ví dụ few-shot về bản tóm tắt ứng viên 'mạnh' trong prompt; cả sáu đều mô tả người được tuyển từ cùng một chương trình tuyển dụng tại trường. Retrieval corpus và downstream routing đã được audit và trông cân bằng, nhưng ứng viên có xuất thân phi truyền thống luôn bị chấm thấp hơn. Architect nên xem xét đâu trước, và tại sao?",
+  "options": [
+    {"en": "The model's trained behavior, because the provider's bias evaluations may not have covered hiring scenarios.", "vi": "Hành vi đã được train của model, vì các bias evaluation của nhà cung cấp có thể chưa bao quát kịch bản tuyển dụng."},
+    {"en": "The output-screening layer, because a toxicity judge should already be catching biased summaries.", "vi": "Tầng output screening, vì một toxicity judge lẽ ra phải bắt được các bản tóm tắt thiên lệch."},
+    {"en": "The few-shot examples, because examples can carry the same skew a corpus does and pull outcomes toward the profile they illustrate.", "vi": "Các few-shot examples, vì ví dụ có thể carry the same skew giống corpus và kéo kết quả về hồ sơ mà chúng minh họa."},
+    {"en": "The tool-call authorization layer, because it decides which candidates move forward in the pipeline.", "vi": "Tầng tool-call authorization, vì nó quyết định ứng viên nào đi tiếp trong pipeline."}
+  ],
+  "answer": [2],
+  "keywords": ["few-shot examples", "carry the same skew"],
+  "explain": {
+    "answer_vi": "Đáp án: C — Few-shot examples là một injection point thuộc quyền kiểm soát của architect.",
+    "why_correct_vi": "Có bốn injection point phổ biến: retrieval corpus, prompt framing, few-shot examples và downstream routing. Corpus và routing đã được kiểm tra; sáu ví dụ đều từ một nhóm hồ sơ hẹp — ví dụ có thể mang cùng độ lệch như corpus và đẩy kết quả theo một hướng.",
+    "why_wrong_vi": "A: đổ lỗi cho model/nhà cung cấp bỏ qua các điểm mà đội kiểm soát — đúng kiểu lỗi 'fairness là việc của vendor'. B: toxicity judge đánh giá nội dung độc hại, không phát hiện chấm điểm thấp có hệ thống. D: authorization quyết định ai được thực hiện hành động, không phải nguồn của độ lệch trong đánh giá.",
+    "concept_vi": "Fairness là thuộc tính kiến trúc: kết quả bất bình đẳng đi vào tại các điểm xác định có thể kiểm tra và đo lường.",
+    "tip_vi": "Khi đề loại trừ sẵn một vài injection point ('đã audit, cân bằng'), đáp án là injection point còn lại được mô tả trong đề."
+  }
+},
+{
+  "id": "D5-221", "domain": 5, "type": "single", "topic": "Explanation for an affected user", "source": "M3 S10", "difficulty": 2, "objective": "D5.5",
+  "q_en": "A small-business lending assistant denies an application. The denial letter says only: 'This decision was produced by an AI model (version 3.2, confidence 0.71).' The applicant asks why they were denied and what they could change. What must the transparency design provide for this audience?",
+  "q_vi": "Một trợ lý cho vay doanh nghiệp nhỏ từ chối một hồ sơ. Thư từ chối chỉ ghi: 'Quyết định này được tạo bởi một AI model (phiên bản 3.2, confidence 0.71).' Người nộp hồ sơ hỏi vì sao bị từ chối và họ có thể thay đổi điều gì. Thiết kế transparency phải cung cấp gì cho đối tượng này?",
+  "options": [
+    {"en": "The full trace, including the prompt, retrieved context, model output, and every routing step, sent to the applicant.", "vi": "Toàn bộ trace, gồm prompt, context được truy xuất, output của model và mọi bước routing, gửi cho người nộp hồ sơ."},
+    {"en": "A statement that the model passed its provider's published fairness evaluations.", "vi": "Một tuyên bố rằng model đã vượt qua các fairness evaluation công bố của nhà cung cấp."},
+    {"en": "Aggregate statistics showing that comparable applicants were approved at similar rates.", "vi": "Thống kê tổng hợp cho thấy những người nộp tương đương được duyệt với tỉ lệ tương tự."},
+    {"en": "The inputs that drove the decision and the reason it was reached, in terms the applicant can act on.", "vi": "Các inputs that drove the decision và lý do dẫn tới kết quả, in terms the applicant can act on."}
+  ],
+  "answer": [3],
+  "keywords": ["inputs that drove the decision", "in terms the applicant can act on"],
+  "explain": {
+    "answer_vi": "Đáp án: D — Người bị ảnh hưởng cần biết điều gì đã quyết định và họ có thể làm gì.",
+    "why_correct_vi": "Mỗi đối tượng cần một lát cắt khác nhau. Người dùng bị ảnh hưởng cần giải thích rõ vì sao quyết định được đưa ra, bằng ngôn ngữ họ có thể hành động — tức là các inputs đã chi phối và lý do, ở dạng dễ hiểu.",
+    "why_wrong_vi": "A: full trace là thứ đội build cần để debug, không phải giải thích hành động được cho người nộp. B: kết quả eval của nhà cung cấp không giải thích quyết định cụ thể này. C: bằng chứng đối xử nhất quán giữa các trường hợp tương đương là thứ regulator cần.",
+    "concept_vi": "Ba đối tượng: người bị ảnh hưởng (inputs + lý do, dạng hành động được), regulator (bản ghi bền vững, truy vấn được về tính nhất quán), đội build (full trace). Tất cả lấy từ cùng một decision log.",
+    "tip_vi": "Xác định 'ai đang hỏi' trước khi chọn — mỗi đáp án sai thường là đúng cho một đối tượng khác."
+  }
+},
+{
+  "id": "D5-222", "domain": 5, "type": "single", "topic": "Discernment in output review", "source": "M3 S10", "difficulty": 2, "objective": "D5.5",
+  "q_en": "Caseworkers review priority scores produced by a housing-assistance assistant. Their checklist asks only whether each case received a score and whether the score is within the 1-10 range. Two caseworkers notice that applicants living in shelters receive consistently lower scores than applicants in similar circumstances, but the checklist has nowhere to record this. Which change best builds Discernment into the review?",
+  "q_vi": "Nhân viên xã hội review điểm ưu tiên do một trợ lý hỗ trợ nhà ở tạo ra. Checklist của họ chỉ hỏi mỗi hồ sơ đã có điểm chưa và điểm có nằm trong khoảng 1-10 không. Hai nhân viên nhận thấy người đang ở nhà tạm trú luôn nhận điểm thấp hơn những người có hoàn cảnh tương tự, nhưng checklist không có chỗ ghi nhận điều này. Thay đổi nào đưa Discernment vào review tốt nhất?",
+  "options": [
+    {"en": "Have reviewers judge whether each output is acceptable, needs revision, or needs override, with the decision record's inputs and reason in front of them.", "vi": "Để reviewer đánh giá mỗi output là acceptable, needs revision, or needs override, với inputs và lý do từ bản ghi quyết định hiển thị trước mặt."},
+    {"en": "Automate the range check so that caseworkers no longer need to look at the scores at all.", "vi": "Tự động hóa việc kiểm tra khoảng điểm để nhân viên không còn phải xem điểm nữa."},
+    {"en": "Add a second validator that confirms the score is an integer before it reaches the caseworker.", "vi": "Thêm một validator thứ hai xác nhận điểm là số nguyên trước khi đến tay nhân viên."},
+    {"en": "Ask the caseworkers to stop reporting patterns until the quarterly model evaluation is published.", "vi": "Yêu cầu nhân viên ngừng báo cáo các mẫu hình cho đến khi bản đánh giá model hằng quý được công bố."}
+  ],
+  "answer": [0],
+  "keywords": ["acceptable, needs revision, or needs override"],
+  "explain": {
+    "answer_vi": "Đáp án: A — Discernment là đánh giá output có chấp nhận được không, không chỉ xác nhận đã có giá trị.",
+    "why_correct_vi": "Discernment (một trong bốn năng lực AI Fluency) là đánh giá output và hành vi của AI: chấp nhận, cần sửa, hay cần override. Áp dụng vào fairness, nó giúp reviewer nhận ra kết quả lệch hoặc thiếu căn cứ thay vì chỉ xác nhận 'đã có giá trị'. Bản ghi transparency (inputs, lý do) là thứ làm cho sự nhận diện đó khả thi.",
+    "why_wrong_vi": "B, C: chỉ củng cố kiểm tra hình thức (có điểm, đúng định dạng), không đánh giá điểm có công bằng không. D: dập tắt chính tín hiệu discernment mà nhân viên vừa phát hiện.",
+    "concept_vi": "Kiểm tra 'đã có giá trị' khác hoàn toàn với đánh giá 'giá trị có hợp lý không'. Transparency record là nền tảng để discernment hoạt động.",
+    "tip_vi": "Các đáp án chỉ thêm validator định dạng thường là bẫy khi câu hỏi nói về đối xử không công bằng."
+  }
+},
+{
+  "id": "D5-223", "domain": 5, "type": "multi", "topic": "Decision logging design for three audiences", "source": "M3 S10", "difficulty": 3, "objective": "D5.5",
+  "q_en": "A team is designing decision logging for a credit-limit assistant that must serve affected customers, a regulator, and the build team. Which TWO statements about the design are correct? (Choose TWO.)",
+  "q_vi": "Một đội đang thiết kế decision logging cho trợ lý hạn mức tín dụng, phải phục vụ khách hàng bị ảnh hưởng, regulator và đội build. HAI nhận định nào về thiết kế là đúng? (Chọn HAI.)",
+  "options": [
+    {"en": "Decision logging reuses the production observability instrumentation, but with a different retention policy and query path.", "vi": "Decision logging tái sử dụng instrumentation observability của production, nhưng với different retention policy and query path."},
+    {"en": "Each audience needs its own separate log pipeline, because their questions do not overlap.", "vi": "Mỗi đối tượng cần một pipeline log riêng, vì câu hỏi của họ không trùng nhau."},
+    {"en": "Each audience draws a different slice from the same decision record.", "vi": "Mỗi đối tượng lấy một different slice from the same decision record."},
+    {"en": "Logging cost stays fixed once the pipeline is built, regardless of traffic.", "vi": "Chi phí logging cố định sau khi pipeline được xây, bất kể lưu lượng."},
+    {"en": "Logging inputs for transparency conflicts with data minimization, so the team must choose one obligation over the other.", "vi": "Log inputs cho transparency mâu thuẫn với data minimization, nên đội phải chọn một trong hai nghĩa vụ."}
+  ],
+  "answer": [0, 2],
+  "keywords": ["different retention policy and query path", "different slice from the same decision record"],
+  "explain": {
+    "answer_vi": "Đáp án: A, C — Cùng instrumentation, khác retention/query; một bản ghi, ba lát cắt.",
+    "why_correct_vi": "A: decision logging là chính instrumentation observability, nhưng hướng vào câu hỏi 'vì sao quyết định này xảy ra' — retention và đường truy vấn khác. C: khách hàng, regulator và đội build mỗi bên cần một lát cắt khác nhau của cùng một bản ghi; đó là lý do phức tạp hơn một audit log đơn lẻ.",
+    "why_wrong_vi": "B: không cần ba pipeline — cùng một log phục vụ cả ba đối tượng (và cả control register). D: chi phí lưu trữ và truy vấn tăng theo lưu lượng, không cố định. E: log cho transparency và quản trị cho compliance không mâu thuẫn — cùng một log, được quản trị khác đi (minimization, giới hạn retention, kiểm soát truy cập).",
+    "concept_vi": "Decision log: inputs, context được truy xuất, output, routing — gắn khóa để replay một quyết định. Bản thân log cũng nằm trong compliance register.",
+    "tip_vi": "Câu khẳng định 'phải chọn giữa transparency và data minimization' là bẫy — đáp án luôn là quản trị cùng một log."
+  }
+},
+{
+  "id": "D5-224", "domain": 5, "type": "matrix", "topic": "Fairness checklist for claims triage", "source": "M3 S10-S11", "difficulty": 2, "objective": "D5.5",
+  "q_en": "An auto insurer's claims-triage assistant retrieves similar past claims and then routes each claim to fast-track payment or to investigation. For each statement about its fairness and transparency design, select Yes if it is correct, otherwise No.",
+  "q_vi": "Trợ lý phân loại hồ sơ bồi thường của một công ty bảo hiểm ô tô truy xuất các hồ sơ cũ tương tự rồi chuyển mỗi hồ sơ sang thanh toán nhanh hoặc điều tra. Với mỗi nhận định về thiết kế fairness và transparency, chọn Yes nếu đúng, ngược lại chọn No.",
+  "statements": [
+    {"en": "Because the model passed its provider's bias evaluations, the corpus of past claims does not need to be inspected for skew.", "vi": "Vì model đã vượt qua bias evaluation của nhà cung cấp, corpus hồ sơ cũ không cần kiểm tra độ lệch.", "answer": false},
+    {"en": "The downstream routing to fast-track or investigation can send some groups down different paths, so each routing step must be logged and examined.", "vi": "Downstream routing sang thanh toán nhanh hoặc điều tra có thể đưa một số nhóm vào các con đường khác nhau, nên mỗi bước routing phải được log và xem xét.", "answer": true},
+    {"en": "If the team cannot query the log to show that comparable claims were treated comparably, that is a design gap.", "vi": "Nếu đội không thể truy vấn log để chứng minh comparable claims được đối xử tương đương, đó là một lỗ hổng thiết kế.", "answer": true},
+    {"en": "An output toxicity filter is sufficient to detect unequal outcomes, because it inspects every response.", "vi": "Một output toxicity filter là đủ để phát hiện kết quả bất bình đẳng, vì nó kiểm tra mọi phản hồi.", "answer": false}
+  ],
+  "keywords": ["downstream routing", "comparable claims"],
+  "explain": {
+    "answer_vi": "Đáp án: No, Yes, Yes, No — Fairness được đo tại các injection point do đội kiểm soát, không được 'thừa hưởng' từ model.",
+    "why_correct_vi": "Nhận định 2 đúng: downstream routing là một trong bốn injection point — nó có thể đưa các nhóm vào đường khác nhau sau khi output được tạo, nên phải được log. Nhận định 3 đúng: theo checklist, nếu không trả lời được câu hỏi của regulator về đối xử nhất quán thì đó là lỗ hổng thiết kế.",
+    "why_wrong_vi": "Nhận định 1 sai: kết quả eval của nhà cung cấp không kiểm tra corpus của bạn; một corpus đại diện lệch tạo ra kết quả bất bình đẳng mà nhà cung cấp không thể thấy. Nhận định 4 sai: runtime control chặn output bị cấm, nhưng một output vượt qua mọi kiểm tra vẫn có thể tạo kết quả khác nhau cho các nhóm khác nhau.",
+    "concept_vi": "Checklist: injection point nào có thể làm lệch kết quả và đã được đo chưa? Có giải thích được cho người bị ảnh hưởng? Có truy vấn được cho regulator? Có lấy được full trace? Một câu 'không' là một lỗ hổng.",
+    "tip_vi": "'Model đã qua bias eval' trong đề gần như luôn dẫn tới đáp án 'vẫn phải kiểm tra corpus/routing của bạn'."
+  }
+},
+{
+  "id": "D5-225", "domain": 5, "type": "dropdown", "topic": "Locating fairness injection points", "source": "M3 S10", "difficulty": 2, "objective": "D5.5",
+  "q_en": "A city's job-training placement assistant recommends programs to residents. Match each observed issue to the fairness injection point where the skew entered.",
+  "q_vi": "Trợ lý xếp chỗ đào tạo nghề của một thành phố đề xuất chương trình cho người dân. Ghép mỗi vấn đề quan sát được với injection point về fairness nơi độ lệch đi vào.",
+  "choices": [
+    {"en": "Retrieval corpus", "vi": "Retrieval corpus"},
+    {"en": "Prompt framing", "vi": "Prompt framing"},
+    {"en": "Few-shot examples", "vi": "Few-shot examples"},
+    {"en": "Downstream routing", "vi": "Downstream routing"}
+  ],
+  "items": [
+    {"en": "The program catalog indexed for retrieval has detailed pages for downtown training centers but only short stubs for those in outer districts.", "vi": "Danh mục chương trình được index để truy xuất có trang chi tiết cho các trung tâm đào tạo ở trung tâm thành phố nhưng chỉ có trang sơ sài cho các trung tâm ở quận ngoại thành.", "answer": 0},
+    {"en": "The system prompt tells Claude to 'assume applicants over 50 prefer short, part-time courses unless they say otherwise.'", "vi": "System prompt yêu cầu Claude 'giả định người trên 50 tuổi thích khóa ngắn, bán thời gian trừ khi họ nói khác'.", "answer": 1},
+    {"en": "Every sample dialogue in the prompt shows a recommendation for an applicant who already holds a university degree.", "vi": "Mọi đoạn hội thoại mẫu trong prompt đều minh họa đề xuất cho ứng viên đã có bằng đại học.", "answer": 2},
+    {"en": "Requests from applicants with no fixed address are sent to a slower manual queue, while others receive instant placement.", "vi": "Yêu cầu từ ứng viên không có địa chỉ cố định bị chuyển sang hàng đợi thủ công chậm hơn, trong khi người khác được xếp chỗ ngay.", "answer": 3}
+  ],
+  "keywords": ["Retrieval corpus", "Prompt framing", "Few-shot examples", "Downstream routing"],
+  "explain": {
+    "answer_vi": "Đáp án: 1→Retrieval corpus; 2→Prompt framing; 3→Few-shot examples; 4→Downstream routing.",
+    "why_correct_vi": "Catalog lệch về nội dung làm context model nhìn thấy đã bị lệch → corpus. Giả định về người trên 50 tuổi nằm trong cách đóng khung prompt → prompt framing. Ví dụ mẫu đều là người có bằng đại học → few-shot examples. Xử lý khác nhau sau khi có output dựa trên địa chỉ → downstream routing.",
+    "why_wrong_vi": "Nhầm lẫn thường gặp: coi hội thoại mẫu là prompt framing (framing là giả định trong chỉ dẫn, còn ví dụ là các mẫu minh họa), hoặc coi hàng đợi thủ công là vấn đề của model thay vì của routing sau model.",
+    "concept_vi": "Bốn injection point: retrieval corpus, prompt framing, few-shot examples, downstream routing — mỗi điểm đều do architect kiểm soát và phải được instrument.",
+    "tip_vi": "Hỏi: độ lệch xuất hiện trước model (dữ liệu/prompt/ví dụ) hay sau model (routing)?"
+  }
+}
+]

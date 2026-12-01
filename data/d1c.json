@@ -1,0 +1,623 @@
+[
+{
+ "id": "D1-201", "domain": 1, "type": "single", "topic": "Five-factor pattern selection sequence", "source": "M1 S11", "difficulty": 2, "objective": "D1.3",
+ "q_en": "An architecture lead at a logistics partner asks the team to justify whether a new delivery-exception handler should be an augmented LLM call, a workflow, or an agent. One engineer proposes scoring each pattern 1–5 on every factor and picking the highest total. Which approach matches the course's pattern-selection framework?",
+ "q_vi": "Trưởng nhóm kiến trúc của một đối tác logistics yêu cầu nhóm lý giải xem bộ xử lý ngoại lệ giao hàng mới nên là một augmented LLM call, một workflow hay một agent. Một kỹ sư đề xuất chấm điểm 1–5 cho mỗi pattern trên từng yếu tố rồi chọn tổng cao nhất. Cách tiếp cận nào khớp với framework chọn pattern của khóa học?",
+ "options": [
+  {"en": "Score and sum every factor, weighting cost double because the expected request volume is high.", "vi": "Chấm điểm và cộng tổng mọi yếu tố, nhân đôi trọng số chi phí vì lưu lượng request dự kiến cao."},
+  {"en": "Choose the agent, because it can cover every case the other two patterns cover plus future ones.", "vi": "Chọn agent, vì nó bao được mọi trường hợp mà hai pattern kia bao, cộng thêm các trường hợp tương lai."},
+  {"en": "Walk the five factors in sequence and let the first factor that rules out a pattern be the deciding one.", "vi": "Đi qua năm yếu tố theo thứ tự và để yếu tố đầu tiên loại bỏ một pattern trở thành yếu tố quyết định."},
+  {"en": "Look only at the latency budget, since the user-visible deadline is the one hard constraint that matters.", "vi": "Chỉ xét latency budget, vì deadline người dùng thấy là ràng buộc cứng duy nhất quan trọng."}
+ ],
+ "answer": [2],
+ "keywords": ["five factors in sequence", "first factor that rules out"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Đi qua năm yếu tố theo thứ tự; yếu tố đầu tiên loại một pattern là yếu tố quyết định.",
+  "why_correct_vi": "Khóa học đưa ra năm yếu tố theo trình tự: predictability, error cost, observability, latency budget, cost. Với mỗi yếu tố, hỏi xem nó có loại bỏ pattern nào không; yếu tố đầu tiên loại bỏ được là yếu tố quyết định. Cách này buộc nhóm nêu rõ lý do loại trừ thay vì che giấu trong một con số tổng.",
+  "why_wrong_vi": "A: cộng điểm có trọng số làm mờ ràng buộc loại trừ — một pattern có thể thắng tổng điểm dù bị loại ở predictability hay error cost. B: chọn agent vì 'linh hoạt cho tương lai' chính là sai lầm trong bài retrospective S12. D: latency chỉ là một trong năm yếu tố và đứng thứ tư; bỏ qua predictability và error cost là thiếu sót.",
+  "concept_vi": "Chọn pattern là quá trình loại trừ tuần tự theo năm yếu tố, không phải bảng điểm tổng hợp.",
+  "tip_vi": "Thấy đáp án 'chấm điểm có trọng số' hoặc 'chọn pattern mạnh nhất cho tương lai' thì cảnh giác; đáp án đúng thường nhắc 'in sequence' và 'rules out'."
+ }
+},
+{
+ "id": "D1-202", "domain": 1, "type": "single", "topic": "Chaining vs parallelization diagnosis", "source": "M1 S11", "difficulty": 2, "objective": "D1.3",
+ "q_en": "A property-management partner built a chained workflow that reviews 30 lease clauses one after another, with each call receiving the previous call's output even though no clause depends on any other. Quality is acceptable, but end-to-end latency is four minutes against a 60-second target. Which change best addresses the problem?",
+ "q_vi": "Một đối tác quản lý bất động sản xây workflow dạng chain rà soát 30 điều khoản hợp đồng thuê lần lượt từng cái, mỗi call nhận output của call trước dù không điều khoản nào phụ thuộc điều khoản khác. Chất lượng chấp nhận được, nhưng latency end-to-end là bốn phút so với mục tiêu 60 giây. Thay đổi nào giải quyết vấn đề tốt nhất?",
+ "options": [
+  {"en": "Restructure it as parallelization: send each clause to its own concurrent call and aggregate the results.", "vi": "Cấu trúc lại thành parallelization: gửi mỗi điều khoản tới một call chạy đồng thời riêng và tổng hợp kết quả."},
+  {"en": "Convert it into an agent so the model can decide the clause order that finishes the review fastest.", "vi": "Chuyển thành agent để model tự quyết thứ tự điều khoản giúp hoàn thành rà soát nhanh nhất."},
+  {"en": "Add an evaluator-optimizer loop after each clause so fewer clauses need to be re-reviewed later.", "vi": "Thêm vòng evaluator-optimizer sau mỗi điều khoản để ít điều khoản phải rà soát lại sau đó."},
+  {"en": "Keep the chain but move every step to a larger model so each sequential step reasons faster.", "vi": "Giữ chain nhưng chuyển mọi bước sang model lớn hơn để mỗi bước tuần tự suy luận nhanh hơn."}
+ ],
+ "answer": [0],
+ "keywords": ["parallelization", "concurrent call"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Các điều khoản độc lập nên dùng parallelization rồi tổng hợp.",
+  "why_correct_vi": "Chaining chỉ có lý khi bước sau thực sự tiêu thụ output của bước trước. Ở đây 30 điều khoản độc lập, nên chạy tuần tự là trả latency cộng dồn mà không được gì. Parallelization chạy các call đồng thời rồi tổng hợp — đúng hình dạng 'sub-task độc lập' trong khóa học.",
+  "why_wrong_vi": "B: agent thêm non-determinism, chi phí và latency mở; đường đi vốn đã biết rõ. C: evaluator-optimizer dùng khi chất lượng chưa đủ, trong khi đề nói chất lượng ổn — nó còn làm chậm thêm. D: model lớn hơn thường chậm hơn, và vẫn giữ nguyên chuỗi tuần tự không cần thiết.",
+  "concept_vi": "Mỗi sub-pattern workflow phản ánh giả định về quan hệ giữa các bước: phụ thuộc → chaining; độc lập → parallelization.",
+  "tip_vi": "Từ khóa 'không phụ thuộc nhau' + vấn đề latency gần như luôn trỏ tới parallelization."
+ }
+},
+{
+ "id": "D1-203", "domain": 1, "type": "single", "topic": "When an agent is justified", "source": "M1 S11, S16", "difficulty": 2, "objective": "D1.3",
+ "q_en": "A market-research partner wants an assistant that investigates a competitor's product launch. Which source to consult next (regulatory filings, press coverage, patent databases) depends on what earlier sources revealed. The output is an internal briefing that an analyst reviews before use, and all available tools are read-only searches. Which design fits best?",
+ "q_vi": "Một đối tác nghiên cứu thị trường muốn trợ lý điều tra đợt ra mắt sản phẩm của đối thủ. Nguồn cần tra tiếp theo (hồ sơ pháp lý, báo chí, cơ sở dữ liệu bằng sáng chế) phụ thuộc vào những gì các nguồn trước tiết lộ. Output là bản tóm tắt nội bộ được analyst rà soát trước khi dùng, và mọi tool đều là tìm kiếm chỉ đọc. Thiết kế nào phù hợp nhất?",
+ "options": [
+  {"en": "A fixed chain of search, summarize, and format steps, so every run follows the same audited path.", "vi": "Một chain cố định gồm các bước tìm kiếm, tóm tắt, định dạng, để mọi lần chạy đi cùng một đường đã kiểm toán."},
+  {"en": "A single augmented LLM call with every candidate source pre-loaded into one large prompt.", "vi": "Một augmented LLM call duy nhất với mọi nguồn tiềm năng được nạp sẵn vào một prompt lớn."},
+  {"en": "A router that classifies the launch type and sends it to one of three prewritten research chains.", "vi": "Một router phân loại kiểu ra mắt và gửi tới một trong ba chain nghiên cứu viết sẵn."},
+  {"en": "An agent with read-only search tools, a turn budget, and explicit stopping criteria.", "vi": "Một agent với các tool tìm kiếm chỉ đọc, turn budget và tiêu chí dừng rõ ràng."}
+ ],
+ "answer": [3],
+ "keywords": ["agent with read-only search tools", "turn budget", "stopping criteria"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Agent bị ràng buộc (tool chỉ đọc, turn budget, tiêu chí dừng).",
+  "why_correct_vi": "Hai điều kiện dùng agent đều thỏa: đường đi không liệt kê trước được (nguồn tiếp theo phụ thuộc kết quả trước) và sai sót có thể phục hồi (analyst rà soát, tool chỉ đọc). Khóa học yêu cầu agent trong production phải có tool entry point hẹp, budget theo lượt và tiêu chí dừng — đáp án D có đủ.",
+  "why_wrong_vi": "A: chain cố định giả định đường đi biết trước, trái với bản chất điều tra. B: không thể biết trước nguồn nào cần, và nhồi mọi thứ vào một prompt đụng giới hạn working memory. C: router với ba chain chỉ đúng khi các đường đi liệt kê được — ở đây thì không.",
+  "concept_vi": "Agent phù hợp cho điều tra mở, nơi bước tiếp theo phụ thuộc bước trước; nhưng luôn phải bị giới hạn bằng tool, budget và điểm dừng.",
+  "tip_vi": "Khi đề nhấn mạnh 'bước tiếp phụ thuộc điều vừa phát hiện' và 'có người rà soát', chọn agent có ràng buộc — không chọn agent trần."
+ }
+},
+{
+ "id": "D1-204", "domain": 1, "type": "single", "topic": "Pattern cost is a design property", "source": "M1 S11", "difficulty": 2, "objective": "D1.3",
+ "q_en": "A partner's CFO rejects an agent proposal for a research task, stating that 'agents are always the most expensive pattern.' The alternative on the table is a nine-step workflow that passes the full accumulated transcript into every step. What is the most accurate response from the architect?",
+ "q_vi": "CFO của một đối tác bác đề xuất agent cho một tác vụ nghiên cứu, nói rằng 'agent luôn là pattern đắt nhất'. Phương án thay thế đang được xem xét là một workflow chín bước, chuyển toàn bộ transcript tích lũy vào mọi bước. Câu trả lời chính xác nhất của kiến trúc sư là gì?",
+ "options": [
+  {"en": "Agree: agents cost more per request in every case, so the workflow should win on cost alone.", "vi": "Đồng ý: agent luôn đắt hơn mỗi request trong mọi trường hợp, nên workflow thắng chỉ dựa trên chi phí."},
+  {"en": "Cost is driven by how much context accumulates and how many model calls are made, so compare both designs on measured token usage.", "vi": "Chi phí do lượng context tích lũy và số lượng model call quyết định, nên hãy so sánh hai thiết kế bằng token usage đo được."},
+  {"en": "Disagree: workflows always cost more than agents because they make one model call per step.", "vi": "Không đồng ý: workflow luôn đắt hơn agent vì mỗi bước gọi model một lần."},
+  {"en": "Set cost aside at this stage; token spend is only worth optimizing after the system has launched.", "vi": "Gác chi phí sang một bên lúc này; token spend chỉ đáng tối ưu sau khi hệ thống đã ra mắt."}
+ ],
+ "answer": [1],
+ "keywords": ["how much context accumulates", "how many model calls"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Chi phí phụ thuộc thiết kế (context tích lũy, số call), không phụ thuộc nhãn pattern.",
+  "why_correct_vi": "Khóa học nói rõ agent không tự động đắt hơn workflow; điều quyết định chi phí là lượng context tích lũy và số model call. Workflow chín bước mang toàn bộ transcript vào mỗi bước có thể đắt hơn một agent được thiết kế tốt. Vì vậy cần so sánh bằng số đo thực tế.",
+  "why_wrong_vi": "A: khẳng định tuyệt đối 'luôn đắt hơn' trái với nguyên tắc 'design matters more than the pattern label'. C: cũng là khẳng định tuyệt đối theo chiều ngược lại, không có cơ sở. D: cost là một trong năm yếu tố chọn pattern, phải xét ngay lúc thiết kế.",
+  "concept_vi": "Agent được thiết kế kém thường đắt nhất, nhưng thiết kế quan trọng hơn nhãn pattern: workflow kém cũng có thể đắt hơn agent tốt.",
+  "tip_vi": "Đáp án có 'always' cho chi phí pattern thường là bẫy; tìm đáp án nêu cơ chế gây chi phí."
+ }
+},
+{
+ "id": "D1-205", "domain": 1, "type": "single", "topic": "Model governance is pattern-independent", "source": "M1 S12", "difficulty": 3, "objective": "D1.3",
+ "q_en": "After learning about a team whose agent could not show an auditor which step approved a disbursement, a payments partner rebuilds its approval process as a workflow with discrete, logged steps. However, the workflow does not pin a model version, and last month the model rolled forward with no re-validation. What should the architect tell the partner?",
+ "q_vi": "Sau khi biết về một nhóm có agent không chỉ ra được cho kiểm toán viên bước nào đã phê duyệt khoản giải ngân, một đối tác thanh toán xây lại quy trình phê duyệt thành workflow với các bước rời rạc, có log. Tuy nhiên workflow không pin phiên bản model, và tháng trước model đã được nâng phiên bản mà không re-validation. Kiến trúc sư nên nói gì với đối tác?",
+ "options": [
+  {"en": "The workflow already solves the version issue, because each step is logged and therefore auditable.", "vi": "Workflow đã giải quyết vấn đề phiên bản, vì mỗi bước đều có log nên kiểm toán được."},
+  {"en": "Switch back to an agent, since the version issue shows the pattern choice made no real difference.", "vi": "Quay lại dùng agent, vì vấn đề phiên bản cho thấy việc chọn pattern không tạo khác biệt thực sự."},
+  {"en": "The unpinned version is a model-governance gap any pattern inherits; pin the version and add a re-validation gate before roll-forward.", "vi": "Phiên bản không được pin là lỗ hổng model-governance mà pattern nào cũng thừa hưởng; hãy pin phiên bản và thêm re-validation gate trước khi nâng cấp."},
+  {"en": "Ask the auditors to accept a reference to the model turn as approval evidence, since versions roll forward automatically.", "vi": "Đề nghị kiểm toán viên chấp nhận tham chiếu tới model turn làm bằng chứng phê duyệt, vì phiên bản tự động nâng cấp."}
+ ],
+ "answer": [2],
+ "keywords": ["model-governance gap", "re-validation gate"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Đây là lỗ hổng model-governance, độc lập với pattern: pin phiên bản và thêm re-validation gate.",
+  "why_correct_vi": "Trong retrospective S12, khóa học tách bạch hai lỗi: thiếu bước kiểm toán rời rạc (do pattern agent) và phiên bản model trôi mà không re-validate (lỗi governance). Lỗi thứ hai sẽ xảy ra với bất kỳ pattern nào. Workflow sửa được lỗi thứ nhất, còn lỗi thứ hai cần pin phiên bản và cổng re-validation.",
+  "why_wrong_vi": "A: log các bước không cho biết hành vi của phiên bản mới đã được kiểm chứng. B: chuyển sang workflow vẫn đúng cho vấn đề bước kiểm toán; quay lại agent làm mất lợi ích đó. D: chuyển gánh nặng cho kiểm toán viên, không sửa được lỗ hổng.",
+  "concept_vi": "Chỉ một trong hai thất bại của S12 là do pattern agent; việc nâng phiên bản model không re-validation là vấn đề governance của mọi pattern.",
+  "tip_vi": "Khi đề có hai triệu chứng, hỏi: triệu chứng nào thật sự do pattern gây ra, triệu chứng nào sẽ xảy ra bất kể pattern?"
+ }
+},
+{
+ "id": "D1-206", "domain": 1, "type": "single", "topic": "Start with the simplest sufficient pattern", "source": "M1 S11", "difficulty": 2, "objective": "D1.3",
+ "q_en": "A publishing partner is launching a feature that turns book manuscripts into back-cover blurbs, and an editor always reviews each blurb. The team's first design combines routing, an evaluator-optimizer loop, and an agentic research step 'so we never have to rebuild it.' No production data exists yet. What should the architect recommend?",
+ "q_vi": "Một đối tác xuất bản ra mắt tính năng biến bản thảo sách thành đoạn giới thiệu bìa sau, và biên tập viên luôn rà soát từng đoạn. Thiết kế đầu tiên của nhóm kết hợp routing, vòng evaluator-optimizer và một bước nghiên cứu agentic 'để khỏi bao giờ phải xây lại'. Chưa có dữ liệu production nào. Kiến trúc sư nên khuyến nghị gì?",
+ "options": [
+  {"en": "Start with the simplest pattern that meets the error tolerance and observability needs, and escalate only when measurement shows it falling short.", "vi": "Bắt đầu với pattern đơn giản nhất đáp ứng mức chịu lỗi và nhu cầu observability, và chỉ nâng cấp khi đo lường cho thấy nó không đủ."},
+  {"en": "Keep all three components to future-proof the feature, since removing parts later is cheaper than adding them.", "vi": "Giữ cả ba thành phần để chuẩn bị cho tương lai, vì bỏ bớt sau này rẻ hơn thêm vào."},
+  {"en": "Replace the design with a multi-agent fan-out so that every chapter gets its own dedicated blurb writer.", "vi": "Thay thiết kế bằng multi-agent fan-out để mỗi chương có một agent viết giới thiệu riêng."},
+  {"en": "Fine-tune a model on past blurbs first, and choose the pattern after the fine-tuned model is available.", "vi": "Fine-tune một model trên các đoạn giới thiệu cũ trước, rồi chọn pattern sau khi có model đã fine-tune."}
+ ],
+ "answer": [0],
+ "keywords": ["simplest pattern", "escalate only when measurement"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Chọn pattern đơn giản nhất đủ đáp ứng, nâng cấp khi dữ liệu đo lường chứng minh cần.",
+  "why_correct_vi": "Khóa học khuyên chọn phương án đơn giản nhất đáp ứng error tolerance và observability, xem lại khi có dữ liệu production, và chỉ leo thang khi đo lường cho thấy pattern đơn giản không đủ. Ở đây có biên tập viên rà soát mọi đoạn nên mức chịu lỗi tương đối cao; thiết kế ba tầng là trả trước cho độ linh hoạt chưa chắc cần.",
+  "why_wrong_vi": "B: 'future-proof' là đúng kiểu sai lầm tối ưu cho linh hoạt tương lai thay vì hình dạng hiện tại (S12); mỗi thành phần thêm chi phí và bề mặt lỗi. C: multi-agent nhân token spend và chỉ hợp lý khi công việc vượt một context. D: fine-tuning là bước cuối trong chuỗi prompt → tool/retrieval → pattern mạnh hơn → fine-tuning.",
+  "concept_vi": "Pattern đơn giản nhất đủ dùng trước; leo thang dựa trên đo lường, không dựa trên phỏng đoán.",
+  "tip_vi": "Cụm 'chưa có dữ liệu production' + thiết kế phức tạp ngay từ đầu → đáp án là bắt đầu đơn giản và đo."
+ }
+},
+{
+ "id": "D1-207", "domain": 1, "type": "multi", "topic": "Conditions that justify an agent", "source": "M1 S11, S12", "difficulty": 2, "objective": "D1.3",
+ "q_en": "A government-services partner asks when an agent, rather than a workflow, is justified for parts of its case-handling platform. Which TWO conditions must hold? (Choose TWO.)",
+ "q_vi": "Một đối tác dịch vụ công hỏi khi nào thì dùng agent, thay vì workflow, là hợp lý cho một số phần của nền tảng xử lý hồ sơ. HAI điều kiện nào phải thỏa mãn? (Chọn HAI.)",
+ "options": [
+  {"en": "The task feels open-ended and the team is not yet sure how to structure it.", "vi": "Tác vụ có cảm giác mở và nhóm chưa chắc nên cấu trúc nó thế nào."},
+  {"en": "The path through the work cannot be enumerated in advance.", "vi": "Đường đi qua công việc không thể liệt kê trước."},
+  {"en": "The team wants flexibility for future request types it cannot yet name.", "vi": "Nhóm muốn linh hoạt cho các loại yêu cầu tương lai mà chưa thể gọi tên."},
+  {"en": "The cost of an unexpected output is acceptable and recoverable.", "vi": "Chi phí của một output bất ngờ là chấp nhận được và có thể phục hồi."},
+  {"en": "The user-visible latency budget is tight and must be predictable.", "vi": "Latency budget người dùng thấy rất chặt và phải dự đoán được."}
+ ],
+ "answer": [1, 3],
+ "keywords": ["cannot be enumerated in advance", "acceptable and recoverable"],
+ "explain": {
+  "answer_vi": "Đáp án: B, D — Đường đi không liệt kê trước được VÀ sai sót chấp nhận được, có thể phục hồi.",
+  "why_correct_vi": "Khóa học nói dùng agent chỉ khi đường đi không thể liệt kê trước, và chỉ khi chi phí của output bất ngờ hoặc không nhất quán là chấp nhận được và có thể phục hồi. Cả hai điều kiện phải cùng đúng.",
+  "why_wrong_vi": "A: S12 phân biệt rõ 'cảm thấy mở' với 'thật sự không xác định được bước' — cảm giác không cấu trúc được không phải lý do. C: tối ưu cho linh hoạt tương lai thay vì hình dạng hiện tại chính là lỗi trong retrospective. E: agent có runtime mở, phải ngân sách cho trường hợp xấu nhất — latency chặt là lý do loại agent, không phải ủng hộ.",
+  "concept_vi": "Agent = không liệt kê được đường đi + rủi ro sai sót chấp nhận được. Thiếu một trong hai thì workflow hoặc augmented call tốt hơn.",
+  "tip_vi": "Các lựa chọn nói về 'cảm giác', 'linh hoạt tương lai' là bẫy kinh điển cho câu hỏi chọn agent."
+ }
+},
+{
+ "id": "D1-208", "domain": 1, "type": "multi", "topic": "Justifying a workflow to compliance", "source": "M1 S11, S12", "difficulty": 2, "objective": "D1.3",
+ "q_en": "A consumer lender's compliance team asks the architect why the proposed loan-document process is a workflow rather than an agent. Which THREE statements are valid justifications? (Choose THREE.)",
+ "q_vi": "Đội compliance của một công ty cho vay tiêu dùng hỏi kiến trúc sư vì sao quy trình hồ sơ vay được đề xuất là workflow thay vì agent. BA phát biểu nào là lý giải hợp lệ? (Chọn BA.)",
+ "options": [
+  {"en": "Operations can reconstruct what happened with standard logging tooling, because steps log as code does.", "vi": "Bộ phận vận hành có thể tái dựng điều đã xảy ra bằng công cụ logging tiêu chuẩn, vì các bước log như code."},
+  {"en": "A workflow always uses fewer tokens than any agent, regardless of how either is designed.", "vi": "Workflow luôn dùng ít token hơn bất kỳ agent nào, bất kể thiết kế ra sao."},
+  {"en": "Deterministic guards can sit between steps, lowering exposure to a wrong answer.", "vi": "Các deterministic guard có thể đặt giữa các bước, giảm mức phơi nhiễm với câu trả lời sai."},
+  {"en": "A workflow can handle paths that could not be enumerated when it was written.", "vi": "Workflow xử lý được các đường đi không thể liệt kê khi nó được viết."},
+  {"en": "Each decision maps to a discrete step that an auditor can point to.", "vi": "Mỗi quyết định ánh xạ tới một bước rời rạc mà kiểm toán viên có thể chỉ vào."}
+ ],
+ "answer": [0, 2, 4],
+ "keywords": ["standard logging tooling", "deterministic guards", "discrete step"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C, E — Observability bằng tooling chuẩn, guard tất định giữa các bước, và bước rời rạc để kiểm toán.",
+  "why_correct_vi": "Trong bảng năm yếu tố, workflow có error cost thấp vì deterministic guard nằm giữa các bước, và observability tốt vì các bước log như code với tooling chuẩn. S12 cho thấy giá trị compliance: khi kiểm toán hỏi bước nào phê duyệt, workflow có bước rời rạc để chỉ vào, còn agent chỉ có một trajectory.",
+  "why_wrong_vi": "B: khóa học nói rõ workflow thiết kế kém có thể đắt hơn agent thiết kế tốt — 'always' là sai. D: ngược lại — workflow chỉ phù hợp khi đường đi xác định được trước; đường đi không liệt kê được là lãnh địa của agent.",
+  "concept_vi": "Control flow trong code = log được, test được, có guard giữa bước, có bước kiểm toán rời rạc.",
+  "tip_vi": "Loại ngay lựa chọn có 'always … regardless of design' về chi phí."
+ }
+},
+{
+ "id": "D1-209", "domain": 1, "type": "matrix", "topic": "Augmented LLM and workflow composition", "source": "M1 S11", "difficulty": 2, "objective": "D1.3",
+ "q_en": "An architect at a healthcare revenue-cycle partner is documenting the pattern choice for a claim-denial letter process. For each statement, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một kiến trúc sư tại đối tác quản lý chu trình doanh thu y tế đang ghi lại lựa chọn pattern cho quy trình thư từ chối bồi hoàn. Với mỗi phát biểu, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "Adding retrieval, tool use, or extended thinking to a single bounded call still leaves it an augmented LLM.", "vi": "Thêm retrieval, tool use hoặc extended thinking vào một call đơn có giới hạn vẫn giữ nó là augmented LLM.", "answer": true},
+  {"en": "Once the team chooses 'workflow', the design is fully specified and no sub-pattern decision remains.", "vi": "Khi nhóm đã chọn 'workflow', thiết kế đã được xác định đầy đủ và không còn quyết định sub-pattern nào.", "answer": false},
+  {"en": "Most production workflows combine more than one sub-pattern, for example routing into separate chains.", "vi": "Hầu hết workflow production kết hợp nhiều hơn một sub-pattern, ví dụ routing vào các chain riêng.", "answer": true},
+  {"en": "An evaluator-optimizer loop should iterate until the evaluator passes, with no retry limit, so quality is guaranteed.", "vi": "Vòng evaluator-optimizer nên lặp cho tới khi evaluator chấp nhận, không có giới hạn retry, để đảm bảo chất lượng.", "answer": false}
+ ],
+ "keywords": ["still leaves it an augmented LLM", "combine more than one sub-pattern"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes – No – Yes – No.",
+  "why_correct_vi": "(1) Augmented LLM là một lần gọi model làm một việc có giới hạn; có thể thêm tool use, retrieval hay extended thinking mà control flow vẫn không rẽ nhánh theo quyết định của model. (3) Khóa học nói bốn sub-pattern không loại trừ nhau và đa số workflow production kết hợp nhiều hơn một.",
+  "why_wrong_vi": "(2) Sai: chọn workflow chưa xác định đủ thiết kế — còn phải chọn chaining, routing, parallelization hay evaluator-optimizer. (4) Sai: vòng evaluator-optimizer thoát khi đạt tiêu chí chất lượng HOẶC chạm giới hạn retry; bỏ giới hạn tạo rủi ro chi phí và latency không giới hạn.",
+  "concept_vi": "Pattern (augmented / workflow / agent) là quyết định cấp một; sub-pattern workflow là quyết định cấp hai và thường được kết hợp.",
+  "tip_vi": "Câu có 'no retry limit' hay 'fully specified' thường là phát biểu sai."
+ }
+},
+{
+ "id": "D1-210", "domain": 1, "type": "dropdown", "topic": "Mapping concerns to selection factors", "source": "M1 S11", "difficulty": 1, "objective": "D1.3",
+ "q_en": "During pattern selection for a retail partner's returns assistant, stakeholders raise several concerns. Match each concern to the pattern-selection factor it addresses.",
+ "q_vi": "Trong quá trình chọn pattern cho trợ lý đổi trả của một đối tác bán lẻ, các bên liên quan nêu nhiều mối quan tâm. Ghép mỗi mối quan tâm với yếu tố chọn pattern mà nó đề cập.",
+ "choices": [
+  {"en": "Predictability", "vi": "Predictability (khả năng dự đoán)"},
+  {"en": "Error cost", "vi": "Error cost (chi phí sai sót)"},
+  {"en": "Observability", "vi": "Observability (khả năng quan sát)"},
+  {"en": "Latency budget", "vi": "Latency budget (ngân sách độ trễ)"}
+ ],
+ "items": [
+  {"en": "Can every step of the returns process be written down before a request arrives?", "vi": "Có thể viết ra mọi bước của quy trình đổi trả trước khi request đến không?", "answer": 0},
+  {"en": "A wrong eligibility answer could trigger a regulator's fine.", "vi": "Một câu trả lời sai về điều kiện đổi trả có thể dẫn tới khoản phạt của cơ quan quản lý.", "answer": 1},
+  {"en": "The operations team must be able to reconstruct why a specific case was handled the way it was.", "vi": "Đội vận hành phải tái dựng được vì sao một trường hợp cụ thể được xử lý như vậy.", "answer": 2},
+  {"en": "The in-app assistant must respond within two seconds.", "vi": "Trợ lý trong ứng dụng phải phản hồi trong vòng hai giây.", "answer": 3}
+ ],
+ "keywords": ["written down before", "regulator's fine", "reconstruct why", "two seconds"],
+ "explain": {
+  "answer_vi": "Đáp án: Predictability – Error cost – Observability – Latency budget.",
+  "why_correct_vi": "Predictability hỏi 'có liệt kê được các bước trước không'. Error cost hỏi 'câu trả lời sai tốn gì: retry, audit hay kiện tụng/phạt'. Observability hỏi 'vận hành có thấy được điều đã xảy ra và tái dựng lý do không'. Latency budget hỏi 'deadline người dùng thấy là bao nhiêu'.",
+  "why_wrong_vi": "Nhầm phổ biến: gán 'tái dựng lý do' cho Error cost (thực ra là Observability), hoặc gán 'viết ra trước các bước' cho Observability (thực ra là Predictability). Yếu tố thứ năm, Cost, không xuất hiện trong các mục này.",
+  "concept_vi": "Năm yếu tố theo thứ tự: predictability → error cost → observability → latency budget → cost.",
+  "tip_vi": "Nhớ câu hỏi chuẩn của từng yếu tố; đề thường diễn đạt lại bằng ngôn ngữ của stakeholder."
+ }
+},
+{
+ "id": "D1-211", "domain": 1, "type": "single", "topic": "When fan-out is justified", "source": "M1 S13", "difficulty": 2, "objective": "D1.4",
+ "q_en": "A procurement partner must check 600 supplier contracts against 40 policy rules before renewal season. A single-agent prototype degraded as its context filled, missing rules on later contracts. Each contract's check is independent of the others. Which architecture fits best?",
+ "q_vi": "Một đối tác mua sắm phải kiểm tra 600 hợp đồng nhà cung cấp theo 40 quy tắc chính sách trước mùa gia hạn. Prototype một agent bị suy giảm khi context đầy dần, bỏ sót quy tắc ở các hợp đồng sau. Việc kiểm tra mỗi hợp đồng độc lập với các hợp đồng khác. Kiến trúc nào phù hợp nhất?",
+ "options": [
+  {"en": "Keep the single agent but add a system-prompt instruction to be more careful on later contracts.", "vi": "Giữ một agent nhưng thêm chỉ dẫn trong system prompt để cẩn thận hơn với các hợp đồng sau."},
+  {"en": "Concatenate all 600 contracts into one augmented call using the largest context window available.", "vi": "Ghép cả 600 hợp đồng vào một augmented call dùng context window lớn nhất có thể."},
+  {"en": "Use a sequential chain in which each contract's check receives all previous contracts' results.", "vi": "Dùng chain tuần tự trong đó việc kiểm tra mỗi hợp đồng nhận kết quả của mọi hợp đồng trước."},
+  {"en": "An orchestrator fans out one subagent per contract, each in a clean context, then synthesizes the results.", "vi": "Một orchestrator fan-out một subagent cho mỗi hợp đồng, mỗi subagent trong context sạch, rồi tổng hợp kết quả."}
+ ],
+ "answer": [3],
+ "keywords": ["fans out one subagent per contract", "clean context"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Fan-out: một subagent mỗi hợp đồng trong context sạch, orchestrator tổng hợp.",
+  "why_correct_vi": "Công việc vượt quá một context (agent đơn đã suy giảm) và các đơn vị độc lập — đúng hai điều kiện để fan-out có lợi. Mỗi subagent làm việc trong context sạch vừa kích thước một hợp đồng, và các đơn vị độc lập chạy song song được.",
+  "why_wrong_vi": "A: chỉ dẫn prompt không khắc phục giới hạn working memory — context đầy là cạnh cứng. B: dồn mọi thứ vào một call lặp lại đúng vấn đề context, thậm chí có thể vượt giới hạn token. C: chain tuần tự mang theo kết quả trước làm context phình ra và tạo phụ thuộc không cần thiết giữa các đơn vị độc lập.",
+  "concept_vi": "Multi-agent fan-out phù hợp khi công việc thực sự vượt một context và chia được thành các đơn vị độc lập.",
+  "tip_vi": "Tín hiệu 'agent suy giảm khi context đầy' + 'đơn vị độc lập' → fan-out với orchestrator."
+ }
+},
+{
+ "id": "D1-212", "domain": 1, "type": "single", "topic": "Designing subagent result structure", "source": "M1 S13", "difficulty": 2, "objective": "D1.4",
+ "q_en": "In a multi-agent due-diligence system, each subagent reviews one acquisition target's financials and returns free-form prose whose length and layout vary. The orchestrator's synthesis is inconsistent: some risk figures are omitted and others are double-counted. What should the architect design?",
+ "q_vi": "Trong một hệ thống multi-agent thẩm định, mỗi subagent rà soát báo cáo tài chính của một mục tiêu thâu tóm và trả về văn xuôi tự do với độ dài và bố cục khác nhau. Phần tổng hợp của orchestrator không nhất quán: một số con số rủi ro bị bỏ sót, số khác bị đếm hai lần. Kiến trúc sư nên thiết kế gì?",
+ "options": [
+  {"en": "Give the orchestrator a larger model so that it can parse the varied prose more reliably.", "vi": "Cho orchestrator dùng model lớn hơn để nó phân tích văn xuôi đa dạng đáng tin cậy hơn."},
+  {"en": "Define a structured result format for every subagent so the orchestrator can combine results consistently.", "vi": "Định nghĩa một structured result format cho mọi subagent để orchestrator kết hợp kết quả nhất quán."},
+  {"en": "Have the orchestrator re-read the raw financials itself to verify each subagent's prose.", "vi": "Để orchestrator tự đọc lại báo cáo tài chính gốc nhằm kiểm chứng văn xuôi của từng subagent."},
+  {"en": "Merge all the subagents into one agent so that there is only a single output style to handle.", "vi": "Gộp mọi subagent thành một agent để chỉ còn một phong cách output cần xử lý."}
+ ],
+ "answer": [1],
+ "keywords": ["structured result format"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Thiết kế cấu trúc kết quả của subagent để orchestrator kết hợp được.",
+  "why_correct_vi": "Khóa học nêu ba thứ phải được thiết kế chứ không được giả định, trong đó có 'cách kết quả của mỗi subagent được cấu trúc để orchestrator kết hợp'. Văn xuôi tự do khiến bước synthesis phải đoán, dẫn tới bỏ sót và đếm trùng. Một định dạng có cấu trúc cố định giải quyết đúng nguyên nhân gốc.",
+  "why_wrong_vi": "A: model lớn hơn vẫn phải đoán từ dữ liệu không cấu trúc — chỉ chữa triệu chứng. C: orchestrator không làm việc của sub-task; tự đọc lại dữ liệu gốc làm phình context và phá vai trò delegation/synthesis. D: gộp lại đánh mất lý do dùng fan-out (công việc vượt một context).",
+  "concept_vi": "Phân rã, cấu trúc kết quả, và cách xử lý xung đột/khoảng trống là ba thành phần phải thiết kế trong multi-agent.",
+  "tip_vi": "Khi synthesis lỗi do output không đồng nhất, sửa hợp đồng output của subagent trước khi nghĩ tới model."
+ }
+},
+{
+ "id": "D1-213", "domain": 1, "type": "single", "topic": "Resolving conflicting subagent results", "source": "M1 S13", "difficulty": 2, "objective": "D1.4",
+ "q_en": "A multinational's tax-review system sends each transaction to two subagents: one checks local-country rules, the other checks group transfer-pricing policy. For 3% of transactions they return contradictory verdicts, and the orchestrator currently keeps whichever verdict arrives first. What is the best design response?",
+ "q_vi": "Hệ thống rà soát thuế của một tập đoàn đa quốc gia gửi mỗi giao dịch tới hai subagent: một kiểm tra quy định của từng nước, một kiểm tra chính sách transfer pricing của tập đoàn. Với 3% giao dịch, chúng trả về kết luận mâu thuẫn, và orchestrator hiện giữ kết luận nào đến trước. Phản ứng thiết kế tốt nhất là gì?",
+ "options": [
+  {"en": "Give the orchestrator an explicit conflict-resolution rule, and escalate unresolved conflicts to a human tax reviewer.", "vi": "Cho orchestrator một quy tắc giải quyết xung đột rõ ràng, và escalate các xung đột không giải quyết được tới chuyên viên thuế."},
+  {"en": "Rerun both subagents until their verdicts happen to agree, and then accept the agreed verdict.", "vi": "Chạy lại cả hai subagent cho tới khi kết luận tình cờ trùng nhau, rồi chấp nhận kết luận đó."},
+  {"en": "Keep the first-verdict rule but log which verdict was chosen so it can be audited later.", "vi": "Giữ quy tắc lấy kết luận đầu tiên nhưng log lại kết luận nào được chọn để kiểm toán sau."},
+  {"en": "Drop transactions with conflicting verdicts from the final report so that the report stays clean.", "vi": "Loại các giao dịch có kết luận mâu thuẫn khỏi báo cáo cuối để báo cáo gọn gàng."}
+ ],
+ "answer": [0],
+ "keywords": ["explicit conflict-resolution rule", "escalate"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Quy tắc giải quyết xung đột rõ ràng ở bước synthesis, escalate tới người khi cần.",
+  "why_correct_vi": "Theo bảng error recovery, hai subagent trả kết quả mâu thuẫn là lỗi ở bước synthesis (có thể phục hồi), và phản ứng thiết kế là cho orchestrator một quy tắc giải quyết xung đột rõ ràng hoặc escalate xung đột lên con người. Với thuế, có người chịu trách nhiệm quyết định trường hợp còn lại là hợp lý.",
+  "why_wrong_vi": "B: chạy lại tới khi trùng là khai thác non-determinism, không giải quyết mâu thuẫn thật giữa hai bộ quy tắc. C: log chỉ là kiểm soát phát hiện; quy tắc 'đến trước' vẫn tùy tiện. D: loại bỏ âm thầm tạo ra báo cáo trông đầy đủ nhưng thiếu — đúng kiểu thất bại nguy hiểm nhất.",
+  "concept_vi": "Xung đột giữa subagent phải được giải quyết bằng quy tắc thiết kế sẵn hoặc con người, không được để ngẫu nhiên.",
+  "tip_vi": "Loại các đáp án 'chạy lại tới khi khớp' hoặc 'bỏ đi cho gọn' — cả hai che giấu vấn đề."
+ }
+},
+{
+ "id": "D1-214", "domain": 1, "type": "single", "topic": "Fewest agents that meet the requirement", "source": "M1 S13", "difficulty": 1, "objective": "D1.4",
+ "q_en": "A boutique agency proposes a seven-agent system (planner, drafter, tone checker, grammar checker, fact checker, formatter, and orchestrator) to produce one-page client thank-you letters. Each letter easily fits within a single context. What is the best critique of the proposal?",
+ "q_vi": "Một agency nhỏ đề xuất hệ thống bảy agent (planner, drafter, kiểm tra giọng văn, kiểm tra ngữ pháp, kiểm tra dữ kiện, formatter và orchestrator) để tạo thư cảm ơn khách hàng dài một trang. Mỗi lá thư dễ dàng nằm trong một context. Nhận xét tốt nhất về đề xuất là gì?",
+ "options": [
+  {"en": "Seven agents is appropriate, because more specialists improve every quality dimension of the letter.", "vi": "Bảy agent là phù hợp, vì càng nhiều chuyên gia thì mọi khía cạnh chất lượng của thư càng tốt."},
+  {"en": "Add a coverage check at synthesis so that no section of a letter is ever dropped by a subagent.", "vi": "Thêm coverage check ở bước synthesis để không phần nào của thư bị subagent bỏ sót."},
+  {"en": "The work does not exceed one context; each added agent multiplies spend and is another failure boundary, so use the fewest agents.", "vi": "Công việc không vượt một context; mỗi agent thêm vào nhân chi phí và là một failure boundary nữa, nên dùng ít agent nhất có thể."},
+  {"en": "Replace the orchestrator with peer agents that negotiate the final letter among themselves.", "vi": "Thay orchestrator bằng các agent ngang hàng tự thương lượng lá thư cuối cùng với nhau."}
+ ],
+ "answer": [2],
+ "keywords": ["fewest agents", "failure boundary"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Không cần multi-agent; dùng ít agent nhất đáp ứng yêu cầu (có lẽ một call hoặc workflow đơn giản).",
+  "why_correct_vi": "Khóa học nói multi-agent nhân token spend (mỗi subagent có context riêng, orchestrator trả phí tổng hợp) và chỉ nên dùng khi công việc thực sự vượt một context. Mỗi agent thêm là một failure boundary phải quan sát và quản trị; kỷ luật là số agent ít nhất đáp ứng yêu cầu. Thư một trang không cần bảy agent.",
+  "why_wrong_vi": "A: nhiều agent không tự động tăng chất lượng mà tăng chi phí và điểm lỗi. B: coverage check là kiểm soát đúng cho fan-out lớn, nhưng ở đây đang vá một kiến trúc không nên tồn tại. D: thêm thương lượng ngang hàng còn phức tạp hơn và mất chủ sở hữu rõ ràng của mục tiêu.",
+  "concept_vi": "Multi-agent không phải mặc định; cần lý do là khối lượng vượt một context, với chủ sở hữu mục tiêu rõ ràng.",
+  "tip_vi": "Câu hỏi nhấn 'dễ dàng nằm trong một context' → đáp án là đơn giản hóa, không thêm kiểm soát."
+ }
+},
+{
+ "id": "D1-215", "domain": 1, "type": "single", "topic": "Shared trace identifier across agents", "source": "M1 S13", "difficulty": 2, "objective": "D1.4",
+ "q_en": "A pharmaceutical partner's literature-review multi-agent system produced a brief containing a wrong citation. Engineers can see the orchestrator's log and dozens of subagent logs, but cannot tell which subagent runs belonged to that brief. Which change fixes this class of problem?",
+ "q_vi": "Hệ thống multi-agent tổng quan tài liệu của một đối tác dược tạo ra bản tóm tắt chứa trích dẫn sai. Kỹ sư thấy log của orchestrator và hàng chục log subagent, nhưng không biết lần chạy subagent nào thuộc về bản tóm tắt đó. Thay đổi nào khắc phục loại vấn đề này?",
+ "options": [
+  {"en": "Ask the orchestrator to write a prose summary of what each subagent did at the end of every run.", "vi": "Yêu cầu orchestrator viết tóm tắt văn xuôi về việc mỗi subagent đã làm ở cuối mỗi lần chạy."},
+  {"en": "Increase log retention so that older subagent logs remain available for longer investigations.", "vi": "Tăng thời gian lưu log để log subagent cũ còn tồn tại cho các cuộc điều tra dài hơn."},
+  {"en": "Route all subagent work through the orchestrator's own context so that there is only one log.", "vi": "Đưa mọi việc của subagent qua context của chính orchestrator để chỉ còn một log."},
+  {"en": "Propagate a shared trace identifier from the orchestrator to every subagent so each run is reconstructable end to end.", "vi": "Truyền một shared trace identifier từ orchestrator tới mọi subagent để mỗi lần chạy tái dựng được end to end."}
+ ],
+ "answer": [3],
+ "keywords": ["shared trace identifier", "end to end"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Truyền trace ID chung để tái dựng toàn bộ một lần chạy.",
+  "why_correct_vi": "Bảng error recovery của khóa học xếp 'trace bị phân mảnh giữa orchestrator và subagent' là vấn đề observability xuyên suốt, với phản ứng thiết kế là truyền một trace identifier chung để một lần chạy tái dựng được end to end. Khi đó có thể lần từ trích dẫn sai về đúng subagent đã tạo ra nó.",
+  "why_wrong_vi": "A: tóm tắt do model viết không phải dữ liệu truy vết tin cậy và có thể sai chính nó. B: giữ log lâu hơn không tạo ra liên kết giữa các log. C: dồn mọi việc vào context orchestrator phá bỏ lợi ích của context sạch và làm orchestrator làm việc sub-task.",
+  "concept_vi": "Observability trong multi-agent cần định danh chung để nối các ranh giới agent lại thành một vết.",
+  "tip_vi": "Triệu chứng 'không biết log nào thuộc lần chạy nào' → shared trace ID."
+ }
+},
+{
+ "id": "D1-216", "domain": 1, "type": "multi", "topic": "What must be designed in multi-agent systems", "source": "M1 S13", "difficulty": 2, "objective": "D1.4",
+ "q_en": "An architect reviews a multi-agent design that will summarize 1,200 customer-interview transcripts into a product-insights report. Which THREE elements does the course say must be designed rather than assumed? (Choose THREE.)",
+ "q_vi": "Một kiến trúc sư rà soát thiết kế multi-agent sẽ tóm tắt 1.200 transcript phỏng vấn khách hàng thành báo cáo insight sản phẩm. BA yếu tố nào khóa học nói phải được thiết kế chứ không được giả định? (Chọn BA.)",
+ "options": [
+  {"en": "How the work is decomposed into sub-tasks.", "vi": "Cách công việc được phân rã thành các sub-task."},
+  {"en": "Which subagent is assigned the largest available model.", "vi": "Subagent nào được gán model lớn nhất hiện có."},
+  {"en": "How each subagent's result is structured so the orchestrator can combine it.", "vi": "Cách kết quả của mỗi subagent được cấu trúc để orchestrator kết hợp được."},
+  {"en": "How the orchestrator resolves conflicts or gaps when results come back.", "vi": "Cách orchestrator giải quyết xung đột hoặc khoảng trống khi kết quả trả về."},
+  {"en": "How subagents share a single context window to avoid reading the same material twice.", "vi": "Cách các subagent dùng chung một context window để tránh đọc cùng tài liệu hai lần."}
+ ],
+ "answer": [0, 2, 3],
+ "keywords": ["decomposed into sub-tasks", "result is structured", "resolves conflicts or gaps"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C, D — Phân rã, cấu trúc kết quả, xử lý xung đột/khoảng trống.",
+  "why_correct_vi": "S13 nêu đúng ba thứ phải được thiết kế: cách phân rã công việc thành sub-task, cách cấu trúc kết quả của mỗi subagent để orchestrator kết hợp, và cách orchestrator xử lý xung đột hoặc khoảng trống khi kết quả trả về.",
+  "why_wrong_vi": "B: chọn model là quyết định riêng, không phải một trong ba yếu tố cốt lõi của orchestration. E: ngược với thiết kế — mỗi subagent chạy trong context riêng, sạch, vừa với đơn vị của nó; dùng chung context làm mất lợi ích đó.",
+  "concept_vi": "Orchestrator sở hữu mục tiêu, phân rã và tổng hợp; subagent sở hữu sub-task trong context riêng.",
+  "tip_vi": "Lựa chọn nói 'dùng chung một context' cho subagent gần như luôn sai."
+ }
+},
+{
+ "id": "D1-217", "domain": 1, "type": "multi", "topic": "Making subagent failures recoverable", "source": "M1 S13", "difficulty": 2, "objective": "D1.4",
+ "q_en": "In an insurer's batch system, subagents each assess one of 5,000 property-inspection reports. Occasionally a subagent times out or returns an empty result. Which TWO design choices make these failures recoverable without failing the whole run? (Choose TWO.)",
+ "q_vi": "Trong hệ thống batch của một hãng bảo hiểm, mỗi subagent đánh giá một trong 5.000 báo cáo kiểm tra tài sản. Thỉnh thoảng một subagent bị timeout hoặc trả về kết quả rỗng. HAI lựa chọn thiết kế nào giúp các lỗi này phục hồi được mà không làm hỏng cả lần chạy? (Chọn HAI.)",
+ "options": [
+  {"en": "Abort the entire run whenever any subagent errors, so that results are never partial.", "vi": "Hủy toàn bộ lần chạy mỗi khi có subagent lỗi, để kết quả không bao giờ thiếu."},
+  {"en": "Make subagent work idempotent and retryable, so a failed unit can be safely re-run.", "vi": "Làm cho công việc của subagent idempotent và retryable, để đơn vị lỗi có thể chạy lại an toàn."},
+  {"en": "Have the orchestrator assess any failed report itself inside its own context.", "vi": "Để orchestrator tự đánh giá mọi báo cáo lỗi trong context của chính nó."},
+  {"en": "Count only the results that come back and present them as the complete batch.", "vi": "Chỉ đếm các kết quả trả về và trình bày chúng như toàn bộ batch."},
+  {"en": "Validate each result at the subagent boundary; retry or re-route the unit, and record any remaining gap.", "vi": "Validate mỗi kết quả tại ranh giới subagent; retry hoặc chuyển hướng đơn vị, và ghi nhận khoảng trống còn lại."}
+ ],
+ "answer": [1, 4],
+ "keywords": ["idempotent and retryable", "record any remaining gap"],
+ "explain": {
+  "answer_vi": "Đáp án: B, E — Subagent idempotent/retryable và validate-retry-ghi nhận khoảng trống tại ranh giới.",
+  "why_correct_vi": "Lỗi subagent thường phục hồi được: orchestrator có thể retry, chuyển hướng, hoặc bỏ đơn vị và đánh dấu khoảng trống trong khi phần còn lại tiếp tục. Khóa học khuyên làm công việc subagent idempotent và retryable, và với kết quả hỏng hoặc rỗng thì validate, retry/re-route và ghi nhận khoảng trống thay vì làm hỏng lần chạy.",
+  "why_wrong_vi": "A: biến lỗi có thể phục hồi thành lỗi toàn cục — đi ngược nguyên tắc thiết kế theo sự bất đối xứng. C: orchestrator không làm việc sub-task; làm vậy phình context và đe dọa trạng thái tổng hợp vốn khó phục hồi. D: đây chính là thất bại S14 — tổng hợp tự tin trên công việc chưa hoàn tất.",
+  "concept_vi": "Thiết kế theo sự bất đối xứng: lỗi subagent phục hồi được (retry, gắn cờ), lỗi orchestrator thường không — nên bảo vệ orchestrator.",
+  "tip_vi": "Đáp án đúng thường có cả 'retry' lẫn 'record/flag the gap'; đáp án 'báo cáo phần nhận được như toàn bộ' luôn sai."
+ }
+},
+{
+ "id": "D1-218", "domain": 1, "type": "matrix", "topic": "Fan-out benefits and limits", "source": "M1 S13", "difficulty": 2, "objective": "D1.4",
+ "q_en": "A university plans to grade 2,000 short-answer exam scripts against a rubric using an orchestrator that fans work out to subagents. For each statement about the design, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một trường đại học dự định chấm 2.000 bài thi tự luận ngắn theo rubric bằng một orchestrator fan-out công việc cho các subagent. Với mỗi phát biểu về thiết kế, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "Each subagent working in a clean context sized to one script is a benefit of the fan-out.", "vi": "Mỗi subagent làm việc trong một clean context vừa với một bài thi là lợi ích của fan-out.", "answer": true},
+  {"en": "Fan-out still fits well if each script's grade must be computed from the previous script's grade.", "vi": "Fan-out vẫn phù hợp nếu điểm của mỗi bài phải tính từ điểm của bài trước.", "answer": false},
+  {"en": "Independent scripts can be dispatched concurrently, which reduces elapsed time.", "vi": "Các bài thi độc lập có thể được dispatched concurrently, giúp giảm thời gian thực hiện.", "answer": true},
+  {"en": "Adding more agent types than the requirement needs reduces the number of failure boundaries to govern.", "vi": "Thêm nhiều loại agent hơn mức yêu cầu sẽ giảm số failure boundary phải quản trị.", "answer": false}
+ ],
+ "keywords": ["clean context", "dispatched concurrently"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes – No – Yes – No.",
+  "why_correct_vi": "(1) và (3) chính là 'lợi ích kép' của fan-out trong S13: mỗi subagent có context sạch vừa với đơn vị của nó, và các đơn vị độc lập chạy đồng thời.",
+  "why_wrong_vi": "(2) Sai: fan-out song song chỉ áp dụng cho đơn vị không phụ thuộc nhau; nếu bài sau phụ thuộc bài trước thì đó là hình dạng tuần tự. (4) Sai: mỗi agent thêm là một failure boundary nữa; kỷ luật là ít agent nhất đáp ứng yêu cầu.",
+  "concept_vi": "Fan-out = đơn vị độc lập + context sạch + chạy song song; số agent tối thiểu.",
+  "tip_vi": "Kiểm tra từ 'phụ thuộc' trong đề: có phụ thuộc thì không phải fan-out song song."
+ }
+},
+{
+ "id": "D1-219", "domain": 1, "type": "matrix", "topic": "Where multi-agent failures land", "source": "M1 S13", "difficulty": 3, "objective": "D1.4",
+ "q_en": "A media-monitoring partner runs an overnight multi-agent job that analyzes 10,000 news articles. For each statement about failure handling, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một đối tác theo dõi truyền thông chạy một job multi-agent qua đêm phân tích 10.000 bài báo. Với mỗi phát biểu về xử lý lỗi, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "If the orchestrator loses its goal or synthesis state, the whole run usually fails and partial subagent work may be stranded.", "vi": "Nếu orchestrator mất mục tiêu hoặc trạng thái tổng hợp, the whole run usually fails và phần việc dở dang của subagent có thể bị bỏ lửng.", "answer": true},
+  {"en": "Two subagents returning conflicting results is a subagent-boundary failure best fixed by retrying both until they agree.", "vi": "Hai subagent trả kết quả mâu thuẫn là lỗi tại ranh giới subagent, sửa tốt nhất bằng cách retry cả hai tới khi khớp.", "answer": false},
+  {"en": "Because a single subagent failure is usually recoverable, the orchestrator's state needs less protection than subagent state.", "vi": "Vì lỗi một subagent thường phục hồi được, trạng thái của orchestrator cần ít bảo vệ hơn trạng thái của subagent.", "answer": false},
+  {"en": "A subagent that returns a malformed result lands at a recoverable boundary, provided something validates the result.", "vi": "Subagent trả về kết quả sai định dạng rơi vào một recoverable boundary, miễn là có thành phần validate kết quả.", "answer": true}
+ ],
+ "keywords": ["whole run usually fails", "recoverable boundary"],
+ "explain": {
+  "answer_vi": "Đáp án: Yes – No – No – Yes.",
+  "why_correct_vi": "(1) Đúng: orchestrator sở hữu mục tiêu và trạng thái tổng hợp; mất nó thì cả lần chạy hỏng và việc của subagent có thể bị bỏ lửng. (4) Đúng: kết quả sai định dạng nằm ở ranh giới subagent và phục hồi được — nhưng chỉ khi có validate để phát hiện, như bài học S14.",
+  "why_wrong_vi": "(2) Sai: kết quả mâu thuẫn rơi vào bước synthesis; phản ứng là quy tắc giải quyết xung đột hoặc escalate tới người, không phải retry tới khi khớp. (3) Sai: ngược lại — chính vì lỗi orchestrator thường không phục hồi được nên phải bảo vệ trạng thái orchestrator và checkpoint.",
+  "concept_vi": "Hỏi 'mỗi lỗi có thể phục hồi ở đâu?': subagent — thường được; synthesis — cần quy tắc; orchestrator — thường không.",
+  "tip_vi": "Nhớ bảng bốn dòng: malformed → subagent; conflict → synthesis; mất trạng thái → orchestrator; trace phân mảnh → observability."
+ }
+},
+{
+ "id": "D1-220", "domain": 1, "type": "dropdown", "topic": "Orchestrator, subagent and human roles", "source": "M1 S13, S14", "difficulty": 2, "objective": "D1.4",
+ "q_en": "A legal-discovery partner designs a multi-agent system to review 50,000 emails for privilege before documents are produced to opposing counsel; once produced, a document cannot be recalled. Assign each responsibility to the role that should own it.",
+ "q_vi": "Một đối tác legal discovery thiết kế hệ thống multi-agent rà soát 50.000 email về đặc quyền (privilege) trước khi tài liệu được giao cho luật sư phía đối phương; một khi đã giao thì không thể thu hồi. Gán mỗi trách nhiệm cho vai trò nên sở hữu nó.",
+ "choices": [
+  {"en": "Orchestrator", "vi": "Orchestrator"},
+  {"en": "Subagent", "vi": "Subagent"},
+  {"en": "Human checkpoint", "vi": "Human checkpoint (điểm kiểm duyệt của con người)"}
+ ],
+ "items": [
+  {"en": "Split the email set into review batches and decide what to delegate", "vi": "Chia tập email thành các batch rà soát và quyết định giao việc gì", "answer": 0},
+  {"en": "Review one batch in its own context and return privilege verdicts in a fixed schema", "vi": "Rà soát một batch trong context riêng và trả kết luận privilege theo schema cố định", "answer": 1},
+  {"en": "Check that verdicts returned equal emails dispatched before synthesizing the report", "vi": "Kiểm tra số kết luận trả về bằng số email đã giao trước khi tổng hợp báo cáo", "answer": 0},
+  {"en": "Approve the final production set before it is sent to opposing counsel", "vi": "Phê duyệt bộ tài liệu cuối cùng trước khi gửi cho luật sư phía đối phương", "answer": 2}
+ ],
+ "keywords": ["Split", "own context", "verdicts returned equal", "Approve"],
+ "explain": {
+  "answer_vi": "Đáp án: Orchestrator – Subagent – Orchestrator – Human checkpoint.",
+  "why_correct_vi": "Orchestrator sở hữu mục tiêu: phân rã, quyết định giao việc và tổng hợp — bao gồm coverage check (kết quả trả về phải bằng đơn vị đã giao) tại bước synthesis như bài học S14. Subagent làm một phần việc trong context riêng và trả kết quả có cấu trúc. Việc giao tài liệu là không thể đảo ngược và rủi ro cao, nên cần gate con người trước khi thực hiện.",
+  "why_wrong_vi": "Gán coverage check cho subagent là sai vì mỗi subagent chỉ thấy batch của mình, không biết tổng số đơn vị đã giao. Gán phê duyệt cuối cho orchestrator bỏ qua nguyên tắc đặt gate con người trước hành động không thể đảo ngược.",
+  "concept_vi": "Gate con người là một phần của thiết kế orchestration, đặt theo rủi ro và khả năng đảo ngược của hành động.",
+  "tip_vi": "Hành động 'không thể thu hồi' → Human checkpoint; 'đối chiếu số lượng' → orchestrator ở bước synthesis."
+ }
+},
+{
+ "id": "D1-221", "domain": 1, "type": "single", "topic": "Spotting a wrong delegation assignment", "source": "M1 S07", "difficulty": 2, "objective": "D1.5",
+ "q_en": "An online pharmacy's draft delegation map for a prescription-refill assistant lists four ownership assignments. Which assignment should the architect change?",
+ "q_vi": "Bản delegation map nháp cho trợ lý gia hạn đơn thuốc của một nhà thuốc trực tuyến liệt kê bốn phân công. Kiến trúc sư nên thay đổi phân công nào?",
+ "options": [
+  {"en": "Claude: interpret the patient's free-text refill message and identify which medication is meant.", "vi": "Claude: diễn giải tin nhắn gia hạn dạng tự do của bệnh nhân và xác định thuốc được nhắc tới."},
+  {"en": "Claude: decide whether the patient's insurance plan covers the drug, using its knowledge of common formularies.", "vi": "Claude: quyết định bảo hiểm của bệnh nhân có chi trả thuốc không, dựa trên hiểu biết về các danh mục thuốc phổ biến."},
+  {"en": "Existing system: return the number of refills remaining on the patient's prescription.", "vi": "Hệ thống hiện có: trả về số lần gia hạn còn lại trên đơn thuốc của bệnh nhân."},
+  {"en": "Human: the pharmacist approves refills that are flagged for a potential drug interaction.", "vi": "Con người: dược sĩ phê duyệt các lần gia hạn bị gắn cờ có khả năng tương tác thuốc."}
+ ],
+ "answer": [1],
+ "keywords": ["insurance plan covers", "knowledge of common formularies"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Quyền lợi bảo hiểm phải lấy từ hệ thống giữ dữ liệu sống, không từ kiến thức của model.",
+  "why_correct_vi": "Danh mục chi trả là dữ liệu riêng, thay đổi thường xuyên — đúng vùng giới hạn knowledge. Như ví dụ 'look up policy coverage' trong S07, câu trả lời phải đến từ hệ thống giữ dữ liệu coverage hiện hành qua tool use hoặc MCP; model không biết khi nào kiến thức của nó đã lỗi thời và sẽ không báo.",
+  "why_wrong_vi": "A: đọc và diễn giải văn bản tự do là công việc ngôn ngữ giàu mẫu — đúng cho Claude. C: số lần gia hạn còn lại là live state trong hệ thống ghi nhận — đúng cho hệ thống. D: quyết định liên quan an toàn bệnh nhân, stakes cao, cần người chịu trách nhiệm — đúng cho dược sĩ.",
+  "concept_vi": "Phân rã bằng câu hỏi: ở đâu bốn thuộc tính ủng hộ Claude hơn hệ thống đã làm đúng việc này?",
+  "tip_vi": "Cụm 'dựa trên kiến thức của model' về dữ liệu riêng hoặc thay đổi là dấu hiệu phân công sai."
+ }
+},
+{
+ "id": "D1-222", "domain": 1, "type": "single", "topic": "Splitting a compound step across owners", "source": "M1 S07, S10", "difficulty": 2, "objective": "D1.5",
+ "q_en": "An HR partner asks for an assistant that 'responds to and approves employee leave requests.' Which decomposition assigns owners best?",
+ "q_vi": "Một đối tác HR yêu cầu trợ lý 'trả lời và phê duyệt đơn xin nghỉ phép của nhân viên'. Cách phân rã nào phân công chủ sở hữu tốt nhất?",
+ "options": [
+  {"en": "Claude reads each request, checks the leave balance from earlier conversations, and approves or rejects it.", "vi": "Claude đọc từng đơn, kiểm tra số ngày phép từ các cuộc hội thoại trước, rồi duyệt hoặc từ chối."},
+  {"en": "The HR system handles the whole request end to end, and Claude is not involved in any step.", "vi": "Hệ thống HR xử lý toàn bộ đơn từ đầu đến cuối, và Claude không tham gia bước nào."},
+  {"en": "Claude drafts the reply; the HR system checks balance and records the leave; a manager approves requests outside policy.", "vi": "Claude soạn phản hồi; hệ thống HR kiểm tra số dư phép và ghi nhận; quản lý phê duyệt các đơn ngoài chính sách."},
+  {"en": "Claude approves every request automatically, and a manager reviews a weekly sample afterwards.", "vi": "Claude tự động duyệt mọi đơn, và quản lý rà soát một mẫu hàng tuần sau đó."}
+ ],
+ "answer": [2],
+ "keywords": ["Claude drafts the reply", "HR system checks balance", "manager approves"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Tách bước ghép: Claude soạn, hệ thống kiểm tra/ghi nhận, con người phê duyệt ngoại lệ.",
+  "why_correct_vi": "Như bước 'Email the adjuster' trong S07, một yêu cầu ghép phải được tách: soạn thư là công việc ngôn ngữ (Claude), số dư phép và việc ghi nhận là live state của hệ thống HR, còn phê duyệt ngoại lệ là phán đoán có stakes và accountability — giữ cho quản lý.",
+  "why_wrong_vi": "A: số dư phép từ hội thoại trước là dữ liệu cũ, không phải nguồn sự thật; và để Claude tự phê duyệt bỏ qua accountability. B: bỏ qua phần ngôn ngữ mà Claude làm tốt (soạn phản hồi cá nhân hóa). D: duyệt tự động mọi đơn rồi lấy mẫu sau là đặt gate sai chỗ cho quyết định ngoài chính sách.",
+  "concept_vi": "Mọi giải pháp có ba chủ sở hữu: Claude, hệ thống hiện có, con người — gán sớm và tách các bước ghép.",
+  "tip_vi": "Động từ kép trong yêu cầu ('trả lời VÀ phê duyệt') là tín hiệu cần tách bước."
+ }
+},
+{
+ "id": "D1-223", "domain": 1, "type": "single", "topic": "Complexity cost of moving rules into the model", "source": "M1 S07", "difficulty": 2, "objective": "D1.5",
+ "q_en": "A freight partner moved its 200-row shipping-surcharge table into Claude's system prompt 'to remove an integration.' Now, when a customer disputes a surcharge, engineers cannot determine which rule was applied or why. Which course argument does this illustrate best?",
+ "q_vi": "Một đối tác vận tải chuyển bảng phụ phí vận chuyển 200 dòng vào system prompt của Claude 'để bỏ bớt một integration'. Giờ khi khách hàng khiếu nại một khoản phụ phí, kỹ sư không xác định được quy tắc nào đã được áp dụng hay vì sao. Tình huống này minh họa rõ nhất lập luận nào của khóa học?",
+ "options": [
+  {"en": "Complexity: a table-driven rule fails in a predictable, debuggable way, while variable model outputs are much harder to trace.", "vi": "Complexity: quy tắc dạng bảng thất bại theo cách dự đoán được, debug được, còn output biến thiên của model khó truy vết hơn nhiều."},
+  {"en": "Working memory: a 200-row table overflows the context window, so later rows are silently dropped.", "vi": "Working memory: bảng 200 dòng tràn context window, nên các dòng sau bị bỏ âm thầm."},
+  {"en": "Latency: the model needs more time to read the table than the integration needed to answer.", "vi": "Latency: model cần nhiều thời gian đọc bảng hơn thời gian integration trả lời."},
+  {"en": "Knowledge: the model's training data contains a different surcharge table that overrides the prompt.", "vi": "Knowledge: dữ liệu huấn luyện của model chứa bảng phụ phí khác và ghi đè lên prompt."}
+ ],
+ "answer": [0],
+ "keywords": ["predictable, debuggable way"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Lập luận Complexity: chuyển logic từ bảng sang model làm lỗi không còn truy vết được.",
+  "why_correct_vi": "S07 nêu ba hệ quả của việc giao quá nhiều cho Claude; phần Complexity nói khi chuyển logic khỏi hệ thống dạng bảng vào model, lỗi không còn truy vết được: quy tắc tất định thất bại theo cách dự đoán và debug được, còn model cho output biến thiên khó quan sát và chẩn đoán. Triệu chứng 'không biết quy tắc nào được áp dụng' khớp chính xác.",
+  "why_wrong_vi": "B: 200 dòng không phải lượng gây tràn context, và đề không mô tả lỗi tràn. C: đề nói về khả năng truy vết, không nói về độ trễ. D: không có cơ sở rằng dữ liệu huấn luyện 'ghi đè' prompt — đây là bịa đặt cơ chế.",
+  "concept_vi": "Cost – Complexity – Risk khi giao việc tất định cho model: tốn tiền hơn, khó truy vết hơn, và có thể trôi lặng lẽ.",
+  "tip_vi": "Triệu chứng 'không biết vì sao/quy tắc nào' → Complexity; 'trả lời sai dần khi dữ liệu đổi' → Risk."
+ }
+},
+{
+ "id": "D1-224", "domain": 1, "type": "single", "topic": "Why a model-enforced rule drifted unnoticed", "source": "M1 S08", "difficulty": 3, "objective": "D1.5",
+ "q_en": "A telecom partner let Claude decide whether a support case qualifies for 'vulnerable customer' priority under a precise eligibility rule. Six months later, an audit found dozens of misclassified cases, yet system monitoring never raised an alert. What best explains why the drift went unnoticed?",
+ "q_vi": "Một đối tác viễn thông để Claude quyết định một ca hỗ trợ có đủ điều kiện ưu tiên 'khách hàng dễ tổn thương' theo một quy tắc điều kiện chính xác hay không. Sáu tháng sau, kiểm toán phát hiện hàng chục ca phân loại sai, nhưng hệ thống giám sát chưa từng cảnh báo. Điều gì giải thích tốt nhất vì sao sai lệch không bị phát hiện?",
+ "options": [
+  {"en": "The model's training cutoff predated the eligibility rule, so it never learned the current criteria.", "vi": "Mốc dữ liệu huấn luyện của model có trước quy tắc, nên nó chưa từng học tiêu chí hiện hành."},
+  {"en": "The monitoring stack was misconfigured to suppress errors raised by the routing service.", "vi": "Hệ thống giám sát bị cấu hình sai, chặn các lỗi do dịch vụ định tuyến phát ra."},
+  {"en": "The cases were too long for the context window, so the rule text was truncated from the prompt.", "vi": "Các ca quá dài so với context window, nên văn bản quy tắc bị cắt khỏi prompt."},
+  {"en": "The rule was treated as something the model would handle, so no test cases were built, and standard logging does not record choices the model makes inside a request.", "vi": "Quy tắc bị xem như việc model tự lo, nên không có test case nào được xây, và logging tiêu chuẩn không ghi lại lựa chọn model đưa ra bên trong một request."}
+ ],
+ "answer": [3],
+ "keywords": ["no test cases", "does not record choices"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Không có test case cho quy tắc, và logging không ghi lại quyết định bên trong request của model.",
+  "why_correct_vi": "S08 chỉ ra hai lý do lỗi trôi lặng lẽ: nhóm không xây test case vì coi việc định tuyến là thứ 'model tự lo' thay vì quy tắc doanh nghiệp phụ thuộc vào; và loại logging bắt được lỗi SQL không ghi lại lựa chọn model đưa ra trong một request. Kết quả là chỉ kiểm toán mới phát hiện.",
+  "why_wrong_vi": "A: quy tắc được đưa vào prompt; vấn đề là hệ thống xác suất áp dụng quy tắc cần đúng mọi lúc, không phải thiếu kiến thức. B: không có lỗi nào được phát ra — model vẫn trả lời bình thường, nên không có gì để chặn. C: không có dấu hiệu tràn context; các ca sai thường là ca diễn đạt mơ hồ, không phải ca dài.",
+  "concept_vi": "Quy tắc doanh nghiệp phải đúng mọi lúc cần được test, giám sát và có người sở hữu; giao nó cho hệ thống đúng 'hầu hết thời gian' tạo khoảng hở vô hình.",
+  "tip_vi": "Khi đề nói 'giám sát không báo gì, kiểm toán mới phát hiện', đáp án nhắm vào việc thiếu test và log không thấy quyết định của model."
+ }
+},
+{
+ "id": "D1-225", "domain": 1, "type": "single", "topic": "Collaborative ownership via delegation lens", "source": "M1 S07", "difficulty": 2, "objective": "D1.5",
+ "q_en": "A corporate legal team wants Claude involved in responding to a counterparty's contract markup. Redlines sent to the counterparty become negotiating positions that are hard to walk back. Applying reversibility, stakes, and accountability, which ownership fits the step 'propose redlines to send' best?",
+ "q_vi": "Một đội pháp chế doanh nghiệp muốn Claude tham gia phản hồi bản markup hợp đồng của đối tác. Các redline gửi cho đối tác trở thành lập trường đàm phán khó rút lại. Áp dụng reversibility, stakes và accountability, phân công nào phù hợp nhất cho bước 'đề xuất redline để gửi'?",
+ "options": [
+  {"en": "AI-appropriate: Claude proposes and sends the redlines directly to speed up the negotiation.", "vi": "AI-appropriate: Claude đề xuất và gửi trực tiếp redline để đẩy nhanh đàm phán."},
+  {"en": "Collaborative: Claude drafts proposed redlines, and the responsible lawyer decides what is sent.", "vi": "Collaborative: Claude soạn redline đề xuất, và luật sư phụ trách quyết định gửi gì."},
+  {"en": "Existing system: the contract-management platform generates redlines from its clause library.", "vi": "Hệ thống hiện có: nền tảng quản lý hợp đồng sinh redline từ thư viện điều khoản."},
+  {"en": "Human-retained: Claude is excluded from the step entirely, because all legal work is high stakes.", "vi": "Human-retained: loại Claude hoàn toàn khỏi bước này, vì mọi công việc pháp lý đều có stakes cao."}
+ ],
+ "answer": [1],
+ "keywords": ["Collaborative", "responsible lawyer decides"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Collaborative: Claude soạn, luật sư quyết định.",
+  "why_correct_vi": "Delegation map có ba lựa chọn: AI-appropriate, human-retained, hoặc collaborative (Claude soạn, người quyết). Redline gửi đi khó đảo ngược (reversibility thấp), ảnh hưởng đàm phán (stakes cao) và luật sư phải chịu trách nhiệm (accountability). Nhưng soạn thảo vẫn là công việc ngôn ngữ Claude làm tốt — nên collaborative là cân bằng đúng.",
+  "why_wrong_vi": "A: trao quyền gửi cho Claude bỏ qua cả ba tiêu chí. C: soạn redline theo ngữ cảnh markup cụ thể là việc ngôn ngữ, không phải tra cứu tất định của hệ thống. D: quá thận trọng — loại Claude khỏi phần soạn thảo bỏ lỡ giá trị mà không giảm thêm rủi ro, vì người đã giữ quyết định.",
+  "concept_vi": "Delegation không chỉ hỏi 'Claude làm được không' mà 'Claude có nên sở hữu không'; collaborative giữ quyết định ở người.",
+  "tip_vi": "Khi bước vừa có phần ngôn ngữ vừa có quyết định khó đảo ngược, tìm đáp án 'Claude drafts, human decides'."
+ }
+},
+{
+ "id": "D1-226", "domain": 1, "type": "multi", "topic": "Consequences of over-assigning to Claude", "source": "M1 S07", "difficulty": 2, "objective": "D1.5",
+ "q_en": "A wholesale distributor wants Claude to take over its pricing-database lookups, credit-limit checks, and stock queries 'so everything goes through one assistant.' Which THREE consequences does the course warn about? (Choose THREE.)",
+ "q_vi": "Một nhà phân phối sỉ muốn Claude đảm nhận việc tra cứu cơ sở dữ liệu giá, kiểm tra hạn mức tín dụng và truy vấn tồn kho 'để mọi thứ đi qua một trợ lý'. BA hệ quả nào khóa học cảnh báo? (Chọn BA.)",
+ "options": [
+  {"en": "The partner pays model inference for lookups a database query could do for a fraction of the cost.", "vi": "Đối tác trả phí suy luận model cho các tra cứu mà một truy vấn cơ sở dữ liệu làm được với a fraction of the cost."},
+  {"en": "Errors stop being traceable, because variable model outputs replace predictable rule failures.", "vi": "Lỗi stop being traceable, vì output biến thiên của model thay cho các lỗi quy tắc dự đoán được."},
+  {"en": "Claude will refuse to answer pricing questions unless it runs on a fine-tuned model.", "vi": "Claude sẽ từ chối trả lời câu hỏi về giá trừ khi chạy trên model đã fine-tune."},
+  {"en": "With the model as the source of truth, answers can drift quietly as data changes, with no error raised.", "vi": "Khi model là nguồn sự thật, câu trả lời có thể drift quietly khi dữ liệu thay đổi, không phát ra lỗi nào."},
+  {"en": "Existing systems cannot be reached from Claude at all, so the integration is impossible to build.", "vi": "Claude hoàn toàn không thể kết nối với hệ thống hiện có, nên không thể xây integration."}
+ ],
+ "answer": [0, 1, 3],
+ "keywords": ["fraction of the cost", "stop being traceable", "drift quietly"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B, D — Cost, Complexity và Risk.",
+  "why_correct_vi": "S07 nêu ba hệ quả: Cost — trả tiền model cho việc mà truy vấn hoặc bảng quy tắc làm với chi phí nhỏ hơn nhiều; Complexity — lỗi không còn truy vết được; Risk — model không biết khi nào thông tin đã cũ và không báo, nên câu trả lời có thẩm quyền trôi lặng lẽ.",
+  "why_wrong_vi": "C: bịa đặt — không có quy định như vậy; fine-tuning không liên quan tới bài toán phân rã. E: sai — Claude kết nối hệ thống hiện có qua tool use hoặc MCP; chính vì thế mà nên để hệ thống sở hữu dữ liệu.",
+  "concept_vi": "Giao quá nhiều cho Claude gần như luôn làm quy trình đắt hơn, chậm hơn và khó hơn.",
+  "tip_vi": "Nhớ bộ ba Cost · Complexity · Risk; lựa chọn nói 'không thể kết nối' hay 'cần fine-tune' là gây nhiễu."
+ }
+},
+{
+ "id": "D1-227", "domain": 1, "type": "multi", "topic": "Identifying existing-system steps in a brief", "source": "M1 S07, S10", "difficulty": 1, "objective": "D1.5",
+ "q_en": "An airline wants an assistant that, for each booking-change request, reads the traveler's free-text request, computes the change fee under the published fare rules, checks seat availability on the new flight, drafts the confirmation message, and approves fee waivers above the service agent's authority. Which TWO steps should existing systems own? (Choose TWO.)",
+ "q_vi": "Một hãng hàng không muốn trợ lý, với mỗi yêu cầu đổi vé: đọc yêu cầu dạng tự do của hành khách, tính phí đổi theo điều kiện giá vé đã công bố, kiểm tra chỗ trống trên chuyến bay mới, soạn tin nhắn xác nhận, và phê duyệt miễn phí vượt thẩm quyền nhân viên. HAI bước nào hệ thống hiện có nên sở hữu? (Chọn HAI.)",
+ "options": [
+  {"en": "Reading the traveler's free-text request.", "vi": "Đọc yêu cầu dạng tự do của hành khách."},
+  {"en": "Drafting the confirmation message.", "vi": "Soạn tin nhắn xác nhận."},
+  {"en": "Computing the change fee under the published fare rules.", "vi": "Tính phí đổi theo điều kiện giá vé đã công bố."},
+  {"en": "Approving a fee waiver above the agent's authority.", "vi": "Phê duyệt miễn phí vượt thẩm quyền nhân viên."},
+  {"en": "Checking seat availability on the new flight.", "vi": "Kiểm tra chỗ trống trên chuyến bay mới."}
+ ],
+ "answer": [2, 4],
+ "keywords": ["change fee under the published fare rules", "seat availability"],
+ "explain": {
+  "answer_vi": "Đáp án: C, E — Tính phí theo quy tắc đã công bố và kiểm tra chỗ trống thuộc hệ thống hiện có.",
+  "why_correct_vi": "Tính phí theo điều kiện giá vé là quy tắc tất định, cần chính xác số học — hệ thống đặt chỗ/giá vé đã làm đúng việc này. Chỗ trống là live state thay đổi từng phút, phải lấy qua tool từ hệ thống ghi nhận. Đây là cùng logic như 'decide refund eligibility under published policy' và 'look up contract tier' trong S10.",
+  "why_wrong_vi": "A và B: đọc văn bản tự do và soạn tin nhắn là công việc ngôn ngữ — thuộc Claude. D: miễn phí vượt thẩm quyền là quyết định ngoại lệ có stakes và accountability — thuộc con người.",
+  "concept_vi": "Quy tắc đã công bố và dữ liệu sống → hệ thống; ngôn ngữ → Claude; ngoại lệ/phê duyệt → con người.",
+  "tip_vi": "Cụm 'under the published …' gần như luôn chỉ tới hệ thống hiện có, không phải Claude."
+ }
+},
+{
+ "id": "D1-228", "domain": 1, "type": "matrix", "topic": "Decomposition framing principles", "source": "M1 S07, S08", "difficulty": 2, "objective": "D1.5",
+ "q_en": "An architect reviews a property insurer's decomposition notes for a policy-renewal assistant. For each statement, select Yes if it is correct, otherwise No.",
+ "q_vi": "Một kiến trúc sư rà soát ghi chú phân rã của một hãng bảo hiểm tài sản cho trợ lý gia hạn hợp đồng. Với mỗi phát biểu, chọn Yes nếu đúng, ngược lại chọn No.",
+ "statements": [
+  {"en": "The guiding decomposition question is 'Where can Claude help?'", "vi": "Câu hỏi dẫn dắt việc phân rã là 'Claude có thể giúp ở đâu?'", "answer": false},
+  {"en": "Drafting a renewal notice and sending it can belong to different owners.", "vi": "Soạn thông báo gia hạn và gửi nó có thể thuộc về different owners.", "answer": true},
+  {"en": "If Claude applies a premium-threshold rule correctly on clean demo cases, that is sufficient evidence to let it own the rule.", "vi": "Nếu Claude áp dụng đúng quy tắc ngưỡng phí trên các ca demo sạch, đó là đủ bằng chứng để giao quy tắc cho nó.", "answer": false},
+  {"en": "Current coverage limits should come from the system that holds the live data, via tool use or an MCP server.", "vi": "Hạn mức bảo hiểm hiện hành nên đến từ hệ thống giữ live data, qua tool use hoặc một MCP server.", "answer": true}
+ ],
+ "keywords": ["different owners", "live data"],
+ "explain": {
+  "answer_vi": "Đáp án: No – Yes – No – Yes.",
+  "why_correct_vi": "(2) Đúng: như ví dụ 'email the adjuster', soạn là việc của Claude còn gửi thuộc hệ thống email, có thể kèm phê duyệt của người. (4) Đúng: hạn mức thay đổi theo thời gian; model không biết khi nào kiến thức đã cũ, nên phải lấy từ hệ thống giữ dữ liệu sống.",
+  "why_wrong_vi": "(1) Sai: khóa học đổi khung câu hỏi thành 'ở đâu bốn thuộc tính ủng hộ Claude hơn hệ thống đã làm đúng việc này?'. (3) Sai: S08 cho thấy model xử lý đúng ca sạch — đúng thứ thấy trong demo — nhưng sai ở ca diễn đạt mơ hồ; quy tắc cần đúng mọi lúc phải do hệ thống tất định sở hữu.",
+  "concept_vi": "Phân rã bắt đầu từ việc hệ thống nào đã làm đúng, không phải từ việc Claude có thể làm gì.",
+  "tip_vi": "Bằng chứng từ 'demo sạch' không bao giờ đủ để giao quy tắc tất định cho model."
+ }
+},
+{
+ "id": "D1-229", "domain": 1, "type": "dropdown", "topic": "Delegation map with collaborative work", "source": "M1 S07, S09", "difficulty": 2, "objective": "D1.5",
+ "q_en": "A city's building-permits office wants an assistant for its permit desk. Assign each capability to the ownership it should have in the delegation map.",
+ "q_vi": "Văn phòng cấp phép xây dựng của một thành phố muốn có trợ lý cho bàn tiếp nhận hồ sơ. Gán mỗi năng lực cho hình thức sở hữu phù hợp trong delegation map.",
+ "choices": [
+  {"en": "Claude", "vi": "Claude"},
+  {"en": "Existing system", "vi": "Hệ thống hiện có"},
+  {"en": "Human", "vi": "Con người"},
+  {"en": "Collaborative (Claude drafts, human decides)", "vi": "Cộng tác (Claude soạn, con người quyết định)"}
+ ],
+ "items": [
+  {"en": "Extract applicant details from a scanned application form", "vi": "Trích xuất thông tin người nộp từ đơn đăng ký được scan", "answer": 0},
+  {"en": "Return the parcel's current zoning designation", "vi": "Trả về phân loại quy hoạch hiện hành của thửa đất", "answer": 1},
+  {"en": "Write the reasoning letter for a rejection that the planning officer signs", "vi": "Viết thư giải thích lý do từ chối mà cán bộ quy hoạch sẽ ký", "answer": 3},
+  {"en": "Decide whether to grant a variance for a heritage-listed building", "vi": "Quyết định có cấp ngoại lệ cho một công trình di sản hay không", "answer": 2}
+ ],
+ "keywords": ["Extract applicant details", "current zoning designation", "reasoning letter", "grant a variance"],
+ "explain": {
+  "answer_vi": "Đáp án: Claude – Hệ thống hiện có – Cộng tác – Con người.",
+  "why_correct_vi": "Trích xuất từ tài liệu scan là công việc ngôn ngữ/thị giác giàu mẫu, giống ví dụ 'extract part number from a photo' — thuộc Claude. Phân loại quy hoạch hiện hành là dữ liệu sống trong hệ thống địa chính. Thư từ chối do cán bộ ký: Claude soạn, cán bộ quyết định nội dung — cộng tác. Cấp ngoại lệ cho công trình di sản là phán đoán khó đảo ngược, stakes cao và cần người chịu trách nhiệm.",
+  "why_wrong_vi": "Gán phân loại quy hoạch cho Claude là dựa vào kiến thức có thể cũ. Gán thư từ chối hoàn toàn cho Claude bỏ qua accountability của người ký; gán hoàn toàn cho người bỏ lỡ phần soạn thảo Claude làm tốt. Gán quyết định ngoại lệ cho cộng tác vẫn chưa đủ vì đây là phán đoán cốt lõi, không phải văn bản cần soạn.",
+  "concept_vi": "Delegation map gồm AI-appropriate, human-retained và collaborative, được biện minh bằng reversibility, stakes, accountability.",
+  "tip_vi": "'Người ký' một văn bản do Claude soạn → collaborative; 'quyết định cấp/không cấp' → con người."
+ }
+},
+{
+ "id": "D1-230", "domain": 1, "type": "dropdown", "topic": "Four properties as decomposition rationale", "source": "M1 S02, S07", "difficulty": 3, "objective": "D1.5",
+ "q_en": "A tax-advisory partner's decomposition document justifies each assignment by the Claude behavior property that drives it. Match each design decision to the property it is designed around.",
+ "q_vi": "Tài liệu phân rã của một đối tác tư vấn thuế biện minh mỗi phân công bằng thuộc tính hành vi của Claude chi phối nó. Ghép mỗi quyết định thiết kế với thuộc tính mà nó được thiết kế để xử lý.",
+ "choices": [
+  {"en": "Next-token prediction", "vi": "Next-token prediction"},
+  {"en": "Knowledge", "vi": "Knowledge (kiến thức)"},
+  {"en": "Working memory", "vi": "Working memory (bộ nhớ làm việc)"},
+  {"en": "Steerability", "vi": "Steerability (khả năng điều khiển)"}
+ ],
+ "items": [
+  {"en": "Final tax liability is computed by code execution rather than by the model's own arithmetic", "vi": "Số thuế phải nộp cuối cùng được tính bằng code execution thay vì phép tính của chính model", "answer": 3},
+  {"en": "Current VAT rates are fetched from the tax authority's API because rates change", "vi": "Thuế suất VAT hiện hành được lấy từ API của cơ quan thuế vì thuế suất thay đổi", "answer": 1},
+  {"en": "Every case number Claude cites is checked against the legal database, because specific citations can look accurate but not be", "vi": "Mọi số hiệu vụ việc Claude trích dẫn đều được đối chiếu với cơ sở dữ liệu pháp lý, vì trích dẫn cụ thể có thể trông chính xác nhưng không đúng", "answer": 0},
+  {"en": "A 900-page audit file is loaded progressively in sections, with critical facts front-loaded", "vi": "Hồ sơ kiểm toán 900 trang được nạp dần theo từng phần, với các dữ kiện quan trọng được đặt lên đầu", "answer": 2}
+ ],
+ "keywords": ["code execution", "fetched from the tax authority's API", "checked against the legal database", "loaded progressively"],
+ "explain": {
+  "answer_vi": "Đáp án: Steerability – Knowledge – Next-token prediction – Working memory.",
+  "why_correct_vi": "Steerability yếu với tính toán số học/logic chính xác, nên code execution sở hữu kết quả. Knowledge yếu với dữ liệu thay đổi thường xuyên, nên hệ thống bên ngoài trở thành nguồn sự thật. Next-token prediction có thể tạo văn bản trông chính xác nhưng sai, tập trung ở tên, ngày, trích dẫn — giảm thiểu bằng đối chiếu nguồn có thẩm quyền. Working memory là cạnh cứng của context, giảm thiểu bằng progressive loading và front-loading.",
+  "why_wrong_vi": "Dễ nhầm trích dẫn sai với Knowledge; nhưng khóa học xếp rủi ro 'tên, ngày, trích dẫn, số liệu trông đúng mà sai' vào Next-token prediction. Cũng dễ nhầm tính toán với Next-token prediction; khóa học xếp tính toán chính xác vào giới hạn Steerability.",
+  "concept_vi": "Phân rã đúng nghĩa là để bốn thuộc tính quyết định phần nào Claude sở hữu và phần nào giao cho hệ thống/công cụ.",
+  "tip_vi": "Tính toán → Steerability; dữ liệu thay đổi → Knowledge; trích dẫn/con số cụ thể → Next-token; tài liệu dài → Working memory."
+ }
+}
+]
