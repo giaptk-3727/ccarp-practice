@@ -1,0 +1,48 @@
+{
+  "objective": "D4.6",
+  "title_vi": "Tối ưu chi phí và độ trễ mà giữ sàn chất lượng",
+  "summary_vi": "Mục tiêu này cho bạn telemetry chi phí và độ trễ của một hệ thống Claude, gồm cả các trường usage và tỉ lệ cache hit, rồi hỏi tiền hay thời gian đang dồn ở đâu và cách tối ưu nào giảm được phần đó mà không tụt dưới sàn chất lượng đề nêu. Đề hay đưa bảng chi phí theo luồng, bảng usage từng request, bảng so effort/model với điểm eval, và cài các đáp án rẻ hơn nhưng phá sàn hoặc nhắm sai chỗ.",
+  "key_points_vi": [
+    "Tách chi phí theo luồng trước (API key hay workspace riêng, đọc Usage and Cost API) và theo bốn loại token: input không qua cache, ghi cache, đọc cache, output. Tối ưu luồng và loại token chiếm phần lớn nhất, không theo số request.",
+    "Trường usage của mỗi response: input_tokens, cache_creation_input_tokens, cache_read_input_tokens. Tổng input là tổng ba trường; tỉ lệ cache hit là token đọc từ cache chia cho tổng đó.",
+    "Cache chỉ trúng khi toàn bộ prompt tính tới breakpoint giống hệt giữa các request. Nội dung động (thời gian, tên, dữ liệu riêng từng request, thứ tự tool không cố định) nằm trước breakpoint làm cache ghi liên tục mà không đọc, còn đắt hơn không bật. Breakpoint đặt ở cuối khối cố định cuối cùng.",
+    "Ưu tiên cách không đổi thứ model nhận: sửa hoặc bật prompt caching (tài liệu dài hỏi nhiều lần thì cache làm prefix), chuyển việc không ai chờ sang Message Batches API (nửa giá, có thể tới 24 giờ, request chưa xong thì hết hạn nên phải chừa khoảng đệm).",
+    "Mọi cách đổi model, effort hay nội dung prompt đều phải chạy eval và chỉ giữ cấu hình còn trên sàn. Effort càng cao càng tốn token; phần suy nghĩ tính vào max_tokens nên hạ max_tokens để tiết kiệm thường chỉ làm output bị cắt.",
+    "Sau khi cache đã trúng, phần prefix cố định rất rẻ; cắt nó tiết kiệm ít mà dễ mất chất lượng. Khi output chiếm phần lớn chi phí, đòn bẩy là effort hoặc định dạng ngắn hơn, kèm eval.",
+    "Tách độ trễ thật (TTFT, tổng thời gian) với độ trễ cảm nhận. Streaming không làm model nhanh hơn nhưng người dùng thấy chữ ngay; cache prefix dài thường rút ngắn TTFT. Đổi sang model nhanh hơn cũng giảm độ trễ nhưng phải qua eval."
+  ],
+  "choose_table": [
+    {"situation_vi": "Chỉ có tổng hoá đơn, chưa biết tiền đi đâu", "choose_vi": "Tách theo luồng bằng API key/workspace, đọc Usage and Cost API theo bốn loại token"},
+    {"situation_vi": "cache_creation lớn ở mọi request, cache_read bằng 0", "choose_vi": "Tìm nội dung động trước breakpoint, chuyển xuống sau; đặt breakpoint ở cuối phần cố định"},
+    {"situation_vi": "Khối lớn cố định lặp lại mỗi request mà chưa cache, đề cấm đổi nội dung", "choose_vi": "Bật prompt caching cho khối đó, không tóm tắt hay cắt bớt"},
+    {"situation_vi": "Việc khối lượng lớn, không ai chờ, hạn tính bằng giờ hoặc ngày", "choose_vi": "Message Batches API, gửi đủ sớm để chịu được trường hợp 24 giờ và gửi lại request hết hạn"},
+    {"situation_vi": "Có người đang chờ (chat, gợi ý trực tiếp, thanh toán)", "choose_vi": "Giữ thời gian thực; tối ưu bằng cache, effort có eval, không dùng Batches"},
+    {"situation_vi": "Bảng so model/effort kèm điểm eval và chi phí", "choose_vi": "Loại theo sàn và ngân sách trước, chọn cấu hình rẻ nhất còn trên sàn"},
+    {"situation_vi": "Hit rate đã cao, output chiếm phần lớn chi phí", "choose_vi": "Effort sweep trên eval, giữ max_tokens đủ cho phần suy nghĩ"},
+    {"situation_vi": "TTFT ổn nhưng người dùng nhìn màn hình trống lâu", "choose_vi": "Bật streaming; nếu TTFT cao do prompt dài cố định thì cache prefix"}
+  ],
+  "traps_vi": [
+    "Chuyển hết sang model nhỏ nhất vì rẻ hoặc nhanh nhất, trong khi bảng eval cho thấy dưới sàn: ràng buộc chất lượng loại phương án trước mọi lợi ích khác.",
+    "Tối ưu luồng có nhiều request nhất hoặc dễ làm nhất thay vì luồng chiếm phần lớn chi phí.",
+    "Cắt bớt ví dụ hay tài liệu trong prefix đã cache: tiết kiệm rất ít vì đọc cache đã rẻ, mà đổi nội dung nên dễ tụt sàn.",
+    "Đưa luồng có người chờ sang Batches vì nửa giá, hoặc hạ max_tokens để giảm output rồi bị cắt cụt.",
+    "Tính tỉ lệ cache hit thiếu một trường trong mẫu số, hoặc nghĩ streaming, độ dài output hay request dày đặc làm cache không trúng."
+  ],
+  "examples": [
+    {
+      "title_vi": "Bảo tàng: hướng dẫn viên ảo với cache không bao giờ trúng",
+      "scenario_vi": "Một bảo tàng chạy hướng dẫn viên ảo trên điện thoại khách, mỗi request gửi kèm 20.000 token thông tin hiện vật cố định. Hoá đơn tăng sau khi bật caching. Telemetry:\n```\ncache_creation_input_tokens ~20,400 | cache_read_input_tokens 0 (mọi request)\nsystem dòng 1: \"Phòng hiện tại: <số phòng>. Ngôn ngữ: <mã>.\"\n```\nBảo tàng yêu cầu nội dung thuyết minh không đổi.",
+      "analysis_vi": "Ràng buộc là không đổi nội dung thuyết minh, nên loại mọi phương án đổi model hay cắt tài liệu. Telemetry cho thấy cache ghi mỗi lần mà không đọc: dòng đầu system chứa số phòng và ngôn ngữ, đổi theo từng khách, nên prefix trước breakpoint không bao giờ giống nhau. Chuyển dòng đó xuống sau khối thông tin hiện vật và đặt breakpoint ở cuối khối cố định; model nhận đúng những token như cũ, chỉ khác thứ tự. Tắt cache thì rẻ hơn hiện tại nhưng bỏ phí khoản tiết kiệm lớn từ 20.000 token lặp lại."
+    },
+    {
+      "title_vi": "Hợp tác xã nông nghiệp: báo cáo mùa vụ qua Batches",
+      "scenario_vi": "Một hợp tác xã tạo 8.000 báo cáo khuyến nghị bón phân cho xã viên mỗi tuần qua API thời gian thực, chạy tối Chủ nhật, phải có trước 06:00 thứ Hai. Luồng này chiếm 40% chi phí. Kỹ thuật viên nông học duyệt mẫu hằng tuần theo sàn 93%, cấu hình hiện tại đạt 94%. Một đề xuất là chuyển sang bậc model nhỏ nhất.",
+      "analysis_vi": "Sàn chỉ còn dư một điểm, nên đổi model là rủi ro cao và phải qua eval. Không ai chờ từng báo cáo, hạn chót tính bằng giờ, nên Message Batches API giảm nửa giá mà giữ nguyên model và prompt, chất lượng không đổi. Vì batch có thể kéo tới 24 giờ và request chưa xong thì hết hạn, lịch gửi phải dời lên sáng thứ Bảy để còn thời gian gửi lại. Đề xuất đổi model bị loại vì tiết kiệm bằng cách đánh cược với sàn, trong khi đã có cách giảm mà không chạm chất lượng."
+    },
+    {
+      "title_vi": "Lịch tổ bay: chọn mức effort trên bảng eval",
+      "scenario_vi": "Một hãng bay dùng Claude đề xuất phương án đổi lịch tổ bay khi chuyến bị huỷ; điều phối viên duyệt. Sàn: 90% đề xuất hợp lệ theo quy định giờ nghỉ. Bảng so:\n```\nmid tier, effort high    94%   output 3,000 tok\nmid tier, effort medium  92%   output 1,900 tok\nmid tier, effort low     87%   output 1,000 tok\nsmallest tier, medium    83%   output 1,700 tok\n```\nOutput chiếm 85% chi phí luồng này.",
+      "analysis_vi": "Ràng buộc cứng là sàn 90%, vì đề xuất vi phạm giờ nghỉ của tổ bay gây rủi ro an toàn và pháp lý. Loại effort low (87%) và bậc nhỏ nhất (83%) dù rẻ hơn. Giữa high và medium, medium vẫn trên sàn mà output giảm khoảng một phần ba, đúng vào khoản chiếm 85% chi phí. Chọn medium và giữ max_tokens đủ chỗ cho phần suy nghĩ để không bị cắt cụt. Bảng eval cũng là bằng chứng để từ chối đề xuất chuyển sang model nhỏ sau này."
+    }
+  ]
+}

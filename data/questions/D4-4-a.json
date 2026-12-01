@@ -1,0 +1,293 @@
+[
+  {
+    "id": "D4.4-001",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Single run is not evidence",
+    "difficulty": 1,
+    "q_en": "A grocery-delivery company compares two prompts for its substitution-suggestion assistant on a 250-item eval set graded by a calibrated judge. The run log is below.\n```\nrun  config     date    accuracy\n1    prompt_A   Mar 02  78.4%\n2    prompt_B   Mar 02  80.8%\n3    prompt_B   Mar 03  77.6%   (rerun, no changes)\n```\nThe product manager wants to ship prompt_B because it 'won by 2.4 points'. What is the right conclusion?",
+    "q_vi": "Một công ty giao đồ tạp hoá so hai prompt cho trợ lý gợi ý sản phẩm thay thế trên bộ eval 250 mục, chấm bằng một judge đã hiệu chỉnh. Log các lần chạy như artifact phía trên. Product manager muốn phát hành prompt_B vì nó 'thắng 2,4 điểm'. Kết luận đúng là gì?",
+    "options": [
+      {
+        "en": "Ship prompt_B, because it won on the first like-for-like comparison run on the same day with the same question set.",
+        "vi": "Phát hành prompt_B, vì nó thắng trong lần so cùng điều kiện đầu tiên, chạy cùng ngày trên cùng bộ câu hỏi."
+      },
+      {
+        "en": "Keep prompt_A, because the rerun of prompt_B scored lower than prompt_A did on the identical question set.",
+        "vi": "Giữ prompt_A, vì lần chạy lại của prompt_B có điểm thấp hơn prompt_A trên cùng bộ câu hỏi."
+      },
+      {
+        "en": "No conclusion yet: the rerun gap exceeds the prompt gap, so measure run-to-run variance first.",
+        "vi": "Chưa kết luận được: chênh lệch giữa hai lần chạy lớn hơn chênh lệch giữa hai prompt, nên đo biến động giữa các lần chạy trước."
+      },
+      {
+        "en": "Average the two prompt_B runs to 79.2% and ship prompt_B, since the average is still ahead of prompt_A's score.",
+        "vi": "Lấy trung bình hai lần chạy prompt_B được 79,2% và phát hành prompt_B, vì giá trị trung bình vẫn cao hơn điểm của prompt_A."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "run-to-run variance"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Cùng một cấu hình chạy lại lệch 3,2 điểm, lớn hơn khoảng chênh 2,4 điểm giữa hai prompt, nên khoảng chênh đó có thể chỉ là nhiễu.",
+      "why_correct_vi": "Output của model thay đổi giữa các lần chạy, nên mỗi lần chạy chỉ là một mẫu. Khi nhiễu giữa các lần chạy lớn hơn hiệu ứng cần đo, một lần chạy mỗi bên không nói được gì. Cần chạy nhiều trial mỗi case để ước lượng nhiễu và so có ý nghĩa.",
+      "why_wrong_vi": "A: 'cùng ngày' không loại được nhiễu giữa các lần chạy. B: dùng một lần chạy khác để kết luận ngược lại cũng mắc đúng lỗi đó. D: prompt_A chỉ có một lần chạy, và trung bình hai lần vẫn chưa đủ để biết khoảng chênh có thật hay không.",
+      "concept_vi": "Run-to-run variance: hỏi lại cùng một câu thì model có thể trả lời khác. Một khoảng chênh nhỏ từ một lần chạy có thể chỉ là may rủi.",
+      "tip_vi": "Thấy 'chạy lại không đổi gì mà điểm khác', hãy so độ lệch đó với khoảng chênh đang tranh luận."
+    }
+  },
+  {
+    "id": "D4.4-002",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Pre-registering the decision rule",
+    "difficulty": 2,
+    "q_en": "A mortgage lender wants to compare its current document-checklist prompt with a new version that adds a self-check step and uses about 30% more tokens. The team has a 400-item held-out set with expert answers, a calibrated judge, a fixed cost budget per comparison, and one week. The lead engineer wants to start the runs today and 'decide what to look at once the numbers are in.' Before running anything, what should the architect insist on?",
+    "q_vi": "Một công ty cho vay thế chấp muốn so prompt danh mục hồ sơ đang chạy với một bản mới có thêm bước tự kiểm tra và tốn thêm khoảng 30% token. Đội có bộ held-out 400 mục với đáp án chuyên gia, một judge đã hiệu chỉnh, ngân sách chi phí cố định cho mỗi lần so, và một tuần. Kỹ sư trưởng muốn bắt đầu chạy ngay hôm nay và 'xem số rồi mới quyết định nhìn vào đâu'. Trước khi chạy, kiến trúc sư nên yêu cầu gì?",
+    "options": [
+      {
+        "en": "Write down the hypothesis, primary metric, minimum effect size worth the cost, and the decision rule.",
+        "vi": "Ghi trước giả thuyết, metric chính, mức chênh tối thiểu đáng với chi phí, và luật quyết định."
+      },
+      {
+        "en": "Build a dashboard that shows every available metric for both prompts so that nothing important is missed later.",
+        "vi": "Dựng dashboard hiển thị mọi metric có sẵn của cả hai prompt để về sau không bỏ sót điều quan trọng nào."
+      },
+      {
+        "en": "Run both prompts once on the full set today, then set the minimum effect size from the observed gap between them.",
+        "vi": "Chạy mỗi prompt một lần trên toàn bộ bộ câu hỏi hôm nay, rồi đặt mức chênh tối thiểu từ khoảng chênh quan sát được giữa chúng."
+      },
+      {
+        "en": "Spend the whole budget on as many trials as possible, since more data always makes the decision clearer and safer.",
+        "vi": "Dùng hết ngân sách cho càng nhiều trial càng tốt, vì nhiều dữ liệu hơn luôn làm quyết định rõ ràng và an toàn hơn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "minimum effect size",
+      "decision rule"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Chốt giả thuyết, metric chính, mức chênh tối thiểu và luật quyết định trước khi thấy số.",
+      "why_correct_vi": "Chốt trước để không ai chọn metric cho đẹp sau khi thấy kết quả. Mức chênh tối thiểu phải đến từ chuyện 30% token tăng thêm có đáng không, và nó còn quyết định cần bao nhiêu câu hỏi, bao nhiêu trial để có đủ power.",
+      "why_wrong_vi": "B: nhìn mọi metric rồi chọn cái đẹp chính là lỗi cần tránh; dashboard là bước sau. C: đặt mức chênh tối thiểu từ khoảng chênh quan sát được là vòng luẩn quẩn và nhiễm kết quả. D: không phải cứ thêm trial là rõ hơn — sau một mức, nhiễu do chọn câu hỏi chiếm ưu thế; số trial phải tính từ mức chênh và nhiễu.",
+      "concept_vi": "Bốn thứ chốt trước: hypothesis, primary success metric, minimum effect size, decision rule; từ đó làm power analysis để chọn cỡ mẫu.",
+      "tip_vi": "Câu hỏi 'trước khi chạy' gần như luôn có đáp án là định nghĩa metric/ngưỡng/luật."
+    }
+  },
+  {
+    "id": "D4.4-003",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Choosing trials within budget",
+    "difficulty": 2,
+    "q_en": "A logistics firm is comparing two prompts for its customs-classification assistant. The pre-registered minimum effect is 3 points, and the team's power analysis says the clustered standard error of the paired difference must be about 1.0 point or less. The comparison budget is 200 USD, of which 35 USD was already spent on a pilot that ran 40 items 10 times per config. Projections from the pilot:\n```\ntrials/item   SE of difference   cost (batch)\n1             1.80               22 USD\n3             1.25               66 USD\n5             1.05               110 USD\n7             0.98               154 USD\n10            0.95               220 USD\n```\nHow many trials per item should the team run?",
+    "q_vi": "Một công ty logistics đang so hai prompt cho trợ lý phân loại mã hải quan. Mức chênh tối thiểu đã chốt là 3 điểm, và phân tích power của đội cho biết sai số chuẩn theo cụm của khoảng chênh theo cặp cần khoảng 1,0 điểm trở xuống. Ngân sách cho lần so là 200 USD, trong đó 35 USD đã tiêu cho lần chạy thử 40 mục, mỗi mục 10 lần cho mỗi cấu hình. Dự báo từ lần chạy thử như artifact phía trên. Đội nên chạy bao nhiêu trial mỗi mục?",
+    "options": [
+      {
+        "en": "1 trial, keeping most of the budget in reserve for a second comparison later in the quarter, at the cost of power.",
+        "vi": "1 trial, giữ phần lớn ngân sách để dự phòng cho lần so thứ hai trong quý, đổi lại mất power."
+      },
+      {
+        "en": "10 trials, because it gives the lowest standard error of all the options and fits within the 200 USD budget.",
+        "vi": "10 trial, vì cho sai số chuẩn thấp nhất trong mọi phương án và nằm trong ngân sách 200 USD."
+      },
+      {
+        "en": "5 trials, because the drop in standard error from 5 to 7 trials is too small to justify its extra cost.",
+        "vi": "5 trial, vì sai số chuẩn giảm từ 5 lên 7 trial quá ít, không đáng với chi phí tăng thêm."
+      },
+      {
+        "en": "7 trials, the smallest level that meets the 1.0-point target and fits the 165 USD left after the pilot.",
+        "vi": "7 trial, mức nhỏ nhất đạt mục tiêu 1,0 điểm và vừa 165 USD còn lại sau lần chạy thử."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "7 trials",
+      "165 USD left"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — 7 trial (SE 0,98, 154 USD) là mức duy nhất vừa đạt mục tiêu power vừa nằm trong 165 USD còn lại.",
+      "why_correct_vi": "Lần chạy thử đã tiêu 35 USD nên chỉ còn 165 USD. 5 trial có SE 1,05, chưa đạt mục tiêu 1,0; 7 trial đạt 0,98 với 154 USD. 10 trial cần 220 USD, vượt cả ngân sách gốc mà gần như không thêm power vì phần còn lại chủ yếu là nhiễu do chọn câu hỏi.",
+      "why_wrong_vi": "A: 1 trial cho SE 1,8, không đủ power để thấy mức chênh 3 điểm; tiết kiệm làm thí nghiệm vô nghĩa. B: 10 trial tốn 220 USD, vượt ngân sách (và còn quên trừ chi phí chạy thử). C: 5 trial không đạt mục tiêu SE đã chốt từ phân tích power.",
+      "concept_vi": "Số trial mỗi case chọn từ dữ liệu chạy thử (ước lượng nhiễu) và ngân sách còn lại; sai số giảm nhanh lúc đầu rồi đi ngang.",
+      "tip_vi": "Đọc kỹ đề có nhắc chi phí đã tiêu cho chạy thử hay không — trừ ra trước khi so với bảng."
+    }
+  },
+  {
+    "id": "D4.4-004",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Diminishing returns from trials",
+    "difficulty": 3,
+    "q_en": "A telehealth provider is comparing two triage-note prompts on 180 held-out cases. Its pilot produced the projection below. The finance team has just approved an extra 150 USD for this comparison, and the current projected standard error is still too large for the pre-registered minimum effect.\n```\ntrials/case   projected SE of difference\n1             2.10\n2             1.70\n4             1.50\n8             1.45\n16            1.44\n```\nThe team currently plans 8 trials per case. How should the extra budget be spent?",
+    "q_vi": "Một nhà cung cấp khám bệnh từ xa đang so hai prompt ghi chú phân loại bệnh nhân trên 180 ca held-out. Lần chạy thử cho dự báo như artifact phía trên. Phòng tài chính vừa duyệt thêm 150 USD cho lần so này, và sai số chuẩn dự báo hiện tại vẫn quá lớn so với mức chênh tối thiểu đã chốt. Đội đang định chạy 8 trial mỗi ca. Nên dùng phần ngân sách thêm thế nào?",
+    "options": [
+      {
+        "en": "Raise trials to 16 per case, since doubling the number of trials is the most direct way to reduce run noise.",
+        "vi": "Nâng lên 16 trial mỗi ca, vì gấp đôi số trial là cách trực tiếp nhất để giảm nhiễu giữa các lần chạy."
+      },
+      {
+        "en": "Add new expert-labeled cases to the held-out set, because remaining error mostly comes from case sampling.",
+        "vi": "Thêm ca mới có nhãn chuyên gia vào bộ held-out, vì sai số còn lại chủ yếu đến từ việc chọn ca vào mẫu."
+      },
+      {
+        "en": "Spend it on a larger judge model so that each trial is graded more precisely, with less judging noise.",
+        "vi": "Dùng nó cho judge model lớn hơn để mỗi trial được chấm chính xác hơn, ít nhiễu khi chấm hơn."
+      },
+      {
+        "en": "Lower the minimum effect size so that the current standard error becomes sufficient for the decision.",
+        "vi": "Hạ mức chênh tối thiểu để sai số chuẩn hiện tại trở nên đủ cho quyết định."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Add new expert-labeled cases"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Từ 8 lên 16 trial sai số gần như không đổi; phần còn lại là nhiễu do chọn câu hỏi, chỉ giảm khi thêm câu.",
+      "why_correct_vi": "Thêm trial chỉ giảm nhiễu giữa các lần chạy; bảng cho thấy phần đó đã gần cạn (1,45 → 1,44). Nhiễu do chọn ca chỉ giảm khi có thêm ca, nên tiền thêm nên dùng để bổ sung ca mới có nhãn chuyên gia.",
+      "why_wrong_vi": "A: gấp đôi trial tốn gấp đôi mà SE chỉ giảm 0,01. C: judge to hơn không giảm cả hai nguồn nhiễu, và đổi judge còn cần hiệu chỉnh lại. D: hạ mức chênh tối thiểu sau khi thấy số là dời cột gôn; mức đó đến từ giá trị nghiệp vụ.",
+      "concept_vi": "Hai nguồn nhiễu: run-to-run (giảm khi thêm trial) và chọn câu hỏi (giảm khi thêm câu). Khi SE đi ngang theo trial, thêm câu mới giúp.",
+      "tip_vi": "Nhìn bảng: chỗ sai số 'đi ngang' là tín hiệu ngừng thêm trial."
+    }
+  },
+  {
+    "id": "D4.4-005",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Paired comparison on same items",
+    "difficulty": 2,
+    "q_en": "An HR software vendor wants to compare two prompts for its policy-question assistant. The budget covers about 300 assistant runs plus judging. To 'cover more ground,' an analyst proposes running prompt_A on 150 randomly chosen questions and prompt_B on a different 150, then comparing the two accuracy rates. Question difficulty varies widely: some policy questions are easy for any prompt, others hard for every prompt. Which design gives a more interpretable comparison at the same cost?",
+    "q_vi": "Một nhà cung cấp phần mềm nhân sự muốn so hai prompt cho trợ lý trả lời câu hỏi về chính sách. Ngân sách đủ cho khoảng 300 lần chạy trợ lý cộng phần chấm. Để 'bao quát rộng hơn', một analyst đề xuất chạy prompt_A trên 150 câu chọn ngẫu nhiên và prompt_B trên 150 câu khác, rồi so hai tỉ lệ đúng. Độ khó của câu hỏi chênh nhau nhiều: có câu dễ với mọi prompt, có câu khó với mọi prompt. Thiết kế nào cho phép so dễ diễn giải hơn với cùng chi phí?",
+    "options": [
+      {
+        "en": "Run both prompts on the same 150 questions and analyze the per-question paired differences.",
+        "vi": "Chạy cả hai prompt trên cùng 150 câu và phân tích chênh lệch theo cặp ở từng câu."
+      },
+      {
+        "en": "Keep the split design but stratify both halves by topic so each prompt sees a similar mix.",
+        "vi": "Giữ thiết kế chia đôi nhưng phân tầng theo chủ đề để mỗi prompt gặp tỉ lệ câu tương tự."
+      },
+      {
+        "en": "Run each prompt on all 300 questions once and drop judging to stay within budget.",
+        "vi": "Chạy mỗi prompt một lần trên cả 300 câu và bỏ phần chấm để nằm trong ngân sách."
+      },
+      {
+        "en": "Keep the split design and run the comparison twice, reporting whichever result is more stable.",
+        "vi": "Giữ thiết kế chia đôi và chạy so sánh hai lần, báo kết quả nào ổn định hơn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "same 150 questions",
+      "paired differences"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Hai cấu hình chạy trên cùng bộ câu thì so theo cặp, loại được phần dao động do độ khó của câu.",
+      "why_correct_vi": "Khi độ khó giữa các câu chênh nhiều, chia hai nhóm câu khác nhau trộn hiệu ứng cấu hình với may rủi chọn câu. Chạy cùng 150 câu và lấy chênh lệch từng câu triệt tiêu phần chung về độ khó; điểm hai cấu hình càng tương quan, sai số càng nhỏ, mà chi phí bằng thiết kế chia đôi.",
+      "why_wrong_vi": "B: phân tầng giảm lệch chủ đề nhưng vẫn so hai bộ câu khác nhau, không loại được dao động độ khó trong từng câu. C: vượt ngân sách lời gọi và bỏ chấm thì không còn metric. D: chạy hai lần rồi chọn kết quả 'ổn định hơn' là chọn theo số, và không sửa thiết kế.",
+      "concept_vi": "Paired differences: tính chênh lệch ở từng câu rồi lấy trung bình; giảm sai số đáng kể gần như không tốn thêm gì khi hai cấu hình chạy trên cùng bộ câu.",
+      "tip_vi": "Khi đề nhấn mạnh 'độ khó câu hỏi chênh nhiều', đáp án đúng thường là so theo cặp trên cùng bộ câu."
+    }
+  },
+  {
+    "id": "D4.4-006",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Cluster standard errors",
+    "difficulty": 3,
+    "q_en": "An auto insurer compares two claim-triage prompts on a held-out set of 320 questions drawn from 40 claim files, 8 questions per file. When the assistant misreads a claim file, several of that file's questions tend to fail together. The analyst's report:\n```\npaired difference (B - A)     +2.6 pts\nstandard error (per question) 0.6 pts\n95% CI                        +1.4 to +3.8\nconclusion                    B is better; CI excludes 0\n```\nWhat is the main problem with this analysis?",
+    "q_vi": "Một công ty bảo hiểm ô tô so hai prompt phân loại hồ sơ bồi thường trên bộ held-out 320 câu lấy từ 40 hồ sơ, mỗi hồ sơ 8 câu. Khi trợ lý đọc sai một hồ sơ, nhiều câu của hồ sơ đó thường sai cùng nhau. Báo cáo của analyst như artifact phía trên. Vấn đề chính của phân tích này là gì?",
+    "options": [
+      {
+        "en": "The paired difference should have been replaced by comparing each prompt's overall accuracy directly.",
+        "vi": "Lẽ ra phải so trực tiếp tỉ lệ đúng tổng của từng prompt thay vì dùng chênh lệch theo cặp."
+      },
+      {
+        "en": "A 95% interval is too strict for prompt comparisons; an 80% interval would be more appropriate.",
+        "vi": "Khoảng tin cậy 95% quá chặt cho việc so prompt; khoảng 80% sẽ phù hợp hơn."
+      },
+      {
+        "en": "The standard error treats questions as independent; it should be clustered by claim file, which will widen the interval.",
+        "vi": "Sai số chuẩn coi các câu là độc lập; phải tính theo cụm hồ sơ, và khoảng tin cậy sẽ rộng ra."
+      },
+      {
+        "en": "The set should be cut to one question per claim file so the questions become independent.",
+        "vi": "Nên cắt bộ còn một câu mỗi hồ sơ để các câu trở nên độc lập."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "clustered by claim file"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Câu cùng hồ sơ không độc lập; tính sai số như câu độc lập cho con số quá nhỏ, phải dùng cluster standard error theo hồ sơ.",
+      "why_correct_vi": "320 câu từ 40 hồ sơ cho ít thông tin hơn 320 câu từ 320 hồ sơ, vì câu cùng hồ sơ đúng sai cùng nhau. Đơn vị thật sự được rút vào bộ là hồ sơ, nên sai số phải tính theo cụm. SE theo cụm có thể lớn hơn nhiều, và khoảng tin cậy có thể chứa 0.",
+      "why_wrong_vi": "A: so theo cặp là đúng và giảm sai số; bỏ nó làm phân tích tệ hơn. B: hạ mức tin cậy chỉ để thu hẹp khoảng là che vấn đề, không sửa cách tính sai số. D: bỏ 7/8 dữ liệu là lãng phí; tính theo cụm dùng được hết dữ liệu.",
+      "concept_vi": "Cluster standard error: khi câu hỏi đi theo nhóm (cùng tài liệu, hồ sơ, khách hàng), lấy nhóm làm đơn vị để tính sai số.",
+      "tip_vi": "Đề nói 'N câu từ M hồ sơ' với M nhỏ hơn nhiều là tín hiệu kiểm cluster SE."
+    }
+  },
+  {
+    "id": "D4.4-007",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Held-out evaluation set",
+    "difficulty": 2,
+    "q_en": "A university's admissions-FAQ assistant went through 12 rounds of prompt tuning on a 220-question development set. The new prompt scores 93% on that set versus 84% for the current prompt. The team also has a 260-question set written by admissions officers that was never used during tuning. The registrar wants to announce a 9-point improvement. What should the comparison be based on?",
+    "q_vi": "Trợ lý trả lời câu hỏi tuyển sinh của một trường đại học đã qua 12 vòng chỉnh prompt trên bộ phát triển 220 câu. Prompt mới đạt 93% trên bộ đó so với 84% của prompt đang chạy. Đội còn có một bộ 260 câu do cán bộ tuyển sinh viết, chưa từng dùng lúc chỉnh. Phòng đào tạo muốn công bố mức cải thiện 9 điểm. Phép so nên dựa trên gì?",
+    "options": [
+      {
+        "en": "The development set, because it was built specifically to cover the questions the prompt was tuned for.",
+        "vi": "Bộ phát triển, vì nó được dựng riêng để bao phủ các câu prompt được chỉnh cho."
+      },
+      {
+        "en": "The union of both sets, so that the comparison uses all 480 available questions and has the most statistical power.",
+        "vi": "Gộp cả hai bộ, để phép so dùng được toàn bộ 480 câu và có power thống kê lớn nhất."
+      },
+      {
+        "en": "The development set, after removing the questions on which the new prompt was most heavily tuned, to keep it clean.",
+        "vi": "Bộ phát triển, sau khi bỏ những câu mà prompt mới được chỉnh nhiều nhất, cho sạch."
+      },
+      {
+        "en": "The 260-question held-out set, since only questions unseen during tuning show whether the gain generalizes.",
+        "vi": "Bộ held-out 260 câu, vì chỉ câu chưa thấy lúc chỉnh mới cho biết mức cải thiện có giữ được trên câu mới không."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "held-out set",
+      "unseen during tuning"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Prompt đã chỉnh 12 vòng trên bộ phát triển nên điểm ở đó bị thổi phồng; chỉ bộ held-out cho biết cải thiện thật.",
+      "why_correct_vi": "Sau nhiều vòng chỉnh, prompt khớp với đúng những câu của bộ phát triển. Bộ 260 câu chưa từng dùng lúc chỉnh là held-out test set, cho biết phần cải thiện có còn khi gặp câu mới hay không.",
+      "why_wrong_vi": "A: dùng chính bộ đã chỉnh là đo độ khớp với bộ đó, không phải chất lượng thật. B: gộp lại vẫn để 220 câu đã nhiễm kéo điểm lên. C: không thể biết chính xác câu nào 'được chỉnh nhiều'; mọi câu trong bộ phát triển đều đã ảnh hưởng tới prompt.",
+      "concept_vi": "Held-out test set: bộ câu không dùng lúc phát triển, dành riêng cho phép so cuối cùng.",
+      "tip_vi": "Hễ đề có 'nhiều vòng chỉnh trên bộ X' thì đáp án đúng so trên bộ khác X."
+    }
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "objective": "D2.5",
+  "title_vi": "Cache breakpoint và đóng gói tái sử dụng",
+  "summary_vi": "Mục tiêu này cho một chuỗi prompt lặp lại cùng nhịp gọi, rồi hỏi nên xếp các phần thế nào, đặt breakpoint và TTL ở đâu, và phần nào nên tách thành gói dùng chung (Skill) để phần ổn định đứng trước, phần dùng lại được là nhiều nhất. Đề thường đưa usage (cache_creation / cache_read), bảng các phần của request kèm nhịp đổi, bố cục breakpoint hay cấu hình container.skills để bạn tìm chỗ sai.",
+  "key_points_vi": [
+    "Cache chỉ trúng khi toàn bộ prefix tới breakpoint giống hệt lần trước. Prefix ghép theo thứ tự tools → system → messages, nên đổi danh sách hay định nghĩa tool làm mất cache của mọi tầng phía sau.",
+    "Xếp các phần theo nhịp thay đổi: ít đổi nhất đứng đầu, đổi theo request đứng cuối. Phần dùng chung cho mọi nhánh (tenant, hãng, vùng) đứng trước phần riêng để cả hệ thống dùng chung một entry.",
+    "Tối đa 4 breakpoint mỗi request, đặt ở ranh giới giữa các nhịp đổi. Automatic caching (cache_control cấp ngoài cùng) tự dời breakpoint tới block cuối mỗi lượt và chiếm một slot.",
+    "TTL mặc định 5 phút, làm mới mỗi lần đọc; ghi 5 phút giá 1,25 lần đầu vào, ghi 1 giờ giá 2 lần. Tầng gọi thưa hơn 5 phút một lần dùng TTL 1 giờ, và entry 1 giờ phải đứng trước entry 5 phút.",
+    "Những bẫy kỹ thuật: prompt dưới ngưỡng token tối thiểu không được cache mà không báo lỗi; API chỉ dò ngược 20 block (lookback window); request song song chỉ dùng được entry sau khi response đầu tiên bắt đầu trả về.",
+    "Quy trình phải áp giống hệt ở nhiều luồng và đổi định kỳ → đóng gói thành Skill do đội sở hữu quy trình quản lý, mọi luồng tham chiếu cùng version đã pin. Progressive disclosure: metadata (~100 token) luôn nạp, SKILL.md khi kích hoạt, tài nguyên khi cần.",
+    "Giữ danh sách Skill của mỗi luồng cố định để giữ prefix; pin version thay vì latest; Skill có tác dụng phụ trong Claude Code đặt disable-model-invocation: true."
+  ],
+  "choose_table": [
+    {"situation_vi": "Mọi request đều có cache_creation lớn, cache_read bằng 0", "choose_vi": "Tìm phần đổi theo request (giờ, ID, hồ sơ) đứng trước breakpoint và dời nó ra sau"},
+    {"situation_vi": "Các phần ổn định đổi ở nhiều nhịp khác nhau (năm, tháng, 30 phút)", "choose_vi": "Xếp từ ít đổi tới đổi nhiều, breakpoint ở từng ranh giới, tối đa 4"},
+    {"situation_vi": "Một nhánh ít traffic có số lần ghi gần bằng số request", "choose_vi": "TTL 1 giờ cho tầng đó (và mọi tầng 1 giờ đứng trước các tầng 5 phút)"},
+    {"situation_vi": "Hội thoại dài thêm qua nhiều lượt, chỉ system được cache", "choose_vi": "Automatic caching để breakpoint dời theo block cuối, nhớ nó chiếm một slot"},
+    {"situation_vi": "Cache về 0 chỉ ở các lượt có rất nhiều tool call", "choose_vi": "Thêm breakpoint gần chỗ ghi trước để nằm trong lookback window 20 block"},
+    {"situation_vi": "Fan-out song song hàng trăm request cùng prefix", "choose_vi": "Gửi một request khởi động, chờ response bắt đầu rồi mới thả phần còn lại"},
+    {"situation_vi": "Cùng một quy trình chép vào nhiều prompt, các bản trôi dạt", "choose_vi": "Skill có owner, pin version, danh sách Skill cố định ở mỗi luồng"},
+    {"situation_vi": "Skill có tác dụng phụ bị Claude tự chạy", "choose_vi": "disable-model-invocation: true, chỉ chạy khi người gõ /tên-skill"}
+  ],
+  "traps_vi": [
+    "Nâng TTL lên 1 giờ khi lỗi thật là prefix đổi: entry sống lâu hơn cũng không giúp request sau trùng prefix.",
+    "Ẩn/hiện tool theo người dùng hay thêm bớt Skill theo request để tiết kiệm vài trăm token, làm vỡ cache hàng chục nghìn token.",
+    "Dời phần đổi nhanh lên trước 'để dùng chung một entry' khiến cả phần lớn ổn định phía sau phải ghi lại mỗi lần đổi.",
+    "Dùng version latest cho Skill: bất kỳ ai upload bản mới (kể cả bản nháp) là production đổi theo không qua duyệt.",
+    "Đóng gói cả dữ liệu đổi vài phút một lần thành Skill: Skill dành cho quy trình dùng chung đổi định kỳ, dữ liệu biến động là tầng cache."
+  ],
+  "examples": [
+    {
+      "title_vi": "Trợ lý đặt phòng khách sạn với bảng giá theo giờ",
+      "scenario_vi": "Một chuỗi khách sạn chạy trợ lý đặt phòng 6.000 request/ngày. Prompt hiện tại: tình trạng phòng trống (đổi mỗi 2 phút) → hướng dẫn chung (đổi theo quý) → mô tả khách sạn từng chi nhánh (đổi theo tháng, 15.000 token). Một breakpoint ở cuối system.\n```\ncache_creation_input_tokens=24,800  cache_read_input_tokens=0   (mọi request)\n```",
+      "analysis_vi": "Ràng buộc: không bỏ được block nào, phải giảm chi phí. Usage ghi ở mọi request cho thấy prefix đổi liên tục vì tình trạng phòng (đổi 2 phút) đứng đầu. Xếp lại: hướng dẫn chung → mô tả chi nhánh → tình trạng phòng ở cuối (hoặc đưa vào messages), breakpoint ở ranh giới. Chi nhánh ít khách có thể cần TTL 1 giờ cho tầng mô tả, và tầng chung đứng trước cũng phải 1 giờ. Không chọn 'tăng TTL' hay 'thêm breakpoint trong mô tả' vì prefix vẫn đổi từ đầu."
+    },
+    {
+      "title_vi": "Quy trình xác minh danh tính dùng ở ba luồng ngân hàng số",
+      "scenario_vi": "Một ví điện tử có ba luồng Claude (hỗ trợ khách, xét duyệt khoản vay nhỏ, xử lý khiếu nại) cùng phải áp quy trình xác minh danh tính 7.000 token do phòng tuân thủ soạn, sửa 3-4 lần mỗi năm. Mỗi đội đang dán bản riêng; lần sửa trước, luồng khiếu nại chậm một tháng.",
+      "analysis_vi": "Ràng buộc cứng là cả ba luồng phải áp cùng một bản quy trình. Chọn đóng gói thành Skill do phòng tuân thủ sở hữu và upload version mới; ba luồng pin cùng version và nâng cùng lúc qua duyệt. Giữ danh sách Skill của mỗi luồng cố định để không vỡ cache. Loại 'dùng latest' (nâng không qua duyệt), 'job so sánh bản chép hằng tuần' (vẫn nhiều nguồn) và 'gắn Skill theo từng request' (đổi prefix)."
+    }
+  ]
+}

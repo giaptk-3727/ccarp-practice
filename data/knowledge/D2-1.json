@@ -1,0 +1,48 @@
+{
+  "objective": "D2.1",
+  "title_vi": "Chọn bậc model",
+  "summary_vi": "Mục tiêu này hỏi: với một hồ sơ workload có ngưỡng chất lượng, độ trễ, khối lượng và ngân sách, chọn bậc model nào thoả mọi ràng buộc, và nói được mỗi bậc bị loại hỏng ở ngưỡng nào. Đề thường đưa bảng kết quả đo, telemetry, bản nháp hồ sơ hay ADR rồi hỏi chọn bậc nào, bước tiếp theo là gì, hay lý do loại nào sai.",
+  "key_points_vi": [
+    "Lập hồ sơ workload trước khi thử model: ngưỡng chất lượng trên bộ có đáp án, độ trễ (thường là p95), khối lượng và trần chi phí. Thiếu ngưỡng nào thì không loại được bậc nào theo ngưỡng đó.",
+    "Chọn bậc nhẹ nhất đạt mọi ngưỡng một cách ổn định trên mẫu đại diện của dữ liệu thật; chất lượng vượt ngưỡng không cộng điểm, và nhớ kiểm theo từng nhóm chứ không chỉ số trung bình.",
+    "Mỗi bậc bị loại phải gắn với đúng ràng buộc nó vi phạm (chất lượng, độ trễ hay chi phí); lý do trái với số đo là lỗi của khuyến nghị.",
+    "Hai cách bắt đầu: efficiency-first (bậc nhỏ, chỉ lên bậc khi thiếu khả năng cụ thể) cho việc khối lượng lớn, đơn giản, cần nhanh; capability-first (bậc mạnh, rồi hạ effort hay bậc) cho suy luận khó, agent tự chủ cao.",
+    "Effort chỉnh độ kỹ suy luận trong cùng model: hạ effort để giảm độ trễ, chi phí và số tool call; nâng effort khi còn dư ngân sách và thời gian nhưng thiếu chất lượng. Thử effort trước khi đổi bậc.",
+    "Định tuyến theo bậc (tiered routing), advisor hay orchestrator chỉ đáng làm khi phân loại được đầu vào chính xác và phần việc dễ đủ lớn; nếu một bậc đã đạt mọi ngưỡng thì giữ đơn giản.",
+    "Bảo vệ SLA độ trễ bằng bậc có độ trễ thấp hơn cho bước tương tác; batch và tăng max_tokens không giúp. Có bản model mới thì đo lại trên cùng mẫu, cùng ngưỡng."
+  ],
+  "choose_table": [
+    {"situation_vi": "Chưa có ngưỡng chất lượng, độ trễ, khối lượng, ngân sách", "choose_vi": "Lập hồ sơ workload trước, chưa thử hay chọn model nào"},
+    {"situation_vi": "Việc khối lượng lớn, nhãn rõ, độ trễ chặt, ngân sách thấp", "choose_vi": "Bắt đầu từ bậc nhỏ nhất, lên bậc khi thiếu khả năng cụ thể"},
+    {"situation_vi": "Agent nhiều bước, suy luận khó, sai tốn hơn chi phí model", "choose_vi": "Capability-first: bậc mạnh, rồi hạ effort hay bậc nếu vượt độ trễ, chi phí"},
+    {"situation_vi": "Bậc mạnh đạt chất lượng nhưng vượt độ trễ hay chi phí, bậc thấp hơn thiếu chất lượng", "choose_vi": "Hạ effort trong cùng model và đo lại"},
+    {"situation_vi": "Bậc mạnh thiếu chất lượng nhưng còn dư thời gian và ngân sách", "choose_vi": "Nâng effort (high, xhigh) trước, chỉ xét bậc lớn nhất khi vẫn chưa đủ"},
+    {"situation_vi": "Luồng trộn nhiều câu dễ với ít ca khó, bộ phân loại chính xác", "choose_vi": "Tiered routing: câu dễ sang bậc nhỏ, ca khó sang bậc mạnh"},
+    {"situation_vi": "Một bậc đã đạt mọi ngưỡng trên toàn luồng", "choose_vi": "Giữ một bậc, không thêm lớp định tuyến"},
+    {"situation_vi": "Có bản model mới hoặc lãnh đạo muốn 'model mới nhất'", "choose_vi": "Chạy lại cùng bộ eval theo cùng ngưỡng, chỉ đổi khi đạt mọi ngưỡng"}
+  ],
+  "traps_vi": [
+    "Chọn bậc mạnh nhất hay mới nhất 'cho chắc' mà không xét độ trễ và ngân sách trong hồ sơ.",
+    "So sai metric: dùng p50 hay số trung bình để kết luận đạt trong khi ngưỡng ghi p95 hay theo từng nhóm.",
+    "Dùng batch processing, tăng max_tokens hay kéo dài timeout để 'sửa' vấn đề độ trễ hay chi phí.",
+    "Nhảy bậc (lên hay xuống) khi chưa thử chỉnh effort trong cùng model.",
+    "Tin kết quả đo trên mẫu tự tạo, sạch, không giống phân bố đầu vào thật."
+  ],
+  "examples": [
+    {
+      "title_vi": "Phân loại phản ánh của nông dân",
+      "scenario_vi": "Một hợp tác xã nông nghiệp nhận khoảng 1,5 triệu tin phản ánh mỗi tháng qua app (sâu bệnh, giá vật tư, lịch thu mua) và cần gán 10 nhãn để chuyển đúng tổ. Ngưỡng: đúng ít nhất 93% ở mọi nhãn, p95 dưới 1 giây, trần 1.500 USD/tháng.\n```\ntier           min-label acc  p95     cost/month\nsmallest           94.5%      0.6 s   $  250\nmid                96.8%      1.2 s   $5,000\n```",
+      "analysis_vi": "Ràng buộc cứng là p95 1 giây và trần 1.500 USD. Bậc nhỏ nhất có nhãn thấp nhất 94,5% (đạt ngưỡng theo nhãn), 0,6 giây, 250 USD nên qua cả ba ngưỡng. Bậc giữa chính xác hơn nhưng vượt độ trễ (1,2 giây) và vượt ngân sách hơn ba lần, nên bị loại ở hai ràng buộc đó. Bậc mạnh hơn nữa không cần đo vì còn đắt và chậm hơn. Chọn bậc nhỏ nhất và ghi rõ lý do loại từng bậc."
+    },
+    {
+      "title_vi": "Agent đối chiếu chứng từ kiểm toán",
+      "scenario_vi": "Một công ty kiểm toán dùng agent đọc sổ cái, hoá đơn và hợp đồng để đánh dấu giao dịch bất thường cho kiểm toán viên. Ngưỡng: bắt được ít nhất 90% bất thường trên 120 hồ sơ cũ, mỗi hồ sơ xong trong 20 phút, ngân sách 5.000 USD/tháng. Bậc mạnh ở effort medium đạt 94% nhưng mất 31 phút; bậc giữa ở effort high mất 15 phút nhưng chỉ đạt 85%.",
+      "analysis_vi": "Bậc giữa hỏng ngưỡng chất lượng nên đổi xuống bậc giữa không phải lời giải. Bậc mạnh chỉ hỏng thời gian và còn dư chất lượng, đúng trường hợp hạ effort trong cùng model: thử effort low, đo lại cả ba ngưỡng. Nếu effort low giữ được trên 90% và xong dưới 20 phút thì chọn cấu hình đó; bậc giữa bị loại vì chất lượng, bậc mạnh ở medium bị loại vì thời gian, bậc lớn nhất không cần xét vì đắt hơn và không giải quyết thời gian."
+    },
+    {
+      "title_vi": "Tổng đài ngân hàng với luồng trộn",
+      "scenario_vi": "Trợ lý chat của một ngân hàng nhận 70% câu hỏi tra cứu đơn giản (hạn mức, giờ giao dịch) và 30% ca phức tạp (tranh chấp giao dịch nhiều bước). Chạy hết trên bậc mạnh thì đạt chất lượng nhưng vượt ngân sách gần gấp đôi; bậc nhỏ đạt ngưỡng trên câu đơn giản nhưng thiếu xa trên ca phức tạp; bộ phân loại đơn giản/phức tạp đúng 97%.",
+      "analysis_vi": "Ràng buộc cứng là ngân sách, và không bậc đơn lẻ nào thoả hết: bậc mạnh hỏng chi phí, bậc nhỏ hỏng chất lượng ở ca khó. Hai điều kiện để định tuyến đáng làm đều có: phần việc dễ lớn (70%) và phân loại chính xác (97%). Thiết kế tiered routing đưa câu đơn giản sang bậc nhỏ, ca phức tạp sang bậc mạnh, rồi đo lại chất lượng và chi phí trên cả hai luồng. Xin nới ngân sách hay chuyển hết sang bậc nhỏ đều không thoả hồ sơ."
+    }
+  ]
+}

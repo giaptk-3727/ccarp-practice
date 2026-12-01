@@ -1,0 +1,48 @@
+{
+ "objective": "D6.3",
+ "title_vi": "Kiểm gói bàn giao vận hành",
+ "summary_vi": "Mục tiêu này hỏi: đọc gói bàn giao của một hệ thống Claude bằng mắt của đội nhận, tìm giả định, phụ thuộc hay phần runbook còn thiếu sẽ chặn họ khi vào vận hành, rồi chỉ ra tài liệu lấp chỗ thiếu. Đề thường đưa mục lục gói bàn giao, danh mục phụ thuộc, sổ giả định, trích đoạn runbook hay log buổi trực thử và hỏi chỗ nào sẽ chặn đội nhận, sửa bằng tài liệu nào.",
+ "key_points_vi": [
+  "Gói chuẩn có bảy đầu mục: tổng quan kiến trúc, ADR, contract của từng thành phần, eval framework kèm reference set, runbook, on-call playbook, giới hạn đã biết. Thiếu hẳn đầu mục nào thì bổ sung nó trước.",
+  "Đủ đầu mục vẫn có thể thiếu: chỗ hở đáng tìm nhất là điều đúng ở môi trường bên làm nhưng sai ở môi trường bên nhận và chưa ai viết ra.",
+  "Giả định về tài khoản thay đổi theo organization: rate limit và tier tính theo organization, organization mới có thể bắt đầu ở bậc thấp; spend cap theo tháng, chạm cap thì 429 không có retry-after và retry vô ích. Lấp bằng sổ giả định: giá trị, nơi đo, cách kiểm lại trên môi trường bên nhận, việc phải làm nếu sai.",
+  "Phụ thuộc còn trong tay bên làm: organization và API key, tài khoản dịch vụ của MCP server, model đã pin và nơi nhận thông báo retire, dashboard, repo prompt, reference set. Lấp bằng danh mục phụ thuộc: chủ sở hữu sau ngày nhận, credential ở đâu, hạn, thông báo gửi tới ai, việc phải làm. Lịch retire theo surface đang chạy (Bedrock, Vertex AI có lịch riêng).",
+  "Mỗi alert trong runbook cần bốn phần: triage tách loại lỗi (429 có retry-after, 429 do spend limit, 529 overloaded, sự cố trên status page), escalation path có mốc thời gian và đầu mối còn hiệu lực, rollback procedure nêu bản và người duyệt, link dashboard và log. Cơ chế dự phòng có trong code cũng phải có trong runbook.",
+  "Cách kiểm tốt nhất là buổi trực thử: đội nhận tự dựng trên tài khoản của mình, phát lại tải cao điểm, gây từng sự cố theo runbook, bên làm chỉ quan sát.",
+  "Sau ngày nhận: mang eval framework, reference set và lessons learned qua các vòng iteration. Chỉnh ngưỡng alert, sửa câu chữ là iteration; đổi trách nhiệm của thành phần hay contract chính thì quay lại design cycle với ADR mới."
+ ],
+ "choose_table": [
+  {"situation_vi": "Mục lục gói thiếu hẳn một trong bảy đầu mục (thường là eval framework kèm reference set, hoặc contract)", "choose_vi": "Bổ sung đầu mục đó trước khi xét chỗ hở tinh vi hơn"},
+  {"situation_vi": "Code không đổi nhưng đổi organization thì gặp 429, hoặc chi phí cao điểm vượt spend cap", "choose_vi": "Sổ giả định có giá trị, cách kiểm lại trên tài khoản bên nhận, việc phải làm (xin nâng giới hạn, nâng cap trước)"},
+  {"situation_vi": "Credential, tài khoản dịch vụ, repo, dashboard hay nơi nhận thông báo model còn trỏ về bên làm", "choose_vi": "Danh mục phụ thuộc ghi chủ sở hữu mới, hạn, nơi nhận thông báo; cấp lại hay chuyển trước ngày nhận"},
+  {"situation_vi": "Alert có một dòng xử lý mơ hồ, người trực không biết làm gì", "choose_vi": "Viết đủ triage theo loại lỗi, escalation, rollback, link dashboard và log"},
+  {"situation_vi": "Escalation chỉ trỏ về bên làm mà bảo hành sắp hết", "choose_vi": "Đầu mối nội bộ theo vai trò, mốc thời gian, bên làm chỉ tới hết hạn, Anthropic support kèm request_id"},
+  {"situation_vi": "Bên làm biết một điểm yếu và âm thầm xử lý, đội nhận coi là bug", "choose_vi": "Mục known limitations: điểm yếu, cách nhận ra, cách xử lý tạm"},
+  {"situation_vi": "Muốn tìm giả định chưa viết ra trước khi ký", "choose_vi": "Buổi trực thử trên tài khoản bên nhận, bên làm không chỉ dẫn"},
+  {"situation_vi": "Yêu cầu mới sau bàn giao đòi đổi trách nhiệm tool hay contract với hệ thống khác", "choose_vi": "Quay lại design cycle và viết ADR mới, không đi qua iteration hằng tháng"}
+ ],
+ "traps_vi": [
+  "Ký theo checklist đầu mục: đủ bảy mục vẫn có thể chặn đội nhận vì giả định và phụ thuộc chưa viết ra.",
+  "Tăng retry hay timeout khi gặp 429: không nâng được rate limit, và khi chạm spend cap thì retry hoàn toàn vô ích.",
+  "Gia hạn bảo hành hay nhờ bên làm chuyển tiếp email: chỉ dời phụ thuộc, không chuyển giao; đội nhận vẫn không tự vận hành được.",
+  "Coi mọi thay đổi sau bàn giao đều cần ADR, hoặc ngược lại coi đổi contract chỉ là sửa prompt: phải phân biệt iteration với design cycle.",
+  "Chọn mục 'chưa lý tưởng' (reference set nhỏ hơn mong muốn, ADR viết thận trọng) là chỗ chặn: chúng không ngăn đội nhận vận hành."
+ ],
+ "examples": [
+  {
+   "title_vi": "Hệ thống cho ăn ở trại nuôi tôm: ba chỗ hở trong một gói đủ đầu mục",
+   "scenario_vi": "Một công ty nuôi tôm nhận trợ lý điều chỉnh khẩu phần cho ăn, đọc dữ liệu cảm biến ao qua MCP server. Gói bàn giao có đủ bảy đầu mục. Trích danh mục phụ thuộc và runbook:\n```\nMCP cam-bien-ao   auth: token cấp bởi admin bên làm, hết hạn 20/8\nModel phân tích   dated ID, thông báo: kythuat@benlam\nALERT 1           Lỗi API > 3%: \"Kiểm tra API, báo bên làm\"\n```\nBàn giao ngày 1/8, bên làm rời dự án ngày 30/9.",
+   "analysis_vi": "Không có ràng buộc 'thiếu đầu mục', nên tìm điều đúng ở bên làm mà sai ở bên nhận. Token của MCP server do admin bên làm cấp và hết hạn chỉ 20 ngày sau ngày nhận: danh mục phụ thuộc phải ghi chủ sở hữu thật, cấp lại dưới tài khoản công ty, ghi hạn và cách xoay. Thông báo model còn gửi về hộp thư bên làm: đổi nơi nhận, và nếu mốc retire sớm nhất đã qua thì chuyển model trước, chạy lại reference set. Alert 1 thiếu triage, rollback, link và escalation trỏ về bên sắp rời: viết lại đủ bốn phần với đầu mối nội bộ. Gia hạn bảo hành hay tăng retry đều không lấp được chỗ nào trong ba chỗ này."
+  },
+  {
+   "title_vi": "Bán vé bảo tàng: mùa lễ hội vượt spend cap",
+   "scenario_vi": "Một bảo tàng nhận trợ lý trả lời khách mua vé. Organization mới của bảo tàng ở tier có spend cap theo tháng. Sổ giả định của bên làm chỉ ghi \"chi phí khoảng 300 USD/tháng\". Tháng diễn ra lễ hội đèn lồng, lượng hỏi tăng gấp ba, và bảo tàng không chấp nhận trợ lý tắt giữa mùa lễ hội.",
+   "analysis_vi": "Ràng buộc cứng là không được ngừng giữa tháng cao điểm. Dòng giả định chỉ có giá trị trung bình, thiếu giá trị cao điểm, cách kiểm lại so với cap của organization bên nhận và việc phải làm. Bổ sung: chi phí dự báo cho tháng lễ hội, so với cap, xin nâng cap trước mùa lễ hội. Runbook phải có bước triage nhận ra 429 do chạm spend limit (không có retry-after) để báo ngay người có quyền xin nâng, vì retry vô ích. Chuyển hẳn sang model nhỏ cả năm là làm quá tay; ghi 'có thể ngừng trong mùa lễ hội' vào giới hạn đã biết thì vi phạm ràng buộc."
+  },
+  {
+   "title_vi": "Giải bóng đá phong trào: iteration hay quay lại thiết kế",
+   "scenario_vi": "Ban tổ chức một giải bóng đá phong trào đã vận hành trợ lý xếp lịch sân được bốn tháng. Hai đề nghị đang chờ: (1) sửa câu chữ tin nhắn báo hoãn trận cho mềm hơn; (2) cho trợ lý tự thu và hoàn phí thuê sân qua cổng thanh toán, thay vì chỉ tạo phiếu cho thủ quỹ duyệt.",
+   "analysis_vi": "Tiêu chí phân biệt là có đổi trách nhiệm của thành phần hay contract chính không. Đề nghị 1 chỉ sửa câu chữ, đi qua vòng iteration: sửa, chạy eval phần liên quan, phát hành. Đề nghị 2 đổi tool từ tạo phiếu sang tự chi tiền và thêm contract với cổng thanh toán, nên phải quay lại design cycle, xét lại điểm duyệt của người cho hành động tài chính và viết ADR mới. Đẩy đề nghị 2 qua iteration chỉ vì eval vẫn đạt ngưỡng là sai, vì eval câu trả lời không xét được thay đổi trách nhiệm."
+  }
+ ]
+}

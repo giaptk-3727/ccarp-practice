@@ -1,0 +1,45 @@
+[
+{
+ "id": "D5.1-021", "domain": 5, "objective": "D5.1", "type": "single",
+ "topic": "Analyzing current guardrail placement", "difficulty": 3,
+ "q_en": "A charitable foundation's grants agent handles grantee requests, including changes to payout bank details. Grantees can also update details themselves in an authenticated portal. Attackers have emailed the agent posing as grantees and asked for payouts to go to a new IBAN. The architect documented the current controls on this path:\n```\nlayer             control in place\ninput             small-model screen on inbound emails (flags ~90% in tests)\nprompt            'never change bank details unless the grantee confirms'\ntool update_payout accepts grantee_id and iban from the model\noutput            none\nafter run         weekly sample of 20 transcripts\n```\nWhich analysis of this placement is correct?",
+ "q_vi": "Agent tài trợ của một quỹ từ thiện xử lý yêu cầu của đơn vị nhận tài trợ, kể cả đổi tài khoản ngân hàng nhận tiền. Đơn vị nhận tài trợ cũng tự cập nhật được trên cổng thông tin có đăng nhập. Kẻ tấn công đã gửi email cho agent, giả làm đơn vị nhận tài trợ, xin chuyển tiền sang IBAN mới. Kiến trúc sư ghi lại các control hiện có trên đường này (xem artifact phía trên). Phân tích nào về cách đặt control này là đúng?",
+ "options": [
+  {"en": "The path is covered, because two independent layers, the screen and the prompt, would both have to fail at once.", "vi": "Đường này đã được che, vì hai lớp độc lập là screen và prompt phải cùng hỏng một lúc."},
+  {"en": "Every control is probabilistic or after the fact: nothing deterministic sits where the action happens.", "vi": "Mọi control đều là xác suất hoặc sau sự việc: không có gì mang tính xác định nằm ở nơi hành động xảy ra."},
+  {"en": "The weak point is the output layer, so an output classifier is the control that is missing from the path here.", "vi": "Điểm yếu là lớp output, nên classifier output là control còn thiếu trên đường này."},
+  {"en": "The main gap is the weekly sample; reviewing every transcript instead of only 20 would close the path.", "vi": "Lỗ hổng chính là mẫu hằng tuần; xem mọi hội thoại thay vì chỉ 20 sẽ đóng được đường này."}
+ ],
+ "answer": [1],
+ "keywords": ["nothing deterministic sits where the action happens"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Đường dẫn tới hành động gây hại thật nhưng không có control xác định nào ở tool update_payout.",
+  "why_correct_vi": "Screen và câu prompt đều là lớp xác suất, có thể bị nói vòng; mẫu hằng tuần là phát hiện sau khi tiền đã đi. Tool nhận cả grantee_id lẫn iban từ model, tức tham số nguy hiểm do nội dung email của kẻ tấn công điều khiển. Phân tích đúng chỉ ra chỗ thiếu: một control xác định ở tool, chẳng hạn chỉ đổi IBAN qua cổng có đăng nhập hay chỉ chuyển tới IBAN đã xác minh.",
+  "why_wrong_vi": "A: hai lớp xác suất không cộng thành đảm bảo; cùng một email khéo léo có thể vượt cả hai. C: output không phải điểm hành động ở đây; classifier output vẫn là lớp xác suất. D: xem nhiều hội thoại hơn vẫn là phát hiện sau, không chặn được tiền đi.",
+  "concept_vi": "Một đường lạm dụng dẫn tới hành động gây hại thật cần ít nhất một control xác định trên đường đó, thường ở tầng tool hay orchestration.",
+  "tip_vi": "Khi đề cho bảng các lớp control, tìm xem dòng 'tool' có control xác định không; không có thì đó là lỗ hổng."
+ }
+},
+{
+ "id": "D5.1-022", "domain": 5, "objective": "D5.1", "type": "multi",
+ "topic": "Deterministic versus probabilistic controls", "difficulty": 1,
+ "q_en": "An accounting firm's invoicing agent drafts client invoices and calls send_invoice, which emails the invoice and posts it to the billing system. The team is listing candidate guardrails against a path where injected text in client emails redirects invoices to outside addresses or alters invoice fields. The architect wants at least one control on the path that gives the same result every time, however the model is persuaded. Which candidates are deterministic controls? (Choose TWO.)",
+ "q_vi": "Agent lập hoá đơn của một công ty kế toán soạn hoá đơn cho khách và gọi send_invoice, tool này gửi hoá đơn qua email và ghi vào hệ thống thanh toán. Đội đang liệt kê các guardrail cho đường lạm dụng mà chữ cài trong email của khách chuyển hoá đơn tới địa chỉ ngoài hay sửa các trường của hoá đơn. Kiến trúc sư muốn trên đường này có ít nhất một control cho cùng một kết quả mọi lần, bất kể model bị thuyết phục thế nào. Những phương án nào là control xác định? (Chọn HAI.)",
+ "options": [
+  {"en": "A recipient allow-list enforced inside the send_invoice tool code.", "vi": "Allow-list người nhận thực thi trong code của tool send_invoice."},
+  {"en": "A system prompt rule forbidding invoices to addresses not seen before.", "vi": "Một luật trong system prompt cấm gửi hoá đơn tới địa chỉ chưa từng gặp."},
+  {"en": "JSON schema validation of the agent's output before the billing system acts.", "vi": "Kiểm output của agent theo JSON schema trước khi hệ thống thanh toán hành động."},
+  {"en": "A small-model classifier that screens inbound client emails for injected text.", "vi": "Classifier là model nhỏ, sàng lọc email đến của khách để tìm chữ cài vào."},
+  {"en": "Few-shot refusal examples added to the system prompt for redirect requests.", "vi": "Thêm ví dụ few-shot về cách từ chối yêu cầu đổi hướng vào system prompt."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["allow-list", "schema validation"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Allow-list trong code và kiểm schema là control xác định; prompt, few-shot và classifier là xác suất.",
+  "why_correct_vi": "Control xác định cho cùng kết quả mỗi lần vì nó là code kiểm dữ liệu, không phụ thuộc model hiểu gì. Allow-list người nhận trong send_invoice chặn mọi địa chỉ ngoài danh sách; kiểm schema chặn output sai cấu trúc trước khi hệ thống thanh toán hành động. Đây là các chốt chặn nên có trên đường dẫn tới hành động thật.",
+  "why_wrong_vi": "B và E: lời dặn và ví dụ trong prompt giúp được phần lớn nhưng có thể bị nói vòng. D: classifier là một model chấm nội dung, chặn phần lớn nhưng vẫn lọt; nên giữ làm lớp ngoài.",
+  "concept_vi": "Xác định: allow-list, gắn tham số với danh tính, hook, kiểm schema. Xác suất: prompt, few-shot, classifier. Cần ít nhất một lớp xác định ở nơi hành động xảy ra.",
+  "tip_vi": "Hỏi 'thứ này có phải là code kiểm dữ liệu không'; nếu nó dựa vào một model đánh giá thì là xác suất."
+ }
+}
+]

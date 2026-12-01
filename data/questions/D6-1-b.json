@@ -1,0 +1,255 @@
+[
+{
+ "id": "D6.1-011",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Mid-project scope change",
+ "difficulty": 2,
+ "q_en": "An online learning platform launched a Claude assistant that answers enrolled students' questions about deadlines and course materials. Two months later, the head of growth asks to add course enrollment and payment through the same assistant in the current release, without moving the launch date of the next milestone. The architect knows that taking payments would need a payment tool, a new evaluation set for transactional conversations, and an approval gate before any charge, which together add roughly five weeks. How should the architect respond?",
+ "q_vi": "Một nền tảng học trực tuyến đã ra mắt trợ lý Claude trả lời học viên đã ghi danh về hạn nộp bài và tài liệu khoá học. Hai tháng sau, trưởng bộ phận tăng trưởng đề nghị thêm việc ghi danh và thanh toán khoá học qua chính trợ lý này ngay trong bản đang làm, mà không lùi ngày ra mắt của mốc tiếp theo. Kiến trúc sư biết rằng nhận thanh toán cần thêm tool thanh toán, bộ eval mới cho hội thoại giao dịch, và approval gate trước mỗi lần trừ tiền, cộng lại mất khoảng năm tuần. Kiến trúc sư nên phản hồi thế nào?",
+ "options": [
+  {"en": "Acknowledge the need, state the added work and the five-week impact, and let the sponsor choose: defer it, drop other scope, or accept the delay.", "vi": "Ghi nhận nhu cầu, nói rõ phần việc thêm và tác động năm tuần, rồi để người tài trợ chọn: hoãn lại, bớt phạm vi khác, hay chấp nhận lùi lịch."},
+  {"en": "Accept the request and absorb it into the current release through overtime, so that the milestone date is kept and the stakeholder is satisfied.", "vi": "Nhận yêu cầu và gánh nó trong bản hiện tại bằng làm thêm giờ, để giữ ngày ra mắt và làm hài lòng stakeholder."},
+  {"en": "Decline the request because the original scope excluded transactions, and ask the growth team to raise it again after the project closes.", "vi": "Từ chối vì phạm vi ban đầu không có giao dịch, và đề nghị đội tăng trưởng nêu lại sau khi dự án kết thúc."},
+  {"en": "Add enrollment and payment now but skip the new evaluation set and approval gate, adding them later once the date has been met.", "vi": "Thêm ghi danh và thanh toán ngay nhưng bỏ bộ eval mới và approval gate, bổ sung sau khi đã kịp ngày."}
+ ],
+ "answer": [0],
+ "keywords": ["five-week impact", "let the sponsor choose"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Không nhận ngay cũng không từ chối thẳng: nêu rõ tác động lên lịch và để người có quyền chọn trade-off.",
+  "why_correct_vi": "Thêm thanh toán giữa chừng là thay đổi phạm vi lớn; nhận mà giữ ngày là tạo ra một cam kết không đáp ứng được. A ghi nhận nhu cầu, nói rõ việc phát sinh (tool thanh toán, eval, approval gate) và tác động năm tuần, rồi đưa ba lựa chọn cho người tài trợ quyết, giữ kỳ vọng khớp với thực tế.",
+  "why_wrong_vi": "B: gánh bằng làm thêm giờ là giấu trade-off, rủi ro trễ hay giảm chất lượng vẫn còn. C: từ chối thẳng bỏ qua một nhu cầu kinh doanh có thể hợp lý, không cho stakeholder cơ hội cân nhắc. D: bỏ eval và approval gate trước giao dịch tiền là bỏ kiểm soát ở chỗ hành động khó đảo ngược.",
+  "concept_vi": "Yêu cầu thêm phạm vi giữa chừng: ghi nhận, lượng hoá tác động, và cho stakeholder chọn giữa hoãn, đổi phạm vi hay lùi lịch.",
+  "tip_vi": "Đáp án 'nhận hết mà không đổi gì' hay 'từ chối thẳng' đều là hai cực sai; đáp án đúng đưa lựa chọn có trade-off."
+ }
+},
+{
+ "id": "D6.1-012",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "multi",
+ "topic": "Calculations moved out of model",
+ "difficulty": 3,
+ "q_en": "An auto insurer's draft broker agreement says its Claude quoting assistant 'will always produce premiums that match the underwriting rate tables'. In the prototype, the model reads the rate tables from the system prompt and calculates the premium itself. The eval run below was done on quotes recalculated by underwriters.\n```\nEVAL quote-assistant-v2   n=300 historical quotes\ncorrect premium                 288   (96.0%)\nwrong premium                    12\n  - multi-driver discount        10   (stacking applied wrong)\n  - vehicle not in rate table     2   (model estimated a rate)\n```\nThe insurer wants a commitment it can actually keep. Which changes should the architect make? (Choose TWO.)",
+ "q_vi": "Bản nháp thoả thuận với môi giới của một hãng bảo hiểm xe ghi rằng trợ lý báo giá Claude 'sẽ luôn cho phí bảo hiểm khớp với bảng tỉ lệ thẩm định'. Trong prototype, model đọc bảng tỉ lệ từ system prompt rồi tự tính phí. Kết quả eval như trên được chạy trên các báo giá đã được chuyên viên thẩm định tính lại (xem artifact phía trên). Hãng muốn một cam kết giữ được thật. Kiến trúc sư nên thay đổi những gì? (Chọn HAI.)",
+ "options": [
+  {"en": "Compute the premium in a rating tool that applies the tables in code, with the model only explaining the returned figure.", "vi": "Tính phí trong một tool định giá áp bảng tỉ lệ bằng code, model chỉ giải thích con số trả về."},
+  {"en": "Add worked few-shot examples of discount stacking to the prompt and keep the commitment that premiums always match the tables.", "vi": "Thêm ví dụ few-shot về cách cộng dồn giảm giá vào prompt và giữ cam kết phí luôn khớp bảng."},
+  {"en": "Restate the commitment as a measured rate on a versioned quote eval, with vehicles missing from the tables referred to an underwriter instead of estimated.", "vi": "Viết lại cam kết thành tỉ lệ đo được trên bộ eval báo giá có version, và xe không có trong bảng thì chuyển cho chuyên viên thẩm định thay vì ước tính."},
+  {"en": "Move quoting to the largest model tier and keep the commitment, since the remaining errors are reasoning mistakes a stronger model avoids.", "vi": "Chuyển việc báo giá sang bậc model lớn nhất và giữ cam kết, vì các lỗi còn lại là lỗi suy luận mà model mạnh hơn tránh được."},
+  {"en": "Issue a quote only when the model reports confidence above 95%, and keep the commitment for the quotes that are issued.", "vi": "Chỉ phát báo giá khi model tự báo độ tin cậy trên 95%, và giữ cam kết cho các báo giá được phát."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["rating tool", "applies the tables in code", "referred to an underwriter"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Đưa phép tính sang code để phần cần chắc chắn không phụ thuộc model, và viết lại cam kết thành con số đo được với đường chuyển cho người.",
+  "why_correct_vi": "Mười lỗi nằm ở phép cộng dồn giảm giá, việc code làm đúng mọi lần nếu bảng đúng; tool định giá (A) loại bỏ nhóm lỗi này. Hai lỗi còn lại là model tự ước tính khi thiếu dữ liệu; C chuyển ca đó cho người và viết cam kết thành tỉ lệ đo được trên bộ eval có version, vì phần diễn giải của model vẫn có thể sai.",
+  "why_wrong_vi": "B: few-shot có thể giảm lỗi nhưng vẫn để phép tính ở model, và giữ 'luôn khớp' là vẫn cam kết điều không giữ được. D: model mạnh hơn không bảo đảm đúng tuyệt đối. E: độ tin cậy do model tự báo không phải bằng chứng đúng, và cam kết vẫn tuyệt đối.",
+  "concept_vi": "Nhu cầu 'đúng tuyệt đối' về con số được đáp ứng bằng cách chuyển phép tính sang tool/code; phần còn lại của model được cam kết bằng tỉ lệ đo được và đường chuyển cho người.",
+  "tip_vi": "Khi eval cho thấy lỗi tập trung ở phép tính hay so sánh con số, đáp án đúng gần như luôn là 'làm bằng code'."
+ }
+},
+{
+ "id": "D6.1-013",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Clause versus prototype measurements",
+ "difficulty": 2,
+ "q_en": "A telecom operator measured its Claude billing-questions assistant on a 500-item eval and under expected peak load before finalizing the partner SLA. The architect lines up each draft clause against the prototype results below.\n```\nclause  commitment                         prototype result\nS1      p95 TTFT < 2.0 s                   p95 TTFT 1.3 s\nS2      >= 95% correct on 500-item eval    96.8% correct\nS3      p50 time to complete < 1.0 s       p50 complete 3.6 s\nS4      answers stored verbatim 12 months  log pipeline in place\n```\nWhich clause should the architect flag as unsupportable before signing?",
+ "q_vi": "Một nhà mạng viễn thông đã đo trợ lý Claude trả lời câu hỏi về hoá đơn trên bộ eval 500 câu và ở tải cao điểm dự kiến trước khi chốt SLA với đối tác. Kiến trúc sư đặt từng điều khoản nháp cạnh kết quả prototype như trên (xem artifact phía trên). Kiến trúc sư nên đánh dấu điều khoản nào là không đáp ứng được trước khi ký?",
+ "options": [
+  {"en": "S1, because a time-to-first-token target leaves too little margin above the measured value during busy periods.", "vi": "S1, vì ngưỡng thời gian tới token đầu tiên để quá ít dư địa so với số đo trong giờ cao điểm."},
+  {"en": "S3, because the measured median time to complete is more than three times the committed threshold.", "vi": "S3, vì thời gian hoàn tất trung vị đo được gấp hơn ba lần ngưỡng cam kết."},
+  {"en": "S2, because any accuracy figure in an SLA for a model-based system is a commitment the architecture cannot keep.", "vi": "S2, vì bất kỳ con số độ chính xác nào trong SLA của hệ thống dùng model đều là cam kết kiến trúc không giữ được."},
+  {"en": "S4, because storing every answer verbatim for 12 months conflicts with how model outputs vary between runs.", "vi": "S4, vì lưu nguyên văn mọi câu trả lời trong 12 tháng mâu thuẫn với việc output của model khác nhau giữa các lần chạy."}
+ ],
+ "answer": [1],
+ "keywords": ["S3", "more than three times"],
+ "explain": {
+  "answer_vi": "Đáp án: B — S3 đặt ngưỡng 1 s cho thời gian hoàn tất ở p50 trong khi số đo là 3,6 s, nên sẽ vi phạm ở hơn nửa số câu.",
+  "why_correct_vi": "Cam kết phải có số đo cho thấy kiến trúc làm được. S3 đòi trung vị dưới 1 s, trong khi prototype đo 3,6 s; ký là vi phạm ngay từ ngày đầu. Các điều khoản khác đều nằm trong số đo hoặc là việc của code.",
+  "why_wrong_vi": "A: S1 có p95 1,3 s so với ngưỡng 2 s, đã chừa dư địa. C: cam kết độ chính xác đo được trên bộ eval có định nghĩa là cách viết đúng, không phải cam kết tuyệt đối. D: lưu nguyên văn là cách xử lý chính sự khác nhau giữa các lần chạy, không mâu thuẫn.",
+  "concept_vi": "Đối chiếu từng cam kết với số đo prototype ở lưu lượng dự kiến; cam kết hợp lý có ngưỡng nằm trên số đo với dư địa.",
+  "tip_vi": "Đừng gắn nhãn 'không đáp ứng được' cho mọi con số độ chính xác; chỉ cam kết tuyệt đối hay vượt số đo mới là vấn đề."
+ }
+},
+{
+ "id": "D6.1-014",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Freshness commitment vs indexing",
+ "difficulty": 3,
+ "q_en": "A manufacturing company's HR team is rolling out a Claude assistant that answers employee questions from the policy handbook using retrieval. The draft internal service agreement says 'answers reflect any published policy change within one hour'. Works councils insisted on this after an incident in which staff were told an outdated overtime rule. The current pipeline configuration is shown below.\n```\nretrieval:\n  source: hr-policy-portal\n  index_rebuild: \"0 2 * * *\"     # nightly at 02:00\n  chunking: by_section\n  top_k: 6\nanswer:\n  cite_policy_version: true\n```\nPolicies are typically published during office hours. How should the architect resolve the one-hour commitment?",
+ "q_vi": "Đội nhân sự của một công ty sản xuất triển khai trợ lý Claude trả lời câu hỏi của nhân viên từ sổ tay chính sách bằng retrieval. Bản nháp thoả thuận dịch vụ nội bộ ghi 'câu trả lời phản ánh mọi thay đổi chính sách đã công bố trong vòng một giờ'. Công đoàn yêu cầu điều này sau một sự cố nhân viên được báo một quy định làm thêm giờ đã cũ. Cấu hình pipeline hiện tại như trên (xem artifact phía trên). Chính sách thường được công bố trong giờ hành chính. Kiến trúc sư nên xử lý cam kết một giờ thế nào?",
+ "options": [
+  {"en": "Instruct the model in the system prompt to rely only on the most recent policy versions when it composes an answer, and add a note that the newest policies may still be missing.", "vi": "Dặn model trong system prompt chỉ dựa vào phiên bản chính sách mới nhất khi soạn câu trả lời, và thêm ghi chú rằng các chính sách mới nhất có thể chưa có."},
+  {"en": "Keep the nightly rebuild and add the policy version date to every answer, which satisfies the one-hour commitment by making the age of each policy visible.", "vi": "Giữ lịch dựng lại index hằng đêm và thêm ngày phiên bản chính sách vào mỗi câu trả lời, như vậy là đáp ứng cam kết một giờ nhờ hiển thị độ tuổi của từng chính sách."},
+  {"en": "Re-index a policy when it is published, measure the publish-to-searchable lag, and restate the clause as a measured p95 lag that the pipeline meets.", "vi": "Index lại chính sách ngay khi được công bố, đo độ trễ từ lúc công bố tới lúc tìm được, và viết lại điều khoản thành độ trễ p95 đo được mà pipeline đạt."},
+  {"en": "Raise top_k so that more policy sections are retrieved, which makes it more likely that the newest version is included in context.", "vi": "Tăng top_k để truy xuất nhiều đoạn chính sách hơn, nhờ đó phiên bản mới nhất dễ nằm trong context hơn."}
+ ],
+ "answer": [2],
+ "keywords": ["re-index a policy when it is published", "measured p95 lag"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Cam kết một giờ va với lịch index hằng đêm; đổi kiến trúc sang index theo sự kiện công bố rồi viết lại cam kết theo độ trễ đo được.",
+  "why_correct_vi": "Với lịch dựng index lúc 02:00, chính sách công bố lúc 9 giờ sáng chỉ tìm được sau khoảng 17 giờ, nên cam kết một giờ không thể đạt. Nhu cầu thật (nhân viên không nhận quy định cũ) đáp ứng được bằng index lại khi công bố; sau đó đo độ trễ thực tế và ghi ngưỡng p95 mà pipeline chứng minh được.",
+  "why_wrong_vi": "A: model không thấy được bản chưa có trong index, câu dặn không đổi được dữ liệu. B: ghi ngày phiên bản giúp minh bạch nhưng vẫn trễ tới gần một ngày, không đáp ứng một giờ. D: tăng top_k không đưa được tài liệu chưa index vào kết quả.",
+  "concept_vi": "Cam kết có thể va với một tham số kiến trúc (lịch index, cache, batch); sửa bằng đổi kiến trúc rồi viết lại ngưỡng theo số đo.",
+  "tip_vi": "Đọc artifact cấu hình để tìm thông số mâu thuẫn trực tiếp với con số trong cam kết; đó thường là chìa khoá."
+ }
+},
+{
+ "id": "D6.1-015",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Stakeholder expectation alignment",
+ "difficulty": 2,
+ "q_en": "A hotel group's Claude concierge assistant has been live for a month. The marketing director wants longer, warmer answers that mention on-site restaurants; the front-desk manager wants short answers because guests reading on phones at check-in complain about long replies. Each has separately asked the engineering lead to change the system prompt their way, and the engineering lead has been alternating between versions. Peak season begins in six weeks, and occupancy patterns will change. What should the architect put in place?",
+ "q_vi": "Trợ lý concierge Claude của một tập đoàn khách sạn đã chạy được một tháng. Giám đốc marketing muốn câu trả lời dài và thân thiện hơn, có nhắc tới nhà hàng trong khách sạn; quản lý lễ tân muốn câu ngắn vì khách đọc trên điện thoại lúc nhận phòng phàn nàn câu trả lời dài. Mỗi người đã riêng rẽ đề nghị trưởng nhóm kỹ thuật sửa system prompt theo ý mình, và trưởng nhóm cứ đổi qua đổi lại giữa các phiên bản. Mùa cao điểm bắt đầu sau sáu tuần và mô hình lấp phòng sẽ thay đổi. Kiến trúc sư nên thiết lập điều gì?",
+ "options": [
+  {"en": "Let the engineering lead choose whichever prompt version produces better eval scores and apply it without involving either stakeholder.", "vi": "Để trưởng nhóm kỹ thuật chọn phiên bản prompt nào cho điểm eval tốt hơn và áp dụng mà không cần hỏi hai bên."},
+  {"en": "Run both prompt versions in parallel for different guests without telling the stakeholders, and keep whichever gets fewer complaints.", "vi": "Chạy song song hai phiên bản prompt cho các nhóm khách khác nhau mà không báo hai bên, rồi giữ bản nào ít phàn nàn hơn."},
+  {"en": "Freeze the current prompt until after peak season, and ask both stakeholders to submit their requests again once traffic normalizes.", "vi": "Đóng băng prompt hiện tại tới sau mùa cao điểm, và đề nghị hai bên gửi lại yêu cầu khi lưu lượng ổn định."},
+  {"en": "Hold a recurring alignment meeting that records both positions and the final decision, and revisits the original assumptions as conditions change.", "vi": "Tổ chức buổi họp thống nhất định kỳ, ghi rõ ý kiến hai bên và quyết định cuối cùng, và xem lại các giả định ban đầu khi điều kiện thay đổi."}
+ ],
+ "answer": [3],
+ "keywords": ["recurring alignment meeting", "final decision"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Lịch góp ý và thống nhất định kỳ ghi rõ hai ý kiến và quyết định cuối, đồng thời xem lại giả định khi mùa cao điểm tới.",
+  "why_correct_vi": "Vấn đề là hai stakeholder có kỳ vọng khác nhau và không có nơi quyết định chung, nên prompt bị đổi qua lại. Một buổi họp định kỳ có biên bản ghi rõ ý kiến và quyết định giúp mọi bên hiểu cùng một kiểu, và là chỗ xem lại giả định khi điều kiện (mùa cao điểm) thay đổi.",
+  "why_wrong_vi": "A: để kỹ thuật tự chọn bỏ qua việc thống nhất kỳ vọng; hai bên vẫn tiếp tục yêu cầu riêng. B: thử nghiệm giấu stakeholder làm mất niềm tin và không giải quyết bất đồng. C: đóng băng chỉ hoãn bất đồng, đúng lúc điều kiện thay đổi nhiều nhất.",
+  "concept_vi": "Expectation alignment trong suốt dự án: một nhịp góp ý định kỳ, ghi rõ bất đồng và quyết định, xem lại giả định khi điều kiện đổi.",
+  "tip_vi": "Bất đồng giữa stakeholder không giải bằng kỹ thuật đơn phương; đáp án đúng ghi lại quyết định ở chỗ mọi bên thấy."
+ }
+},
+{
+ "id": "D6.1-016",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "multi",
+ "topic": "Grounding-only commitment",
+ "difficulty": 2,
+ "q_en": "A city building department is deploying a Claude assistant that explains permit requirements to homeowners. A council member proposed this line for the public service charter: 'The assistant never states anything that is not in the official building code.' Testing showed the assistant sometimes adds plausible requirements that appear nowhere in the code, and sometimes guesses when a question falls outside the code. The architect will restate the charter line as a measured groundedness rate on a versioned test set, and now needs architectural changes that make that rate achievable. Which changes should be made? (Choose TWO.)",
+ "q_vi": "Phòng quản lý xây dựng của một thành phố triển khai trợ lý Claude giải thích yêu cầu cấp phép cho chủ nhà. Một uỷ viên hội đồng đề xuất câu sau cho hiến chương dịch vụ công: 'Trợ lý không bao giờ nói điều gì không có trong quy chuẩn xây dựng chính thức.' Thử nghiệm cho thấy trợ lý đôi khi thêm những yêu cầu nghe hợp lý nhưng không có trong quy chuẩn, và đôi khi đoán khi câu hỏi nằm ngoài quy chuẩn. Kiến trúc sư sẽ viết lại câu này thành tỉ lệ bám nguồn đo được trên bộ test có version, và giờ cần các thay đổi kiến trúc giúp đạt tỉ lệ đó. Nên làm những thay đổi nào? (Chọn HAI.)",
+ "options": [
+  {"en": "Require the assistant to quote the relevant code section before explaining it, and drop any claim that has no supporting quote.", "vi": "Yêu cầu trợ lý trích đoạn quy chuẩn liên quan trước khi giải thích, và bỏ mọi khẳng định không có đoạn trích đi kèm."},
+  {"en": "Add 'do not hallucinate' to the system prompt and keep the original charter wording, since the instruction directly targets the problem.", "vi": "Thêm 'không được bịa' vào system prompt và giữ nguyên câu hiến chương ban đầu, vì câu dặn nhắm thẳng vào vấn đề."},
+  {"en": "Allow the assistant to say it does not know and hand the question to a permit officer when no code section answers it.", "vi": "Cho phép trợ lý nói không biết và chuyển câu hỏi cho cán bộ cấp phép khi không có đoạn quy chuẩn nào trả lời được."},
+  {"en": "Load the entire building code into every request so that the model always has all the text and therefore cannot add anything beyond it.", "vi": "Nạp toàn bộ quy chuẩn xây dựng vào mỗi request để model luôn có đủ văn bản và vì vậy không thể thêm gì ngoài nó."},
+  {"en": "Switch to the largest model tier, whose stronger instruction following removes unsupported statements from its answers.", "vi": "Chuyển sang bậc model lớn nhất, vì khả năng làm theo chỉ dẫn tốt hơn sẽ loại các khẳng định không có căn cứ khỏi câu trả lời."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["quote the relevant code section", "does not know"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Trích nguồn trước rồi mới giải thích, và cho phép nói không biết, là hai thay đổi trực tiếp giảm câu không bám nguồn.",
+  "why_correct_vi": "Hai lỗi quan sát được là thêm yêu cầu không có trong quy chuẩn và đoán khi ngoài phạm vi. Bắt trích đoạn trước và bỏ khẳng định không có trích dẫn (A) xử lý lỗi thứ nhất; cho phép nói không biết và chuyển cho cán bộ (C) xử lý lỗi thứ hai. Các cách này giảm chứ không loại hết, nên cam kết được viết thành tỉ lệ đo được.",
+  "why_wrong_vi": "B: câu dặn không bảo đảm gì và giữ cam kết tuyệt đối là giữ nguyên vấn đề. D: có đủ văn bản trong context không ngăn model thêm điều ngoài văn bản. E: model lớn hơn giảm lỗi nhưng không loại bỏ khẳng định không căn cứ.",
+  "concept_vi": "Giảm hallucination bằng thiết kế: trích dẫn trước khi khẳng định, cho phép 'không biết', chuyển cho người; rồi cam kết bằng tỉ lệ đo được.",
+  "tip_vi": "Các đáp án dựa vào 'model mạnh hơn' hay 'nhiều context hơn' để đạt 'không bao giờ' đều là cam kết tuyệt đối trá hình."
+ }
+},
+{
+ "id": "D6.1-017",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Unbounded concurrency commitment",
+ "difficulty": 3,
+ "q_en": "A consumer electronics retailer's draft agreement with a marketplace partner says the Claude shopping assistant 'will serve unlimited concurrent shoppers during Black Friday with no degradation'. The organization's API rate limits are fixed for the event, and last year's Black Friday peak was about 4x a normal Saturday. Load tests at 3x normal traffic kept p95 completion under 7 s; at 5x, requests began receiving rate-limit errors and p95 exceeded 20 s. The partner's actual concern, from discovery, is that shoppers should not see errors or blank screens at peak. How should the architect resolve the clause?",
+ "q_vi": "Bản nháp thoả thuận giữa một nhà bán lẻ đồ điện tử và một sàn đối tác ghi rằng trợ lý mua sắm Claude 'sẽ phục vụ không giới hạn số khách đồng thời trong Black Friday mà không suy giảm'. Rate limit API của tổ chức cố định trong đợt này, và đỉnh Black Friday năm ngoái gấp khoảng 4 lần một ngày thứ Bảy bình thường. Load test ở mức 3 lần giữ p95 thời gian hoàn tất dưới 7 s; ở mức 5 lần, request bắt đầu nhận lỗi rate limit và p95 vượt 20 s. Mối lo thật của đối tác, theo discovery, là khách không thấy lỗi hay màn hình trống lúc cao điểm. Kiến trúc sư nên xử lý điều khoản thế nào?",
+ "options": [
+  {"en": "Restate the clause for a stated peak volume proven by load tests, with queueing and a graceful fallback page beyond that volume instead of errors.", "vi": "Viết lại điều khoản cho một mức lưu lượng đỉnh cụ thể đã chứng minh bằng load test, kèm hàng đợi và trang dự phòng thay cho lỗi khi vượt mức đó."},
+  {"en": "Keep 'unlimited' because the retailer's web tier autoscales, so additional shoppers will be absorbed by new instances as traffic grows during sales events.", "vi": "Giữ 'không giới hạn' vì tầng web của nhà bán lẻ tự co giãn, nên khách tăng thêm sẽ được các instance mới gánh trong các đợt khuyến mãi."},
+  {"en": "Keep 'unlimited' and add automatic retries on rate-limit errors, so that every shopper's request eventually receives an answer, up to a maximum of ten retries per request.", "vi": "Giữ 'không giới hạn' và thêm retry tự động khi gặp lỗi rate limit, để mọi request của khách rốt cuộc đều có câu trả lời, tối đa mười lần retry cho mỗi request."},
+  {"en": "Keep 'unlimited' and quietly cap the number of shoppers who can open the assistant, so that rate limits are never reached.", "vi": "Giữ 'không giới hạn' và âm thầm giới hạn số khách được mở trợ lý, để không bao giờ chạm rate limit."}
+ ],
+ "answer": [0],
+ "keywords": ["stated peak volume", "graceful fallback page"],
+ "explain": {
+  "answer_vi": "Đáp án: A — 'Không giới hạn' vượt rate limit cố định; viết lại theo mức đỉnh đã đo, và thiết kế hàng đợi cùng trang dự phòng cho phần vượt.",
+  "why_correct_vi": "Rate limit cố định là ràng buộc cứng: load test cho thấy ở 5 lần đã lỗi, nên 'không giới hạn, không suy giảm' là cam kết vượt điều nền tảng làm được. Nhu cầu thật là khách không thấy lỗi; cam kết theo mức đỉnh dự kiến (4 lần, đã có số đo ở 3 lần và cần test thêm) cộng hàng đợi và trang dự phòng khi vượt đáp ứng đúng nhu cầu đó.",
+  "why_wrong_vi": "B: tự co giãn tầng web không nâng được rate limit API, nút thắt vẫn còn. C: retry khi bị rate limit làm tải tăng thêm và độ trễ vượt xa, chỉ dời lỗi chứ không bỏ. D: âm thầm giới hạn là giấu vi phạm cam kết, không phải sửa nó.",
+  "concept_vi": "Cam kết về lưu lượng phải gắn với mức đỉnh cụ thể đã kiểm chứng bằng load test, kèm cách hệ thống xuống cấp có kiểm soát khi vượt.",
+  "tip_vi": "Chữ 'unlimited' hay 'no degradation' trong SLA là tín hiệu cam kết không đáp ứng được; tìm đáp án đưa ra con số có kiểm chứng."
+ }
+},
+{
+ "id": "D6.1-018",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Conflicting retention and evidence commitments",
+ "difficulty": 3,
+ "q_en": "A consumer credit company's discovery notes for its Claude collections-support assistant contain two commitments written by different teams. The privacy team wrote: 'No conversation content will be stored after the session ends.' The complaints team wrote: 'When a customer disputes what the assistant told them about a repayment plan, we will show exactly what was said.' The regulator requires the company to handle such disputes with evidence. Both lines were copied into the draft customer terms. What should the architect do?",
+ "q_vi": "Ghi chú discovery của một công ty tín dụng tiêu dùng cho trợ lý Claude hỗ trợ thu hồi nợ có hai cam kết do hai đội khác nhau viết. Đội quyền riêng tư viết: 'Không lưu nội dung hội thoại sau khi phiên kết thúc.' Đội khiếu nại viết: 'Khi khách tranh chấp về điều trợ lý đã nói về kế hoạch trả nợ, chúng tôi sẽ cho xem chính xác những gì đã nói.' Cơ quan quản lý yêu cầu công ty xử lý các tranh chấp này bằng bằng chứng. Cả hai câu đã được chép vào bản nháp điều khoản khách hàng. Kiến trúc sư nên làm gì?",
+ "options": [
+  {"en": "Keep both commitments and, when a dispute arises, re-run the customer's question through the assistant to show what it would have said, and file that output as the record of the dispute.", "vi": "Giữ cả hai cam kết, và khi có tranh chấp thì chạy lại câu hỏi của khách qua trợ lý để cho thấy nó đã có thể nói gì, rồi lưu kết quả đó làm hồ sơ của vụ tranh chấp."},
+  {"en": "Reconcile privacy and complaints: retain sent responses with inputs, prompt version and model ID for a defined period under access controls, and narrow the no-storage line.", "vi": "Dung hòa quyền riêng tư và khiếu nại: lưu các phản hồi đã gửi cùng đầu vào, phiên bản prompt và model ID trong một thời hạn xác định, có kiểm soát truy cập, và thu hẹp dòng cam kết không lưu trữ."},
+  {"en": "Keep both commitments and store only a hash of each response, which proves integrity without retaining any conversation content, and keep the hashes in an append-only ledger.", "vi": "Giữ cả hai cam kết và chỉ lưu hash của mỗi câu trả lời, vừa chứng minh được tính toàn vẹn vừa không giữ nội dung hội thoại, và giữ các mã băm trong sổ cái chỉ ghi thêm."},
+  {"en": "Keep both commitments and rely on the model provider's request logs to reconstruct the conversation if a dispute is escalated, and ask the provider for an export on request.", "vi": "Giữ cả hai cam kết và dựa vào log request của nhà cung cấp model để dựng lại hội thoại nếu tranh chấp bị đẩy lên, và yêu cầu nhà cung cấp xuất dữ liệu khi cần."}
+ ],
+ "answer": [1],
+ "keywords": ["retain sent responses", "defined period under access controls"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Hai cam kết mâu thuẫn nhau; làm rõ yêu cầu với cả hai đội, lưu có kiểm soát trong thời hạn xác định, và sửa câu 'không lưu'.",
+  "why_correct_vi": "Không thể vừa không lưu gì vừa cho xem chính xác điều đã nói. Nghĩa vụ của cơ quan quản lý làm nhu cầu bằng chứng là ràng buộc cứng, nên câu 'không lưu' phải thu hẹp: lưu nguyên văn câu trả lời đã gửi cùng metadata, giới hạn thời hạn và quyền truy cập để vẫn tôn trọng mục tiêu quyền riêng tư. Đây là làm rõ yêu cầu, không phải chọn một bên.",
+  "why_wrong_vi": "A: chạy lại cho câu trả lời mới, có thể khác lần trước, nên không phải bằng chứng. C: hash chỉ chứng minh một văn bản có sẵn không bị sửa, không cho xem được điều đã nói nếu không giữ nội dung. D: không thể dựa vào log của nhà cung cấp để làm bằng chứng tranh chấp; cam kết vẫn mâu thuẫn.",
+  "concept_vi": "Khi hai cam kết mâu thuẫn, tìm nhu cầu thật của từng bên và ràng buộc cứng (quy định), rồi viết lại thành yêu cầu đo được mà kiến trúc làm được.",
+  "tip_vi": "Đáp án nào 'giữ cả hai' khi chúng loại trừ nhau đều sai; tìm đáp án sửa câu chữ của ít nhất một cam kết."
+ }
+},
+{
+ "id": "D6.1-019",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Recognizing a supportable commitment",
+ "difficulty": 1,
+ "q_en": "A logistics company is drafting the service terms for a Claude assistant that answers drivers' questions about delivery routes and depot opening hours. The account manager pasted four candidate commitments from different templates and asks the architect which one could go into the contract unchanged. The architecture has been prototyped and measured at expected load, with p95 time to first token around 1.2 s.",
+ "q_vi": "Một công ty logistics đang soạn điều khoản dịch vụ cho trợ lý Claude trả lời tài xế về tuyến giao hàng và giờ mở cửa kho. Quản lý khách hàng dán bốn cam kết lấy từ các mẫu khác nhau và hỏi kiến trúc sư câu nào có thể đưa nguyên vào hợp đồng. Kiến trúc sư đã làm prototype và đo ở lưu lượng dự kiến, p95 thời gian tới token đầu tiên khoảng 1,2 s. Cam kết nào đưa nguyên vào được?",
+ "options": [
+  {"en": "The assistant always gives drivers the correct route and depot hours, and any wrong answer counts as a breach of the contract.", "vi": "Trợ lý luôn đưa cho tài xế tuyến đường và giờ mở cửa kho đúng, và mọi câu trả lời sai đều bị tính là vi phạm hợp đồng."},
+  {"en": "Drivers receive instant answers from the assistant at any time of day, including during the busiest depot dispatch periods.", "vi": "Tài xế nhận được câu trả lời tức thì từ trợ lý vào bất kỳ giờ nào trong ngày, kể cả trong những giờ điều phối cao điểm nhất của kho."},
+  {"en": "p95 time to first token under 2 s over all requests each month; breaches get a root-cause report within 5 business days.", "vi": "p95 thời gian tới token đầu tiên dưới 2 s trên mọi request mỗi tháng; vi phạm thì có báo cáo nguyên nhân trong 5 ngày làm việc."},
+  {"en": "The assistant is never unavailable when drivers need it during their shifts, including during any planned maintenance windows.", "vi": "Trợ lý không bao giờ ngừng hoạt động khi tài xế cần trong ca làm việc, kể cả trong các khung bảo trì đã lên kế hoạch."}
+ ],
+ "answer": [2],
+ "keywords": ["p95 time to first token under 2 s", "root-cause report"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Đây là cam kết duy nhất có đủ chỉ số, ngưỡng, cửa sổ đo, hệ quả, và ngưỡng nằm trên số đo prototype.",
+  "why_correct_vi": "C nêu chỉ số (p95 TTFT), ngưỡng 2 s có dư địa so với số đo 1,2 s, cửa sổ đo (mọi request mỗi tháng) và hệ quả khi vi phạm. Kiến trúc đã có số đo cho thấy làm được, nên đưa vào hợp đồng được.",
+  "why_wrong_vi": "A: 'luôn đúng' đòi tính chất model không có. B: 'tức thì' không đo được và mâu thuẫn với số đo hơn một giây. D: 'không bao giờ ngừng' là uptime tuyệt đối mà không nền tảng nào bảo đảm.",
+  "concept_vi": "Cam kết đáp ứng được: đo được, có đủ bốn phần, và có số đo prototype cho thấy kiến trúc đạt.",
+  "tip_vi": "Các từ 'always', 'never', 'instant' là dấu hiệu nhanh của cam kết không đáp ứng được."
+ }
+},
+{
+ "id": "D6.1-020",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "multi",
+ "topic": "Residual problems in revised SLA",
+ "difficulty": 3,
+ "q_en": "A broadband provider's architect is checking a revised SLA for its Claude support assistant, written by the account team after a first review. The contract term is three years. The assistant reads account and outage data through tools; troubleshooting steps are composed by the model.\n```\nSLA v2 - support assistant\nC1 >= 97% correct on 500-item eval, refreshed quarterly;\n   uncertain cases routed to an agent. Window: quarter.\nC2 Assistant uses the same model version for the full term.\nC3 p95 TTFT < 2.5 s, all requests, monthly; RCA in 5 days.\nC4 The same customer question always receives identical\n   wording, for complaint comparison.\nC5 Outage status page (no model) 99.9% monthly; service credit.\n```\nWhich clauses still contain commitments the architecture cannot support? (Choose TWO.)",
+ "q_vi": "Kiến trúc sư của một nhà cung cấp internet băng rộng kiểm tra bản SLA đã sửa cho trợ lý hỗ trợ Claude, do đội quản lý khách hàng viết sau lần review đầu. Thời hạn hợp đồng là ba năm. Trợ lý đọc dữ liệu tài khoản và sự cố qua tool; các bước xử lý sự cố do model soạn (xem artifact phía trên). Những điều khoản nào vẫn còn cam kết mà kiến trúc không đáp ứng được? (Chọn HAI.)",
+ "options": [
+  {"en": "C1: accuracy measured on a quarterly eval with uncertain cases routed to an agent.", "vi": "C1: độ chính xác đo trên bộ eval theo quý, ca không chắc chuyển cho nhân viên."},
+  {"en": "C2: the same model version for the full three-year term.", "vi": "C2: cùng một phiên bản model suốt thời hạn ba năm."},
+  {"en": "C3: p95 time to first token under 2.5 s, measured monthly, with a root-cause report.", "vi": "C3: p95 thời gian tới token đầu tiên dưới 2,5 s, đo theo tháng, có báo cáo nguyên nhân."},
+  {"en": "C4: identical wording for the same customer question.", "vi": "C4: cùng một câu hỏi của khách luôn nhận câu chữ giống hệt."},
+  {"en": "C5: outage status page without the model at 99.9% monthly with service credit.", "vi": "C5: trang trạng thái sự cố không dùng model, 99,9% mỗi tháng, có bồi hoàn phí."}
+ ],
+ "answer": [1, 3],
+ "keywords": ["same model version", "identical wording"],
+ "explain": {
+  "answer_vi": "Đáp án: B, D — Giữ một model ba năm và câu chữ giống hệt nhau đều là cam kết mà cả hai bên không kiểm soát được.",
+  "why_correct_vi": "C2 hứa giữ nguyên thứ nhà cung cấp có thể retire; cần thay bằng pin model ID, eval lại trước khi đổi và báo trước. C4 đòi output xác định, điều model không bảo đảm; nhu cầu thật là đối chiếu khiếu nại, nên cần lưu nguyên văn câu trả lời đã gửi kèm metadata và tra log.",
+  "why_wrong_vi": "A: C1 đã là cam kết đo được trên bộ eval, có đường chuyển cho người và cửa sổ đo. C: C3 có đủ chỉ số, ngưỡng, cửa sổ và hệ quả. E: C5 là đường dự phòng không cần model, cam kết theo hệ thống nguồn là hợp lý.",
+  "concept_vi": "Ngay cả bản SLA đã sửa vẫn có thể còn cam kết về vòng đời model và tính xác định; kiểm từng điều khoản theo năm câu hỏi: đúng tuyệt đối, cùng câu cùng đáp, độ trễ, uptime, giữ một model.",
+  "tip_vi": "Đừng nghĩ bản 'v2' là đã sạch; đề hay để lại đúng hai loại cam kết khó thấy nhất."
+ }
+}
+]

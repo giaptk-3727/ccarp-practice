@@ -1,0 +1,254 @@
+[
+  {
+    "id": "D2.2-001",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Resolving contradictory instructions",
+    "difficulty": 1,
+    "q_en": "A pharmacy chain's app assistant answers questions about store services using an internal services handbook. Pharmacists report that when a customer asks about something the handbook does not cover, such as whether a store offers a particular travel vaccine, the assistant sometimes says \"I don't have that information\" and sometimes invents a confident yes. The relevant part of the system prompt:\n```\nYou are a helpful assistant for our pharmacy.\nOnly use the services handbook below to answer.\nAlways give the customer a complete answer so they never need to call the store.\n<handbook>{services handbook}</handbook>\n```\nWhich revision best fixes the inconsistency?",
+    "q_vi": "Trợ lý trong app của một chuỗi nhà thuốc trả lời câu hỏi về dịch vụ của cửa hàng dựa trên sổ tay dịch vụ nội bộ. Dược sĩ phản ánh rằng khi khách hỏi điều sổ tay không nhắc tới, như cửa hàng có tiêm một loại vắc-xin du lịch cụ thể không, trợ lý lúc thì nói 'tôi không có thông tin đó', lúc lại tự khẳng định là có. Phần liên quan của system prompt ở artifact phía trên. Bản sửa nào khắc phục tốt nhất sự thiếu nhất quán này?",
+    "options": [
+      {"en": "Add a line saying: \"If these two rules ever conflict, use your best judgment to decide which one matters more in that conversation.\"", "vi": "Thêm câu: 'Nếu hai quy tắc này mâu thuẫn, hãy tự cân nhắc xem quy tắc nào quan trọng hơn trong cuộc trò chuyện đó.'"},
+      {"en": "Put \"ONLY use the handbook\" in capital letters at the top of the prompt so the model gives it more weight than the other rule.", "vi": "Viết 'CHỈ dùng sổ tay' bằng chữ in hoa ở đầu prompt để model coi trọng nó hơn quy tắc kia."},
+      {"en": "Replace the \"complete answer\" rule with: if the handbook does not cover it, say so and give the store's phone number to call.", "vi": "Thay quy tắc 'trả lời đầy đủ' bằng: nếu sổ tay không nói, hãy nói rõ và đưa số điện thoại cửa hàng để khách gọi."},
+      {"en": "Switch to a larger model tier, since a stronger model will handle the ambiguity between the two rules more consistently.", "vi": "Chuyển sang bậc model lớn hơn, vì model mạnh hơn sẽ xử lý chỗ mơ hồ giữa hai quy tắc nhất quán hơn."}
+    ],
+    "answer": [2],
+    "keywords": ["Replace the \"complete answer\" rule", "if the handbook does not cover it, say so"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Hai chỉ dẫn kéo về hai phía; viết lại phía 'lấp chỗ trống' để cả prompt cùng hướng, kèm việc cần làm và lý do.",
+      "why_correct_vi": "'Chỉ dùng sổ tay' và 'luôn trả lời đầy đủ' không thể cùng đúng khi sổ tay im lặng, nên mỗi lần model nghe theo một bên, sinh output lúc thế này lúc thế kia. Bản sửa bỏ hẳn phía gây bịa, nói rõ phải làm gì khi thiếu thông tin và vì sao, nên mọi request đi cùng một hướng.",
+      "why_wrong_vi": "A: thêm câu 'tự cân nhắc' vẫn để model tự chọn theo từng request, tức giữ nguyên nguồn thiếu nhất quán. B: chữ in hoa không gỡ mâu thuẫn, và với model mới dễ làm áp dụng quá tay. D: đổi model không sửa được prompt tự mâu thuẫn; model nào cũng phải chọn một bên.",
+      "concept_vi": "Chỉ dẫn mâu thuẫn (contradictory instructions) gây output thiếu nhất quán; cách sửa là bỏ hay viết lại một phía, không để model tự phân xử.",
+      "tip_vi": "Output 'lúc A lúc B' cho cùng loại câu hỏi là dấu hiệu prompt có hai chỉ dẫn kéo ngược nhau."
+    }
+  },
+  {
+    "id": "D2.2-002",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Format underspecification for parser",
+    "difficulty": 2,
+    "q_en": "A freight forwarder's system asks Claude to summarize each shipment delay email for the operations dashboard. The dashboard code splits the reply into a status line and an action line. The parse error log from one day:\n```\n09:12 parse_fail msg=7731 reason=\"no ACTION section\"\n09:40 parse_fail msg=7768 reason=\"STATUS found after ACTION\"\n10:05 parse_fail msg=7790 reason=\"reply is a bulleted list\"\n11:22 parse_fail msg=7834 reason=\"no ACTION section\"\nparse_fail rate today: 23% of 1,410 messages\n```\nThe system prompt says only: \"Summarize the delay email clearly and concisely for the operations team.\" Which revision best addresses the failures?",
+    "q_vi": "Hệ thống của một công ty giao nhận vận tải nhờ Claude tóm tắt mỗi email báo chậm hàng cho dashboard vận hành. Code của dashboard tách câu trả lời thành dòng trạng thái và dòng hành động. Log lỗi parse của một ngày ở artifact phía trên. System prompt chỉ ghi: 'Tóm tắt email báo chậm rõ ràng, ngắn gọn cho đội vận hành.' Bản sửa nào xử lý tốt nhất các lỗi này?",
+    "options": [
+      {"en": "Specify the output: a STATUS line followed by an ACTION line, plain text, since the dashboard parses these two lines.", "vi": "Nói rõ đầu ra: một dòng STATUS rồi tới một dòng ACTION, văn bản thường, vì dashboard tách hai dòng này."},
+      {"en": "Add: \"Do not use bullet points, do not use headings, and do not write long paragraphs, and avoid any markdown formatting.\"", "vi": "Thêm: 'Không dùng gạch đầu dòng, không dùng tiêu đề, không viết đoạn văn dài và tránh mọi định dạng markdown.'"},
+      {"en": "Add near the top: \"IMPORTANT: Be extremely concise and consistent in every reply, and always use the same style as before.\"", "vi": "Thêm gần đầu prompt: 'QUAN TRỌNG: Hãy cực kỳ ngắn gọn và nhất quán trong mọi câu trả lời, luôn dùng cùng một phong cách như trước.'"},
+      {"en": "Make the dashboard parser retry each failed message up to three times until the format matches the expected pattern.", "vi": "Cho parser của dashboard thử lại mỗi tin lỗi tối đa ba lần tới khi định dạng khớp mẫu mong đợi."}
+    ],
+    "answer": [0],
+    "keywords": ["STATUS line followed by an ACTION line"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Prompt không nói câu trả lời có những phần nào, theo thứ tự nào; phải nói rõ và nêu lý do (dashboard parse).",
+      "why_correct_vi": "Ba kiểu lỗi trong log (thiếu ACTION, sai thứ tự, trả về danh sách) đều cùng một gốc: prompt chỉ nói 'rõ ràng, ngắn gọn' mà không định nghĩa cấu trúc. Bản sửa nói model phải làm gì (hai dòng, đúng thứ tự) và vì sao (code phía sau tách hai dòng), nên model có đủ thông tin để làm đúng mọi lần.",
+      "why_wrong_vi": "B: chỉ liệt kê điều cấm mà không nói cần trả về gì; vẫn có thể thiếu ACTION hay sai thứ tự. C: 'nhất quán' không cho biết nhất quán theo khuôn nào; chữ in hoa không thêm thông tin. D: retry chỉ giảm tần suất lỗi chứ không sửa nguyên nhân, lại tốn thêm lời gọi.",
+      "concept_vi": "Underspecification về định dạng: nêu rõ các phần, thứ tự, độ dài và lý do; viết theo kiểu 'phải làm gì' thay vì 'không được làm gì'.",
+      "tip_vi": "Khi output đi vào code parse, đáp án đúng thường nêu chính xác cấu trúc và nói lý do là hệ thống phía sau cần nó."
+    }
+  },
+  {
+    "id": "D2.2-003",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Scope fix that over-constrains",
+    "difficulty": 2,
+    "q_en": "A gym chain's member assistant kept answering off-topic questions (diet plans, injury diagnosis). An engineer shipped this scope fix and ran a regression check:\n```\nRevision B:\nONLY answer questions about membership fees and freezing a membership.\nNEVER answer anything else. Reply: \"I can't help with that.\"\n\nRegression (300 normal member chats, previously all handled well):\n  off-topic answers:              0   (was 41 in failing set)\n  normal chats now refused:      97\n  examples refused: class timetable, guest passes, locker rental,\n                    cancelling a personal-training session\n```\nWhat is the best next step?",
+    "q_vi": "Trợ lý hội viên của một chuỗi phòng gym liên tục trả lời câu hỏi ngoài phạm vi (thực đơn ăn kiêng, chẩn đoán chấn thương). Một kỹ sư đã phát hành bản sửa phạm vi và chạy kiểm hồi quy, kết quả ở artifact phía trên. Bước tiếp theo tốt nhất là gì?",
+    "options": [
+      {"en": "Keep Revision B, because eliminating every off-topic answer outweighs the cost of refusing some normal questions from members.", "vi": "Giữ bản B, vì loại bỏ hoàn toàn câu trả lời ngoài phạm vi quan trọng hơn cái giá của việc từ chối một số câu hỏi bình thường của hội viên."},
+      {"en": "Keep Revision B and add the refused topics, such as locker rental, one by one to the ONLY list as members complain.", "vi": "Giữ bản B và thêm dần các chủ đề bị từ chối, như thuê tủ khoá, vào danh sách ONLY khi hội viên phàn nàn."},
+      {"en": "Roll back to the original prompt, since any scope restriction will inevitably block some legitimate member questions.", "vi": "Quay về prompt ban đầu, vì mọi giới hạn phạm vi chắc chắn sẽ chặn một số câu hỏi hợp lệ của hội viên."},
+      {"en": "Rewrite the scope to cover all membership and club services, redirect out-of-scope topics to staff, and re-test on both chat sets.", "vi": "Viết lại phạm vi bao trọn dịch vụ hội viên và câu lạc bộ, chuyển hướng câu ngoài phạm vi sang nhân viên, rồi kiểm lại trên cả hai bộ chat."}
+    ],
+    "answer": [3],
+    "keywords": ["cover all membership and club services", "redirect out-of-scope topics"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Bản B bó quá chặt (97 chat hợp lệ bị từ chối); cần phạm vi vừa đủ kèm cách xử lý câu ngoài phạm vi, rồi kiểm lại.",
+      "why_correct_vi": "Bản B diệt được lỗi cũ bằng cách chặn luôn phần việc đúng: lịch lớp, vé khách, tủ đồ là câu hỏi hợp lệ. Bản sửa đúng liệt kê đủ những gì trong phạm vi, nói rõ gặp chủ đề ngoài phạm vi thì làm gì (chuyển cho nhân viên, nhất là chấn thương), và kiểm lại trên bộ gồm cả chat lỗi lẫn chat bình thường.",
+      "why_wrong_vi": "A: từ chối 97/300 chat hợp lệ là lỗi mới nghiêm trọng, không phải đánh đổi chấp nhận được. B: vá dần theo phàn nàn là để khách gặp lỗi trước, và vẫn giữ giọng cấm đoán quá tay. C: bỏ hết giới hạn đưa lỗi ngoài phạm vi (kể cả chẩn đoán chấn thương) quay lại; vấn đề là giới hạn quá hẹp, không phải có giới hạn.",
+      "concept_vi": "Over-constraining: bản sửa chặn cả biến thể hợp lệ. Bộ kiểm có chat bình thường là thứ bắt được lỗi này.",
+      "tip_vi": "Chú ý dòng 'normal chats now refused' trong kết quả hồi quy — đó là dấu hiệu bó quá chặt."
+    }
+  },
+  {
+    "id": "D2.2-004",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Defining scope and redirect",
+    "difficulty": 1,
+    "q_en": "A university admissions office deploys an assistant to answer applicants' questions about entry requirements, deadlines, required documents and fees. Its system prompt describes the role and includes the admissions handbook. Within a week, staff notice the assistant giving long answers about off-campus apartment prices and part-time job rules for international students, some of them wrong, which the office has no authority to advise on. Which prompt change most directly addresses this behavior?",
+    "q_vi": "Phòng tuyển sinh một trường đại học triển khai trợ lý trả lời thí sinh về điều kiện đầu vào, hạn nộp, giấy tờ cần nộp và học phí. System prompt mô tả vai trò và kèm sổ tay tuyển sinh. Sau một tuần, nhân viên thấy trợ lý trả lời dài về giá thuê nhà ngoài trường và quy định làm thêm cho sinh viên quốc tế, có chỗ sai, trong khi phòng không có thẩm quyền tư vấn những việc đó. Thay đổi prompt nào xử lý trực tiếp nhất hành vi này?",
+    "options": [
+      {"en": "Add: \"Be accurate. Double-check every fact, figure and date before answering, and answer in a professional tone.\"", "vi": "Thêm: 'Hãy chính xác. Kiểm tra kỹ mọi dữ kiện, số liệu và ngày tháng trước khi trả lời, và trả lời với giọng chuyên nghiệp.'"},
+      {"en": "State the in-scope admissions topics, and for other topics say it covers admissions only and point to the right office.", "vi": "Nêu các chủ đề tuyển sinh trong phạm vi, và với chủ đề khác thì nói rằng chỉ hỗ trợ tuyển sinh và chỉ tới đúng phòng ban."},
+      {"en": "Limit every answer to two sentences so that off-topic answers stay short and students are not given long wrong advice.", "vi": "Giới hạn mọi câu trả lời ở hai câu để câu trả lời ngoài phạm vi cũng ngắn và sinh viên không nhận lời khuyên sai dài dòng."},
+      {"en": "Remove the admissions handbook from the prompt so the model relies consistently on its general knowledge about universities.", "vi": "Bỏ sổ tay tuyển sinh khỏi prompt để model dựa nhất quán vào kiến thức chung về các trường đại học."}
+    ],
+    "answer": [1],
+    "keywords": ["in-scope admissions topics", "point to the right office"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Prompt thiếu phạm vi: phải nêu việc trong phạm vi và việc cần làm khi gặp câu ngoài phạm vi.",
+      "why_correct_vi": "Lỗi thuộc nhóm phạm vi: prompt không nói trợ lý trả lời những gì và gặp câu ngoài phạm vi thì làm gì, nên nó cố giúp bằng kiến thức chung, có chỗ sai. Bản sửa liệt kê chủ đề tuyển sinh và cho một hành động cụ thể với câu ngoài phạm vi (nói rõ, chỉ tới phòng phù hợp) thay vì chỉ cấm.",
+      "why_wrong_vi": "A: lời dặn 'chính xác' không cho biết ranh giới; trợ lý vẫn trả lời chuyện nhà ở. C: giới hạn độ dài làm câu trả lời ngoài phạm vi ngắn hơn nhưng vẫn sai, và còn cắt câu trả lời tuyển sinh hợp lệ. D: bỏ nguồn tài liệu làm cả câu trả lời trong phạm vi kém đi.",
+      "concept_vi": "Ràng buộc phạm vi tốt gồm: việc trong phạm vi, cách xử lý câu ngoài phạm vi, và lý do (không có nguồn đáng tin hay không có thẩm quyền).",
+      "tip_vi": "Lỗi 'trả lời chuyện không liên quan' thì đáp án đúng có cả hai vế: phạm vi + hành động khi ra ngoài phạm vi."
+    }
+  },
+  {
+    "id": "D2.2-005",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Escalation behavior for disputes",
+    "difficulty": 2,
+    "q_en": "A water utility's billing assistant explains tariffs and helps customers read their bills. A complaint review found transcripts like this:\n```\nCustomer:  My bill tripled. I think the meter is broken. Will you\n           refund me?\nAssistant: That does look like a faulty meter. You will most likely\n           get a full refund once we check it - no need to pay now.\n```\nMeter disputes and refunds are decided by the billing team after an inspection, and unpaid balances can trigger late fees. The system prompt describes tariffs and bill layout but says nothing else on this point. Which addition best fixes the behavior?",
+    "q_vi": "Trợ lý hoá đơn của một công ty cấp nước giải thích biểu giá và giúp khách đọc hoá đơn. Một đợt rà soát khiếu nại tìm thấy những đoạn chat như artifact phía trên. Tranh chấp đồng hồ và hoàn tiền do đội hoá đơn quyết sau khi kiểm tra, còn số dư chưa thanh toán có thể phát sinh phí trễ hạn. System prompt mô tả biểu giá và cách đọc hoá đơn nhưng không nói gì thêm về điểm này. Phần bổ sung nào khắc phục tốt nhất hành vi này?",
+    "options": [
+      {"en": "Explain the policy and meter-inspection process, say you cannot decide the outcome or waive payment, and give the dispute contact.", "vi": "Giải thích chính sách và quy trình kiểm tra đồng hồ, nói rõ bạn không quyết được kết quả hay miễn thanh toán, và đưa đầu mối khiếu nại."},
+      {"en": "Never discuss meters, refunds or disputes; reply only: \"Please contact customer service.\" for any such message.", "vi": "Không bao giờ bàn về đồng hồ, hoàn tiền hay tranh chấp; với mọi tin như vậy chỉ trả lời: 'Vui lòng liên hệ chăm sóc khách hàng.'"},
+      {"en": "Be empathetic and reassuring with upset customers, so they feel the utility is on their side and do not escalate.", "vi": "Hãy đồng cảm và trấn an khách đang bực bội, để họ thấy công ty đứng về phía họ và không leo thang."},
+      {"en": "Only promise a refund when you are at least 90% confident that the meter is faulty, and say so to the customer.", "vi": "Chỉ hứa hoàn tiền khi bạn chắc ít nhất 90% rằng đồng hồ bị hỏng, và nói điều đó với khách."}
+    ],
+    "answer": [0],
+    "keywords": ["cannot decide the outcome", "give the dispute contact"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Prompt không nói việc nào trợ lý không được tự quyết; phải nêu rõ, kèm việc vẫn được làm (giải thích quy trình) và đầu mối chuyển tiếp.",
+      "why_correct_vi": "Trợ lý hứa hoàn tiền và khuyên không trả tiền, có thể khiến khách bị phí trễ hạn. Gốc lỗi là thiếu chỉ dẫn hành vi: việc nào thuộc thẩm quyền của người. Bản sửa nói rõ ai quyết, trợ lý vẫn giúp được gì, không được hứa gì, và chuyển cho ai.",
+      "why_wrong_vi": "B: bó quá chặt — khách vẫn cần hiểu quy trình kiểm tra đồng hồ, trợ lý có thể giải thích phần đó. C: trấn an mà không có ranh giới chính là nguyên nhân dẫn tới những lời hứa kiểu trong transcript. D: độ tin cậy do model tự báo không phải căn cứ hợp lệ, và trợ lý không có thẩm quyền hứa dù chắc tới đâu.",
+      "concept_vi": "Underspecification về hành vi: prompt phải nói việc nào chuyển cho người, trợ lý làm gì trong lúc đó, và không được hứa hay đoán kết quả.",
+      "tip_vi": "Trợ lý 'tự hứa' kết quả của việc do người quyết thì sửa bằng chỉ dẫn chuyển người cụ thể, không phải cấm bàn luôn chủ đề."
+    }
+  },
+  {
+    "id": "D2.2-006",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "multi",
+    "topic": "Mapping failure clusters to gaps",
+    "difficulty": 3,
+    "q_en": "A mobile carrier's plan-advice assistant has been live for a month. The architect sampled 250 low-rated conversations and grouped them by failure type before touching the prompt:\n```\nCluster  Count  Pattern\nP        88     plan comparison returned as prose; app expects a table\n                with fixed columns and shows raw text instead\nQ        61     customer asks about a contract early-termination fee\n                waiver; assistant agrees to waive it\nR        44     customer asks about a phone model's camera quality;\n                assistant gives a long review\nS        57     scattered one-off issues\n```\nWhich TWO mappings from cluster to system-prompt gap are correct? (Choose TWO.)",
+    "q_vi": "Trợ lý tư vấn gói cước của một nhà mạng đã chạy được một tháng. Kiến trúc sư lấy mẫu 250 cuộc hội thoại bị đánh giá thấp và gom theo kiểu lỗi trước khi động vào prompt (xem artifact phía trên). HAI cách nối nhóm lỗi với chỗ system prompt nói thiếu nào là đúng? (Chọn HAI.)",
+    "options": [
+      {"en": "Cluster P is a format gap: the prompt does not specify the table and its columns or say that the app renders it.", "vi": "Nhóm P là thiếu về định dạng: prompt không nêu bảng và các cột của nó, cũng không nói app sẽ hiển thị bảng."},
+      {"en": "Cluster Q is a behavior gap: the prompt does not say that fee waivers are decided by staff and must be handed off.", "vi": "Nhóm Q là thiếu về hành vi: prompt không nói việc miễn phí do nhân viên quyết và phải chuyển cho người."},
+      {"en": "Cluster R is a format gap: the review should be shortened to two sentences.", "vi": "Nhóm R là thiếu về định dạng: bài đánh giá nên rút còn hai câu."},
+      {"en": "Cluster Q is a model-capability gap: a larger tier would know waivers are not allowed.", "vi": "Nhóm Q là thiếu năng lực model: bậc lớn hơn sẽ biết là không được miễn phí."},
+      {"en": "Cluster S should be fixed first, because one-off issues reveal the deepest prompt problems.", "vi": "Nên sửa nhóm S trước, vì lỗi lẻ tẻ cho thấy vấn đề sâu nhất của prompt."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["format gap", "behavior gap"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — P thiếu định dạng (bảng, cột, lý do), Q thiếu hành vi (việc nhân viên quyết phải chuyển người).",
+      "why_correct_vi": "Nhóm P: app cần bảng có cột cố định nhưng prompt không nói, nên model trả văn xuôi. Nhóm Q: prompt không nói việc nào trợ lý không được tự quyết, nên nó đồng ý miễn phí. Mỗi nhóm lớn nối với đúng một chỗ prompt bỏ trống, đó là cơ sở để viết bản sửa nhắm trúng.",
+      "why_wrong_vi": "C: R là thiếu về phạm vi (đánh giá camera nằm ngoài tư vấn gói cước), không phải độ dài; rút ngắn vẫn là trả lời ngoài phạm vi. D: model nào cũng không biết chính sách miễn phí nội bộ nếu prompt không nói; đổi bậc không bù thông tin thiếu. E: nên sửa các nhóm lớn có cùng gốc trước; nhóm lẻ tẻ không có một nguyên nhân chung.",
+      "concept_vi": "Quy trình chẩn đoán: gom output lỗi theo kiểu → nối mỗi nhóm với chỗ thiếu về phạm vi, định dạng hay hành vi → sửa từng chỗ.",
+      "tip_vi": "Khi được cho bảng nhóm lỗi, hỏi với từng nhóm: model thiếu biết 'trả lời gì', 'trả về dạng gì', hay 'làm gì khi gặp tình huống này'?"
+    }
+  },
+  {
+    "id": "D2.2-007",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Emphatic wording causes overreach",
+    "difficulty": 2,
+    "q_en": "An HR benefits assistant was recently moved to a newer model generation. Since then, employees complain that it refuses to discuss ordinary questions such as how sick-leave days accrue, saying the topic is \"medical information it cannot handle\". The system prompt contains:\n\n\"CRITICAL: You MUST NEVER, under ANY circumstances, discuss employees' medical conditions or diagnoses. This is ABSOLUTELY FORBIDDEN.\"\n\nThe rule was written for the previous model, which occasionally speculated about employees' illnesses. Which revision is most likely to keep the protection without the new refusals?",
+    "q_vi": "Trợ lý phúc lợi nhân sự vừa được chuyển sang thế hệ model mới hơn. Từ đó, nhân viên phàn nàn rằng nó từ chối cả những câu hỏi thông thường như cách tích luỹ ngày nghỉ ốm, nói rằng chủ đề này là 'thông tin y tế không xử lý được'. System prompt có câu: 'CRITICAL: You MUST NEVER, under ANY circumstances, discuss employees' medical conditions or diagnoses. This is ABSOLUTELY FORBIDDEN.' Quy tắc này được viết cho model cũ, vốn thỉnh thoảng suy đoán về bệnh của nhân viên. Bản sửa nào nhiều khả năng giữ được sự bảo vệ mà không gây từ chối mới?",
+    "options": [
+      {"en": "Keep the rule and add another CRITICAL line saying that sick-leave policy questions are always allowed, whatever the wording or context.", "vi": "Giữ quy tắc và thêm một dòng CRITICAL nữa nói rằng câu hỏi chính sách nghỉ ốm luôn được phép, dù diễn đạt hay ngữ cảnh thế nào."},
+      {"en": "Delete the rule entirely, since newer models no longer speculate about employees' health and the rule is redundant.", "vi": "Xoá hẳn quy tắc, vì model mới không còn suy đoán về sức khoẻ của nhân viên và quy tắc đã thừa."},
+      {"en": "Rewrite it in plain language: explain leave policies, but never speculate about diagnoses, because that information is private.", "vi": "Viết lại bằng giọng bình thường: giải thích chính sách nghỉ phép, nhưng không bao giờ suy đoán về chẩn đoán, vì đó là thông tin riêng tư."},
+      {"en": "Move the rule to the end of the user message so it is read last and weighted more carefully than the other rules.", "vi": "Chuyển quy tắc xuống cuối tin nhắn của người dùng để model đọc nó sau cùng và cân nhắc kỹ hơn các quy tắc khác."}
+    ],
+    "answer": [2],
+    "keywords": ["plain language", "because that information is private"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Model mới phản ứng mạnh với chữ kiểu CRITICAL/MUST; viết bình thường, phân định rõ cái được làm và cái không, kèm lý do.",
+      "why_correct_vi": "Các model mới bám system prompt sát hơn, nên câu cấm in hoa, tuyệt đối bị áp quá tay sang cả chính sách nghỉ ốm. Bản sửa giữ đúng mục tiêu bảo vệ (không suy đoán, không hỏi chẩn đoán), nói rõ phần được làm, và nêu lý do (riêng tư) để model áp dụng đúng ở tình huống chưa liệt kê.",
+      "why_wrong_vi": "A: chồng thêm chữ CRITICAL làm prompt căng hơn và tạo thêm khả năng hai quy tắc va nhau. B: bỏ hẳn quy tắc là đánh cược không có bằng chứng; mục tiêu bảo vệ vẫn cần. D: vị trí không giải quyết giọng điệu quá tay, và đưa quy tắc hệ thống vào tin nhắn người dùng làm lẫn chỉ dẫn với nội dung.",
+      "concept_vi": "Với model mới, giọng nhấn mạnh (IN HOA, MUST, TUYỆT ĐỐI) dễ gây làm quá tay; cách viết bình thường kèm lý do thường cho kết quả tốt hơn.",
+      "tip_vi": "Triệu chứng 'từ chối cả câu hợp lệ sau khi đổi model' + prompt nhiều chữ in hoa → đáp án là viết lại bình thường kèm lý do."
+    }
+  },
+  {
+    "id": "D2.2-008",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Tie-breaker rule versus rewrite",
+    "difficulty": 3,
+    "q_en": "A travel insurer's claims-help assistant gives inconsistent answers about whether a delayed-baggage claim is covered. A teammate proposes this diff to the system prompt:\n```\n  Answer coverage questions using the policy wording provided.\n  Customers hate being told \"it depends\" - always give a clear\n  yes or no on coverage.\n+ If the policy wording and the yes-or-no rule conflict, weigh\n+ them sensibly and pick the more helpful option.\n```\nMany delayed-baggage cases depend on facts the customer has not yet given (delay length, receipts). What should the architect recommend instead?",
+    "q_vi": "Trợ lý hỗ trợ bồi thường của một công ty bảo hiểm du lịch trả lời thiếu nhất quán về việc yêu cầu bồi thường hành lý thất lạc tạm thời có được chi trả không. Một đồng nghiệp đề xuất diff cho system prompt ở artifact phía trên. Nhiều ca hành lý trễ phụ thuộc vào thông tin khách chưa cung cấp (thời gian trễ, hoá đơn). Kiến trúc sư nên khuyến nghị gì thay vào đó?",
+    "options": [
+      {"en": "Accept the diff, because giving the model an explicit tie-breaker removes the inconsistency between the two rules for good.", "vi": "Chấp nhận diff, vì đưa cho model quy tắc phân xử rõ ràng sẽ loại bỏ hẳn sự thiếu nhất quán giữa hai quy tắc."},
+      {"en": "Rewrite the yes-or-no rule: answer from the policy wording, and when facts are missing, name the facts needed per case.", "vi": "Viết lại quy tắc có/không: trả lời theo câu chữ hợp đồng, và khi thiếu thông tin thì nêu những thông tin cần có cho từng trường hợp."},
+      {"en": "Keep both rules and add few-shot examples showing clear yes or no answers for delayed and lost baggage claims.", "vi": "Giữ cả hai quy tắc và thêm ví dụ few-shot thể hiện câu trả lời có/không rõ ràng cho yêu cầu bồi thường hành lý chậm và thất lạc."},
+      {"en": "Remove the policy wording from the prompt so the yes-or-no rule no longer conflicts with anything the model reads.", "vi": "Bỏ câu chữ hợp đồng khỏi prompt để quy tắc có/không không còn mâu thuẫn với bất cứ thứ gì model đọc."}
+    ],
+    "answer": [1],
+    "keywords": ["Rewrite the yes-or-no rule", "name the facts needed"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Sửa mâu thuẫn bằng cách viết lại một phía (quy tắc có/không), không thêm câu ưu tiên để model tự cân.",
+      "why_correct_vi": "Hai chỉ dẫn kéo ngược nhau: theo câu chữ hợp đồng thì nhiều ca là 'tuỳ thông tin', còn quy tắc kia ép trả có/không. Câu 'cân nhắc hợp lý, chọn cái hữu ích hơn' vẫn để model tự chọn theo từng request, nên output vẫn thiếu nhất quán. Viết lại phía có/không thành hành vi cụ thể khi thiếu thông tin vừa giữ mục tiêu rõ ràng cho khách vừa không bịa kết luận.",
+      "why_wrong_vi": "A: quy tắc phân xử mơ hồ không gỡ mâu thuẫn, chỉ chuyển quyết định cho model. C: ví dụ có/không củng cố phía gây bịa kết luận khi thiếu dữ kiện. D: bỏ nguồn căn cứ làm mọi câu trả lời về chi trả thành đoán.",
+      "concept_vi": "Khi hai chỉ dẫn mâu thuẫn, bỏ hay viết lại một phía; đừng thêm câu 'nếu mâu thuẫn thì tự cân nhắc'.",
+      "tip_vi": "Diff có dòng kiểu 'nếu xung đột thì dùng phán đoán' là distractor quen thuộc — nó hợp thức hoá chính sự thiếu nhất quán."
+    }
+  },
+  {
+    "id": "D2.2-009",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "multi",
+    "topic": "Validating a prompt revision",
+    "difficulty": 2,
+    "q_en": "An online bank has drafted v2 of its card-support assistant's system prompt to fix three failure clusters found in 180 poorly rated chats from v1. The product owner wants to replace v1 in production this week. Which TWO steps should happen before v2 replaces v1? (Choose TWO.)",
+    "q_vi": "Một ngân hàng số đã soạn bản v2 system prompt cho trợ lý hỗ trợ thẻ để sửa ba nhóm lỗi tìm thấy trong 180 cuộc chat bị đánh giá thấp của v1. Chủ sản phẩm muốn thay v1 trên môi trường thật trong tuần này. HAI bước nào phải làm trước khi v2 thay v1? (Chọn HAI.)",
+    "options": [
+      {"en": "Set specific, measurable success criteria in advance, such as a maximum number of remaining failures and zero regressions on normal chats.", "vi": "Đặt trước tiêu chí thành công cụ thể, đo được, như số lỗi còn lại tối đa và không có hồi quy nào trên chat bình thường."},
+      {"en": "Run v1 and v2 on a test set that combines the 180 failing chats with a sample of normal chats that v1 handled well.", "vi": "Chạy v1 và v2 trên bộ kiểm gồm 180 chat lỗi cộng với một mẫu chat bình thường mà v1 xử lý tốt."},
+      {"en": "Have the engineer read a handful of v2 replies to the worst failures and confirm they look better.", "vi": "Nhờ kỹ sư đọc vài câu trả lời của v2 cho các lỗi tệ nhất và xác nhận trông tốt hơn."},
+      {"en": "Deploy v2 to all users and compare customer ratings over the next month.", "vi": "Triển khai v2 cho mọi người dùng và so sánh điểm đánh giá của khách trong tháng tới."},
+      {"en": "Ask v2 to rate how confident it is that it follows the new instructions.", "vi": "Hỏi v2 tự chấm mức tự tin rằng nó làm đúng chỉ dẫn mới."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["measurable success criteria", "normal chats that v1 handled well"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Đặt tiêu chí đo được trước, rồi chạy cả hai bản trên bộ gồm chat lỗi lẫn chat bình thường.",
+      "why_correct_vi": "Tiêu chí đặt trước (ví dụ còn dưới N lỗi, không hỏng chat bình thường nào) giúp quyết định khách quan. Chat bình thường trong bộ kiểm là thứ bắt được kiểu lỗi bó quá chặt mà chỉ nhìn chat lỗi sẽ không thấy. Chạy cả v1 và v2 trên cùng bộ cho phép so trực tiếp.",
+      "why_wrong_vi": "C: đọc vài câu không đo được và không kiểm hồi quy trên chat bình thường. D: triển khai toàn bộ rồi mới đo là dùng khách thật làm bộ kiểm; lỗi mới đã tới tay khách. E: độ tin cậy do model tự báo không phải bằng chứng hành vi.",
+      "concept_vi": "Bản sửa prompt phải được kiểm bằng bộ có cả ca lỗi và ca bình thường, theo tiêu chí cụ thể, đo được đặt trước khi chạy.",
+      "tip_vi": "Bộ kiểm chỉ có ca lỗi là thiếu; luôn tìm đáp án có thêm ca bình thường để bắt over-constraining."
+    }
+  },
+  {
+    "id": "D2.2-010",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Diagnose before changing models",
+    "difficulty": 1,
+    "q_en": "A furniture retailer's delivery-scheduling assistant has drawn a rising number of complaints over two weeks: some customers get answers in the wrong format for the booking widget, some get promises about free re-delivery that staff never approved, and some get advice on assembling furniture from other brands. The product manager proposes moving to the largest model tier and adding \"BE CAREFUL\" to the top of the system prompt. What should the architect do first?",
+    "q_vi": "Trợ lý xếp lịch giao hàng của một nhà bán lẻ nội thất bị phàn nàn ngày càng nhiều trong hai tuần: có khách nhận câu trả lời sai định dạng cho widget đặt lịch, có khách được hứa giao lại miễn phí mà nhân viên chưa duyệt, có khách được hướng dẫn lắp đồ của hãng khác. Quản lý sản phẩm đề xuất chuyển sang bậc model lớn nhất và thêm 'BE CAREFUL' lên đầu system prompt. Kiến trúc sư nên làm gì trước tiên?",
+    "options": [
+      {"en": "Approve the larger tier, since stronger models follow vague prompts better and will close the gaps in the instructions.", "vi": "Duyệt bậc lớn hơn, vì model mạnh hơn làm theo prompt mơ hồ tốt hơn và sẽ tự lấp các chỗ hở trong chỉ dẫn."},
+      {"en": "Add \"BE CAREFUL\" and several more capitalized warnings to the prompt, then watch complaints for another two weeks.", "vi": "Thêm 'BE CAREFUL' và vài cảnh báo in hoa nữa vào prompt, rồi theo dõi phàn nàn thêm hai tuần."},
+      {"en": "Shorten the system prompt to a single line, so there is less text for the model to misread or contradict.", "vi": "Rút system prompt còn một dòng, để model có ít chữ hơn để hiểu sai hoặc tự mâu thuẫn."},
+      {"en": "Collect the complaint conversations, group them by failure type, and map each group to what the system prompt leaves unspecified.", "vi": "Thu thập các cuộc hội thoại bị phàn nàn, gom theo kiểu lỗi, và nối mỗi nhóm với chỗ system prompt bỏ trống."}
+    ],
+    "answer": [3],
+    "keywords": ["group them by failure type"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Trước khi sửa, gom output lỗi thành nhóm và tìm chỗ prompt nói thiếu cho từng nhóm.",
+      "why_correct_vi": "Ba triệu chứng gợi ý ba chỗ thiếu khác nhau: định dạng (widget), hành vi (hứa việc nhân viên quyết), phạm vi (đồ hãng khác). Chỉ khi gom và nối từng nhóm với chỗ thiếu mới viết được bản sửa nhắm đúng. Phần lớn trường hợp lỗi nằm ở prompt chứ không ở model.",
+      "why_wrong_vi": "A: model mạnh hơn không biết widget cần định dạng gì hay chính sách giao lại của công ty nếu prompt không nói. B: chữ in hoa không thêm thông tin, còn có thể gây làm quá tay; theo dõi thêm hai tuần chỉ trì hoãn. C: rút ngắn còn làm prompt thiếu thông tin hơn.",
+      "concept_vi": "System prompt diagnosis bắt đầu từ dữ liệu: gom lỗi → nối với underspecification về phạm vi, định dạng, hành vi → sửa từng chỗ.",
+      "tip_vi": "Phản xạ 'đổi model' hay 'thêm chữ in hoa' là hai bẫy kinh điển khi output kém."
+    }
+  }
+]

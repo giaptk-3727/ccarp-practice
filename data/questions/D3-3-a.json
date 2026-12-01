@@ -1,0 +1,421 @@
+[
+ {
+  "id": "D3.3-001",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Caching a static prefix",
+  "difficulty": 1,
+  "q_en": "An online furniture retailer runs a product-question assistant on its storefront. Every request sends a 10,000-token block of return policy, warranty terms and style guidance (identical on every request) plus 6 retrieved product-spec chunks to a mid-tier model. The success criteria are p95 time to complete of 3 seconds or less and at least 92% on a 500-question eval set. This week's dashboard:\n```\nmetric                          | value\np95 time to complete            | 5.8 s\np95 time to first token         | 4.1 s\neval accuracy (500 questions)   | 96%\nstatic prefix tokens / request  | 10,000 (caching: off)\navg output tokens               | 140\n```\nWhich change should the team make first?",
+  "q_vi": "Một nhà bán lẻ nội thất trực tuyến chạy trợ lý trả lời câu hỏi sản phẩm trên website. Mỗi request gửi một khối 10.000 token gồm chính sách đổi trả, điều khoản bảo hành và hướng dẫn phong cách (giống hệt nhau ở mọi request) cùng 6 đoạn thông số sản phẩm truy xuất được tới một model tầng giữa. Tiêu chí thành công: p95 thời gian trả xong tối đa 3 giây và đạt tối thiểu 92% trên bộ eval 500 câu. Dashboard tuần này như artifact phía trên. Đội nên làm thay đổi nào trước?",
+  "options": [
+   {
+    "en": "Enable prompt caching on the 10,000-token static prefix so it is not reprocessed on every request.",
+    "vi": "Bật prompt caching cho phần đầu tĩnh 10.000 token để không phải xử lý lại ở mọi request."
+   },
+   {
+    "en": "Move the answer step to the largest model tier so it works through product questions faster and more accurately.",
+    "vi": "Chuyển bước trả lời sang tầng model lớn nhất để xử lý câu hỏi sản phẩm nhanh hơn và chính xác hơn."
+   },
+   {
+    "en": "Turn on streaming so shoppers see the first words of each answer earlier in the wait.",
+    "vi": "Bật streaming để khách thấy những chữ đầu của mỗi câu trả lời sớm hơn trong lúc chờ."
+   },
+   {
+    "en": "Raise retrieval depth from 6 to 15 chunks so each answer cites more specs and fewer need a follow-up question.",
+    "vi": "Tăng độ sâu truy xuất từ 6 lên 15 đoạn để mỗi câu trả lời trích nhiều thông số hơn và ít câu phải hỏi lại hơn."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "prompt caching",
+   "static prefix"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Độ trễ đang chặn, cache phần đầu tĩnh gỡ được nó mà không tốn gì ở độ chính xác.",
+   "why_correct_vi": "Độ chính xác 96% đã vượt mục tiêu 92%, còn p95 5,8 giây vượt xa 3 giây, nên độ trễ là ràng buộc đang chặn. Phần lớn thời gian nằm ở thời gian tới token đầu tiên (4,1 giây), tức model đang xử lý lại 10.000 token giống hệt nhau ở mọi request. Cache phần này giảm thời gian xử lý đầu vào, mà nội dung model nhận vẫn y nguyên nên không tốn điểm chất lượng nào.",
+   "why_wrong_vi": "B: tầng lớn nhất không nhanh hơn, thường chậm và đắt hơn, lại không đụng tới chỗ tốn thời gian. C: streaming chỉ làm khách thấy chữ sớm hơn, thời gian trả xong mà tiêu chí đo gần như không đổi. D: thêm đoạn truy xuất làm prompt dài hơn, đi ngược ràng buộc độ trễ, trong khi chất lượng vốn đã dư.",
+   "concept_vi": "Khi độ trễ đang chặn, làm trước các thay đổi không tốn gì ở chất lượng: cache phần prompt lặp lại là đòn bẩy rẻ nhất, nhất là khi thời gian tới token đầu tiên chiếm phần lớn.",
+   "tip_vi": "Nhìn bảng số: TTFT chiếm phần lớn và có một khối tĩnh dài chưa cache → gần như chắc đáp án là caching."
+  }
+ },
+ {
+  "id": "D3.3-002",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Retrieval misses limit accuracy",
+  "difficulty": 2,
+  "q_en": "A law firm's clause-lookup assistant answers associates' questions over 9,000 executed contracts. The design document states: \"Accuracy first; associates accept up to 40 seconds per answer.\" The current configuration retrieves the top 4 chunks and answers with a mid-tier model at high effort. Measured: 86% on a 250-question eval set graded by senior associates (target 95%), p95 latency 11 seconds. The architect sorted the 35 failed questions:\n```\nfailure cause                                    | count\ngoverning clause not among the 4 chunks          | 26\nclause present, model misread a defined term     | 6\nother                                            | 3\n```\nWhich change should the team evaluate first?",
+  "q_vi": "Trợ lý tra điều khoản của một công ty luật trả lời câu hỏi của luật sư cộng sự trên 9.000 hợp đồng đã ký. Tài liệu thiết kế ghi: \"Độ chính xác trước; luật sư chấp nhận chờ tới 40 giây mỗi câu trả lời.\" Cấu hình hiện tại truy xuất 4 đoạn xếp đầu và trả lời bằng model tầng giữa ở effort high. Đo được: 86% trên bộ eval 250 câu do luật sư thâm niên chấm (mục tiêu 95%), p95 độ trễ 11 giây. Kiến trúc sư phân loại 35 câu sai như artifact phía trên. Đội nên đánh giá thay đổi nào trước?",
+  "options": [
+   {
+    "en": "Switch the answer step to the largest model tier, keeping the same 4 retrieved chunks in the prompt.",
+    "vi": "Chuyển bước trả lời sang tầng model lớn nhất, vẫn giữ nguyên 4 đoạn truy xuất trong prompt."
+   },
+   {
+    "en": "Raise effort to the highest level so the model reasons longer over the 4 retrieved chunks it receives.",
+    "vi": "Nâng effort lên mức cao nhất để model suy luận lâu hơn trên 4 đoạn truy xuất mà nó nhận được."
+   },
+   {
+    "en": "Retrieve a much wider candidate set, rerank it, and pass the top 20 chunks to the model.",
+    "vi": "Lấy tập ứng viên rộng hơn nhiều, rerank, rồi đưa 20 đoạn điểm cao nhất vào model."
+   },
+   {
+    "en": "Cache the contract chunks so that repeated questions about the same contract are answered from the cache.",
+    "vi": "Cache các đoạn hợp đồng để những câu hỏi lặp lại về cùng một hợp đồng được trả lời từ cache."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "rerank",
+   "top 20 chunks"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Đa số câu sai do đoạn đúng không có trong prompt, nên phải sửa bước truy xuất trước.",
+   "why_correct_vi": "Độ chính xác (86% so với 95%) là ràng buộc đang chặn, còn độ trễ dư gần 30 giây. 26 trên 35 câu sai vì điều khoản quyết định không nằm trong 4 đoạn được đưa vào, nên đòn bẩy đúng là tăng độ sâu truy xuất: lấy rộng, rerank, đưa nhiều đoạn hơn. Bước rerank và prompt dài hơn cộng thêm độ trễ, nhưng phần đó nằm trong phần dư 40 giây.",
+   "why_wrong_vi": "A và B: model mạnh hơn hay nghĩ kỹ hơn cũng không trả lời đúng được khi đoạn đúng không có trong prompt; chúng chỉ chạm tới 6 câu đọc nhầm. D: caching giữ nguyên nội dung model nhận nên không làm đúng hơn, và câu trả lời của model không được \"lấy từ cache\".",
+   "concept_vi": "Gỡ ràng buộc độ chính xác bắt đầu từ phân loại câu sai: lỗi nằm ở truy xuất thì sửa truy xuất (sâu hơn, rerank); lỗi đọc nhầm khi đã có đoạn đúng mới tới lượt effort hay tầng model.",
+   "tip_vi": "Bảng phân loại lỗi luôn chỉ ra đòn bẩy: nhóm lỗi lớn nhất quyết định thay đổi đầu tiên, không phải phương án nghe mạnh nhất."
+  }
+ },
+ {
+  "id": "D3.3-003",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Framing the binding constraint",
+  "difficulty": 1,
+  "q_en": "An insurer's first-notice-of-loss assistant classifies incoming claim emails and drafts a routing note for the claims desk. The success criteria are classification accuracy of at least 94% on the eval set and p95 time to complete of 5 seconds or less. Current measurements are 97% accuracy and a p95 of 9 seconds. Before the team reviews six optimization proposals from different groups, the product manager asks the architect for a one-sentence framing that every proposal will be judged against. Which framing is correct?",
+  "q_vi": "Trợ lý tiếp nhận thông báo tổn thất của một công ty bảo hiểm phân loại email yêu cầu bồi thường và soạn ghi chú chuyển hồ sơ cho bộ phận bồi thường. Tiêu chí thành công: độ chính xác phân loại tối thiểu 94% trên bộ eval và p95 thời gian trả xong tối đa 5 giây. Số đo hiện tại: chính xác 97%, p95 9 giây. Trước khi đội xem sáu đề xuất tối ưu từ các nhóm, product manager nhờ kiến trúc sư đưa ra một câu định hướng để chấm mọi đề xuất. Cách định hướng nào đúng?",
+  "options": [
+   {
+    "en": "Accuracy is binding because claims are high-stakes, so no proposal may lower accuracy at all, even by a single point.",
+    "vi": "Độ chính xác là ràng buộc vì các yêu cầu bồi thường có rủi ro cao, nên không đề xuất nào được làm giảm độ chính xác, dù chỉ một điểm."
+   },
+   {
+    "en": "Latency is binding; proposals must cut p95 by at least 4 seconds and may spend at most 3 points of accuracy.",
+    "vi": "Độ trễ đang chặn; đề xuất phải giảm p95 ít nhất 4 giây và chỉ được tiêu tối đa 3 điểm độ chính xác."
+   },
+   {
+    "en": "Both criteria are binding, so only proposals that improve accuracy and latency together qualify for the shortlist.",
+    "vi": "Cả hai tiêu chí đều là ràng buộc, nên chỉ những đề xuất cải thiện đồng thời độ chính xác và độ trễ mới vào danh sách rút gọn."
+   },
+   {
+    "en": "Neither criterion is binding yet; the team should add a cost target before ranking any of the proposals.",
+    "vi": "Chưa tiêu chí nào là ràng buộc; đội nên thêm một mục tiêu chi phí trước khi xếp hạng các đề xuất."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "Latency is binding",
+   "at most 3 points of accuracy"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Độ trễ chưa đạt nên đang chặn, phần độ chính xác dư 3 điểm là ngân sách được tiêu.",
+   "why_correct_vi": "Ràng buộc đang chặn là tiêu chí chưa đạt mục tiêu: p95 9 giây so với 5 giây. Độ chính xác 97% so với mục tiêu 94% dư 3 điểm, đó là mức tối đa các thay đổi được phép tiêu. Câu định hướng này cho biết cả hướng đi (giảm độ trễ) và giới hạn thiệt hại ở tiêu chí kia.",
+   "why_wrong_vi": "A: độ chính xác đã đạt mục tiêu nên không phải ràng buộc đang chặn; cấm mọi mức giảm sẽ loại cả những thay đổi hợp lệ. C: độ chính xác đã đạt nên không phải ràng buộc; đòi cải thiện cả hai là đặt chuẩn sai. D: độ trễ rõ ràng đang trượt mục tiêu; thêm tiêu chí mới không thay được việc đọc số đo hiện có.",
+   "concept_vi": "Đọc tiêu chí và số đo trước khi xem đề xuất: tiêu chí nào trượt là ràng buộc đang chặn, khoảng cách giữa số đo và mục tiêu của tiêu chí kia là ngân sách được tiêu.",
+   "tip_vi": "Đề đưa hai mục tiêu và hai số đo → so từng cặp; đáp án đúng thường nêu cả hướng gỡ lẫn \"ngân sách\" của tiêu chí còn lại."
+  }
+ },
+ {
+  "id": "D3.3-004",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Streaming vs completion time",
+  "difficulty": 1,
+  "q_en": "A newsroom uses Claude to write 80-word summaries of wire stories for editors. The content management system inserts each summary into the story page only after the full text has arrived, so the service-level target is defined as \"summary complete within 4 seconds at p95\". Measured p95 is 6.5 seconds; summary quality on the eval set sits 3 points above its floor. A developer proposes turning on streaming in the API call to meet the target. How should the architect assess this proposal?",
+  "q_vi": "Một toà soạn dùng Claude viết bản tóm tắt 80 chữ cho tin của hãng thông tấn để biên tập viên dùng. Hệ thống quản lý nội dung chỉ chèn bản tóm tắt vào trang bài viết khi đã nhận đủ toàn bộ văn bản, nên mục tiêu dịch vụ được định nghĩa là \"bản tóm tắt trả xong trong 4 giây ở p95\". p95 đo được là 6,5 giây; chất lượng tóm tắt trên bộ eval cao hơn mức sàn 3 điểm. Một developer đề xuất bật streaming trong lời gọi API để đạt mục tiêu. Kiến trúc sư nên đánh giá đề xuất này thế nào?",
+  "options": [
+   {
+    "en": "Accept it: streaming makes the model generate tokens faster, so the 4-second target will be met in production.",
+    "vi": "Chấp nhận: streaming giúp model sinh token nhanh hơn, nên mục tiêu 4 giây sẽ đạt được trên production."
+   },
+   {
+    "en": "Accept it: streaming reduces time to first token, which is exactly what the 4-second target measures.",
+    "vi": "Chấp nhận: streaming giảm thời gian tới token đầu tiên, đúng thứ mà mục tiêu 4 giây đo."
+   },
+   {
+    "en": "Reject it: streaming lowers summary quality because the model cannot go back and revise earlier tokens.",
+    "vi": "Từ chối: streaming làm giảm chất lượng bản tóm tắt vì model không thể quay lại sửa các token đã sinh."
+   },
+   {
+    "en": "Reject it: the CMS needs the complete summary, and streaming does not shorten time to completion.",
+    "vi": "Từ chối: CMS cần bản tóm tắt đầy đủ, và streaming không rút ngắn thời gian trả xong."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "does not shorten time to completion"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Mục tiêu đo lúc trả xong, streaming không làm model sinh nhanh hơn nên không gỡ được ràng buộc.",
+   "why_correct_vi": "Streaming chỉ cho phía nhận thấy chữ sớm hơn; tổng thời gian model sinh xong bản tóm tắt gần như không đổi. Ở đây CMS còn đợi đủ văn bản mới chèn, nên ngay cả cảm giác nhanh hơn cũng không có. Đội cần một đòn bẩy thật như cache phần tĩnh, rút gọn prompt hay chỉnh cách gọi model, và còn 3 điểm chất lượng dư để tiêu nếu cần.",
+   "why_wrong_vi": "A: streaming không tăng tốc độ sinh token. B: mục tiêu không đo thời gian tới token đầu tiên mà đo lúc trả xong. C: lý do sai — streaming không làm thay đổi nội dung model sinh ra, nên không làm giảm chất lượng.",
+   "concept_vi": "Phân biệt TTFT (thời gian tới khi thấy chữ đầu) với thời gian trả xong. Streaming cải thiện cảm nhận, không cải thiện thời gian trả xong.",
+   "tip_vi": "Đọc kỹ tiêu chí độ trễ đo con số nào; nếu đo lúc hoàn tất thì streaming, dù hữu ích cho trải nghiệm, không phải đáp án."
+  }
+ },
+ {
+  "id": "D3.3-005",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "TTFT-bound dialogue latency",
+  "difficulty": 2,
+  "q_en": "A game studio uses Claude to voice non-player characters in an online role-playing game. Every turn sends about 24,000 tokens of world lore and character sheets, identical for all players in a zone, followed by the last few player messages. Replies average 50 tokens. The requirement is p95 time to first token under 1.5 seconds so dialogue feels live; player quality ratings sit well above target. Telemetry for the busiest zone:\n```\np95 time to first token      3.6 s\np95 output generation        0.7 s\ninput tokens / turn          ~24,300\ncache_read_input_tokens      0\n```\nWhich change best relieves the binding constraint?",
+  "q_vi": "Một studio game dùng Claude để lồng tiếng các nhân vật không do người chơi điều khiển trong một game nhập vai trực tuyến. Mỗi lượt gửi khoảng 24.000 token về bối cảnh thế giới và hồ sơ nhân vật, giống nhau cho mọi người chơi trong một khu vực, rồi tới vài tin nhắn gần nhất của người chơi. Câu trả lời trung bình 50 token. Yêu cầu là p95 thời gian tới token đầu tiên dưới 1,5 giây để hội thoại có cảm giác tức thời; điểm chất lượng do người chơi chấm cao hơn mục tiêu khá nhiều. Telemetry của khu vực đông nhất như artifact phía trên. Thay đổi nào gỡ ràng buộc đang chặn tốt nhất?",
+  "options": [
+   {
+    "en": "Place the lore and character sheets in a cached prefix ahead of the player messages.",
+    "vi": "Đặt bối cảnh và hồ sơ nhân vật vào một phần đầu được cache, nằm trước tin nhắn của người chơi."
+   },
+   {
+    "en": "Enable fast mode on the model to raise output tokens per second and speed up each generated reply.",
+    "vi": "Bật fast mode trên model để tăng số token đầu ra mỗi giây và tăng tốc mỗi câu trả lời được sinh."
+   },
+   {
+    "en": "Set max_tokens to 30 so that every reply stops generating sooner and the player gets the line faster.",
+    "vi": "Đặt max_tokens là 30 để mọi câu trả lời dừng sinh sớm hơn và người chơi nhận được câu thoại nhanh hơn."
+   },
+   {
+    "en": "Switch to the largest model tier so each reply needs fewer tokens and the model works through them quickly.",
+    "vi": "Chuyển sang tầng model lớn nhất để mỗi câu trả lời cần ít token hơn và model xử lý chúng nhanh."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "cached prefix"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Thời gian tới token đầu tiên bị chi phối bởi 24.000 token đầu vào lặp lại; cache chúng là đòn bẩy đúng.",
+   "why_correct_vi": "Ràng buộc đang chặn là TTFT (3,6 giây so với 1,5 giây), còn sinh đầu ra chỉ tốn 0,7 giây. TTFT cao vì model phải xử lý lại khoảng 24.000 token giống nhau ở mỗi lượt, và cache_read bằng 0 cho thấy chưa có gì được cache. Đặt phần ổn định này thành phần đầu được cache giảm mạnh thời gian xử lý đầu vào mà không đổi nội dung model nhận, nên chất lượng không bị ảnh hưởng.",
+   "why_wrong_vi": "B: fast mode tăng tốc độ sinh token đầu ra, không rút ngắn TTFT, và còn đắt hơn. C: max_tokens chỉ cắt đầu ra, mà đầu ra vốn ngắn và không phải nút thắt; cắt còn làm câu thoại bị cụt. D: tầng lớn nhất không nhanh hơn ở bước xử lý đầu vào và tốn hơn.",
+   "concept_vi": "TTFT chủ yếu phụ thuộc lượng đầu vào phải xử lý; caching phần đầu ổn định là đòn bẩy trực tiếp nhất cho TTFT. Fast mode chỉ tác động tới tốc độ sinh đầu ra.",
+   "tip_vi": "Khi bảng số tách TTFT với thời gian sinh đầu ra, hãy xem phần nào lớn: TTFT lớn → caching/rút gọn đầu vào; sinh đầu ra lớn → rút ngắn đầu ra hay tăng tốc độ sinh."
+  }
+ },
+ {
+  "id": "D3.3-006",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Shortening outputs safely",
+  "difficulty": 2,
+  "q_en": "A freight carrier gives truck drivers an in-cab assistant for questions about loading rules and route restrictions. A text-to-speech vendor requires the complete answer text before it starts speaking, so the success criterion is p95 time to complete of 3 seconds or less. Measured p95 is 4.8 seconds; most of that time is output generation, because answers average 420 tokens and usually end with long background explanations drivers skip. Accuracy on the eval set is 4 points above its floor. Which way of shortening answers best fits?",
+  "q_vi": "Một hãng vận tải đưa trợ lý trong cabin cho tài xế xe tải hỏi về quy định xếp hàng và đoạn đường bị hạn chế. Nhà cung cấp chuyển văn bản thành giọng nói yêu cầu có đủ văn bản câu trả lời mới bắt đầu đọc, nên tiêu chí thành công là p95 thời gian trả xong tối đa 3 giây. p95 đo được là 4,8 giây; phần lớn thời gian nằm ở bước sinh đầu ra, vì câu trả lời trung bình 420 token và thường kết thúc bằng phần giải thích bối cảnh dài mà tài xế bỏ qua. Độ chính xác trên bộ eval cao hơn mức sàn 4 điểm. Cách rút ngắn câu trả lời nào phù hợp nhất?",
+  "options": [
+   {
+    "en": "Set max_tokens to 150 on every request so that answers stop at a fixed length and never run long.",
+    "vi": "Đặt max_tokens là 150 cho mọi request để câu trả lời dừng ở độ dài cố định và không bao giờ quá dài."
+   },
+   {
+    "en": "Tell the model to keep every answer under 60 words so the spoken reply stays short enough for drivers.",
+    "vi": "Yêu cầu model giữ mọi câu trả lời dưới 60 từ để câu đọc ra đủ ngắn cho tài xế."
+   },
+   {
+    "en": "Instruct the model to answer in at most two sentences, leading with the driver's required action.",
+    "vi": "Hướng dẫn model trả lời tối đa hai câu, mở đầu bằng hành động tài xế cần làm."
+   },
+   {
+    "en": "Enable streaming so the speech engine receives text as soon as it is generated and can start speaking earlier.",
+    "vi": "Bật streaming để công cụ giọng nói nhận văn bản ngay khi được sinh ra và có thể bắt đầu đọc sớm hơn."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "at most two sentences"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Giới hạn theo số câu và đưa ý chính lên đầu rút ngắn đầu ra mà không cắt cụt câu trả lời.",
+   "why_correct_vi": "Thời gian trả xong bị chi phối bởi việc sinh 420 token, phần lớn là giải thích thừa. Rút ngắn đầu ra là đòn bẩy trực tiếp. Model bám giới hạn theo số câu tốt hơn theo số chữ vì nó đếm token chứ không đếm chữ, và yêu cầu nêu hành động trước giữ được thông tin cốt lõi. Vẫn nên đo lại trên bộ eval vì có 4 điểm dư.",
+   "why_wrong_vi": "A: max_tokens cắt cứng khi chạm trần, có thể cắt giữa câu cảnh báo an toàn. B: giới hạn theo số chữ kém tin cậy hơn theo số câu, vì model đếm token. D: nhà cung cấp giọng nói cần đủ văn bản mới đọc, nên streaming không giảm thời gian trả xong mà tiêu chí đo.",
+   "concept_vi": "Đầu ra ngắn hơn thì nhanh hơn. Muốn model viết ngắn, giới hạn theo số câu hay số đoạn; max_tokens nhỏ chỉ hợp khi ý chính nằm ngay đầu và câu trả lời rất ngắn.",
+   "tip_vi": "Bẫy hay gặp: max_tokens nhỏ nghe như sửa nhanh nhưng làm câu trả lời bị cụt; bám vào ràng buộc \"cần văn bản hoàn chỉnh\" để loại streaming."
+  }
+ },
+ {
+  "id": "D3.3-007",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Lighter model for a simple step",
+  "difficulty": 2,
+  "q_en": "A clinic network's appointment assistant handles patient chat requests to book or move appointments. The design accepts up to 3.0 seconds p95 per turn and requires at least 93% on a 300-turn eval set; the current eval score is 95%. A trace of a typical turn:\n```\nturn 7731  step=normalize_request  model=largest tier  effort=high    2.9 s\nturn 7731  step=lookup_slots       api=scheduling                     0.3 s\nturn 7731  step=compose_reply      model=mid tier      effort=medium  1.6 s\nturn 7731  total 4.8 s\n```\nThe normalize_request step only turns phrases like \"next Tuesday after lunch\" into a structured date range and a visit type. Which change should the team try first?",
+  "q_vi": "Trợ lý đặt lịch của một chuỗi phòng khám xử lý yêu cầu đặt hoặc dời lịch khám qua chat. Thiết kế chấp nhận tối đa 3,0 giây p95 mỗi lượt và yêu cầu đạt tối thiểu 93% trên bộ eval 300 lượt; điểm hiện tại là 95%. Trace của một lượt điển hình như artifact phía trên. Bước normalize_request chỉ chuyển các cụm như \"thứ Ba tuần sau, sau giờ trưa\" thành khoảng ngày có cấu trúc và loại lượt khám. Đội nên thử thay đổi nào trước?",
+  "options": [
+   {
+    "en": "Move compose_reply to the smallest tier, since it produces the patient-facing text for every visit.",
+    "vi": "Chuyển compose_reply sang tầng nhỏ nhất, vì đây là bước tạo văn bản gửi bệnh nhân cho mọi lượt đặt lịch."
+   },
+   {
+    "en": "Run normalize_request on the smallest tier at low effort, then re-run the eval set.",
+    "vi": "Chạy normalize_request trên tầng nhỏ nhất ở effort low, rồi chạy lại bộ eval."
+   },
+   {
+    "en": "Run all three steps in parallel to remove the sequential waiting time.",
+    "vi": "Chạy song song cả ba bước để bỏ thời gian chờ nối tiếp."
+   },
+   {
+    "en": "Raise effort on compose_reply so fewer turns end with a clarifying question.",
+    "vi": "Tăng effort cho compose_reply để ít lượt phải hỏi lại bệnh nhân hơn."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "normalize_request on the smallest tier"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Bước chuẩn hoá đơn giản đang chạy tầng lớn nhất ở effort high và chiếm 2,9 giây; chuyển nó sang model nhẹ là đòn bẩy cách gọi model rẻ nhất.",
+   "why_correct_vi": "Độ trễ (4,8 giây so với 3,0) đang chặn, còn độ chính xác dư 2 điểm. Bước normalize_request chỉ làm việc đơn giản, có đầu ra có cấu trúc, nên chạy trên tầng nhỏ nhất ở effort low ít ảnh hưởng tới câu trả lời cuối, trong khi cắt được phần lớn 2,9 giây. Đo lại bộ eval để chắc phần chất lượng tiêu ra nằm trong 2 điểm dư.",
+   "why_wrong_vi": "A: compose_reply là bước tạo nội dung cho bệnh nhân, hạ tầng ở đây dễ tiêu chất lượng nhất, và nó không phải bước chậm nhất. C: ba bước phụ thuộc nhau (cần khoảng ngày để tra lịch, cần lịch trống để soạn trả lời), nên không chạy song song được. D: tăng effort làm chậm thêm, đi ngược ràng buộc đang chặn.",
+   "concept_vi": "Đòn bẩy cách gọi model: bước làm việc đơn giản (viết lại câu, chuẩn hoá, gắn nhãn) chuyển sang model nhẹ, effort thấp; giữ model mạnh cho bước tạo câu trả lời cuối.",
+   "tip_vi": "Trong trace nhiều bước, tìm bước vừa đơn giản vừa tốn thời gian nhất; đó thường là chỗ gỡ độ trễ rẻ nhất."
+  }
+ },
+ {
+  "id": "D3.3-008",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Rejecting a measurable accuracy drop",
+  "difficulty": 3,
+  "q_en": "A clinical-trial sponsor runs an assistant that answers site coordinators' questions about trial protocols. An accepted decision record and the latest eval runs are shown below. A cost-optimization group proposes switching to the smallest tier with 3 retrieved chunks; it cuts p95 latency by 40% and, the group says, \"the accuracy dip is within normal eval noise and we still clear the target.\"\n```\nADR-12 (accepted): priority order = accuracy, then latency. Accuracy target >= 93%.\nBaseline config, 5 repeated runs (400 items): 381, 382, 381, 381, 382 correct\nProposal (smallest tier, 3 chunks), 1 run:     375 correct\n```\nHow should the architect respond to the proposal?",
+  "q_vi": "Một nhà tài trợ thử nghiệm lâm sàng vận hành trợ lý trả lời câu hỏi của điều phối viên tại các điểm nghiên cứu về đề cương thử nghiệm. Bản ghi quyết định đã được chấp nhận và các lần chạy eval gần nhất như artifact phía trên. Một nhóm tối ưu chi phí đề xuất chuyển sang tầng nhỏ nhất với 3 đoạn truy xuất; cấu hình này giảm 40% p95 độ trễ và, theo nhóm, \"mức giảm độ chính xác nằm trong nhiễu bình thường của eval và vẫn đạt mục tiêu\". Kiến trúc sư nên phản hồi đề xuất này thế nào?",
+  "options": [
+   {
+    "en": "Accept it: a 1.5-point dip is within normal variance for a 400-item eval set.",
+    "vi": "Chấp nhận: giảm 1,5 điểm nằm trong mức dao động bình thường của bộ eval 400 câu."
+   },
+   {
+    "en": "Accept it on a trial basis and watch production complaints for a month.",
+    "vi": "Chấp nhận thử nghiệm và theo dõi khiếu nại trên production trong một tháng."
+   },
+   {
+    "en": "Accept it, because 375 of 400 is still above the 93% accuracy target.",
+    "vi": "Chấp nhận, vì 375 trên 400 vẫn cao hơn mục tiêu độ chính xác 93%."
+   },
+   {
+    "en": "Reject it: accuracy has first priority, and the 6-item drop is far beyond the 1-item run-to-run spread.",
+    "vi": "Từ chối: độ chính xác được ưu tiên số một, và mức giảm 6 câu vượt xa dao động 1 câu giữa các lần chạy."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "run-to-run spread"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Thiết kế đặt độ chính xác lên đầu, và số đo lặp lại cho thấy mức giảm là thật chứ không phải nhiễu.",
+   "why_correct_vi": "ADR ghi rõ thứ tự ưu tiên: độ chính xác trước, độ trễ sau, nên một cấu hình làm giảm độ chính xác bị loại dù nhanh hơn bao nhiêu. Muốn gọi một mức giảm là nhiễu thì phải có số đo: năm lần chạy cấu hình gốc chỉ chênh nhau 1 câu, còn đề xuất thấp hơn 6–7 câu. Mức giảm đó là thật.",
+   "why_wrong_vi": "A: \"nằm trong nhiễu\" chỉ là khẳng định; dữ liệu lặp lại cho thấy nhiễu chỉ khoảng 1 câu. B: thử trên production đẩy rủi ro về phía điều phối viên và khiếu nại là tín hiệu thưa, đến muộn. C: vượt mục tiêu tối thiểu không cho phép đổi độ chính xác lấy độ trễ khi độ chính xác là ưu tiên số một và độ trễ không phải ràng buộc đang chặn.",
+   "concept_vi": "Thứ tự ưu tiên đã ghi trong thiết kế quyết định tiêu chí nào thắng. Mức giảm chỉ được coi là nhiễu khi có số đo dao động giữa các lần chạy chứng minh điều đó.",
+   "tip_vi": "Thấy lập luận \"nằm trong nhiễu\" mà không có số đo lặp lại → nghi ngay; nếu có số đo thì so mức giảm với độ dao động."
+  }
+ },
+ {
+  "id": "D3.3-009",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "multi",
+  "topic": "Ordering accuracy fixes",
+  "difficulty": 3,
+  "q_en": "A utility's substation maintenance assistant answers technicians' questions from equipment manuals. Accuracy is the priority: the eval target is 95% and the current score is 89%. Technicians accept up to 45 seconds per answer; current p95 is 10 seconds. The configuration retrieves the top 5 chunks and answers with a mid-tier model at medium effort. Of the 40 failed eval questions, 24 had the needed manual section missing from the 5 chunks, 12 had the right section present but the model read values from a table row for a different breaker model, and 4 had other causes. Which TWO changes should the team adopt? (Choose TWO.)",
+  "q_vi": "Trợ lý bảo dưỡng trạm biến áp của một công ty điện trả lời câu hỏi của kỹ thuật viên dựa trên sổ tay thiết bị. Độ chính xác được ưu tiên: mục tiêu eval là 95%, điểm hiện tại 89%. Kỹ thuật viên chấp nhận chờ tới 45 giây mỗi câu trả lời; p95 hiện tại là 10 giây. Cấu hình truy xuất 5 đoạn xếp đầu và trả lời bằng model tầng giữa ở effort medium. Trong 40 câu eval sai, 24 câu thiếu mục sổ tay cần thiết trong 5 đoạn, 12 câu có đúng mục nhưng model đọc giá trị ở hàng bảng của một model máy cắt khác, 4 câu do nguyên nhân khác. Đội nên áp dụng HAI thay đổi nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Cache the common sections of the equipment manuals to cut latency.",
+    "vi": "Cache các phần chung của sổ tay thiết bị để giảm độ trễ."
+   },
+   {
+    "en": "Retrieve a wide candidate set and rerank it, passing the top 20 chunks to the model.",
+    "vi": "Lấy tập ứng viên rộng rồi rerank, đưa 20 đoạn điểm cao nhất vào model."
+   },
+   {
+    "en": "Reduce retrieval to the top 3 chunks to remove distracting text.",
+    "vi": "Giảm truy xuất còn 3 đoạn xếp đầu để bớt văn bản gây nhiễu."
+   },
+   {
+    "en": "Once reranking is in place, raise effort on the answer step and re-measure.",
+    "vi": "Sau khi đã có rerank, tăng effort cho bước trả lời và đo lại."
+   },
+   {
+    "en": "Switch the answer step to the smallest tier to free latency for reranking.",
+    "vi": "Chuyển bước trả lời sang tầng nhỏ nhất để dành thời gian cho rerank."
+   }
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "keywords": [
+   "rerank",
+   "raise effort"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D — Sửa truy xuất cho nhóm lỗi lớn nhất trước, rồi dùng phần độ trễ còn dư để tăng effort cho nhóm đọc nhầm.",
+   "why_correct_vi": "Độ chính xác là ràng buộc đang chặn và còn dư 35 giây độ trễ. 24/40 lỗi do đoạn đúng không có trong prompt, nên lấy rộng + rerank + đưa 20 đoạn là bước đầu. 12 lỗi còn lại xảy ra khi đoạn đúng đã có nhưng model đọc nhầm hàng bảng; với nhóm này, cho model nghĩ kỹ hơn mới có ý nghĩa, và làm sau rerank để effort không bị tiêu vào đoạn sai. Đo lại sau mỗi bước.",
+   "why_wrong_vi": "A: caching không làm đúng hơn và độ trễ không phải ràng buộc đang chặn. C: bớt đoạn đi ngược ràng buộc, làm nhóm 24 lỗi thiếu đoạn tệ hơn. E: hạ tầng model tiêu chính độ chính xác đang thiếu, và độ trễ vốn đã dư nhiều.",
+   "concept_vi": "Gỡ độ chính xác theo thứ tự nguyên nhân: lỗi truy xuất → tăng độ sâu, rerank; lỗi đọc nhầm khi đã có đoạn đúng → tăng effort hay tầng model, dùng phần độ trễ còn dư.",
+   "tip_vi": "Khi đề cho phân loại lỗi, mỗi nhóm lỗi lớn ứng với một đòn bẩy riêng; đáp án đúng thường là cặp đòn bẩy khớp với hai nhóm lớn nhất."
+  }
+ },
+ {
+  "id": "D3.3-010",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Effort split by turn type",
+  "difficulty": 2,
+  "q_en": "A mobile carrier's support chat already caches its static policy prefix, retrieves only 5 chunks, and runs a small-tier step that tags each turn as routine (about 80% of traffic: plan balance, roaming fees) or complex (disputed bills, contract changes). The answer step runs a mid-tier model at high effort for all turns. Targets: routine turns p95 at most 3.5 seconds, complex turns p95 at most 12 seconds, eval at least 92%. Measured: routine p95 5.1 seconds, complex p95 9.4 seconds, eval 94%, with complex turns accounting for most eval errors. Which change should the team evaluate next?",
+  "q_vi": "Kênh chat hỗ trợ của một nhà mạng di động đã cache phần đầu chính sách tĩnh, chỉ truy xuất 5 đoạn, và có một bước tầng nhỏ gắn nhãn mỗi lượt là lượt thường (khoảng 80% lưu lượng: số dư gói cước, phí chuyển vùng) hay lượt phức tạp (khiếu nại hoá đơn, đổi hợp đồng). Bước trả lời chạy model tầng giữa ở effort high cho mọi lượt. Mục tiêu: lượt thường p95 tối đa 3,5 giây, lượt phức tạp p95 tối đa 12 giây, eval tối thiểu 92%. Đo được: lượt thường p95 5,1 giây, lượt phức tạp p95 9,4 giây, eval 94%, và phần lớn lỗi eval nằm ở lượt phức tạp. Đội nên đánh giá thay đổi nào tiếp theo?",
+  "options": [
+   {
+    "en": "Answer routine-tagged turns at low effort and keep complex turns at high effort.",
+    "vi": "Trả lời lượt được gắn nhãn thường ở effort low, giữ effort high cho lượt phức tạp."
+   },
+   {
+    "en": "Lower effort to low for all turns, since the eval has two points to spare.",
+    "vi": "Hạ effort xuống low cho mọi lượt, vì eval còn dư hai điểm."
+   },
+   {
+    "en": "Move the answer step for all turns to the smallest tier to cut the time spent on each turn.",
+    "vi": "Chuyển bước trả lời của mọi lượt sang tầng nhỏ nhất để rút ngắn thời gian của mỗi lượt."
+   },
+   {
+    "en": "Enable fast mode only for complex turns, which have the longest outputs and take the most time.",
+    "vi": "Chỉ bật fast mode cho các lượt phức tạp, vốn có đầu ra dài nhất và tốn nhiều thời gian nhất."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "routine-tagged turns at low effort"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Chỉ lượt thường đang trượt mục tiêu; hạ effort đúng lát cắt đó và giữ high cho lượt phức tạp, nơi tập trung lỗi.",
+   "why_correct_vi": "Ràng buộc đang chặn là độ trễ của lượt thường (5,1 so với 3,5 giây); lượt phức tạp đã đạt. Các đòn bẩy miễn phí (cache, giảm đoạn, model nhẹ cho bước phân loại) đã dùng hết, nên bước tiếp theo là tiêu một phần trong 2 điểm dư. Hạ effort chỉ cho lượt thường, vốn là câu hỏi đơn giản, tốn ít chất lượng nhất; lượt phức tạp giữ high vì đó là chỗ sinh lỗi.",
+   "why_wrong_vi": "B: hạ effort cho cả lượt phức tạp tiêu chất lượng ở đúng nơi đang có nhiều lỗi, trong khi lượt phức tạp không cần nhanh hơn. C: chuyển mọi lượt sang tầng nhỏ nhất có nguy cơ tiêu quá 2 điểm dư, nhất là ở lượt phức tạp. D: lượt phức tạp đã đạt mục tiêu nên tăng tốc nó không gỡ ràng buộc nào, lại tốn thêm tiền.",
+   "concept_vi": "Effort là đòn bẩy theo từng lời gọi: dồn effort cao vào lượt khó, effort thấp cho lượt dễ. Dùng nhãn phân loại sẵn có để áp đúng lát cắt đang trượt mục tiêu.",
+   "tip_vi": "Khi mục tiêu tách theo loại lượt, xem lát cắt nào đang trượt; đáp án đúng chỉ tác động vào lát cắt đó."
+  }
+ }
+]

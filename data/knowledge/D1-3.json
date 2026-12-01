@@ -1,0 +1,48 @@
+{
+  "objective": "D1.3",
+  "title_vi": "Chọn mẫu kiến trúc",
+  "summary_vi": "Mục tiêu này hỏi: với một use case có ràng buộc về dùng lại (reuse), quản trị (governance) và mức rủi ro (risk-profile), nên chọn workflow, agent, augmented LLM hay Skills-based, và mẫu đó giao cho model quyết những gì, code và con người giữ những gì. Đề thường đưa bản đề xuất, ADR, bảng nhiều use case, cấu hình pipeline hay đoạn code rồi hỏi mẫu nào hợp, dòng nào chọn sai, hoặc ranh giới nào đặt sai.",
+  "key_points_vi": [
+    "Phân biệt bốn mẫu theo ai quyết đường đi: augmented LLM (một lần gọi kèm retrieval, tool, memory; là khối nền), workflow (code nối sẵn các bước), agent (model tự quyết bước tiếp và tool trong vòng lặp), Skills-based (chỉ dẫn, mẫu, script đóng thành Skill, model tự nạp khi việc khớp).",
+    "Bắt đầu từ mẫu đơn giản nhất làm được việc. Agent chậm hơn, tốn hơn, lỗi có thể dồn qua các bước; phải chỉ ra được vì sao việc thật sự cần agent ('linh hoạt cho tương lai' không phải lý do).",
+    "Các kiểu workflow: prompt chaining (bước cố định), routing (nhóm đầu vào khác hẳn nhau, phân loại đáng tin), sectioning (phần việc độc lập biết trước), voting (nhiều đánh giá độc lập cho cùng việc), orchestrator-workers (LLM trung tâm chia việc lúc chạy, nằm giữa workflow và agent), evaluator-optimizer (tiêu chí rõ và góp ý cải thiện thật).",
+    "Agent hợp việc mở, không biết trước các bước; giữ rủi ro bằng thử nghiệm trong sandbox, guardrail, tool hẹp theo mức rủi ro (thường chỉ đọc), và người ký quyết định hệ trọng.",
+    "Skills-based hợp khi nhiều nhóm dùng chung chỉ dẫn/mẫu/script và phải duyệt trước khi phát hành: cấp Skill cho tổ chức (Team/Enterprise), bật chế độ 'Requires review'; phần cần chắc chắn đặt vào script (chạy mà không nạp mã vào context). Skill nạp dần: tên và mô tả trước, hướng dẫn khi khớp, file kèm khi cần. Kho tài liệu tra cứu lớn thì để ở index truy xuất.",
+    "Nơi Skill chạy ảnh hưởng thiết kế: Skill tự tạo không tự đồng bộ giữa claude.ai, API và Claude Code; trên API Skill chạy trong container không có mạng và dùng chung cho cả workspace; chỉ dùng Skill từ nguồn tin cậy vì Skill độc hại có thể khiến Claude chạy code hay tool sai mục đích.",
+    "Các mẫu ghép được (mỗi bước workflow là một augmented LLM, agent dùng Skill). Ở mỗi mẫu và mỗi điểm nối phải nói rõ: model quyết gì, code quyết gì (bước, thứ tự, giới hạn, kiểm schema), người quyết gì (kết luận, duyệt nội dung, duyệt phát hành)."
+  ],
+  "choose_table": [
+    {"situation_vi": "Hỏi đáp trên bộ tài liệu chính thức, cần nhanh, rẻ, trích dẫn và kiểm toán được", "choose_vi": "Augmented LLM có RAG, giới hạn truy xuất trong bộ tài liệu đã duyệt"},
+    {"situation_vi": "Các bước giống nhau mỗi lần, cần kết quả nhất quán, chi phí dự báo được, có người hỏi vì sao", "choose_vi": "Workflow prompt chaining, code giữ thứ tự và bước kiểm giữa chừng"},
+    {"situation_vi": "Đầu vào chia thành vài nhóm khác hẳn nhau, phân loại được chính xác", "choose_vi": "Routing tới prompt và bộ tool chuyên biệt của từng nhóm"},
+    {"situation_vi": "Phần việc độc lập đã biết trước khi chạy", "choose_vi": "Sectioning chạy song song rồi gộp; cần nhiều đánh giá độc lập cho cùng việc thì voting"},
+    {"situation_vi": "Phần việc con chỉ biết sau khi xem dữ liệu (repo, báo cáo), cần song song và tổng hợp", "choose_vi": "Orchestrator-workers: model chia lúc chạy, code giữ khung, giới hạn và kiểm"},
+    {"situation_vi": "Điều tra mở, không biết trước bước nào, dữ liệu nhạy cảm hay hệ thống đang chạy", "choose_vi": "Agent với tool chỉ đọc, thử trong sandbox, người ký kết luận"},
+    {"situation_vi": "Mẫu, checklist, quy tắc nhiều nhóm dùng chung, bản mới phải duyệt", "choose_vi": "Skill cấp cho tổ chức, chế độ Requires review, script cho phần phải đúng mọi lần"},
+    {"situation_vi": "Có tiêu chí đánh giá rõ và góp ý làm bản nháp tốt lên đo được", "choose_vi": "Evaluator-optimizer; không có tiêu chí hay bằng chứng cải thiện thì đừng dùng"}
+  ],
+  "traps_vi": [
+    "Chọn agent hay hệ nhiều agent vì 'mạnh hơn', 'linh hoạt cho tương lai' khi các bước đã biết trước và cần nhất quán, chi phí cố định.",
+    "Nhầm sectioning với orchestrator-workers: khác nhau ở thời điểm chia việc (trước khi chạy hay lúc chạy).",
+    "Dùng Skill làm kho tài liệu tra cứu, hoặc tin rằng Skill tự đồng bộ mọi nơi, chạy cô lập nên mọi Skill đều an toàn, hay chỉ riêng một API key dùng được.",
+    "Gộp vai trò quản trị Skill: người quản lý thư viện duyệt phát hành không thay cho người chuyên môn duyệt nội dung; model không quyết phiên bản nào đủ tốt.",
+    "Chọn đúng mẫu nhưng đặt ranh giới sai: cho model cờ bỏ bước trong workflow, cho agent quyền ghi hay quyết định hệ trọng, hoặc dựa vào lời dặn thay cho tool hẹp và guardrail."
+  ],
+  "examples": [
+    {
+      "title_vi": "Trường đại học: bốn đề xuất, bốn mẫu",
+      "scenario_vi": "Một trường đại học nhận bốn đề xuất dùng Claude:\n```\n1. Sinh viên hỏi quy chế đào tạo, cần trích điều khoản hiện hành\n2. Chấm sơ bộ 5.000 bài luận đầu vào theo rubric 4 tiêu chí cố định\n3. Hỗ trợ điều tra một vụ nghi đạo văn: chưa biết phải xem nguồn nào\n4. Mẫu đề cương môn học dùng chung cho 12 khoa, phòng đào tạo duyệt bản mới\n```",
+      "analysis_vi": "Hỏi ba câu cho mỗi đề xuất: bước có biết trước không, cần nhất quán và truy lại tới đâu, có gì nhiều nhóm dùng chung không. (1) một bước, cần trích dẫn: augmented LLM có RAG trên bộ quy chế hiện hành. (2) bốn tiêu chí cố định, cần công bằng và nhất quán: workflow, có thể sectioning bốn tiêu chí chạy song song, code gộp điểm, giảng viên quyết điểm cuối với bài gần ngưỡng. (3) việc mở: agent chỉ có tool đọc, hội đồng kỷ luật kết luận. (4) dùng chung, duyệt bản mới: Skill cấp cho tổ chức, bật duyệt, script kiểm định dạng đề cương. Chọn agent cho cả bốn để 'thống nhất công nghệ' là sai vì bỏ qua ràng buộc riêng của từng việc."
+    },
+    {
+      "title_vi": "Nhà máy thực phẩm: khi nào orchestrator-workers, khi nào sectioning",
+      "scenario_vi": "Một nhà máy thực phẩm muốn Claude rà hồ sơ HACCP. Loại A: mỗi hồ sơ luôn có đúng năm mục (nguyên liệu, điểm kiểm soát tới hạn, giới hạn, giám sát, hành động khắc phục). Loại B: hồ sơ sự cố an toàn thực phẩm, mỗi vụ liên quan tới các bộ phận và nhà cung cấp khác nhau, chỉ biết sau khi đọc hồ sơ.",
+      "analysis_vi": "Ràng buộc quyết định là thời điểm biết các phần việc. Loại A biết trước năm mục độc lập, nên sectioning: năm lượt gọi song song rồi gộp, code giữ cấu trúc và kiểm định dạng. Loại B chỉ biết sau khi đọc, nên orchestrator-workers: model trung tâm đọc hồ sơ, quyết cần kiểm những hướng nào, giao worker, tổng hợp; code giới hạn số worker và kiểm schema kết quả; trưởng phòng chất lượng kết luận. Dùng sectioning cho loại B sẽ bỏ sót hướng không có trong danh sách cố định; dùng orchestrator cho loại A là thêm chi phí và biến động không cần thiết."
+    },
+    {
+      "title_vi": "Chuỗi khách sạn: Skill hay index",
+      "scenario_vi": "Một chuỗi khách sạn có 40 cơ sở. Đội vận hành muốn Claude soạn báo cáo sự cố theo một mẫu chung có checklist pháp lý, bản mới do giám đốc vận hành duyệt. Đồng thời họ muốn gói thêm 8.000 trang sổ tay thiết bị của từng cơ sở vào cùng Skill đó để 'mọi thứ ở một chỗ'.",
+      "analysis_vi": "Hai thứ có bản chất khác nhau. Mẫu báo cáo và checklist là chỉ dẫn phải làm theo, nhiều cơ sở dùng chung, cần duyệt: đúng việc của Skill cấp cho tổ chức, bật chế độ duyệt, thêm script kiểm các trường bắt buộc. Sổ tay thiết bị là tài liệu tra cứu lớn, khác nhau theo cơ sở và cập nhật thường xuyên: để trong index truy xuất lọc theo cơ sở. Gói chung vào Skill làm mỗi lần cập nhật sổ tay phải duyệt lại Skill, và việc tìm đúng trang vẫn cần truy xuất. Ranh giới: model soạn báo cáo và chọn khi nào dùng Skill, script kiểm trường, giám đốc vận hành duyệt nội dung bản mới, chủ tài khoản duyệt phát hành."
+    }
+  ]
+}

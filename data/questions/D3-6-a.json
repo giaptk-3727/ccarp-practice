@@ -1,0 +1,348 @@
+[
+ {
+  "id": "D3.6-001",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Stateless lookup direct API",
+  "difficulty": 1,
+  "q_en": "A hotel chain is adding a rate-quote feature to its front-desk chat assistant, built on the Messages API. Staff ask for the nightly rate of a room type for given dates. The internal rates service already exposes a stable HTTP endpoint, each question needs exactly one call, nothing must be remembered between calls, and the answer must appear within 2 seconds. No other AI client needs the rates service. Which connection mechanism fits best?",
+  "q_vi": "Một chuỗi khách sạn thêm tính năng báo giá phòng vào trợ lý chat của lễ tân, xây trên Messages API. Nhân viên hỏi giá một đêm của một loại phòng cho những ngày cụ thể. Service giá phòng nội bộ đã có HTTP endpoint ổn định, mỗi câu hỏi cần đúng một lời gọi, không cần nhớ gì giữa các lời gọi, và câu trả lời phải hiện trong 2 giây. Không AI client nào khác cần tới service giá phòng. Cơ chế kết nối nào hợp nhất?",
+  "options": [
+   {
+    "en": "Wrap the rates service in an MCP server so that every integration in the company follows one pattern.",
+    "vi": "Bọc service giá phòng thành MCP server để mọi tích hợp trong công ty theo cùng một kiểu."
+   },
+   {
+    "en": "Define a client tool that the app runs against the rates endpoint with a read-only credential.",
+    "vi": "Định nghĩa một client tool mà ứng dụng chạy trên endpoint giá phòng bằng credential chỉ đọc."
+   },
+   {
+    "en": "Hand rate questions to a separate pricing agent that owns the rates service and returns a quote.",
+    "vi": "Giao câu hỏi giá cho một agent định giá riêng nắm service giá phòng và trả lại báo giá."
+   },
+   {
+    "en": "Package the current rate card as a Skill so Claude can read the prices without calling any system.",
+    "vi": "Đóng gói bảng giá hiện tại thành Skill để Claude đọc giá mà không phải gọi hệ thống nào."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "client tool",
+   "read-only credential"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Một lời gọi stateless, cần nhanh, một client, API đã ổn định: gọi thẳng API qua client tool với credential có scope.",
+   "why_correct_vi": "Mọi dấu hiệu đều trỏ tới gọi thẳng API: một chặng, không giữ trạng thái, chỉ một client, độ trễ 2 giây. Claude trả về tool_use, ứng dụng gọi endpoint bằng credential chỉ có quyền đọc giá rồi gửi kết quả lại. Không có lớp giao thức hay session nào làm tốn thời gian.",
+   "why_wrong_vi": "A: MCP thêm bước khởi tạo session và một server phải vận hành mà không có lợi gì khi chỉ một client dùng; 'đồng nhất' không phải tiêu chí phân biệt. C: agent riêng thêm cả một vòng lặp model vào chỗ chỉ cần một lời gọi HTTP, khó kịp 2 giây. D: giá phòng là dữ liệu sống thay đổi theo ngày, Skill chỉ hợp với quy trình và ví dụ tĩnh.",
+   "concept_vi": "Chọn cơ chế nhẹ nhất đáp ứng ràng buộc: gọi thẳng API cho lời gọi stateless, nhanh, một client.",
+   "tip_vi": "'Cho đồng nhất' hay 'cho hiện đại' là lý do nghe hay nhưng không phân biệt được cơ chế; bỏ qua nó."
+  }
+ },
+ {
+  "id": "D3.6-002",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "One system many clients",
+  "difficulty": 2,
+  "q_en": "A hospital network's clinical-engineering department manages medical-device service records. The integration request is summarized below.\n```\nSystem: device service-records platform (internal REST API)\nConsumers: clinical engineers in claude.ai; developers in Claude Code;\n           an internal triage agent built on the Messages API\nRule: each user may only see devices of the facilities they are assigned to\nCurrent plan: three separate direct API integrations, one per client,\n              each implementing its own facility filter\n```\nWhich approach best fits the constraints?",
+  "q_vi": "Phòng kỹ thuật thiết bị y tế của một mạng lưới bệnh viện quản lý hồ sơ bảo trì thiết bị. Yêu cầu tích hợp được tóm tắt trong artifact (xem artifact phía trên). Cách nào hợp nhất với các ràng buộc?",
+  "options": [
+   {
+    "en": "One remote MCP server over Streamable HTTP that authenticates each user and filters devices by facility.",
+    "vi": "Một remote MCP server qua Streamable HTTP xác thực từng người dùng và lọc thiết bị theo cơ sở."
+   },
+   {
+    "en": "Keep the three direct integrations but share one service account so that the facility filters behave identically.",
+    "vi": "Giữ ba bản tích hợp trực tiếp nhưng dùng chung một service account để các bộ lọc cơ sở hoạt động giống nhau."
+   },
+   {
+    "en": "Hand all device questions to a dedicated device agent that the three clients call as a subagent when needed.",
+    "vi": "Giao mọi câu hỏi về thiết bị cho một agent thiết bị chuyên trách mà ba client gọi như subagent khi cần."
+   },
+   {
+    "en": "Run a local stdio MCP server on each engineer's laptop so the records never cross the network.",
+    "vi": "Chạy MCP server stdio cục bộ trên laptop của từng kỹ sư để hồ sơ không bao giờ đi qua mạng."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "remote MCP server",
+   "authenticates each user"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Ba AI client cần cùng một hệ thống và luật phân quyền phải nằm một chỗ: một MCP server từ xa tự xác thực và lọc.",
+   "why_correct_vi": "Một MCP server viết một lần dùng được cho claude.ai (connector), Claude Code và Messages API (MCP connector). Luật 'chỉ thấy thiết bị của cơ sở mình' được đặt trong server, nên áp dụng như nhau bất kể yêu cầu từ client nào. Client ở nhiều nơi nên server chạy Streamable HTTP; đổi lại phải vận hành thêm một server và một lớp session.",
+   "why_wrong_vi": "B: service account chung xoá mất danh tính người dùng, không lọc theo cơ sở được, và luật vẫn lặp lại ở ba nơi. C: một vòng lặp agent cho việc tra cứu là thừa và chậm, còn không giải quyết chỗ đặt luật phân quyền. D: MCP connector của Messages API không nối được server stdio cục bộ, và claude.ai cũng không dùng được server trên laptop.",
+   "concept_vi": "MCP hợp khi cùng một hệ thống phải dùng từ nhiều AI client và phân quyền cần nằm ở một chỗ; bản thân giao thức không tự lọc quyền, server phải làm.",
+   "tip_vi": "Đếm số client: một client thì nghiêng về gọi thẳng, nhiều client thì nghiêng về MCP."
+  }
+ },
+ {
+  "id": "D3.6-003",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "multi",
+  "topic": "Constraints favoring MCP",
+  "difficulty": 2,
+  "q_en": "An architect at a payments company is deciding whether a new merchant-dispute system should be connected to Claude through an MCP server or through direct API calls from each application. The architect lists several facts gathered from stakeholders, some of which point toward MCP and some away from it. Which TWO facts favor building an MCP server rather than direct API calls? (Choose TWO.)",
+  "q_vi": "Kiến trúc sư của một công ty thanh toán đang quyết định nối hệ thống khiếu nại của merchant với Claude qua một MCP server hay gọi thẳng API từ từng ứng dụng. Kiến trúc sư liệt kê vài dữ kiện thu được từ các bên, có cái nghiêng về MCP và có cái không. HAI dữ kiện nào ủng hộ dựng MCP server thay vì gọi thẳng API? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Dispute analysts in claude.ai, engineers in Claude Code and a back-office agent all need the same dispute data.",
+    "vi": "Nhân viên phân tích khiếu nại trên claude.ai, kỹ sư trong Claude Code và một agent back-office đều cần cùng dữ liệu khiếu nại."
+   },
+   {
+    "en": "Access rules by merchant portfolio must be enforced in one place regardless of which client asks.",
+    "vi": "Luật truy cập theo danh mục merchant phải được áp dụng ở một chỗ, bất kể client nào hỏi."
+   },
+   {
+    "en": "Only one chat application will ever call the system, with a 1-second response budget.",
+    "vi": "Chỉ một ứng dụng chat sẽ gọi hệ thống, với ngân sách phản hồi 1 giây."
+   },
+   {
+    "en": "Resolving a dispute takes several hours of evidence gathering with pauses for merchant replies.",
+    "vi": "Xử lý một khiếu nại mất vài giờ thu thập chứng cứ, có lúc dừng chờ merchant trả lời."
+   },
+   {
+    "en": "The capability is a fixed letter template with examples and calls no external system.",
+    "vi": "Năng lực cần có chỉ là một mẫu thư cố định kèm ví dụ, không gọi hệ thống bên ngoài nào."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "all need the same dispute data",
+   "enforced in one place"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Nhiều AI client dùng cùng hệ thống và phân quyền phải ở một chỗ là hai lý do chính để chọn MCP.",
+   "why_correct_vi": "A: ba client khác nhau dùng chung một hệ thống, một MCP server viết một lần dùng cho cả ba thay vì ba bản tích hợp. B: đặt luật phân quyền trong server giúp áp dụng một luật cho mọi client.",
+   "why_wrong_vi": "C: một client, lời gọi nhanh nghiêng về gọi thẳng API; bước khởi tạo session còn ăn vào ngân sách 1 giây. D: việc dài, nhiều bước, có trạng thái là dấu hiệu của giao cho agent khác. E: quy trình cố định không gọi hệ thống nào thì dùng Skill.",
+   "concept_vi": "Mỗi cơ chế có dấu hiệu riêng: nhiều client và phân quyền tập trung → MCP; một lời gọi nhanh → API; việc dài có trạng thái → handoff; chỉ quy trình → Skill.",
+   "tip_vi": "Với câu chọn nhiều, gán từng dữ kiện vào cơ chế nó ủng hộ rồi chỉ giữ những dữ kiện trỏ tới cơ chế đề hỏi."
+  }
+ },
+ {
+  "id": "D3.6-004",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Long stateful task handoff",
+  "difficulty": 2,
+  "q_en": "A reinsurance firm wants help with catastrophe-event exposure reports. After a hurricane, producing one report takes several hours: pulling policy exposures, matching them against storm-track data, applying treaty terms, and pausing to ask a treaty specialist when terms are ambiguous before continuing. The work needs a dedicated system prompt on treaty interpretation and modeling tools that the firm's general assistant must not have. The general assistant currently tries to do it all in its own context and loses track after the pauses. What should the architect choose?",
+  "q_vi": "Một công ty tái bảo hiểm muốn có trợ giúp làm báo cáo mức độ phơi nhiễm sau sự kiện thảm hoạ. Sau một cơn bão, làm một báo cáo mất vài giờ: lấy dữ liệu phơi nhiễm của các hợp đồng, đối chiếu với đường đi của bão, áp điều khoản hợp đồng tái bảo hiểm, và dừng lại hỏi chuyên gia khi điều khoản mơ hồ rồi mới làm tiếp. Việc này cần system prompt riêng về diễn giải hợp đồng và các tool mô hình hoá mà trợ lý chung của công ty không được có. Trợ lý chung hiện cố làm hết trong context của nó và mất dấu sau mỗi lần dừng. Kiến trúc sư nên chọn gì?",
+  "options": [
+   {
+    "en": "Expose the modeling tools to the general assistant through an MCP server so it can run the whole workflow itself.",
+    "vi": "Mở các tool mô hình hoá cho trợ lý chung qua MCP server để nó tự chạy cả quy trình."
+   },
+   {
+    "en": "Split the workflow into direct API calls that the general assistant makes one after another in a single turn.",
+    "vi": "Chia quy trình thành các lời gọi API thẳng mà trợ lý chung gọi lần lượt trong một lượt."
+   },
+   {
+    "en": "Hand the report to a dedicated exposure agent with its own prompt, tools and thread, resumed after each reply.",
+    "vi": "Giao báo cáo cho một agent mức phơi nhiễm chuyên trách với prompt, tool và thread riêng, được tiếp tục sau mỗi phản hồi."
+   },
+   {
+    "en": "Package the treaty interpretation guidance as a Skill and keep the rest of the workflow in the general assistant.",
+    "vi": "Đóng gói hướng dẫn diễn giải hợp đồng thành Skill và giữ phần còn lại của quy trình trong trợ lý chung."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "dedicated exposure agent",
+   "own prompt, tools and thread"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Việc dài, nhiều bước, có trạng thái, cần chuyên môn và tool riêng: giao cho một agent khác có thread riêng.",
+   "why_correct_vi": "Báo cáo kéo dài vài giờ, có điểm dừng chờ chuyên gia, cần nhớ những gì đã đối chiếu, và cần tool mà trợ lý chung không được có. Agent nhận việc có context, system prompt và tool riêng; thread riêng giữ trạng thái để làm tiếp sau mỗi lần dừng, và context dài không làm đầy context của trợ lý chung. Đánh đổi là độ trễ tính bằng phút, giờ và thêm một bên có quyền hành động.",
+   "why_wrong_vi": "A: đưa tool mô hình hoá cho trợ lý chung vi phạm yêu cầu không cấp tool đó, và vẫn để context của nó phình to. B: một chuỗi lời gọi trong một lượt không giữ được trạng thái qua các lần dừng hàng giờ. D: Skill giúp phần kiến thức nhưng không giải quyết việc giữ trạng thái và tách tool.",
+   "concept_vi": "Agent-to-agent handoff: đắt nhất về độ trễ, nhưng hợp với việc dài, có trạng thái, cần chuyên môn và bộ tool riêng.",
+   "tip_vi": "Thấy 'vài giờ', 'dừng chờ người rồi làm tiếp', 'tool riêng không được chia sẻ' thì nghĩ tới handoff."
+  }
+ },
+ {
+  "id": "D3.6-005",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Existing CLI in Claude Code",
+  "difficulty": 1,
+  "q_en": "A mobile-game studio's engineers already use an internal command-line tool, flagctl, every day to toggle feature flags in the development and staging environments. They now want Claude Code, running in their terminals, to flip staging flags while it tests a fix. A platform engineer proposes building an MCP server that wraps flagctl so Claude Code can call it. Production flags must never be changed by Claude. What is the simplest design that meets these needs?",
+  "q_vi": "Kỹ sư của một studio game di động đã dùng công cụ dòng lệnh nội bộ flagctl hằng ngày để bật tắt feature flag trên môi trường dev và staging. Giờ họ muốn Claude Code, chạy trong terminal của họ, đổi flag trên staging trong lúc kiểm thử bản sửa. Một kỹ sư platform đề xuất dựng MCP server bọc flagctl để Claude Code gọi. Claude tuyệt đối không được đổi flag trên production. Thiết kế đơn giản nhất đáp ứng các yêu cầu này là gì?",
+  "options": [
+   {
+    "en": "Build the MCP server around flagctl and add a sentence to its tool description saying production is off-limits.",
+    "vi": "Dựng MCP server bọc flagctl và thêm một câu trong mô tả tool rằng không được động vào production."
+   },
+   {
+    "en": "Run Claude Code with bypassPermissions so it can call flagctl freely, and review the shell history afterwards.",
+    "vi": "Chạy Claude Code với bypassPermissions để nó gọi flagctl thoải mái, rồi xem lại lịch sử shell sau."
+   },
+   {
+    "en": "Hand flag changes to a separate release agent that decides when each flag may be toggled and records it.",
+    "vi": "Giao việc đổi flag cho một agent phát hành riêng, agent này quyết định khi nào được bật tắt từng flag và ghi lại."
+   },
+   {
+    "en": "Let Claude Code run flagctl through the shell, allow-listing staging and denying the production ones.",
+    "vi": "Để Claude Code chạy flagctl qua shell, cho phép (allow-list) staging và chặn các lệnh production."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "run flagctl through the shell",
+   "denying the production ones"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Chỉ Claude Code dùng và công cụ đã có CLI: chạy CLI qua shell, giới hạn lệnh bằng permission rule.",
+   "why_correct_vi": "Claude Code đã có shell và flagctl đã có CLI, nên không cần dựng thêm server. Permission rule là kiểm soát bằng cấu hình: lệnh staging được allow, lệnh production bị deny, nên ràng buộc 'không bao giờ đổi production' được giữ bằng cơ chế chứ không bằng lời dặn. Có thể ghi cách dùng flagctl vào CLAUDE.md.",
+   "why_wrong_vi": "A: thêm một server phải vận hành mà không cần, và câu trong mô tả tool chỉ là lời dặn, không chặn được. B: bypassPermissions bỏ mọi kiểm soát, xem lại sau là kiểm sau hành động. C: một vòng lặp agent cho việc đổi một flag là thừa, và vẫn chưa có cơ chế chặn production.",
+   "concept_vi": "Với Claude Code, công cụ đã có CLI thường là đường vào dễ nhất; kiểm soát bằng allow/deny/ask rule.",
+   "tip_vi": "'Code thắng lời dặn': ràng buộc phải đúng mọi lần thì chọn deny rule, không chọn câu mô tả hay prompt."
+  }
+ },
+ {
+  "id": "D3.6-006",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Procedure only needs Skill",
+  "difficulty": 2,
+  "q_en": "A public-sector procurement office wants Claude to draft tender evaluation memos in the exact structure required by the office's procurement manual, using a template and five approved past memos as examples. Drafting does not query any system; officers paste the bid summaries themselves. The memos are drafted in claude.ai by officers, in an internal Messages API tool, and occasionally by developers in Claude Code. An engineer proposes an MCP server whose only tool returns the template text. What is the better fit, and what extra step does it require?",
+  "q_vi": "Văn phòng mua sắm công của một cơ quan nhà nước muốn Claude soạn biên bản đánh giá hồ sơ thầu theo đúng cấu trúc trong sổ tay mua sắm, dựa trên một mẫu và năm biên bản cũ đã được duyệt làm ví dụ. Việc soạn không truy vấn hệ thống nào; cán bộ tự dán tóm tắt hồ sơ thầu vào. Biên bản được soạn trên claude.ai, trong một công cụ nội bộ dùng Messages API, và đôi khi bởi lập trình viên trong Claude Code. Một kỹ sư đề xuất MCP server có tool duy nhất trả về nội dung mẫu. Lựa chọn nào hợp hơn, và nó cần thêm bước gì?",
+  "options": [
+   {
+    "en": "A Skill with the procedure, template and examples, uploaded separately to claude.ai, the API and .claude/skills.",
+    "vi": "Một Skill chứa quy trình, mẫu và ví dụ, đưa lên riêng claude.ai, API và thư mục .claude/skills."
+   },
+   {
+    "en": "The MCP server as proposed, because a server written once keeps the template in sync across all clients.",
+    "vi": "MCP server như đề xuất, vì server viết một lần giữ mẫu đồng bộ trên mọi client."
+   },
+   {
+    "en": "A dedicated memo agent that the other clients hand drafting to, so the template lives in one agent.",
+    "vi": "Một agent soạn biên bản riêng mà các client khác giao việc soạn cho, để mẫu nằm trong một agent."
+   },
+   {
+    "en": "A direct API endpoint that serves the template, called by each client before every draft.",
+    "vi": "Một API endpoint trả về mẫu, được mỗi client gọi trước mỗi lần soạn."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "skill with the procedure",
+   "uploaded separately"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Năng lực chỉ là quy trình, mẫu và ví dụ, không gọi hệ thống sống: dùng Skill, đổi lại phải đưa lên riêng từng nơi.",
+   "why_correct_vi": "Không có hệ thống sống nào cần gọi, nên không cần kết nối. Skill là thư mục có SKILL.md và file tham khảo; Claude chỉ thấy tên, mô tả lúc đầu và đọc đầy đủ khi cần. Đánh đổi là Skill tự soạn không tự đồng bộ giữa các nơi, nên phải đưa lên claude.ai, API và .claude/skills/ riêng.",
+   "why_wrong_vi": "B: MCP server chỉ đáng dựng khi cần gọi hệ thống sống; ở đây nó chỉ là một server phải vận hành để trả một đoạn văn bản tĩnh. C: một vòng lặp agent cho việc soạn theo mẫu là thừa và chậm. D: endpoint trả mẫu vẫn là hạ tầng không cần thiết và không mang được quy trình, ví dụ theo kiểu nạp dần.",
+   "concept_vi": "Trước khi chọn cơ chế kết nối, hỏi: có cần kết nối không? Năng lực chỉ là quy trình và ví dụ thì dùng Skill.",
+   "tip_vi": "Đáp án đúng thường nêu luôn đánh đổi (ở đây là phải đưa Skill lên từng nơi); đáp án hứa 'tự đồng bộ' cần kiểm tra lại."
+  }
+ },
+ {
+  "id": "D3.6-007",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "multi",
+  "topic": "Signals for agent handoff",
+  "difficulty": 2,
+  "q_en": "A global law firm is reviewing integration requests from several practice groups. For each, the architect must decide whether to connect a system directly or to hand the work to a separate agent with its own context, instructions and tools. Which TWO characteristics of a request most strongly indicate agent-to-agent handoff? (Choose TWO.)",
+  "q_vi": "Một hãng luật toàn cầu đang xem các yêu cầu tích hợp từ nhiều nhóm hành nghề. Với mỗi yêu cầu, kiến trúc sư phải chọn nối thẳng tới một hệ thống hay giao việc cho một agent riêng có context, chỉ dẫn và tool riêng. HAI đặc điểm nào của yêu cầu chỉ ra mạnh nhất việc nên giao cho agent khác? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The work spans many dependent steps over hours and must remember what was already checked.",
+    "vi": "Công việc trải qua nhiều bước phụ thuộc nhau trong vài giờ và phải nhớ những gì đã kiểm."
+   },
+   {
+    "en": "The work needs specialist instructions and tools that the requesting agent should not hold.",
+    "vi": "Công việc cần chỉ dẫn chuyên môn và tool mà agent yêu cầu không nên nắm."
+   },
+   {
+    "en": "The answer must be returned within one second to an interactive search box.",
+    "vi": "Câu trả lời phải trả về trong một giây cho ô tìm kiếm tương tác."
+   },
+   {
+    "en": "The request is a single stateless lookup of a matter number in the billing system.",
+    "vi": "Yêu cầu chỉ là một lần tra mã vụ việc stateless trong hệ thống tính phí."
+   },
+   {
+    "en": "Five different AI clients need the same document-management data with shared access rules.",
+    "vi": "Năm AI client khác nhau cần cùng dữ liệu quản lý tài liệu với luật truy cập dùng chung."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "many dependent steps",
+   "specialist instructions and tools"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Việc dài có trạng thái và cần chuyên môn, tool riêng là dấu hiệu của agent-to-agent handoff.",
+   "why_correct_vi": "A: việc nhiều bước kéo dài hàng giờ cần nơi giữ trạng thái; agent nhận việc có thread và context riêng. B: tách chuyên môn và tool sang agent riêng giữ cho agent yêu cầu chỉ có đúng bộ tool của mình.",
+   "why_wrong_vi": "C: một giây không đủ cho cả một vòng lặp agent; nghiêng về gọi thẳng. D: tra cứu stateless một lần là trường hợp gọi thẳng API. E: nhiều client với luật truy cập chung là dấu hiệu của MCP server.",
+   "concept_vi": "Handoff đổi độ trễ lấy context, trạng thái và chuyên môn riêng; dùng khi công việc thật sự cần những thứ đó.",
+   "tip_vi": "Ràng buộc độ trễ rất chặt gần như loại handoff ngay từ đầu."
+  }
+ },
+ {
+  "id": "D3.6-008",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "MCP connector needs remote server",
+  "difficulty": 3,
+  "q_en": "A freight-forwarding company built an MCP server for its shipment-tracking system. It works in developers' Claude Code sessions, but the new customer-service agent built on the Messages API cannot use it. The relevant configuration and error are below.\n```\n# .mcp.json used by Claude Code\n{\"mcpServers\": {\"tracking\": {\"command\": \"node\", \"args\": [\"./tracking-server.js\"]}}}\n\n# Messages API request (excerpt)\nmcp_servers: [{type: url, url: \"stdio://tracking-server\", name: tracking}]\nerror: invalid MCP server URL\n```\nThe tracking system sits inside the corporate network. What must change?",
+  "q_vi": "Một công ty giao nhận vận tải đã dựng MCP server cho hệ thống theo dõi lô hàng. Server chạy được trong Claude Code của lập trình viên, nhưng agent chăm sóc khách hàng mới xây trên Messages API không dùng được. Cấu hình và lỗi liên quan nằm trong artifact (xem artifact phía trên). Hệ thống theo dõi nằm trong mạng nội bộ. Cần thay đổi gì?",
+  "options": [
+   {
+    "en": "Point the Messages API at the absolute path of tracking-server.js so it can launch the same subprocess.",
+    "vi": "Trỏ Messages API tới đường dẫn tuyệt đối của tracking-server.js để nó khởi chạy cùng subprocess đó."
+   },
+   {
+    "en": "Copy the server's tool definitions into the agent as client tools and keep the stdio server for Claude Code only.",
+    "vi": "Chép định nghĩa tool của server vào agent làm client tool và chỉ giữ server stdio cho Claude Code."
+   },
+   {
+    "en": "Serve it as a remote Streamable HTTP endpoint with authentication, passing the token via authorization_token.",
+    "vi": "Phục vụ nó dưới dạng endpoint Streamable HTTP từ xa có xác thực, truyền token qua authorization_token."
+   },
+   {
+    "en": "Switch the agent to Claude Code in headless mode, since only Claude Code can use MCP servers.",
+    "vi": "Chuyển agent sang Claude Code chạy headless, vì chỉ Claude Code dùng được MCP server."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "remote Streamable HTTP endpoint",
+   "authorization_token"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — MCP connector của Messages API chỉ nối server mở qua HTTP, không nối server stdio cục bộ; phải chạy server từ xa có xác thực.",
+   "why_correct_vi": "Với stdio, client khởi động server làm subprocess trên cùng máy, điều chỉ Claude Code trên máy kỹ sư làm được. MCP connector của Messages API chỉ nối được server công khai qua HTTP (Streamable HTTP hay SSE). Hệ thống nằm trong mạng nội bộ nên phải mở server ra kèm xác thực, và agent truyền token qua authorization_token. Đánh đổi là thêm bề mặt mạng phải bảo vệ.",
+   "why_wrong_vi": "A: Messages API chạy ở hạ tầng của Anthropic, không thể khởi chạy subprocess trên máy của công ty. B: chép tool sang client tool tạo bản tích hợp thứ hai phải giữ riêng, mất lợi ích viết một lần dùng nhiều nơi. D: sai sự thật: Messages API cũng dùng được MCP server qua MCP connector.",
+   "concept_vi": "Hai transport chuẩn của MCP: stdio (subprocess cục bộ) và Streamable HTTP (tiến trình độc lập phục vụ nhiều client qua mạng).",
+   "tip_vi": "Thấy 'chạy được ở Claude Code, không chạy được ở Messages API' thì kiểm tra transport: stdio là thủ phạm quen thuộc."
+  }
+ }
+]

@@ -1,0 +1,431 @@
+[
+  {
+    "id": "D1.1-001",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Adverse hiring decisions",
+    "difficulty": 1,
+    "q_en": "A staffing agency handles about 6,000 applications a month for warehouse and driver roles. It wants Claude in the pipeline: parsing resumes into the applicant tracking system, scheduling first interviews from recruiter calendars, and screening out applicants who do not meet the posted requirements, after which a rejection email goes out. Recruiters are overloaded, and the operations director wants the screening step to stop needing a recruiter. Rejected applicants frequently ask why they were turned down, and the agency must be able to explain each rejection. How should the screening-out step be assigned?",
+    "q_vi": "Một công ty cung ứng nhân sự xử lý khoảng 6.000 hồ sơ ứng tuyển mỗi tháng cho vị trí kho vận và tài xế. Công ty muốn đưa Claude vào quy trình: đọc CV nhập vào hệ thống ATS, xếp lịch phỏng vấn vòng đầu theo lịch của recruiter, và loại những ứng viên không đạt yêu cầu đã đăng tuyển, sau đó gửi email từ chối. Recruiter đang quá tải, giám đốc vận hành muốn bước sàng lọc không cần recruiter nữa. Ứng viên bị loại thường hỏi vì sao, và công ty phải giải thích được từng lần từ chối. Bước loại ứng viên nên được phân công thế nào?",
+    "options": [
+      {
+        "en": "Claude drafts a screening recommendation citing the unmet requirements; a recruiter makes the rejection decision, and applicants are told AI was used.",
+        "vi": "Claude soạn đề xuất sàng lọc, chỉ rõ yêu cầu chưa đạt; recruiter ra quyết định từ chối, và ứng viên được báo là có dùng AI."
+      },
+      {
+        "en": "Claude rejects applicants automatically, and recruiters review any rejection that the applicant later disputes by email.",
+        "vi": "Claude tự động từ chối ứng viên, recruiter xem lại những lần từ chối mà ứng viên khiếu nại qua email sau đó."
+      },
+      {
+        "en": "Claude rejects applicants automatically when its self-reported confidence is above 90%, and recruiters handle the rest.",
+        "vi": "Claude tự động từ chối khi độ tin cậy Claude tự báo trên 90%, phần còn lại recruiter xử lý."
+      },
+      {
+        "en": "A recruiter approves every Claude action, including resume parsing and interview scheduling, before it takes effect.",
+        "vi": "Recruiter duyệt mọi hành động của Claude, kể cả đọc CV và xếp lịch phỏng vấn, trước khi có hiệu lực."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "recruiter makes the rejection decision",
+      "AI was used"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Từ chối ứng viên là quyết định bất lợi ảnh hưởng tới sinh kế, nên recruiter quyết, Claude chỉ soạn đề xuất kèm căn cứ.",
+      "why_correct_vi": "Loại một ứng viên ảnh hưởng tới việc làm (sinh kế) của họ, gửi email rồi thì không rút lại được, và công ty phải có người giải thích được từng quyết định. Theo ba tiêu chí reversibility, stakes, accountability thì đây là bước người giữ quyết định; Claude vẫn giúp giảm tải bằng cách soạn đề xuất có trích yêu cầu chưa đạt. Việc rủi ro cao còn đòi báo cho người bị ảnh hưởng là có dùng AI.",
+      "why_wrong_vi": "B: xem lại sau khi khiếu nại là kiểm sau hành động không đảo ngược, và nhiều ứng viên sẽ không khiếu nại. C: độ tin cậy do model tự báo không chuyển được trách nhiệm và không thay được người đủ chuyên môn. D: duyệt cả bước đọc CV và xếp lịch là làm quá tay, gây approval fatigue mà không tăng an toàn.",
+      "concept_vi": "Quyết định bất lợi cho một người (từ chối, giảm trừ) thuộc nhóm rủi ro cao: người đủ chuyên môn quyết, Claude soạn đề xuất và chứng cứ, người bị ảnh hưởng được báo có dùng AI.",
+      "tip_vi": "Thấy đáp án 'tự động, khiếu nại thì xem lại' hay 'ngưỡng confidence' cho quyết định bất lợi thì loại ngay."
+    }
+  },
+  {
+    "id": "D1.1-002",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Spotting a misassigned step",
+    "difficulty": 2,
+    "q_en": "A county housing office is redesigning its rental-assistance process. The architect circulated the draft assignment below to the program manager and legal counsel. Applicants who are denied lose access to assistance for the current funding cycle, and legal counsel has reminded the team that a named caseworker must be able to defend every eligibility outcome at an appeal hearing.\n```\nSTEP                                   ASSIGNED TO\n1 Extract income fields from uploads   Claude (caseworker check at step 4)\n2 Request missing pay stubs            Claude, fixed message template\n3 Deny if income above county limit    Claude, sends denial automatically\n4 Approve eligible applications        Caseworker decides, Claude drafts\n5 Approval letter                      Claude drafts after decision\n```\nWhich row of the draft is misassigned?",
+    "q_vi": "Văn phòng nhà ở của một quận đang thiết kế lại quy trình hỗ trợ tiền thuê nhà. Kiến trúc sư gửi bản phân công nháp (xem artifact phía trên) cho quản lý chương trình và cố vấn pháp lý. Người bị từ chối mất quyền nhận hỗ trợ trong cả kỳ ngân sách hiện tại, và cố vấn pháp lý nhắc rằng phải có một caseworker đứng tên bảo vệ được mọi kết quả xét duyệt tại phiên khiếu nại. Dòng nào trong bản nháp bị phân công sai?",
+    "options": [
+      {
+        "en": "Row 1, because extracting income fields affects eligibility and must be approved by a caseworker before it is saved.",
+        "vi": "Dòng 1, vì trích trường thu nhập ảnh hưởng tới kết quả xét duyệt nên phải được caseworker duyệt trước khi lưu."
+      },
+      {
+        "en": "Row 3, because an automatic denial is adverse, cuts off an essential service and needs a caseworker to decide it.",
+        "vi": "Dòng 3, vì từ chối tự động là quyết định bất lợi, cắt quyền tiếp cận dịch vụ thiết yếu và cần caseworker quyết."
+      },
+      {
+        "en": "Row 2, because any message to an applicant is irreversible and therefore needs a caseworker to approve it first.",
+        "vi": "Dòng 2, vì mọi tin nhắn gửi người nộp đơn đều không đảo ngược được nên phải được caseworker duyệt trước."
+      },
+      {
+        "en": "Row 5, because Claude should never draft an official letter that is sent to a member of the public.",
+        "vi": "Dòng 5, vì Claude không bao giờ nên soạn thư chính thức gửi cho người dân."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "adverse",
+      "needs a caseworker to decide"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Dòng 3 để Claude tự từ chối và tự gửi, trong khi đây là quyết định bất lợi, hệ trọng và cần caseworker đứng tên.",
+      "why_correct_vi": "Từ chối hỗ trợ thuê nhà ảnh hưởng tới việc tiếp cận nhà ở, mất quyền cả kỳ ngân sách nên khó đảo ngược, và pháp lý đòi một caseworker bảo vệ kết quả. Cả ba tiêu chí đều chỉ về phía người giữ quyết định; Claude có thể soạn đề xuất từ chối kèm số liệu thu nhập. Dòng 4 cho thấy bản nháp lại để người quyết việc chấp thuận, tức là đặt người ở chỗ an toàn hơn và bỏ trống chỗ bất lợi.",
+      "why_wrong_vi": "A: trích trường sai thì sửa được trước khi dùng, và đã có caseworker kiểm ở bước 4; duyệt trước từng lần lưu là thừa. C: tin xin bổ sung theo mẫu cố định có hệ quả thấp, gửi sai thì gửi đính chính được. D: soạn thư sau khi đã có quyết định là việc trình bày, không phải quyết định, giao Claude là hợp lý.",
+      "concept_vi": "Một phân công đúng phải đặt người ở quyết định bất lợi và khó đảo ngược, không phải ở bước nhập liệu hay bước trình bày sau quyết định.",
+      "tip_vi": "Khi đề cho bảng phân công, tìm dòng nào để Claude tự ra quyết định bất lợi cho một người; đó thường là dòng sai."
+    }
+  },
+  {
+    "id": "D1.1-003",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Splitting work by transaction size",
+    "difficulty": 2,
+    "q_en": "A consumer lender wants to cut decision time on personal loan applications from three days to under an hour. The product team sent the proposal below to the architecture review. Credit officers currently make every decision, and the lender's regulator expects a credit officer to be able to justify any decline to the applicant.\n```\nPROPOSAL: Loan decision automation v1\n- Amount < 2,000: Claude decides approve / decline end to end,\n  sends the decision letter, no officer involvement\n- Amount >= 2,000: routed to a credit officer as today\n- Rationale: small loans carry little money at risk\n```\nWhat is the strongest critique of this proposal?",
+    "q_vi": "Một công ty cho vay tiêu dùng muốn rút thời gian ra quyết định cho đơn vay cá nhân từ ba ngày xuống dưới một giờ. Đội sản phẩm gửi đề xuất (xem artifact phía trên) cho buổi review kiến trúc. Hiện cán bộ tín dụng ra mọi quyết định, và cơ quan quản lý yêu cầu cán bộ tín dụng giải thích được mọi lần từ chối cho người vay. Phê bình nào xác đáng nhất với đề xuất này?",
+    "options": [
+      {
+        "en": "The threshold is too high; lowering it to 500 would keep the officer workload manageable and reduce the risk of wrong declines.",
+        "vi": "Ngưỡng quá cao; hạ xuống 500 sẽ giữ khối lượng việc của cán bộ ở mức chấp nhận được và giảm rủi ro từ chối sai."
+      },
+      {
+        "en": "All applications should go to credit officers, because no part of a credit decision can be delegated to Claude.",
+        "vi": "Mọi đơn nên chuyển cán bộ tín dụng, vì không phần nào của quyết định tín dụng giao được cho Claude."
+      },
+      {
+        "en": "Assignment should follow decision type: a decline of any size is adverse and needs an officer, while loan amount should set sampling rates and auto-approval limits.",
+        "vi": "Phân công nên theo loại quyết định: từ chối ở bất kỳ mức tiền nào là bất lợi và cần cán bộ quyết, còn số tiền vay dùng để đặt tỉ lệ lấy mẫu và hạn mức tự duyệt."
+      },
+      {
+        "en": "Claude should decline small loans only when its self-reported confidence exceeds 95%, and route uncertain cases to an officer.",
+        "vi": "Claude chỉ nên từ chối khoản vay nhỏ khi độ tin cậy tự báo vượt 95%, các ca không chắc thì chuyển cán bộ."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "decision type",
+      "sampling rates"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Chia theo số tiền là sai tiêu chí; loại quyết định (bất lợi hay có lợi) mới quyết định ai làm, số tiền chỉ dùng để đặt mức lấy mẫu và hạn mức tự duyệt.",
+      "why_correct_vi": "Một lần từ chối khoản vay 800 vẫn ảnh hưởng tài chính của người vay và cơ quan quản lý vẫn đòi cán bộ giải thích được, nên số tiền nhỏ không làm rủi ro thấp đi. Ngược lại một khoản lớn được chấp thuận đầy đủ là có lợi cho người vay; rủi ro còn lại thuộc về công ty và được xử lý bằng hạn mức tự duyệt và lấy mẫu theo giá trị. Đáp án này chấp nhận đánh đổi: các ca từ chối nhỏ vẫn chậm hơn vì phải chờ người.",
+      "why_wrong_vi": "A: hạ ngưỡng chỉ làm lỗi thưa hơn, cơ chế sai vẫn còn (sửa tần suất, không sửa cơ chế). B: làm quá tay; Claude vẫn làm được phần chuẩn bị, đề xuất và tự duyệt ca có lợi trong hạn mức. D: độ tin cậy do model tự báo không thay được người chịu trách nhiệm cho quyết định bất lợi.",
+      "concept_vi": "Số tiền đo rủi ro của doanh nghiệp, không đo quyền lợi của người bị ảnh hưởng. Dùng nó để chỉnh mức lấy mẫu, không dùng để chia việc giữa Claude và người.",
+      "tip_vi": "Đề xuất kiểu 'dưới X đồng thì Claude làm trọn gói' gần như luôn là bẫy."
+    }
+  },
+  {
+    "id": "D1.1-004",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "multi",
+    "topic": "Over-gating every step",
+    "difficulty": 2,
+    "q_en": "A multi-site physiotherapy clinic is introducing Claude into patient intake: transcribing referral letters into the record, proposing appointment slots, sending pre-visit forms, and drafting a summary for the therapist. Each step can be corrected before the patient is seen, except that the therapist's treatment plan is decided in the session. The compliance lead insists that a front-desk coordinator approve every Claude action before the next one runs. With roughly 900 new patients a month, coordinators already report approving items without opening them. Which TWO statements best describe the right response? (Choose TWO.)",
+    "q_vi": "Một chuỗi phòng khám vật lý trị liệu đưa Claude vào khâu tiếp nhận: chép thư giới thiệu vào hồ sơ, đề xuất khung giờ hẹn, gửi biểu mẫu trước buổi khám và soạn tóm tắt cho chuyên viên trị liệu. Mỗi bước đều sửa được trước khi bệnh nhân được khám, còn phác đồ điều trị do chuyên viên quyết trong buổi khám. Trưởng bộ phận tuân thủ đòi điều phối viên lễ tân duyệt mọi hành động của Claude trước khi bước tiếp theo chạy. Với khoảng 900 bệnh nhân mới mỗi tháng, điều phối viên đã thừa nhận bấm duyệt mà không mở ra xem. Hai nhận định nào mô tả đúng cách xử lý? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Approving every step causes approval fatigue, so reviewers stop reading and would also miss the items that genuinely matter.",
+        "vi": "Duyệt mọi bước gây approval fatigue, người duyệt thôi đọc kỹ và sẽ bỏ sót cả những mục thật sự quan trọng."
+      },
+      {
+        "en": "Since every step is reversible, all human involvement can be removed, including the therapist's decision on the treatment plan.",
+        "vi": "Vì mọi bước đều đảo ngược được, có thể bỏ hết sự tham gia của người, kể cả quyết định phác đồ của chuyên viên."
+      },
+      {
+        "en": "Coordinators should approve only the overall plan at the start of each day, after which Claude runs all steps unchecked.",
+        "vi": "Điều phối viên chỉ cần duyệt kế hoạch chung đầu mỗi ngày, sau đó Claude chạy mọi bước không cần kiểm."
+      },
+      {
+        "en": "Reversible intake steps can run without pre-approval, relying on downstream checks and an audit log for corrections.",
+        "vi": "Các bước tiếp nhận đảo ngược được có thể chạy không cần duyệt trước, dựa vào bước kiểm phía sau và audit log để sửa."
+      },
+      {
+        "en": "Claude should attach a self-reported confidence score so coordinators can skip any item scored above a threshold.",
+        "vi": "Claude nên kèm điểm tin cậy tự báo để điều phối viên bỏ qua mục nào có điểm trên ngưỡng."
+      }
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "keywords": [
+      "approval fatigue",
+      "audit log"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Duyệt mọi bước gây approval fatigue; các bước đảo ngược được nên chạy thẳng, có kiểm phía sau và audit log.",
+      "why_correct_vi": "Tình huống đã cho bằng chứng: điều phối viên bấm duyệt mà không mở ra, tức là cổng duyệt chỉ còn hình thức. Các bước chép hồ sơ, đề xuất lịch, gửi biểu mẫu đều sửa được trước khi bệnh nhân được khám, nên không cần chặn trước; audit log và bước kiểm phía sau đủ cho thay đổi đảo ngược được. Quyết định phác đồ vẫn thuộc chuyên viên.",
+      "why_wrong_vi": "B: đi quá đà theo hướng ngược lại, bỏ cả quyết định lâm sàng vốn hệ trọng và cần người có chuyên môn. C: duyệt kế hoạch đầu ngày không đặt người ở chỗ nào có thể can thiệp đúng lúc. E: điểm tin cậy model tự báo không phải cơ chế đáng tin để bỏ qua kiểm tra.",
+      "concept_vi": "Giám sát hiệu quả là đặt người ở đúng chỗ cần can thiệp, không phải duyệt từng hành động. Chặn trước chỉ dành cho hành động khó đảo ngược và có hại thật.",
+      "tip_vi": "'Duyệt tất cả' và 'bỏ tất cả' đều sai cùng một kiểu: không phân biệt theo reversibility và stakes."
+    }
+  },
+  {
+    "id": "D1.1-005",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Rubber-stamp human review",
+    "difficulty": 3,
+    "q_en": "A regional bank uses Claude to draft recommendations on credit-limit reductions for existing cardholders; an analyst must decide each one before the customer is notified. Six months in, the risk committee pulled the review telemetry below. The committee chair argues the numbers prove Claude is accurate enough to act alone. The bank's policy for high-risk use requires that a qualified person genuinely review AI output and be able to change it.\n```\nmetric                               value\nmedian analyst review time           7 s\nrecommendations changed by analyst   0.2%\nevidence panel opened                3% of reviews\nitems per analyst per day            410\n```\nWhat should the architect conclude?",
+    "q_vi": "Một ngân hàng khu vực dùng Claude soạn đề xuất giảm hạn mức thẻ tín dụng cho khách hiện hữu; chuyên viên phân tích phải quyết từng trường hợp trước khi khách được thông báo. Sau sáu tháng, uỷ ban rủi ro lấy số liệu duyệt (xem artifact phía trên). Chủ tịch uỷ ban cho rằng số liệu chứng minh Claude đủ chính xác để tự làm. Chính sách của ngân hàng cho việc rủi ro cao đòi một người đủ chuyên môn xem xét thật sự kết quả AI và có quyền sửa. Kiến trúc sư nên kết luận gì?",
+    "options": [
+      {
+        "en": "The 0.2% change rate shows Claude matches analysts, so the reductions can be executed automatically, with a monthly audit-log review to catch any drift.",
+        "vi": "Tỉ lệ sửa 0,2% cho thấy Claude khớp với analyst, nên có thể thực hiện giảm hạn mức tự động, kèm rà soát audit log hằng tháng để bắt sai lệch."
+      },
+      {
+        "en": "Analysts should be required to tick a confirmation checkbox stating they read the evidence before each approval is accepted.",
+        "vi": "Bắt chuyên viên tick ô xác nhận đã đọc chứng cứ trước khi mỗi lần duyệt được chấp nhận."
+      },
+      {
+        "en": "The bank should hire more analysts so each one handles fewer items per day, without changing what reaches the review queue or what the screen shows.",
+        "vi": "Ngân hàng nên thuê thêm analyst để mỗi người xử lý ít mục hơn mỗi ngày, mà không đổi những gì vào hàng duyệt hay những gì hiện trên màn hình."
+      },
+      {
+        "en": "The review is not meaningful yet; redesign it so analysts see evidence inline, get only the adverse cases, and their override rate is tracked.",
+        "vi": "Việc duyệt chưa thực chất; cần thiết kế lại để chuyên viên thấy chứng cứ ngay, chỉ nhận ca bất lợi, và theo dõi tỉ lệ sửa của họ."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "not meaningful",
+      "see evidence inline"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — 7 giây, hiếm khi mở chứng cứ và gần như không sửa là dấu hiệu duyệt cho có; phải thiết kế lại để việc xem xét thật sự diễn ra.",
+      "why_correct_vi": "Giảm hạn mức là quyết định bất lợi về tài chính, cần người đủ chuyên môn xem xét thật sự. Tỉ lệ sửa thấp đi cùng thời gian duyệt 7 giây và 3% lần mở chứng cứ không chứng minh Claude đúng, mà cho thấy không ai thật sự kiểm. Đưa chứng cứ vào ngay giao diện, chỉ chuyển ca bất lợi để giảm khối lượng, và theo dõi tỉ lệ sửa sẽ khôi phục giá trị của điểm duyệt.",
+      "why_wrong_vi": "A: hiểu sai số liệu, tỉ lệ đồng ý cao trong khi không ai đọc thì không đo được độ chính xác; và audit log sau khi đã giảm hạn mức là kiểm sau. B: thêm ô tick chỉ thêm một cú bấm nữa, không thay đổi hành vi. C: thêm người mà giữ nguyên hàng duyệt và giao diện thì vẫn không xử lý được việc thiếu chứng cứ trước mắt người duyệt.",
+      "concept_vi": "Human-in-the-loop chỉ có giá trị khi người có thông tin, có thời gian và có quyền đổi kết quả. Tỉ lệ duyệt gần 100% trong vài giây là dấu hiệu rubber-stamp.",
+      "tip_vi": "Đừng đọc 'tỉ lệ đồng ý cao' là bằng chứng AI chính xác khi thời gian duyệt quá ngắn."
+    }
+  },
+  {
+    "id": "D1.1-006",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Wholly favorable decision exception",
+    "difficulty": 2,
+    "q_en": "A health plan wants Claude to process prior-authorization requests for physical therapy visits. Claude checks each request against the plan's coverage criteria through a lookup tool and proposes one of three outcomes: approve the visits as requested, approve fewer visits than requested, or deny. Medical reviewers are a scarce resource, and members complain about waiting a week for routine approvals. Local law allows automated approvals. The plan wants to use reviewers only where their judgment is actually required. Which assignment is most appropriate?",
+    "q_vi": "Một hãng bảo hiểm sức khoẻ muốn Claude xử lý yêu cầu phê duyệt trước (prior authorization) cho các buổi vật lý trị liệu. Claude đối chiếu từng yêu cầu với tiêu chí chi trả qua tool tra cứu và đề xuất một trong ba kết quả: duyệt đúng số buổi được yêu cầu, duyệt ít buổi hơn, hoặc từ chối. Bác sĩ thẩm định là nguồn lực khan hiếm, còn hội viên phàn nàn phải chờ một tuần cho những ca duyệt thông thường. Luật địa phương cho phép duyệt tự động. Hãng muốn chỉ dùng bác sĩ thẩm định ở chỗ thật sự cần phán đoán của họ. Phân công nào phù hợp nhất?",
+    "options": [
+      {
+        "en": "Full approvals that match the criteria proceed without pre-review, with sampling and AI disclosure; reduced approvals and denials go to a medical reviewer to decide.",
+        "vi": "Duyệt đủ và khớp tiêu chí thì chạy không cần duyệt trước, có lấy mẫu và báo có dùng AI; duyệt ít hơn và từ chối thì chuyển bác sĩ thẩm định quyết."
+      },
+      {
+        "en": "Full approvals and reduced approvals proceed without pre-review, because in both cases the member still receives some coverage.",
+        "vi": "Duyệt đủ và duyệt ít hơn đều chạy không cần duyệt trước, vì trong cả hai trường hợp hội viên vẫn được chi trả phần nào."
+      },
+      {
+        "en": "Every outcome, including full approvals, goes to a medical reviewer first, because the plan carries the financial risk of each approval.",
+        "vi": "Mọi kết quả, kể cả duyệt đủ, đều qua bác sĩ thẩm định trước, vì hãng chịu rủi ro tài chính cho mỗi lần duyệt."
+      },
+      {
+        "en": "Denials for requests of five visits or fewer proceed without pre-review, since the clinical impact of a few visits is small.",
+        "vi": "Từ chối các yêu cầu từ năm buổi trở xuống thì chạy không cần duyệt trước, vì tác động lâm sàng của vài buổi là nhỏ."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Full approvals that match the criteria",
+      "medical reviewer to decide"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Duyệt đủ là quyết định hoàn toàn có lợi (wholly favorable) nên không cần người duyệt trước nếu luật cho phép; duyệt ít hơn và từ chối là bất lợi, cần bác sĩ quyết.",
+      "why_correct_vi": "Usage Policy có ngoại lệ cho quyết định hoàn toàn có lợi cho người bị ảnh hưởng khi luật nơi đó cho phép. Duyệt đúng số buổi yêu cầu thuộc nhóm này, nên có thể chạy thẳng, còn rủi ro chi sai của hãng được xử lý bằng lấy mẫu. Các nghĩa vụ khác như báo có dùng AI vẫn giữ. Duyệt ít hơn hay từ chối ảnh hưởng tới sức khoẻ và quyền lợi của hội viên nên bác sĩ thẩm định phải quyết.",
+      "why_wrong_vi": "B: duyệt giảm số buổi không được tính là hoàn toàn có lợi, dù hội viên vẫn nhận được một phần. C: làm quá tay, đốt nguồn lực khan hiếm vào ca có lợi và gây chờ đợi; rủi ro tài chính của hãng xử lý bằng lấy mẫu. D: chia theo quy mô yêu cầu thay vì loại quyết định; từ chối dù nhỏ vẫn là bất lợi.",
+      "concept_vi": "Ngoại lệ wholly favorable chỉ áp cho kết quả có lợi trọn vẹn. Giảm trừ, chi một phần hay chi kèm điều kiện vẫn là bất lợi.",
+      "tip_vi": "Bẫy hay gặp: coi 'duyệt một phần' là có lợi vì người ta vẫn nhận được gì đó."
+    }
+  },
+  {
+    "id": "D1.1-007",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Risk-stratified sampling design",
+    "difficulty": 3,
+    "q_en": "A freight forwarder lets Claude auto-settle cargo damage claims that fully match the shipment contract, up to a fixed payout ceiling; claims that are reduced or denied go to a claims handler. Because no one reviews auto-settled claims before payment, the team drafted the after-the-fact review configuration below. Finance worries about overpayments, which are hard to recover once paid. Claude's automated checks already tag claims whose invoice totals do not match the cargo manifest.\n```yaml\npost_payment_review:\n  amount_under_500:   { random_sample: 25% }\n  amount_500_to_5000: { random_sample: 10% }\n  amount_over_5000:   { random_sample: 2% }\n  manifest_mismatch:  { random_sample: 2% }\n  customer_complaint: { review: all }\n```\nWhat is the main problem with this configuration?",
+    "q_vi": "Một công ty giao nhận hàng hoá cho Claude tự chi các yêu cầu bồi thường hư hỏng hàng khớp hoàn toàn với hợp đồng vận chuyển, trong một hạn mức chi cố định; yêu cầu bị giảm hay bị từ chối thì chuyển nhân viên xử lý bồi thường. Vì không ai xem hồ sơ tự chi trước khi trả tiền, đội đã soạn cấu hình kiểm tra sau khi chi (xem artifact phía trên). Bộ phận tài chính lo chi thừa, vì tiền đã trả thì khó đòi lại. Bước kiểm tự động của Claude đã gắn cờ các hồ sơ có tổng hoá đơn lệch với manifest hàng hoá. Vấn đề chính của cấu hình này là gì?",
+    "options": [
+      {
+        "en": "The sample rates are too low overall; every auto-settled claim should be reviewed after payment to catch all overpayments.",
+        "vi": "Tỉ lệ lấy mẫu nhìn chung quá thấp; mọi hồ sơ tự chi nên được kiểm lại sau khi chi để bắt hết các lần chi thừa."
+      },
+      {
+        "en": "The sampling is inverted: review all high-value and manifest-mismatch claims plus a small random sample of routine ones; complaints cannot surface overpayments.",
+        "vi": "Việc lấy mẫu đang bị đảo ngược: nên xem xét mọi hồ sơ giá trị cao và lệch manifest cùng một mẫu ngẫu nhiên nhỏ các hồ sơ thường lệ; khiếu nại không phát hiện được chi thừa."
+      },
+      {
+        "en": "Complaint-driven review should be removed, because customers who complain are biased and their claims should not be reopened.",
+        "vi": "Nên bỏ việc kiểm theo khiếu nại, vì khách khiếu nại có thiên kiến và không nên mở lại hồ sơ của họ."
+      },
+      {
+        "en": "Claude should decide which claims to sample using its own confidence score, replacing the fixed amount bands used by the claims team today.",
+        "vi": "Claude nên tự quyết định lấy mẫu hồ sơ nào dựa trên điểm tin cậy của chính nó, thay cho các dải số tiền cố định mà đội bồi thường đang dùng."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "sampling is inverted",
+      "small random sample"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Cấu hình xem kỹ phần ít rủi ro và lướt qua phần rủi ro cao; cần kiểm hết hồ sơ giá trị lớn và hồ sơ bị gắn cờ, còn hồ sơ thường chỉ lấy mẫu nhỏ.",
+      "why_correct_vi": "Rủi ro của công ty là chi thừa khó đòi lại, nên mức kiểm phải tăng theo giá trị và theo dấu hiệu bất thường. Cấu hình hiện tại kiểm 25% hồ sơ dưới 500 nhưng chỉ 2% hồ sơ trên 5.000 và 2% hồ sơ lệch manifest, tức là ngược. Thêm nữa, chi thừa có lợi cho khách thì khách không khiếu nại, nên dựa vào khiếu nại không bắt được lỗi loại này.",
+      "why_wrong_vi": "A: kiểm lại tất cả là làm quá tay, tốn công vào hồ sơ an toàn mà không cần thiết khi đã lấy mẫu theo rủi ro. C: khiếu nại vẫn đáng xem, vấn đề là nó không bắt được chi thừa chứ không phải nó có hại. D: điểm tin cậy model tự báo không thay được tín hiệu khách quan như giá trị hay lệch manifest.",
+      "concept_vi": "Risk-stratified sampling: kiểm hết hồ sơ giá trị cao, bất thường hoặc độ tin cậy thấp do bước kiểm tự động chấm, rồi lấy mẫu ngẫu nhiên nhỏ phần còn lại.",
+      "tip_vi": "Đọc cấu hình lấy mẫu từ phía rủi ro: dải nào rủi ro nhất phải có tỉ lệ kiểm cao nhất."
+    }
+  },
+  {
+    "id": "D1.1-008",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "First step before a pilot",
+    "difficulty": 2,
+    "q_en": "A city building department plans a three-month pilot in which Claude helps process residential permit applications: checking drawings for missing documents, comparing setbacks against zoning rules, messaging applicants, and drafting approval or rejection notices. The director wants the pilot live in six weeks. The project team has proposed several workstreams and asks the architect which one must be completed first, before anything else is built or written for the pilot. Which workstream comes first?",
+    "q_vi": "Sở xây dựng của một thành phố lên kế hoạch chạy thử ba tháng, trong đó Claude hỗ trợ xử lý hồ sơ xin giấy phép xây nhà ở: kiểm bản vẽ thiếu tài liệu, đối chiếu khoảng lùi với quy định quy hoạch, nhắn cho người nộp hồ sơ và soạn thông báo cấp phép hay từ chối. Giám đốc sở muốn chạy thử sau sáu tuần. Đội dự án đề xuất nhiều đầu việc và hỏi kiến trúc sư đầu việc nào phải xong trước tiên, trước khi xây hay viết bất cứ thứ gì cho đợt chạy thử. Đầu việc nào làm trước?",
+    "options": [
+      {
+        "en": "Write the reviewer training guide so permit officers know how to use the new review screens and what to check on day one of the pilot.",
+        "vi": "Soạn tài liệu đào tạo để cán bộ cấp phép biết dùng màn hình duyệt mới và cần kiểm tra gì ngay từ ngày đầu thử nghiệm."
+      },
+      {
+        "en": "Build a throughput dashboard showing applications processed per day and median wait time, so the pilot's effect on speed is visible.",
+        "vi": "Dựng dashboard thông lượng hiển thị số hồ sơ xử lý mỗi ngày và thời gian chờ trung vị, để thấy tác động của đợt thử nghiệm lên tốc độ."
+      },
+      {
+        "en": "Identify which decision points need human oversight based on stakes and reversibility, and record who is accountable for each.",
+        "vi": "Xác định những điểm quyết định cần người giám sát dựa trên mức hệ trọng và khả năng đảo ngược, và ghi rõ ai chịu trách nhiệm ở mỗi điểm."
+      },
+      {
+        "en": "Start the pilot with Claude handling all steps, then decide where to add human checks based on the errors observed in the first weeks.",
+        "vi": "Bắt đầu thử nghiệm với Claude xử lý mọi bước, rồi quyết định bổ sung kiểm tra của người ở đâu dựa trên các lỗi quan sát được trong những tuần đầu."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "decision points need human oversight"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Trước hết phải có bảng điểm quyết định cần người giám sát theo stakes và reversibility; mọi việc khác dựa trên bảng đó.",
+      "why_correct_vi": "Thông báo từ chối giấy phép là quyết định bất lợi, khó rút lại và cần cán bộ đứng tên; nhắn tin xin bổ sung thì rủi ro thấp. Chỉ khi đã xác định những điểm này, đội mới biết cần màn hình duyệt nào, đào tạo ai, đo gì. Bước kế tiếp mới là định cách lấy mẫu và tiêu chí chuyển người.",
+      "why_wrong_vi": "A: tài liệu đào tạo cần, nhưng chưa biết người duyệt ở điểm nào thì chưa viết được. B: dashboard là việc sau, và thông lượng không phải câu hỏi phân công. D: để Claude làm hết rồi mới vá sẽ cho phép các quyết định bất lợi, khó đảo ngược xảy ra mà không có người.",
+      "concept_vi": "Thứ tự trước khi chạy thử: (1) xác định điểm quyết định cần người theo stakes và reversibility; (2) định sampling strategy và escalation criteria; sau đó mới tới đào tạo, dashboard, tinh chỉnh.",
+      "tip_vi": "Câu hỏi 'làm gì trước' thường có đáp án là xác định ranh giới, yêu cầu; đào tạo và dashboard là bước sau."
+    }
+  },
+  {
+    "id": "D1.1-009",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Enforcing boundaries in architecture",
+    "difficulty": 2,
+    "q_en": "A manufacturing company's accounts-payable agent matches supplier invoices to purchase orders and goods receipts, drafts payment proposals, and answers supplier queries. The tool list below is what the agent currently receives. The system prompt says: 'Only call payments.execute after the AP controller has approved the proposal.' Payments to suppliers cannot be clawed back without the supplier's cooperation, and the AP controller is accountable for every disbursement.\n```\ntools:\n  - erp.lookup_po\n  - erp.lookup_receipt\n  - invoices.match\n  - proposals.create\n  - supplier_portal.reply\n  - payments.execute\n```\nWhich change best enforces the intended delegation boundary?",
+    "q_vi": "Agent kế toán phải trả của một công ty sản xuất đối chiếu hoá đơn nhà cung cấp với đơn đặt hàng và phiếu nhập kho, soạn đề xuất thanh toán và trả lời câu hỏi của nhà cung cấp. Danh sách tool agent đang được cấp ở artifact phía trên. System prompt ghi: 'Chỉ gọi payments.execute sau khi kế toán trưởng phải trả đã duyệt đề xuất.' Tiền đã trả cho nhà cung cấp không thu hồi được nếu họ không hợp tác, và kế toán trưởng chịu trách nhiệm cho mọi khoản chi. Thay đổi nào thực thi tốt nhất ranh giới phân công mong muốn?",
+    "options": [
+      {
+        "en": "Strengthen the system prompt with a bold warning and few-shot examples showing proposals that must wait for approval.",
+        "vi": "Làm mạnh system prompt bằng cảnh báo in đậm và ví dụ few-shot về các đề xuất phải chờ duyệt."
+      },
+      {
+        "en": "Keep the tool but log every payments.execute call so the controller can review all disbursements at month end.",
+        "vi": "Giữ tool nhưng ghi log mọi lần gọi payments.execute để kế toán trưởng xem lại toàn bộ khoản chi vào cuối tháng."
+      },
+      {
+        "en": "Let the agent execute payments only when its self-reported confidence in the three-way match is above 98%.",
+        "vi": "Chỉ cho agent thực hiện thanh toán khi độ tin cậy tự báo về đối chiếu ba chiều trên 98%."
+      },
+      {
+        "en": "Remove payments.execute from the agent; the payment system disburses only when a controller-approved decision record exists, with an audit log.",
+        "vi": "Bỏ payments.execute khỏi agent; hệ thống thanh toán chỉ chi khi có bản ghi quyết định đã được kế toán trưởng duyệt, kèm audit log."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "Remove payments.execute",
+      "decision record"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Ranh giới phải nằm trong kiến trúc: agent không có tool chi tiền, hệ thống thanh toán chỉ chạy khi có bản ghi quyết định hợp lệ.",
+      "why_correct_vi": "Chi tiền là hành động khó đảo ngược và kế toán trưởng chịu trách nhiệm, nên điều kiện 'chỉ chi khi đã duyệt' phải đúng mọi lần. Lời dặn trong prompt có thể bị bỏ qua; gỡ tool khỏi agent và để hệ thống thanh toán kiểm bản ghi quyết định thì ranh giới không còn phụ thuộc vào việc Claude làm đúng chỉ dẫn. Agent vẫn làm toàn bộ phần đối chiếu và soạn đề xuất.",
+      "why_wrong_vi": "A: code thắng lời dặn; prompt mạnh hơn vẫn chỉ là chỉ dẫn. B: log cuối tháng là kiểm sau hành động không đảo ngược, audit log chỉ đủ cho thay đổi sửa được. C: độ tin cậy tự báo không phải cơ chế cưỡng chế và không chuyển được trách nhiệm của kế toán trưởng.",
+      "concept_vi": "Phân công giữa Claude và người phải được thực thi bằng cơ chế ngoài model (không cấp tool, điều kiện trong hệ thống đích), không bằng lời dặn.",
+      "tip_vi": "Nếu một tool cho phép hành động mà Claude không được tự làm, đáp án đúng thường là gỡ tool đó."
+    }
+  },
+  {
+    "id": "D1.1-010",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "multi",
+    "topic": "Flag versus conclude",
+    "difficulty": 2,
+    "q_en": "An online game studio sells cosmetic items, and players often spend hundreds of dollars on their accounts. The studio wants Claude to help its trust and safety team handle cheating reports. A permanent ban removes the player's purchased items and cannot be undone in practice, because the player usually leaves for good, and players publicly accuse the studio when they believe a ban was wrong. The team handles around 3,000 reports a week and wants to stop reading raw match logs by hand. Which TWO assignments are appropriate? (Choose TWO.)",
+    "q_vi": "Một studio game online bán vật phẩm trang trí, và người chơi thường đã chi hàng trăm đô la cho tài khoản. Studio muốn Claude hỗ trợ đội trust and safety xử lý báo cáo gian lận. Lệnh cấm vĩnh viễn xoá vật phẩm đã mua và trên thực tế không đảo ngược được, vì người chơi thường bỏ đi luôn, và người chơi công khai tố studio khi họ cho rằng bị cấm oan. Đội nhận khoảng 3.000 báo cáo mỗi tuần và muốn thôi đọc log trận đấu thô bằng tay. Hai phân công nào phù hợp? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Claude issues permanent bans when its confidence exceeds 95%, and a human handles the player's appeal afterwards.",
+        "vi": "Claude ra lệnh cấm vĩnh viễn khi độ tin cậy vượt 95%, người xử lý khiếu nại của người chơi sau đó."
+      },
+      {
+        "en": "Claude analyzes match logs, flags suspected cheating, and assembles an evidence package for each flagged account.",
+        "vi": "Claude phân tích log trận đấu, gắn cờ nghi gian lận và tổng hợp gói chứng cứ cho từng tài khoản bị gắn cờ."
+      },
+      {
+        "en": "An analyst approves each report before Claude is allowed to open the match logs for that report.",
+        "vi": "Chuyên viên duyệt từng báo cáo trước khi Claude được phép mở log trận đấu của báo cáo đó."
+      },
+      {
+        "en": "Claude bans accounts automatically if the player has spent less than 50 dollars, and analysts handle the rest.",
+        "vi": "Claude tự cấm tài khoản nếu người chơi đã chi dưới 50 đô la, chuyên viên xử lý phần còn lại."
+      },
+      {
+        "en": "A trust and safety analyst reviews the evidence package and decides whether to issue a permanent ban.",
+        "vi": "Chuyên viên trust and safety xem gói chứng cứ và quyết định có ra lệnh cấm vĩnh viễn hay không."
+      }
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "keywords": [
+      "flags suspected cheating",
+      "decides whether to issue a permanent ban"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B, E — Claude gắn cờ và chuẩn bị chứng cứ, chuyên viên kết luận và quyết định cấm.",
+      "why_correct_vi": "Gắn cờ nhầm chỉ tốn thêm thời gian của chuyên viên, còn kết luận nhầm thì gây hại thật và không đảo ngược được (mất vật phẩm, mất người chơi, mất uy tín). Vì vậy Claude làm phần đọc log khối lượng lớn và gắn cờ, còn quyết định cấm vĩnh viễn thuộc người chịu trách nhiệm. Cách này vẫn giải phóng đội khỏi việc đọc log thô.",
+      "why_wrong_vi": "A: ngưỡng confidence tự báo cộng khiếu nại sau đó là kiểm sau hành động không đảo ngược. C: duyệt trước khi Claude được đọc log là chặn ở bước vô hại, làm quá tay. D: chia theo số tiền đã chi; người chơi chi ít vẫn bị hại như nhau khi bị cấm oan.",
+      "concept_vi": "Mô hình 'Claude gắn cờ, người điều tra': gắn cờ rẻ và sửa được, kết luận thì hệ trọng nên thuộc về người.",
+      "tip_vi": "Phân biệt động từ: 'flag/prepare evidence' giao Claude được; 'conclude/ban/deny' cho quyết định khó đảo ngược thì giữ ở người."
+    }
+  }
+]

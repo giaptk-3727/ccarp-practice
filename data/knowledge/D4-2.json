@@ -1,0 +1,48 @@
+{
+  "objective": "D4.2",
+  "title_vi": "Rút bộ eval từ quy trình nghiệp vụ",
+  "summary_vi": "Mục tiêu này cho một quy trình nghiệp vụ và một quyết định mà bộ eval phải hỗ trợ (đổi model, sửa prompt, cổng phát hành), rồi hỏi phần nào của quy trình là eval hợp lệ, tiêu chí thành công rút từ kết quả nghiệp vụ ra sao, và tổ hợp test nào phủ được phân phối khi chạy thật. Đề hay đưa sơ đồ quy trình, bảng giá của từng loại sai, bảng slice hay kế hoạch eval có lỗi để bạn sửa.",
+  "key_points_vi": [
+    "Eval hợp lệ cô lập đúng khâu mà hệ thống AI thay đổi: đầu vào lấy đúng như lúc đi vào khâu đó (không lấy bản đã được sửa), đáp án lấy từ những gì các khâu sau phát hiện hoặc sửa.",
+    "KPI cả quy trình (thanh toán đúng hạn, phê duyệt trong N ngày) bị trộn với các khâu AI không chạm tới, nên không phải eval hợp lệ cho một khâu.",
+    "Tiêu chí thành công rút từ cái giá của từng loại sai trong nghiệp vụ; loại sai đắt hơn được ưu tiên, loại rẻ hơn có trần. Đôi khi báo nhầm mới là lỗi đắt, nên phải tính chứ không mặc định.",
+    "Tiêu chí tốt phải cụ thể, đo được, khả thi (so với mức hiện tại) và liên quan tới mục đích; thường đặt theo từng slice chứ không theo điểm gộp.",
+    "Chia slice gồm ca thường gặp, ca biên và ca tấn công; dữ liệu lịch sử thường lệch khỏi phân phối thật, nên phạm vi mới cần slice riêng có nhãn, đọc tỉ lệ kèm cỡ mẫu.",
+    "Tổ hợp test theo quyết định: sửa prompt → regression trên known-good (+ capability set 20-50 ca thật cho phần mới); đổi model → chạy mọi slice, so từng slice với mức giảm đặt trước, đọc transcript ca khác nhau; cổng phát hành → slice mới, integration end-to-end, adversarial, rồi theo dõi sau phát hành.",
+    "Trước khi chạy hệ thống trên dữ liệu: quyết định metric và slice, rồi chọn và gán nhãn đủ dữ liệu cho từng slice. Smoke test và unit test có ích nhưng không đủ cho ba quyết định trên."
+  ],
+  "choose_table": [
+    {"situation_vi": "Đề xuất dùng KPI cả quy trình làm eval cho một khâu AI", "choose_vi": "Cô lập khâu AI, đầu vào đúng lúc vào khâu, nhãn từ khâu sau"},
+    {"situation_vi": "Kế hoạch eval lấy đầu vào từ kho bản cuối đã sửa", "choose_vi": "Dùng bản nháp đúng như lúc vào khâu AI, tránh rò rỉ đáp án"},
+    {"situation_vi": "Có bảng giá của bỏ sót và báo nhầm", "choose_vi": "Tiêu chí ưu tiên loại sai đắt hơn, đặt trần cho loại còn lại, theo từng slice"},
+    {"situation_vi": "Tiêu chí hiện tại là metric kỹ thuật sẵn có (trích trường, độ tương đồng)", "choose_vi": "Thay bằng metric đo thẳng kết quả nghiệp vụ"},
+    {"situation_vi": "Sửa prompt, cần biết ca từng đúng còn đúng không", "choose_vi": "Regression trên known-good, cộng capability set cho phần quy tắc mới"},
+    {"situation_vi": "Đổi model, điểm chung tăng nhưng một slice giảm mạnh", "choose_vi": "So từng slice với mức giảm tối đa đặt trước; vượt thì không duyệt"},
+    {"situation_vi": "Mở cho thị trường, kênh hay nhóm người dùng mới", "choose_vi": "Slice mới có nhãn + integration + adversarial, ngưỡng trên riêng slice, theo dõi sau phát hành"},
+    {"situation_vi": "Nhãn được đề xuất là output của model cũ hoặc model lớn hơn", "choose_vi": "Lấy nhãn từ kết quả khâu sau (chỉnh sửa, từ chối, điều chỉnh)"}
+  ],
+  "traps_vi": [
+    "Chọn con số ban giám đốc quan tâm (KPI cả quy trình) làm eval cho một khâu: bị nhiễu bởi các khâu AI không chạm tới.",
+    "Accuracy tổng thể khi lớp quan trọng hiếm: hệ thống không làm gì cũng đạt điểm rất cao.",
+    "Duyệt đổi model vì điểm gộp tăng: slice nhỏ giảm mạnh bị che; gộp hay làm tròn để qua cổng theo slice cũng là bẫy.",
+    "Dùng agreement với model cũ làm metric: đo độ giống, không đo độ đúng, và phạt model mới ở đúng chỗ model cũ sai.",
+    "Smoke test, unit test hay thêm ca giống dữ liệu cũ được đưa ra như đủ cho cổng phát hành."
+  ],
+  "examples": [
+    {
+      "title_vi": "Xét hồ sơ tuyển sinh đại học: khoanh đúng khâu",
+      "scenario_vi": "Một trường đại học dùng Claude kiểm hồ sơ tuyển sinh có thiếu giấy tờ không, trước khi hội đồng xét. Phòng đào tạo đề xuất đo eval bằng 'tỉ lệ thí sinh nhập học', vì đó là chỉ tiêu của trường. Quý tới trường định đổi model.\n```\n1. Thí sinh nộp hồ sơ\n2. Kiểm đủ giấy tờ   <- Claude\n3. Hội đồng xét\n4. Gửi kết quả, thí sinh xác nhận nhập học\n```",
+      "analysis_vi": "Tỉ lệ nhập học phụ thuộc vào hội đồng, học bổng, lựa chọn của thí sinh; nó không cô lập khâu 2. Eval hợp lệ chạy hai model trên hồ sơ đúng như lúc vào khâu 2, nhãn lấy từ những chỗ chuyên viên đã yêu cầu bổ sung và hồ sơ bị hội đồng trả lại vì thiếu. Vì là đổi model, chạy mọi slice (trong nước, quốc tế, chuyển tiếp) và so từng slice với mức giảm đặt trước."
+    },
+    {
+      "title_vi": "Phân loại hàng trả lại ở kho: tiêu chí từ giá của từng loại sai",
+      "scenario_vi": "Một kho thương mại điện tử dùng Claude đọc ảnh và mô tả để phân hàng trả lại thành 'bán lại', 'sửa chữa', 'huỷ'. Bán lại một món hỏng khiến khách khiếu nại, trung bình mất khoảng 40 USD; huỷ nhầm một món còn tốt mất trung bình giá vốn khoảng 15 USD. Đội kỹ thuật đang báo 'accuracy nhận dạng sản phẩm 99%'.",
+      "analysis_vi": "Nhận dạng đúng sản phẩm là metric tiện đo nhưng không trả lời câu hỏi kinh doanh. Tiêu chí rút từ giá: ưu tiên không xếp món hỏng vào 'bán lại' (ví dụ tối thiểu 99% món hỏng không bị bán lại), kèm trần cho tỉ lệ huỷ nhầm, và báo theo từng ngành hàng. Ảnh mờ và hàng có bao bì lạ là slice ca biên cần thêm vì log lịch sử chủ yếu là ảnh rõ."
+    },
+    {
+      "title_vi": "Mở dịch vụ hỗ trợ bằng tiếng Thái: cổng phát hành",
+      "scenario_vi": "Agent hỗ trợ của một hãng thiết bị gia dụng đã chạy tốt bằng tiếng Anh và tiếng Việt. Hãng sắp mở bằng tiếng Thái, kèm cho phép khách gửi ảnh hoá đơn. Bản nháp cổng chỉ có smoke test 10 cuộc chat tiếng Thái và điểm chung 96% trên dữ liệu cũ.",
+      "analysis_vi": "Đây là cổng phát hành cho phạm vi mới, nên cần tổ hợp test rộng nhất. Một slice tiếng Thái có nhãn của nhân viên bản ngữ, ngưỡng đạt trên riêng slice đó và đọc kèm cỡ mẫu; integration test cho luồng ảnh hoá đơn → trích chữ → agent → hệ thống bảo hành; adversarial test vì ảnh và tin nhắn đến từ bên ngoài; sau khi mở thì đọc lại các cuộc chat đầu và theo dõi tỉ lệ chuyển người. Smoke test và điểm chung cũ bị loại vì không đo chất lượng trên phân phối mới."
+    }
+  ]
+}

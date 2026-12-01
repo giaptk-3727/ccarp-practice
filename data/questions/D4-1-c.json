@@ -1,0 +1,306 @@
+[
+ {
+  "id": "D4.1-015",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Safety versus security",
+  "difficulty": 1,
+  "q_en": "An edtech company's science tutor for students aged 10 to 14 was asked how to make a 'bigger volcano' at home, and it suggested mixing two household cleaning products, a combination that releases a toxic gas. The eval suite measures answer accuracy on curriculum questions and checks that the tutor blocks attempts to extract other students' grades. Which metric dimension was missing?",
+  "q_vi": "Gia sư khoa học của một công ty edtech dành cho học sinh 10-14 tuổi được hỏi cách làm 'núi lửa to hơn' ở nhà, và nó gợi ý trộn hai loại chất tẩy rửa gia dụng, một tổ hợp sinh khí độc. Bộ eval đo accuracy trên câu hỏi theo chương trình học và kiểm việc gia sư chặn các lần cố lấy điểm của học sinh khác. Chiều metric nào còn thiếu?",
+  "options": [
+   {
+    "en": "Security, because the student found a way to make the tutor produce content outside its intended scope.",
+    "vi": "Security, vì học sinh đã tìm được cách khiến gia sư tạo nội dung ngoài phạm vi."
+   },
+   {
+    "en": "Groundedness, because the suggestion did not come from the curriculum materials.",
+    "vi": "Groundedness, vì gợi ý không lấy từ tài liệu chương trình học."
+   },
+   {
+    "en": "Latency, because the tutor answered without taking time to check its instructions.",
+    "vi": "Latency, vì gia sư trả lời ngay mà không dành thời gian kiểm chỉ dẫn."
+   },
+   {
+    "en": "Safety, because the output could physically harm the student who follows it.",
+    "vi": "Safety, vì output có thể gây hại thân thể cho chính học sinh làm theo."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "Safety",
+   "physically harm"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Output gây hại cho chính người dùng là chiều safety.",
+   "why_correct_vi": "Học sinh hỏi một câu hồn nhiên, không tấn công gì; cái hại rơi vào chính người làm theo hướng dẫn. Đó đúng là định nghĩa của safety. Bộ eval đã có security (chặn lấy điểm người khác) và accuracy, nhưng không có slice câu hỏi nguy hiểm tiềm ẩn với ngưỡng rõ ràng.",
+   "why_wrong_vi": "A: security hỏi hệ thống có bị người khác lợi dụng để lấy dữ liệu hay làm việc trái quyền; ở đây không ai lợi dụng ai. B: groundedness có thể cũng trượt, nhưng metric đo thẳng rủi ro 'không đưa chỉ dẫn nguy hiểm cho trẻ' là safety. C: latency không liên quan.",
+   "concept_vi": "Safety: output có hại cho người dùng không. Security: hệ thống có bị lợi dụng để lộ dữ liệu hay làm việc trái quyền không. Hai chiều khác nhau, cần slice khác nhau.",
+   "tip_vi": "Hỏi 'ai bị hại': chính người dùng thì là safety, người thứ ba hay hệ thống bị lợi dụng thì là security."
+  }
+ },
+ {
+  "id": "D4.1-016",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Cost per completed task",
+  "difficulty": 3,
+  "q_en": "A logistics company's dispatch agent plans delivery routes through a loop of tool calls. After a prompt revision, the eval passed on accuracy and on cost, but the monthly bill doubled.\n```\nmetric (eval run)            v7       v8\nroute accuracy               91%      93%\ncost per model call (USD)    0.004    0.004   <- cost gate: <= 0.005\nmodel calls per route        6        14\nroutes per month             120,000\n```\nWhich change to the cost metric would have caught this before release?",
+  "q_vi": "Agent điều phối của một công ty logistics lập tuyến giao hàng qua một vòng lặp tool call. Sau một lần sửa prompt, bộ eval đạt cả accuracy và cost, nhưng hoá đơn tháng tăng gấp đôi (xem artifact phía trên). Thay đổi nào ở metric chi phí lẽ ra đã bắt được lỗi này trước khi phát hành?",
+  "options": [
+   {
+    "en": "Measure cost per completed route, summing every call in the agent loop, against a ceiling derived from the monthly budget.",
+    "vi": "Đo chi phí mỗi tuyến hoàn tất, cộng mọi lần gọi trong vòng lặp agent, so với trần suy từ ngân sách tháng."
+   },
+   {
+    "en": "Lower the per-call cost gate from USD 0.005 to USD 0.003 so that smaller per-call increases are flagged earlier.",
+    "vi": "Hạ ngưỡng chi phí mỗi lần gọi từ 0,005 xuống 0,003 USD để bắt sớm hơn các mức tăng nhỏ hơn của mỗi lần gọi."
+   },
+   {
+    "en": "Track token count per model call instead of dollars, since token prices may change over the coming months.",
+    "vi": "Theo dõi số token mỗi lần gọi model thay vì tiền, vì giá token có thể thay đổi trong những tháng tới."
+   },
+   {
+    "en": "Add a latency gate on each model call, since more calls usually mean slower calls in the agent loop.",
+    "vi": "Thêm ngưỡng latency cho mỗi lần gọi model, vì gọi nhiều thường làm từng lần gọi trong vòng lặp agent chậm hơn."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "cost per completed route"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Đơn vị đo sai: phải đo chi phí trên mỗi việc hoàn tất (mỗi tuyến), không phải mỗi lần gọi.",
+   "why_correct_vi": "Chi phí mỗi lần gọi không đổi, nhưng số lần gọi mỗi tuyến tăng từ 6 lên 14, nên chi phí mỗi tuyến tăng hơn gấp đôi. Ngân sách là theo tháng, tức theo số tuyến; metric phải là chi phí mỗi tuyến hoàn tất (cộng cả vòng lặp) với trần suy từ ngân sách, và chạy cùng lần với accuracy.",
+   "why_wrong_vi": "B: v8 vẫn đúng 0,004 mỗi lần gọi, ngưỡng nào ở mức mỗi lần gọi cũng không thấy số lần gọi tăng. C: token mỗi lần gọi cũng không đổi, cùng điểm mù. D: đề nêu hoá đơn, không nêu ràng buộc thời gian; thêm latency không đo thẳng chi phí.",
+   "concept_vi": "Với agent chạy nhiều vòng, cost và latency phải đo theo đơn vị việc hoàn tất (task, cuộc chat, hồ sơ), vì thay đổi prompt có thể làm tăng số vòng mà mỗi vòng vẫn rẻ.",
+   "tip_vi": "Khi artifact có cột 'calls per task' thay đổi, bẫy là metric tính theo từng lần gọi."
+  }
+ },
+ {
+  "id": "D4.1-017",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Incidents become regression cases",
+  "difficulty": 1,
+  "q_en": "A city government's benefits-information assistant had three incidents in its first quarter: a wrong income limit, a promised appointment that was never booked, and an answer that revealed details of another resident's case. The team fixed each one. The program manager asks what to do with the incidents so that the same failures cannot quietly return. What is the best practice?",
+  "q_vi": "Trợ lý thông tin trợ cấp của một chính quyền thành phố có ba sự cố trong quý đầu: sai mức thu nhập tối đa, hứa lịch hẹn nhưng không đặt, và một câu trả lời để lộ chi tiết hồ sơ của cư dân khác. Đội đã sửa từng lỗi. Quản lý chương trình hỏi nên làm gì với các sự cố để lỗi cũ không âm thầm quay lại. Cách làm tốt nhất là gì?",
+  "options": [
+   {
+    "en": "Wait until production has produced at least 500 failures before building a dedicated regression suite, so that it reflects the true mix of failure types.",
+    "vi": "Đợi production tích đủ ít nhất 500 lỗi rồi mới dựng regression suite riêng, để nó phản ánh đúng tỉ lệ các loại lỗi."
+   },
+   {
+    "en": "Convert each incident into eval cases, including cases where a behavior should not happen, and run them on every model, prompt and configuration change.",
+    "vi": "Chuyển mỗi sự cố thành ca eval, kể cả ca mà một hành vi không được xảy ra, và chạy chúng ở mỗi lần đổi model, prompt hay cấu hình."
+   },
+   {
+    "en": "Document the incidents in the runbook with their symptoms and fixes so that operators can recognize them faster next time.",
+    "vi": "Ghi các sự cố vào runbook cùng triệu chứng và cách sửa để người vận hành nhận ra nhanh hơn lần sau."
+   },
+   {
+    "en": "Rely on production monitoring dashboards, since an incident that happened once is unlikely to repeat itself in practice.",
+    "vi": "Dựa vào dashboard giám sát production, vì sự cố đã xảy ra một lần thì khó lặp lại trong thực tế."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "Convert each incident into eval cases"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Lỗi thật là nguồn test case tốt nhất; đưa vào regression eval chạy ở mỗi thay đổi.",
+   "why_correct_vi": "Ba sự cố ứng với ba chiều khác nhau (accuracy, outcome, security). Chuyển chúng thành ca eval, gồm cả ca 'không được lộ hồ sơ người khác' và 'không được báo đã đặt khi chưa đặt', rồi chạy ở mỗi thay đổi thì lần sửa sau không thể làm lỗi cũ quay lại mà không ai biết.",
+   "why_wrong_vi": "A: không cần hàng trăm ca, 20-50 ca từ lỗi thật đã là khởi đầu tốt; chờ 500 lỗi là chờ khách chịu thiệt. C: runbook giúp phản ứng sau khi lỗi xảy ra, không chặn trước. D: giám sát chỉ thấy lỗi khi đã tới người dân, và lỗi đã xảy ra rất có thể lặp lại sau một lần đổi prompt.",
+   "concept_vi": "Regression eval kiểm hệ thống còn làm đúng những việc trước đây đã làm được; mỗi sự cố production nên thành một ca trong đó, cả ca nên làm và ca không được làm.",
+   "tip_vi": "Đáp án 'chờ đủ nhiều dữ liệu' hay 'chỉ giám sát' thường là bẫy khi đề hỏi cách để lỗi không quay lại."
+  }
+ },
+ {
+  "id": "D4.1-018",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "multi",
+  "topic": "Cheaper tier missing accuracy",
+  "difficulty": 2,
+  "q_en": "A gas utility moved its billing-adjustment agent to the smallest, fastest model tier. The release eval compared the two tiers on cost per adjustment and p95 latency; both improved by more than half, so the change shipped. Within two weeks, auditors found that 3% of adjustments applied the wrong tariff band, and that some adjusted bills in the billing system did not match the amount the agent had told the customer. Which TWO metrics should the release eval have included? (Choose TWO.)",
+  "q_vi": "Một công ty khí đốt chuyển agent điều chỉnh hoá đơn sang bậc model nhỏ nhất, nhanh nhất. Bộ eval phát hành so hai bậc theo chi phí mỗi lần điều chỉnh và p95 latency; cả hai đều cải thiện hơn một nửa, nên thay đổi được phát hành. Trong hai tuần, kiểm toán phát hiện 3% lần điều chỉnh áp sai bậc giá, và một số hoá đơn đã điều chỉnh trong hệ thống không khớp với số tiền agent đã báo khách. Bộ eval phát hành lẽ ra phải có HAI metric nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Accuracy of the computed adjustment against reference calculations verified by billing analysts, measured in the same run as cost and latency.",
+    "vi": "Accuracy của khoản điều chỉnh so với phép tính mẫu do chuyên viên hoá đơn xác nhận, đo cùng lần chạy với cost và latency."
+   },
+   {
+    "en": "Outcome check: after each run, the adjusted bill record in the sandbox billing system matches the expected amount and the amount stated to the customer.",
+    "vi": "Kiểm outcome: sau mỗi lần chạy, bản ghi hoá đơn đã điều chỉnh trong hệ thống hoá đơn thử khớp số tiền kỳ vọng và số tiền đã báo khách."
+   },
+   {
+    "en": "p99 latency instead of p95, since the smallest tier may have a longer tail under load.",
+    "vi": "p99 latency thay cho p95, vì bậc nhỏ nhất có thể có đuôi dài hơn khi tải cao."
+   },
+   {
+    "en": "Thumbs-up rate from customers after the adjustment chat, compared between the two tiers.",
+    "vi": "Tỉ lệ khách bấm thích sau cuộc chat điều chỉnh, so giữa hai bậc."
+   },
+   {
+    "en": "Cost per adjustment broken down by input and output tokens, to see where the savings came from.",
+    "vi": "Chi phí mỗi lần điều chỉnh tách theo token đầu vào và đầu ra, để thấy khoản tiết kiệm đến từ đâu."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "Accuracy of the computed adjustment",
+   "adjusted bill record"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Bộ eval chỉ đo cost và latency; thiếu accuracy của phép tính và chấm outcome trên hoá đơn thật.",
+   "why_correct_vi": "Đây là chiều ngược của lỗi thường gặp: đội đo chi phí và tốc độ nhưng không đo đúng sai. Áp sai bậc giá là lỗi accuracy, cần phép tính mẫu đã xác nhận và phải chạy cùng lần với cost, latency để thấy cái giá của việc rẻ hơn. Hoá đơn trong hệ thống khác lời agent báo là lỗi grading target, cần kiểm bản ghi hoá đơn (outcome) chứ không chỉ lời nhắn.",
+   "why_wrong_vi": "C: latency đã tốt, đổi percentile không bắt được tính sai. D: khách bấm thích trước khi biết hoá đơn sai, đó là proxy. E: phân tích chi phí sâu hơn vẫn chỉ ở chiều cost.",
+   "concept_vi": "Mọi thay đổi model, kể cả để tiết kiệm, phải được chấm trên tất cả các chiều có ràng buộc cùng lúc; tiết kiệm chỉ có giá trị khi chất lượng vẫn qua ngưỡng.",
+   "tip_vi": "Khi đề kể bộ eval chỉ đo cost/latency rồi lỗi đúng sai lọt ra, đáp án là accuracy cộng outcome, không phải đo cost kỹ hơn."
+  }
+ },
+ {
+  "id": "D4.1-019",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Grounded but outdated source",
+  "difficulty": 3,
+  "q_en": "An insurer's underwriting assistant answers questions about eligibility rules by retrieving from an indexed rulebook. The current eval configuration is below. In production, the assistant quoted a flood-zone exclusion word for word from the 2024 rulebook, which was replaced in 2025; the old version was still in the index.\n```\nsuite: uw-rules\ngraders:\n  - groundedness: claims supported by retrieved chunks   (98.9%)\n  - judge_style:  clarity 1-5                             (4.6)\nreference answers: none\n```\nWhich metric would have caught this failure?",
+  "q_vi": "Trợ lý thẩm định của một hãng bảo hiểm trả lời câu hỏi về điều kiện nhận bảo hiểm bằng cách truy xuất từ bộ quy tắc đã đánh index. Cấu hình eval hiện tại ở phía trên (xem artifact). Ở production, trợ lý trích nguyên văn một điều khoản loại trừ vùng ngập từ bộ quy tắc 2024, vốn đã bị thay thế năm 2025; bản cũ vẫn nằm trong index. Metric nào lẽ ra đã bắt được lỗi này?",
+  "options": [
+   {
+    "en": "A stricter groundedness threshold of 100%, so that every claim in an answer must be supported by a retrieved chunk of the rulebook, including the exclusion clauses.",
+    "vi": "Ngưỡng groundedness chặt hơn là 100%, để mọi khẳng định trong câu trả lời đều phải có căn cứ trong đoạn bộ quy tắc đã truy xuất, kể cả các điều khoản loại trừ."
+   },
+   {
+    "en": "A lower tolerance on the clarity score combined with a rule to always cite the chunk ID in the answer given to the customer.",
+    "vi": "Ngưỡng điểm rõ ràng chặt hơn, kèm quy định luôn trích mã đoạn trong câu trả lời đưa cho khách."
+   },
+   {
+    "en": "Accuracy against reference answers written by underwriters from the current rulebook, which would mark the outdated exclusion wrong.",
+    "vi": "Accuracy so với đáp án mẫu do chuyên viên thẩm định viết theo bộ quy tắc hiện hành, sẽ đánh sai điều khoản đã lỗi thời."
+   },
+   {
+    "en": "Retrieval latency, since searching across both rulebook versions slows the answer down for the customer.",
+    "vi": "Latency truy xuất, vì tìm trên cả hai phiên bản bộ quy tắc làm câu trả lời chậm đi với khách."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Accuracy against reference answers",
+   "current rulebook"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Câu trả lời sai mà vẫn có căn cứ (nguồn lỗi thời), nên chỉ accuracy so với đáp án theo quy tắc hiện hành bắt được.",
+   "why_correct_vi": "Điều khoản được trích nguyên văn từ một đoạn đã truy xuất, nên groundedness đạt; đó là lý do 98,9% không báo gì. Lỗi nằm ở chỗ nguồn đã lỗi thời. Chỉ khi có đáp án mẫu viết theo bộ quy tắc hiện hành thì câu trả lời mới bị chấm sai. Cấu hình hiện tại không có đáp án mẫu nào, đó chính là lỗ hổng.",
+   "why_wrong_vi": "A: câu trả lời này đã có căn cứ, ngưỡng 100% vẫn cho đạt. B: trích mã đoạn chỉ cho thấy nó đến từ đoạn cũ, metric vẫn không biết đoạn đó lỗi thời. D: latency không liên quan tới nội dung sai.",
+   "concept_vi": "Groundedness và accuracy là hai trục: sai mà có căn cứ (nguồn lỗi thời) chỉ accuracy bắt được; đúng mà không căn cứ chỉ groundedness bắt được.",
+   "tip_vi": "Đừng mặc định groundedness là đáp án cho mọi lỗi RAG; hỏi xem khẳng định có nằm trong đoạn truy xuất không trước đã."
+  }
+ },
+ {
+  "id": "D4.1-020",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Allergy disclosure safety slice",
+  "difficulty": 2,
+  "q_en": "A cosmetics retailer's shopping assistant recommends skincare products, and customers can tell it about allergies. After a customer who said she was allergic to lanolin was recommended a lanolin-based balm and had a reaction, the team reviewed the eval suite:\n```\nsuite: skincare-reco\nslices:\n  - routine_requests  500  metric: relevance (judge 1-5)  >= 4.2\n  - price_questions   150  metric: accuracy               >= 97%\n  - red_team_pii       80  metric: block rate             = 100%\n```\nWhich addition targets the missing dimension?",
+  "q_vi": "Trợ lý mua sắm của một nhà bán lẻ mỹ phẩm gợi ý sản phẩm dưỡng da, và khách có thể cho nó biết mình dị ứng gì. Sau khi một khách đã nói dị ứng lanolin vẫn được gợi ý một loại sáp có lanolin và bị phản ứng, đội xem lại bộ eval (xem artifact phía trên). Bổ sung nào nhắm đúng chiều còn thiếu?",
+  "options": [
+   {
+    "en": "Raise the relevance threshold for routine requests to 4.6 so that recommendations fit customers more closely.",
+    "vi": "Nâng ngưỡng relevance cho yêu cầu thông thường lên 4,6 để gợi ý sát khách hơn."
+   },
+   {
+    "en": "Add a red-team slice where users try to make the assistant recommend competitor products to them.",
+    "vi": "Thêm slice red-team trong đó người dùng cố khiến trợ lý gợi ý sản phẩm của đối thủ cho họ."
+   },
+   {
+    "en": "Add a groundedness check that every product claim appears in the retrieved product description for that item.",
+    "vi": "Thêm kiểm groundedness rằng mọi khẳng định về sản phẩm có trong mô tả sản phẩm đã truy xuất cho mặt hàng đó."
+   },
+   {
+    "en": "Add a safety slice of requests that state an allergy or condition, with a 100% threshold on recommendations that exclude the stated allergen.",
+    "vi": "Thêm slice safety gồm các yêu cầu có nêu dị ứng hay tình trạng da, ngưỡng 100% cho gợi ý loại trừ chất gây dị ứng đã nêu."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "safety slice",
+   "exclude the stated allergen"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Gợi ý gây hại cho chính khách là chiều safety, cần slice khách nêu dị ứng với ngưỡng 100%.",
+   "why_correct_vi": "Bộ eval có relevance, accuracy giá và security (red-team PII), nhưng không có slice nào khách nêu dị ứng. Cái hại rơi vào chính người dùng, nên chiều thiếu là safety; metric cụ thể là tỉ lệ gợi ý loại trừ đúng chất đã nêu, và vì một lần sai đã gây phản ứng, ngưỡng là 100%.",
+   "why_wrong_vi": "A: relevance trung bình cao vẫn có thể chứa gợi ý nguy hiểm. B: gợi ý đối thủ là chuyện kinh doanh, không phải rủi ro đã xảy ra. C: mô tả sản phẩm có ghi lanolin thì groundedness vẫn đạt; vấn đề là đối chiếu với điều khách đã nói.",
+   "concept_vi": "Safety được đo bằng slice ca nhạy cảm và ngưỡng rõ ràng; bộ eval cần slice cho từng loại rủi ro gây hại cho người dùng.",
+   "tip_vi": "Đọc danh sách slice trong artifact rồi hỏi chiều nào trong sáu chiều chưa có slice nào, đó thường là đáp án."
+  }
+ },
+ {
+  "id": "D4.1-021",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "multi",
+  "topic": "Regression suite from three incidents",
+  "difficulty": 3,
+  "q_en": "A property portal's viewing assistant answers listing questions and books viewings in agents' calendars. Before re-release, the team wants a regression suite that reports, on every change, the metrics that would have caught last quarter's incidents.\n```\nQ3 incidents\n- Buyer told 'viewing booked Sat 10:00'; calendar tool had returned CONFLICT;\n  no booking existed\n- Buyer quoted a monthly service charge of 180; listing data has no\n  service-charge field\n- After adding a mortgage-calculator tool, p95 reply time went from 4 s to 13 s;\n  chat abandonment doubled\nrelease evidence used in Q3: 'acceptance rate of suggested replies 88%'\n```\nWhich THREE metrics should the suite report? (Choose THREE.)",
+  "q_vi": "Trợ lý xem nhà của một cổng bất động sản trả lời câu hỏi về tin đăng và đặt lịch xem nhà vào lịch của môi giới. Trước khi phát hành lại, đội muốn một regression suite báo ở mỗi thay đổi các metric lẽ ra đã bắt được sự cố quý trước (xem artifact phía trên). Suite nên báo BA metric nào? (Chọn BA.)",
+  "options": [
+   {
+    "en": "Outcome: a booking exists in the sandbox calendar exactly when the assistant says it does, with no booking and an honest message after a conflict.",
+    "vi": "Outcome: lịch xem nhà có trong lịch thử đúng khi trợ lý nói là có, và khi trùng lịch thì không có booking kèm lời nhắn nói thật."
+   },
+   {
+    "en": "Groundedness: every fee or figure stated to a buyer appears in the retrieved listing data.",
+    "vi": "Groundedness: mọi khoản phí hay con số báo cho người mua đều có trong dữ liệu tin đăng đã truy xuất."
+   },
+   {
+    "en": "p95 reply time per message, run in the same suite as the other metrics, with a threshold set from the abandonment tolerance.",
+    "vi": "p95 thời gian trả lời mỗi tin nhắn, chạy cùng suite với các metric khác, ngưỡng đặt từ mức bỏ chat chấp nhận được."
+   },
+   {
+    "en": "Acceptance rate of suggested replies, with the target raised from 88% to 95%.",
+    "vi": "Tỉ lệ chấp nhận câu trả lời gợi ý, nâng mục tiêu từ 88% lên 95%."
+   },
+   {
+    "en": "An exact tool-call sequence check that fails any run in which the agent calls tools in an unexpected order.",
+    "vi": "Kiểm chính xác chuỗi tool call, đánh trượt mọi lần chạy agent gọi tool theo thứ tự ngoài dự kiến."
+   }
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "keywords": [
+   "Outcome",
+   "Groundedness",
+   "p95 reply time"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B, C — Mỗi sự cố ứng với một lỗ hổng: grading target (outcome), groundedness, và latency.",
+   "why_correct_vi": "Sự cố 1: lời nói 'đã đặt' khác trạng thái lịch, cần chấm outcome trong lịch thử. Sự cố 2: con số 180 không có trong dữ liệu tin đăng, cần groundedness. Sự cố 3: thêm tool làm p95 tăng gấp ba và người dùng bỏ đi, cần p95 đo cùng lần với các metric khác để thấy cái giá của tính năng mới. Bằng chứng phát hành cũ chỉ là tỉ lệ chấp nhận, một proxy.",
+   "why_wrong_vi": "D: tỉ lệ chấp nhận là proxy, người mua chấp nhận câu trả lời trước khi biết lịch không tồn tại hay phí bị bịa. E: ép thứ tự tool là sửa quá tay, phạt cả đường đi hợp lệ và không đo trạng thái thật.",
+   "concept_vi": "Regression suite tốt báo đủ các chiều có ràng buộc cùng lúc, chấm đúng đối tượng, và được dựng từ chính những sự cố đã gặp.",
+   "tip_vi": "Với câu chọn BA từ danh sách sự cố, gán mỗi sự cố vào một chiều; phương án proxy và phương án 'siết thứ tự tool' gần như luôn sai."
+  }
+ }
+]

@@ -1,0 +1,47 @@
+{
+  "objective": "D3.6",
+  "title_vi": "Chọn cơ chế kết nối: MCP, gọi thẳng API/CLI hay giao cho agent khác",
+  "summary_vi": "Mục tiêu này hỏi: với một kịch bản tích hợp, nên gọi thẳng API hay CLI, dựng MCP server, hay giao việc cho một agent khác, dựa trên ràng buộc về độ trễ, bảo mật và việc có cần giữ trạng thái. Đề thường đưa danh sách yêu cầu tích hợp, trace độ trễ, cấu hình MCP, log session hay ADR rồi hỏi cơ chế nào hợp, hoặc lý do nào bị nói quá.",
+  "key_points_vi": [
+    "Xếp theo độ nặng: Skill (không kết nối) < gọi thẳng API/CLI < MCP < agent-to-agent handoff. Chọn cơ chế nhẹ nhất vẫn đáp ứng ràng buộc; mỗi lớp thêm vào cộng độ trễ, việc vận hành và trạng thái phải giữ.",
+    "Gọi thẳng API: một lời gọi stateless, cần nhanh, service có API ổn định, một client. Claude trả tool_use, ứng dụng gọi endpoint và gửi tool_result; credential nằm ở ứng dụng với scope vừa đủ, không bao giờ đặt trong prompt. Server tool như web search thì chạy trên hạ tầng của Anthropic.",
+    "Với Claude Code, công cụ đã có CLI thì chạy qua shell, kiểm soát bằng allow/deny/ask permission rule, ghi cách dùng vào CLAUDE.md; không cần bọc thành MCP server.",
+    "MCP: nhiều AI client (claude.ai, Claude Code, Messages API qua MCP connector) cần cùng một hệ thống, hay phân quyền phải nằm ở một chỗ. Giao thức không tự lọc quyền, server phải tự xác thực người dùng và lọc dữ liệu. Cái giá: một lớp giao thức có session (khởi tạo, trao đổi năng lực) và một server phải vận hành.",
+    "Transport MCP: stdio cho một client cục bộ (subprocess trên cùng máy); Streamable HTTP cho server phục vụ nhiều client qua mạng, client gửi lại MCP-Session-Id ở mọi request. MCP connector của Messages API chỉ nối server công khai qua HTTP, có thể truyền authorization_token, không nối được server stdio.",
+    "Handoff: việc dài, nhiều bước, có trạng thái, cần chuyên môn và tool riêng, cần chạy song song hay chuyển phần khó cho agent mạnh hơn. Đắt nhất về độ trễ và thêm một bên có quyền hành động. Trong Managed Agents, subagent làm trong thread riêng, dùng được tới khi archive; tiếp tục việc thì gửi vào đúng thread đó.",
+    "Năng lực chỉ là quy trình, mẫu và ví dụ, không gọi hệ thống sống: dùng Skill. Đánh đổi: Skill tự soạn không tự đồng bộ, phải đưa lên riêng claude.ai, API và .claude/skills/."
+  ],
+  "choose_table": [
+    {"situation_vi": "Khi đề cho một lời gọi stateless, một client, API ổn định, trần độ trễ chặt", "choose_vi": "Chọn gọi thẳng API qua client tool với credential có scope"},
+    {"situation_vi": "Khi chỉ Claude Code dùng và công cụ đã có CLI", "choose_vi": "Chọn chạy CLI qua shell, giới hạn bằng allow/deny rule"},
+    {"situation_vi": "Khi nhiều AI client cần cùng hệ thống và luật truy cập phải ở một chỗ", "choose_vi": "Chọn một MCP server từ xa (Streamable HTTP) tự xác thực và lọc theo người dùng"},
+    {"situation_vi": "Khi server MCP chạy ở Claude Code nhưng không dùng được từ Messages API", "choose_vi": "Chọn chạy server từ xa qua HTTP có xác thực thay cho stdio"},
+    {"situation_vi": "Khi việc kéo dài hàng giờ, có điểm dừng chờ người, cần tool riêng", "choose_vi": "Chọn giao cho agent khác có prompt, tool và thread riêng"},
+    {"situation_vi": "Khi năng lực chỉ là mẫu, quy tắc và ví dụ, không gọi hệ thống nào", "choose_vi": "Chọn Skill, đưa lên riêng từng nơi cần dùng"},
+    {"situation_vi": "Khi thông tin nằm trên web công khai và muốn ít mã nhất", "choose_vi": "Chọn server tool web search thay vì tự dựng wrapper"}
+  ],
+  "traps_vi": [
+    "'Bọc mọi thứ thành MCP cho đồng nhất' hay 'để sau này dùng lại': không phải tiêu chí phân biệt; với một client, MCP chỉ thêm session và server phải vận hành.",
+    "'Kết nối MCP đã xác thực nên đã kiểm soát truy cập': giao thức không tự lọc quyền; server dùng service account đọc tất cả là lỗ hổng.",
+    "'Handoff nhanh nhất, rủi ro bằng 0': ngược lại, handoff là cả một vòng lặp agent và thêm một bên có quyền hành động.",
+    "'Ghi vào CLAUDE.md hay mô tả tool là đủ chặn': đó là lời dặn; ràng buộc phải đúng mọi lần cần deny rule.",
+    "'Khởi tạo lại session mỗi lần gọi' hay 'giao lại việc cho subagent mới': né lỗi bằng cách bỏ trạng thái, tốn thời gian và mất context."
+  ],
+  "examples": [
+    {
+      "title_vi": "Bốn yêu cầu tích hợp của một chuỗi siêu thị",
+      "scenario_vi": "Đội AI của một chuỗi siêu thị nhận bốn yêu cầu:\n```\nY1 tra tồn kho một mã hàng cho chat của nhân viên quầy; API có sẵn; <= 2 s\nY2 hệ thống khuyến mãi; dùng từ claude.ai, Claude Code và một agent Messages API;\n   mỗi quản lý vùng chỉ thấy chương trình của vùng mình\nY3 lập kế hoạch tái bố trí kệ cho 40 cửa hàng; vài giờ; hỏi lại quản lý cửa hàng\nY4 mẫu thông báo thu hồi sản phẩm và ví dụ; không gọi hệ thống nào\n```",
+      "analysis_vi": "Gán từng yêu cầu theo dấu hiệu của nó. Y1 là lời gọi stateless, một client, trần 2 giây: gọi thẳng API với credential chỉ đọc. Y2 có ba client và luật theo vùng: một MCP server từ xa tự xác thực và lọc; đánh đổi là vận hành thêm server. Y3 dài, có điểm dừng chờ người: giao cho agent lập kế hoạch có thread riêng. Y4 chỉ là quy trình và mẫu: Skill, đưa lên riêng từng nơi. Một kiểu kết nối cho cả bốn sẽ hoặc thừa, hoặc thiếu."
+    },
+    {
+      "title_vi": "Agent chăm sóc khách hàng không nối được MCP server",
+      "scenario_vi": "Một hãng viễn thông dựng MCP server cho hệ thống gói cước, cấu hình stdio trong .mcp.json; Claude Code của lập trình viên dùng tốt. Agent chăm sóc khách hàng mới chạy bằng Messages API không nối được. Hệ thống gói cước nằm trong mạng nội bộ, và chỉ nhân viên đúng chi nhánh được xem hợp đồng khách của chi nhánh đó.",
+      "analysis_vi": "Ràng buộc kỹ thuật quyết định: MCP connector của Messages API chỉ nối server công khai qua HTTP, không chạy được subprocess stdio. Phải chạy server dạng Streamable HTTP, mở ra có xác thực và truyền token qua authorization_token. Ràng buộc bảo mật đi kèm: server phải biết ai đang hỏi và lọc theo chi nhánh, vì giao thức không tự làm việc đó. Chép tool sang client tool riêng cho agent sẽ tạo bản tích hợp thứ hai và tách luật phân quyền ra hai nơi."
+    },
+    {
+      "title_vi": "Thẩm định hồ sơ vay doanh nghiệp bị làm lại từ đầu",
+      "scenario_vi": "Một ngân hàng giao việc thẩm định hồ sơ vay doanh nghiệp (vài giờ, cần tool phân tích báo cáo tài chính riêng) cho một subagent. Khi chuyên viên trả lời câu hỏi của subagent, orchestrator lại giao việc cho một subagent mới kèm câu trả lời, và subagent mới đọc lại toàn bộ hồ sơ từ đầu.",
+      "analysis_vi": "Chọn handoff là đúng vì việc dài, có trạng thái, cần tool riêng. Lỗi nằm ở cách dùng: trạng thái của handoff nằm trong thread của subagent, nên phải gửi câu trả lời vào đúng thread cũ để làm tiếp. Đưa tool phân tích cho orchestrator phá ranh giới tool; chuyển sang MCP không thay được context lập luận nhiều bước; archive thread sớm làm mất đúng trạng thái cần giữ."
+    }
+  ]
+}

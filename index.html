@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base-layout-and-home.css">
 <link rel="stylesheet" href="css/exam-session-and-result.css">
+<link rel="stylesheet" href="css/knowledge-review-and-artifacts.css">
 </head>
 <body>
 <header class="top">
@@ -19,6 +20,7 @@
       <span class="bt">CCAR-P Practice<small>Claude Certified Architect – Professional</small></span>
     </button>
     <div class="tools">
+      <button class="iconbtn" id="navKnowledge" onclick="openKnowledge(null)" title="Ôn kiến thức"></button>
       <select class="fontpick" id="fontPick" aria-label="Chọn font" onchange="setFont(this.value)"></select>
       <button class="iconbtn" id="viToggle" onclick="toggleVi()" aria-pressed="true" title="Bật/tắt bản dịch tiếng Việt"></button>
       <button class="iconbtn" id="themeToggle" onclick="toggleTheme()"></button>
@@ -33,6 +35,8 @@
 <script src="js/exam-state-storage-and-routing.js"></script>
 <script src="js/render-home-and-practice-setup.js"></script>
 <script src="js/render-session-and-result.js"></script>
-<script>applyPrefs(); applyFont(); render();</script>
+<script src="js/render-knowledge-review.js"></script>
+<script src="js/knowledge-url-routing-and-scrollspy.js"></script>
+<script>applyPrefs(); applyFont(); if(!routeFromUrl()) render();</script>
 </body>
 </html>

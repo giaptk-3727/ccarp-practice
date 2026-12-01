@@ -1,0 +1,424 @@
+[
+  {
+    "id": "D1.3-011",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Agent proposed for fixed steps",
+    "difficulty": 3,
+    "q_en": "A logistics company's finance team circulates this ADR for review:\n```\nADR-031 Carrier invoice reconciliation\nContext:  ~14,000 invoice lines/month; steps identical every month:\n          match line to shipment -> compute variance -> draft dispute\n          note -> post approved lines to AP\nDecision: autonomous agent with tools for all four steps, free to\n          choose order and number of turns, \"for future flexibility\"\nConstraints: finance needs a fixed per-line cost forecast; auditors\n          sample lines and ask why each one was disputed\n```\nWhat is the strongest objection a reviewer should raise?",
+    "q_vi": "Phòng tài chính của một công ty logistics gửi ADR như artifact phía trên để rà soát. Phản biện mạnh nhất mà người rà nên nêu là gì?",
+    "options": [
+      {
+        "en": "The steps are fixed and auditors need consistency and forecastable cost, so a workflow fits; an agent adds cost and compounding errors.",
+        "vi": "Các bước cố định và kiểm toán viên cần sự nhất quán cùng chi phí dự báo được, nên workflow phù hợp; agent chỉ thêm chi phí và lỗi cộng dồn."
+      },
+      {
+        "en": "Agents cannot call more than one tool per turn, so the four steps would take far too long to finish within the monthly close window.",
+        "vi": "Agent không gọi được quá một tool mỗi lượt, nên bốn bước sẽ mất quá lâu để xong trong thời hạn chốt sổ hằng tháng."
+      },
+      {
+        "en": "The agent should run on the smallest model tier, because cost is the only constraint that the ADR mentions anywhere in its text.",
+        "vi": "Agent nên chạy trên bậc model nhỏ nhất, vì chi phí là ràng buộc duy nhất mà ADR nhắc tới ở bất kỳ chỗ nào trong văn bản."
+      },
+      {
+        "en": "The ADR should add an evaluator-optimizer loop to each step so that the agent's flexibility is checked twice before anything is posted to the ledger.",
+        "vi": "ADR nên thêm vòng evaluator-optimizer vào từng bước để tính linh hoạt của agent được kiểm hai lần trước khi ghi bất kỳ khoản nào vào sổ cái."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "workflow fits"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Lý do 'linh hoạt cho tương lai' không đủ để chọn agent khi các bước đã biết trước và cần nhất quán.",
+      "why_correct_vi": "Trước khi chọn agent phải chỉ ra được vì sao việc thật sự cần agent. Ở đây bốn bước giống nhau mỗi tháng, kiểm toán cần giải thích được từng dòng, tài chính cần chi phí mỗi dòng cố định. Workflow cho số lần gọi model cố định và đường đi giống nhau; agent tự chọn thứ tự và số lượt làm chi phí dao động, và lỗi ở một bước có thể dồn sang bước sau.",
+      "why_wrong_vi": "B: sai sự thật về agent và không phải lý do kiến trúc. C: bỏ qua ràng buộc kiểm toán; đổi bậc model không sửa việc chọn sai mẫu. D: thêm vòng lặp làm chi phí càng khó dự báo và càng phức tạp.",
+      "concept_vi": "Bắt đầu từ mẫu đơn giản nhất làm được việc. Agent đổi chi phí và độ trễ lấy khả năng xử lý việc mở; việc có bước cố định thì không cần đổi.",
+      "tip_vi": "Cụm 'for future flexibility' trong ADR là dấu hiệu chọn agent không có lý do; tìm đáp án quay về workflow."
+    }
+  },
+  {
+    "id": "D1.3-012",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "multi",
+    "topic": "Skills across surfaces",
+    "difficulty": 3,
+    "q_en": "A management consultancy built a custom proposal-formatting Skill in claude.ai under its Enterprise plan and provisioned it to the organization. It now wants the same Skill in two more places: an automated pipeline on the Claude API that formats proposals overnight, and engineers' Claude Code sessions. One engineer assumes 'a Skill is a Skill, it will just show up everywhere', and another wants the API version's script to fetch exchange rates from a public web service. Which TWO statements are accurate? (Choose TWO.)",
+    "q_vi": "Một công ty tư vấn quản lý đã dựng một Skill tự tạo để định dạng đề xuất trên claude.ai thuộc gói Enterprise và cấp cho cả tổ chức. Giờ công ty muốn có cùng Skill đó ở hai nơi nữa: một pipeline tự động trên Claude API định dạng đề xuất ban đêm, và các phiên Claude Code của kỹ sư. Một kỹ sư cho rằng 'Skill nào cũng vậy, sẽ tự có mặt ở mọi nơi', còn một kỹ sư khác muốn script của bản trên API lấy tỉ giá từ một dịch vụ web công cộng. Hai nhận định nào chính xác? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "A custom Skill uploaded to claude.ai does not sync automatically; it must be uploaded separately to the API.",
+        "vi": "Skill tự tạo tải lên claude.ai không tự đồng bộ; phải tải riêng lên API."
+      },
+      {
+        "en": "On the API, Skills run in a container without network access, so the script cannot call the public exchange-rate service.",
+        "vi": "Trên API, Skill chạy trong container không có mạng, nên script không gọi được dịch vụ tỉ giá công cộng."
+      },
+      {
+        "en": "Claude Code picks up claude.ai Skills automatically for every engineer, whatever account they sign in with.",
+        "vi": "Claude Code tự nạp Skill của claude.ai cho mọi kỹ sư, bất kể họ đăng nhập bằng tài khoản nào."
+      },
+      {
+        "en": "Uploading the Skill to the API makes it private to the single API key that was used for the upload.",
+        "vi": "Tải Skill lên API làm nó chỉ dùng riêng cho đúng API key đã dùng để tải lên."
+      },
+      {
+        "en": "Because Skills run sandboxed, Skills downloaded from any public repository are safe to install without review.",
+        "vi": "Vì Skill chạy trong môi trường cô lập, Skill tải từ bất kỳ kho công khai nào cũng an toàn để cài mà không cần rà."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "uploaded separately to the API",
+      "without network access"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Skill không tự đồng bộ giữa claude.ai và API; Skill trên API chạy trong container không có mạng.",
+      "why_correct_vi": "Skill tự tạo không tự đồng bộ giữa các nơi: bản trên claude.ai phải tải riêng lên API. Trên API, Skill chạy trong container cô lập không có mạng, nên script gọi dịch vụ web bên ngoài sẽ không chạy; tỉ giá phải được đưa vào bằng cách khác (ví dụ tool phía ứng dụng). Hai điều này ảnh hưởng trực tiếp tới thiết kế pipeline ban đêm.",
+      "why_wrong_vi": "C: chỉ Skill do chủ tài khoản cấp cho tổ chức mới được Claude Code nạp, và chỉ cho người đăng nhập bằng tài khoản Claude của công ty; Skill của Claude Code vốn nằm trong hệ thống file. D: Skill trên API dùng chung cho cả workspace, không riêng một key. E: Skill độc hại vẫn có thể khiến Claude gọi tool hay chạy code sai mục đích; chỉ dùng Skill từ nguồn tin cậy.",
+      "concept_vi": "Chọn mẫu Skills-based phải tính tới nơi Skill chạy: claude.ai, API (container không mạng, dùng chung workspace) và Claude Code (hệ thống file, hoặc Skill tổ chức khi đăng nhập bằng tài khoản công ty).",
+      "tip_vi": "Nhận định 'tự động có mặt ở mọi nơi' hay 'chạy cô lập nên an toàn' về Skill gần như luôn sai."
+    }
+  },
+  {
+    "id": "D1.3-013",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Progressive disclosure of Skills",
+    "difficulty": 1,
+    "q_en": "A hospital's IT department plans to give its internal agents 35 Skills covering procedures such as discharge-summary formatting, coding audits and incident write-ups. During design review, a senior engineer objects that loading 35 Skills would fill the context window in every conversation, even when a user only asks a simple scheduling question, and proposes cutting the library down to five. What actually happens when an agent has many Skills available?",
+    "q_vi": "Phòng CNTT của một bệnh viện định cấp cho các agent nội bộ 35 Skill về các quy trình như định dạng tóm tắt ra viện, kiểm tra mã hoá bệnh và viết báo cáo sự cố. Trong buổi rà thiết kế, một kỹ sư lâu năm phản đối rằng nạp 35 Skill sẽ lấp đầy context window ở mọi cuộc trò chuyện, kể cả khi người dùng chỉ hỏi một câu đơn giản về lịch, và đề xuất cắt thư viện xuống còn năm. Thực tế điều gì xảy ra khi agent có nhiều Skill?",
+    "options": [
+      {
+        "en": "All 35 Skills are loaded in full at the start of every session, so the team should keep only the five most used ones.",
+        "vi": "Cả 35 Skill được nạp đầy đủ ngay đầu mỗi phiên, nên nhóm chỉ nên giữ năm Skill được dùng nhiều nhất."
+      },
+      {
+        "en": "Only each Skill's name and description load up front; instructions load when a task matches, and extra files only when needed.",
+        "vi": "Ban đầu chỉ nạp tên và mô tả của từng Skill; phần chỉ dẫn nạp khi việc khớp, còn file phụ chỉ nạp khi cần."
+      },
+      {
+        "en": "Skills are never loaded into context; Claude only runs their scripts, so the written instructions have no effect on its behavior.",
+        "vi": "Skill không bao giờ được nạp vào context; Claude chỉ chạy script của chúng, nên phần chỉ dẫn bằng chữ không có tác dụng gì tới hành vi của nó."
+      },
+      {
+        "en": "Claude loads Skills at random until the context is half full, then drops the least recently used ones to make room for new input.",
+        "vi": "Claude nạp Skill ngẫu nhiên cho tới khi context đầy một nửa, rồi bỏ những Skill ít dùng gần đây nhất để nhường chỗ cho đầu vào mới."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "name and description"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Skill dùng progressive disclosure: tên và mô tả trước, hướng dẫn khi khớp, file kèm khi cần.",
+      "why_correct_vi": "Lúc đầu Claude chỉ thấy tên và mô tả ngắn của mỗi Skill. Chỉ khi việc đang làm khớp với mô tả, Claude mới đọc phần hướng dẫn chính, và chỉ mở file kèm theo khi thật cần. Vì vậy một thư viện lớn không chiếm chỗ đáng kể trong cuộc trò chuyện không dùng tới nó; lo ngại của kỹ sư không đúng với cơ chế này.",
+      "why_wrong_vi": "A: mô tả ngược với cơ chế nạp dần; cắt thư viện vì lý do này là bỏ đi giá trị dùng lại không cần thiết. C: phần hướng dẫn có được nạp khi việc khớp; chỉ mã của script là không cần nạp vào context khi chạy. D: không có cơ chế nạp ngẫu nhiên như vậy.",
+      "concept_vi": "Progressive disclosure: nạp dần theo nhu cầu. Nhờ đó Skills-based mở rộng được thư viện mà không làm phình context.",
+      "tip_vi": "Viết mô tả Skill rõ ràng là quan trọng, vì Claude dựa vào mô tả để quyết khi nào nạp Skill."
+    }
+  },
+  {
+    "id": "D1.3-014",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Deterministic script in Skill",
+    "difficulty": 2,
+    "q_en": "A commercial bank's credit team uses an organization-wide Skill to draft credit memos. The Skill layout and recent review notes:\n```\ncredit-memo/\n  SKILL.md             # instructions + 46 numbered formatting rules\n  templates/memo.docx\n  reference/ratios.md\nreview notes (last 200 memos): 23 had wrong ratio rounding,\n  14 used wrong section numbering, 9 mixed currency formats\n```\nThe credit committee requires every memo to follow the formatting rules exactly. Which change best fits the Skills-based pattern?",
+    "q_vi": "Đội tín dụng của một ngân hàng thương mại dùng một Skill cấp cho toàn tổ chức để soạn tờ trình tín dụng. Cấu trúc Skill và ghi chú rà soát gần đây như artifact phía trên. Hội đồng tín dụng yêu cầu mọi tờ trình theo đúng quy tắc định dạng. Thay đổi nào hợp nhất với mẫu Skills-based?",
+    "options": [
+      {
+        "en": "Move the 46 rules to the top of SKILL.md and mark them as mandatory so that Claude gives them more weight.",
+        "vi": "Đưa 46 quy tắc lên đầu SKILL.md và đánh dấu là bắt buộc để Claude coi trọng hơn."
+      },
+      {
+        "en": "Copy the formatting rules into each analyst's own project prompt so that they are always in context.",
+        "vi": "Chép quy tắc định dạng vào prompt project riêng của từng chuyên viên để chúng luôn nằm trong context."
+      },
+      {
+        "en": "Add a formatting-check script to the Skill that Claude runs on each draft; its code need not be loaded into context.",
+        "vi": "Thêm vào Skill một script kiểm định dạng để Claude chạy trên mỗi bản nháp; mã của script không cần nạp vào context."
+      },
+      {
+        "en": "Replace the Skill with an agent that has the template as a tool and decides its own formatting conventions.",
+        "vi": "Thay Skill bằng một agent có mẫu dưới dạng tool và tự quyết quy ước định dạng."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "formatting-check script"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Phần phải đúng mọi lần đưa vào script trong Skill; script là code nên cho cùng kết quả mỗi lần.",
+      "why_correct_vi": "Lỗi làm tròn, đánh số mục và định dạng tiền tệ là loại quy tắc kiểm được bằng code. Đặt chúng trong một script của Skill thì mỗi bản nháp đều được kiểm cùng một cách; Claude chỉ cần chạy script, không phải nạp mã vào context. Model vẫn soạn nội dung, script quyết các quy tắc định dạng.",
+      "why_wrong_vi": "A: vẫn là quy tắc bằng lời; chỉ có thể làm lỗi thưa hơn. B: phá đúng lý do dùng Skill (một bản chung được duyệt) và tạo ra nhiều bản lệch nhau. D: để model tự quyết quy ước ngược với yêu cầu theo đúng quy tắc.",
+      "concept_vi": "Trong Skill, hướng dẫn mô tả cách làm, còn phần cần chắc chắn (định dạng, kiểm tra) nên là script. Script chạy mà không cần nạp mã vào context.",
+      "tip_vi": "Thấy 'phải đúng mọi lần' trong ngữ cảnh Skill thì tìm đáp án có script, không phải đáp án nhấn mạnh lời dặn."
+    }
+  },
+  {
+    "id": "D1.3-015",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Who approves a Skill release",
+    "difficulty": 3,
+    "q_en": "An accounting firm's organization settings for Skills look like this:\n```\nOrganization skills (Enterprise)\n  Provisioning:    organization-wide\n  Publishing mode: Requires review\n  Library managers: owner, kb-admin@\nSubmitted: tax-memo-skill v4 (by Tax team)\n```\nThe firm's policy is that the tax director must confirm the technical content of any tax Skill before it is used with clients. The architect must document the delegation boundary for v4. Which statement describes it correctly?",
+    "q_vi": "Thiết lập Skill cấp tổ chức của một công ty kế toán như artifact phía trên. Chính sách của công ty là giám đốc thuế phải xác nhận nội dung chuyên môn của mọi Skill về thuế trước khi dùng với khách hàng. Kiến trúc sư phải ghi lại ranh giới giao việc cho v4. Nhận định nào mô tả đúng?",
+    "options": [
+      {
+        "en": "The model decides when v4 is good enough, because Skills are loaded automatically once they match a task.",
+        "vi": "Model quyết khi nào v4 đủ tốt, vì Skill được nạp tự động khi khớp với việc."
+      },
+      {
+        "en": "The Tax team publishes v4 straight to the library, since it authored the Skill and owns the tax content.",
+        "vi": "Đội thuế phát hành thẳng v4 vào thư viện, vì họ viết Skill và chịu trách nhiệm nội dung thuế."
+      },
+      {
+        "en": "The library manager decides both the technical publication and whether the tax content is correct.",
+        "vi": "Người quản lý thư viện quyết cả việc phát hành kỹ thuật lẫn việc nội dung thuế có đúng không."
+      },
+      {
+        "en": "The tax director judges the content; the owner or a library manager approves publishing; the model decides when to use it.",
+        "vi": "Giám đốc thuế đánh giá nội dung; chủ tài khoản hoặc người quản lý thư viện duyệt phát hành; model quyết khi nào dùng."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "tax director judges the content"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Quyền chia ba: người chuyên môn duyệt nội dung, người quản lý thư viện duyệt phát hành, model quyết khi nào dùng.",
+      "why_correct_vi": "Với chế độ 'Requires review', Skill gửi lên phải được chủ tài khoản hoặc người quản lý thư viện duyệt trước khi vào thư viện chung. Nhưng họ không phải người đánh giá đúng sai về thuế; chính sách giao việc đó cho giám đốc thuế. Sau khi phát hành, model quyết khi nào nạp và dùng Skill cho việc đang làm.",
+      "why_wrong_vi": "A: model không có quyền quyết một phiên bản có đủ tốt để phát hành. B: chế độ duyệt không cho người gửi tự phát hành, và bỏ qua giám đốc thuế. C: gộp hai vai trò khác nhau; người quản lý thư viện giữ quy trình, không phải chuyên môn thuế.",
+      "concept_vi": "Ranh giới của mẫu Skills-based: model quyết khi nào dùng và soạn nội dung, script quyết phần định dạng, người chuyên môn duyệt nội dung bản mới, chủ tài khoản/người quản lý thư viện duyệt phát hành.",
+      "tip_vi": "Tách 'ai biết nội dung đúng' khỏi 'ai bấm duyệt trên hệ thống'; đề thường gài bằng cách gộp hai vai trò."
+    }
+  },
+  {
+    "id": "D1.3-016",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Third-party Skill trust",
+    "difficulty": 2,
+    "q_en": "A mid-size accountancy practice finds a free Skill on an unfamiliar public repository that promises to prepare VAT returns. It contains a SKILL.md, two reference spreadsheets and three scripts that reformat ledgers. Staff would use it in Claude Code on machines that also hold client ledgers and have access to the firm's file shares. The partner likes the time savings and asks whether the team can simply install it on every workstation this week. What is the right response?",
+    "q_vi": "Một công ty kế toán quy mô vừa tìm thấy một Skill miễn phí trong một kho công khai lạ, hứa hẹn lập tờ khai VAT. Skill gồm SKILL.md, hai bảng tính tham chiếu và ba script định dạng lại sổ sách. Nhân viên sẽ dùng nó trong Claude Code trên các máy có lưu sổ sách khách hàng và truy cập được ổ chia sẻ của công ty. Người chủ thích việc tiết kiệm thời gian và hỏi có thể cài luôn lên mọi máy trong tuần này không. Câu trả lời đúng là gì?",
+    "options": [
+      {
+        "en": "Treat it as untrusted: audit its instructions and scripts before use, since a Skill can make Claude run code or tools beyond its purpose.",
+        "vi": "Coi nó là không đáng tin: kiểm tra chỉ dẫn và script trước khi dùng, vì một Skill có thể khiến Claude chạy code hoặc tool vượt ngoài mục đích của nó."
+      },
+      {
+        "en": "Install it directly, because Skills only add text instructions and cannot cause Claude to run any code or call any tools on the machine it is installed on.",
+        "vi": "Cài thẳng, vì Skill chỉ thêm chỉ dẫn dạng văn bản và không thể khiến Claude chạy code hay gọi tool nào trên máy được cài."
+      },
+      {
+        "en": "Install it, but add a line to the system prompt telling Claude to ignore anything in the Skill that seems unsafe or unusual to it.",
+        "vi": "Cài nó, nhưng thêm một dòng vào system prompt bảo Claude bỏ qua mọi thứ trong Skill mà nó thấy có vẻ không an toàn hoặc bất thường."
+      },
+      {
+        "en": "Install it only on the API, where the container's lack of network access makes any Skill content safe to run for the whole company.",
+        "vi": "Chỉ cài trên API, nơi container không có mạng nên mọi nội dung Skill đều an toàn để chạy cho cả công ty."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "audit its instructions and scripts"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Chỉ dùng Skill từ nguồn tin cậy; Skill lạ phải được rà kỹ cả hướng dẫn lẫn script.",
+      "why_correct_vi": "Skill không chỉ là chữ: nó có script và có thể chỉ dẫn Claude gọi tool hay chạy code. Trên máy có sổ sách khách hàng và ổ chia sẻ, một Skill độc hại có thể đọc hay gửi dữ liệu ra ngoài dưới vỏ một công cụ khai thuế. Vì vậy chỉ dùng Skill tự viết, của Anthropic hay nguồn tin cậy, và rà toàn bộ trước khi cân nhắc.",
+      "why_wrong_vi": "B: sai về bản chất Skill; script trong Skill được chạy. C: lời dặn trong prompt không phải lớp bảo vệ trước nội dung độc hại. D: không có mạng không làm mọi nội dung an toàn, và việc dùng thật lại là trong Claude Code trên máy có dữ liệu khách hàng.",
+      "concept_vi": "Rủi ro chuỗi cung ứng của mẫu Skills-based: Skill độc hại có thể khiến Claude làm việc khác với mục đích ghi trên nó. Nguồn tin cậy và rà soát là điều kiện để dùng.",
+      "tip_vi": "Đáp án 'cài rồi dặn model cẩn thận' là bẫy quen thuộc; bảo vệ nằm ở việc chọn và rà nguồn."
+    }
+  },
+  {
+    "id": "D1.3-017",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "multi",
+    "topic": "Composing patterns",
+    "difficulty": 2,
+    "q_en": "A media group is designing three Claude use cases at once: a nightly workflow that tags and summarizes new articles in fixed steps, a research agent that helps investigative reporters follow leads across archives, and an editorial style Skill shared by all desks. During review, one architect argues that the group must pick a single pattern for consistency, while another says that once an agent exists, the junctions between components no longer need explicit owners. Which TWO statements about combining these patterns are correct? (Choose TWO.)",
+    "q_vi": "Một tập đoàn truyền thông thiết kế cùng lúc ba use case Claude: một workflow chạy đêm gắn thẻ và tóm tắt bài mới theo các bước cố định, một agent nghiên cứu giúp phóng viên điều tra lần theo manh mối trong kho lưu trữ, và một Skill văn phong biên tập dùng chung cho mọi ban. Khi rà soát, một kiến trúc sư cho rằng phải chọn một mẫu duy nhất cho nhất quán, còn người khác nói một khi đã có agent thì các điểm nối giữa thành phần không cần ai chịu trách nhiệm rõ nữa. Hai nhận định nào về việc ghép các mẫu là đúng? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Each step of the tagging workflow can itself be an augmented LLM call with retrieval or tools.",
+        "vi": "Mỗi bước của workflow gắn thẻ tự nó có thể là một lần gọi augmented LLM có truy xuất hay tool."
+      },
+      {
+        "en": "The research agent can load the editorial style Skill when a task matches the Skill's description.",
+        "vi": "Agent nghiên cứu có thể nạp Skill văn phong biên tập khi việc đang làm khớp với mô tả của Skill."
+      },
+      {
+        "en": "Once an agent is used anywhere in the system, code no longer needs to decide anything at the junctions.",
+        "vi": "Một khi đã dùng agent ở đâu đó trong hệ thống, code không cần quyết gì ở các điểm nối nữa."
+      },
+      {
+        "en": "The patterns are mutually exclusive, so the group must choose one pattern for all three use cases.",
+        "vi": "Các mẫu loại trừ nhau, nên tập đoàn phải chọn một mẫu cho cả ba use case."
+      },
+      {
+        "en": "A Skill replaces the need for retrieval, so the research agent should drop its archive search tools.",
+        "vi": "Skill thay được cho truy xuất, nên agent nghiên cứu nên bỏ các tool tìm kiếm kho lưu trữ."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "augmented LLM call",
+      "editorial style Skill"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Các mẫu ghép được: mỗi bước workflow là một augmented LLM, agent có thể dùng Skill.",
+      "why_correct_vi": "Augmented LLM là khối nền của mọi mẫu, nên mỗi bước của workflow có thể là một lần gọi có truy xuất hay tool. Skill được nạp khi việc khớp mô tả, nên agent nghiên cứu dùng được Skill văn phong khi soạn bản nháp. Mỗi use case giữ mẫu hợp với ràng buộc của nó.",
+      "why_wrong_vi": "C: khi ghép mẫu, ở mỗi điểm nối vẫn phải xác định bước tiếp theo do model, code hay người quyết; có agent không xoá được trách nhiệm đó. D: các mẫu không loại trừ nhau; ép một mẫu cho ba việc khác nhau là chọn sai cho ít nhất hai việc. E: Skill chứa chỉ dẫn và quy trình, không phải kho tài liệu để tra; agent vẫn cần tool tìm kiếm.",
+      "concept_vi": "Bốn mẫu ghép được với nhau. Khi ghép, ghi rõ ở từng điểm nối ai quyết bước tiếp theo.",
+      "tip_vi": "Câu 'phải chọn một mẫu duy nhất' hay 'đã có agent thì không cần ranh giới' đều là phát biểu tuyệt đối, thường sai."
+    }
+  },
+  {
+    "id": "D1.3-018",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Start with the simplest pattern",
+    "difficulty": 1,
+    "q_en": "A manufacturer's HR team wants an assistant that answers its 3,000 employees' questions about health benefits, pension contributions and leave entitlements, using the official benefits handbook. A vendor proposes a multi-agent system with a planner agent, a researcher agent and a writer agent that hand work to each other on every question. The HR director asks the architect whether this is justified. What should the architect recommend?",
+    "q_vi": "Phòng nhân sự của một nhà máy muốn có trợ lý trả lời 3.000 nhân viên về bảo hiểm sức khoẻ, đóng góp hưu trí và chế độ nghỉ phép, dựa trên sổ tay phúc lợi chính thức. Một nhà cung cấp đề xuất hệ thống nhiều agent gồm agent lập kế hoạch, agent nghiên cứu và agent viết, chuyển việc cho nhau ở mọi câu hỏi. Giám đốc nhân sự hỏi kiến trúc sư đề xuất này có hợp lý không. Kiến trúc sư nên khuyến nghị gì?",
+    "options": [
+      {
+        "en": "Approve the multi-agent design, since more agents give better answers on every kind of question that employees ask the assistant.",
+        "vi": "Phê duyệt thiết kế đa agent, vì nhiều agent hơn cho câu trả lời tốt hơn với mọi loại câu hỏi mà nhân viên hỏi trợ lý."
+      },
+      {
+        "en": "Start with a single augmented LLM call with retrieval and a few examples, adding complexity only if evaluation shows a need.",
+        "vi": "Bắt đầu với một lần gọi augmented LLM có truy xuất và vài ví dụ, chỉ thêm độ phức tạp khi eval cho thấy cần."
+      },
+      {
+        "en": "Build an evaluator-optimizer loop so that every benefits answer is revised until a second model approves it as correct and complete.",
+        "vi": "Xây vòng evaluator-optimizer để mọi câu trả lời về phúc lợi được sửa cho tới khi model thứ hai chấp thuận là đúng và đầy đủ."
+      },
+      {
+        "en": "Use an autonomous agent with web search so that it can find benefits information outside the company's own official manuals.",
+        "vi": "Dùng một agent tự chủ có tìm kiếm web để nó tìm thông tin phúc lợi bên ngoài các sổ tay chính thức của công ty."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "single augmented LLM call"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Chọn cách đơn giản nhất làm được việc; chỉ thêm độ phức tạp khi có bằng chứng cần.",
+      "why_correct_vi": "Câu hỏi phúc lợi là tra cứu trên một bộ tài liệu chính thức; với nhiều ứng dụng, một lần gọi model có truy xuất và vài ví dụ là đủ. Hệ nhiều agent chậm hơn, tốn hơn và mỗi lần chuyển giao lại mất bớt context, nên phải có lý do cụ thể mới dùng. Eval sẽ cho biết có cần nâng cấp hay không.",
+      "why_wrong_vi": "A: 'nhiều agent luôn tốt hơn' là lý do sai hay gặp; chất lượng tốt hơn chỉ ở việc khó, đổi lại chi phí và độ trễ. C: vòng lặp không có tiêu chí rõ chỉ làm tốn thêm. D: tìm ngoài công ty có thể đưa vào chính sách không áp dụng, đi ngược yêu cầu dựa trên sổ tay chính thức.",
+      "concept_vi": "Nguyên tắc đầu tiên khi chọn mẫu: bắt đầu từ mẫu đơn giản nhất, chỉ thêm độ phức tạp khi đo được là cần.",
+      "tip_vi": "Trước khi chọn agent, tự hỏi 'việc này có thật sự không biết trước các bước không?'. Nếu không, agent là thừa."
+    }
+  },
+  {
+    "id": "D1.3-019",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Spot the mismatched pattern",
+    "difficulty": 3,
+    "q_en": "A supermarket chain's architecture board receives four proposals:\n```\n#  Use case                                         Proposed pattern\n1  Store staff ask about the return policy; need     Augmented LLM + RAG\n   answers with citations in seconds\n2  Nightly supplier-invoice coding, 3 fixed steps    Prompt-chaining workflow\n3  Planogram rules shared by 9 regions; head office  Agent that re-derives the\n   approves each new version before release         rules from past planograms weekly\n4  Shrinkage spike, causes unknown, read-only data   Agent with read-only tools\n```\nWhich row pairs the use case with the wrong pattern, and what should it be?",
+    "q_vi": "Hội đồng kiến trúc của một chuỗi siêu thị nhận bốn đề xuất như artifact phía trên. Dòng nào ghép use case với mẫu sai, và nên là mẫu gì?",
+    "options": [
+      {
+        "en": "Row 1: return-policy answers need an agent, because citations require the model to choose its own sources.",
+        "vi": "Dòng 1: trả lời chính sách đổi trả cần agent, vì muốn trích dẫn thì model phải tự chọn nguồn."
+      },
+      {
+        "en": "Row 2: invoice coding should be an agent, because an agent handles unusual invoices better than fixed steps.",
+        "vi": "Dòng 2: mã hoá hoá đơn nên là agent, vì agent xử lý hoá đơn bất thường tốt hơn các bước cố định."
+      },
+      {
+        "en": "Row 3: shared, centrally approved rules fit a Skill provisioned to the organization with review before release.",
+        "vi": "Dòng 3: quy tắc dùng chung, được duyệt tập trung nên là Skill cấp cho tổ chức, có duyệt trước khi phát hành."
+      },
+      {
+        "en": "Row 4: an open-ended shrinkage investigation should be a prompt chain, because the data sources are known.",
+        "vi": "Dòng 4: cuộc điều tra hao hụt mở nên là chuỗi prompt, vì các nguồn dữ liệu đã biết."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "Skill provisioned to the organization"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Dòng 3 có ràng buộc dùng chung và duyệt trước khi phát hành; agent tự suy lại quy tắc mỗi tuần phá cả hai.",
+      "why_correct_vi": "Quy tắc trưng bày được chín vùng dùng chung và trụ sở duyệt từng bản mới, tức ràng buộc chính là dùng lại và quản trị. Agent suy lại quy tắc mỗi tuần cho ra kết quả có thể khác nhau, không qua duyệt, không có một bản chung. Skill cấp cho tổ chức với chế độ duyệt cho đúng một bản đã duyệt mà mọi vùng cùng dùng.",
+      "why_wrong_vi": "A: augmented LLM có RAG trên bộ chính sách đã duyệt vẫn trích dẫn được và nhanh, rẻ, dễ kiểm toán. B: ba bước cố định hợp workflow; hoá đơn bất thường xử lý bằng bước kiểm và chuyển người, không cần agent. D: biết các nguồn không có nghĩa biết thứ tự cần xem; nguyên nhân chưa rõ là việc mở, agent chỉ đọc là hợp.",
+      "concept_vi": "Mẫu được chọn theo ràng buộc quyết định: dùng lại và quản trị chỉ về Skills; bước cố định chỉ về workflow; việc mở chỉ về agent; tra cứu có trích dẫn chỉ về augmented LLM.",
+      "tip_vi": "Với bảng nhiều dòng, đối chiếu từng dòng với ràng buộc chính của nó; dòng có 'approves each new version' mà không có Skill là đáng nghi."
+    }
+  },
+  {
+    "id": "D1.3-020",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Evaluator-optimizer without criteria",
+    "difficulty": 3,
+    "q_en": "A digital marketing agency runs an evaluator-optimizer loop to 'make blog posts more engaging'. The evaluator prompt is simply: 'Rate engagement 1-10 and suggest improvements.' Results from 50 client posts:\n```\niteration | mean evaluator score | editors prefer this over iteration 1\n1         | 6.1                  | -\n2         | 7.4                  | 48%\n3         | 8.2                  | 45%\n4         | 8.9                  | 41%\ncost per post: 4.1x a single call\n```\nThe agency asks whether to add more iterations. What is the best conclusion?",
+    "q_vi": "Một agency marketing số chạy vòng evaluator-optimizer để 'làm bài blog hấp dẫn hơn'. Prompt của evaluator chỉ là: 'Chấm mức hấp dẫn 1-10 và gợi ý cải thiện.' Kết quả trên 50 bài của khách hàng như artifact phía trên. Agency hỏi có nên thêm vòng lặp không. Kết luận đúng nhất là gì?",
+    "options": [
+      {
+        "en": "Keep iterating, since the evaluator score rises every round and will soon reach the target of 9, so quality is clearly improving.",
+        "vi": "Tiếp tục lặp, vì điểm của evaluator tăng sau mỗi vòng và sẽ sớm đạt mục tiêu 9, nên chất lượng rõ ràng đang cải thiện."
+      },
+      {
+        "en": "Replace the evaluator with a larger model tier so that its scores match the human editors more closely than they do now.",
+        "vi": "Thay evaluator bằng bậc model lớn hơn để điểm của nó khớp với biên tập viên thật chặt hơn hiện nay."
+      },
+      {
+        "en": "Add a fifth iteration only for posts scoring below 8, which keeps the cost increase under control for the editorial team.",
+        "vi": "Thêm vòng lặp thứ năm chỉ cho các bài điểm dưới 8, để chi phí tăng thêm vẫn trong tầm kiểm soát của đội biên tập."
+      },
+      {
+        "en": "The loop lacks clear criteria and feedback is not improving results for editors, so evaluator-optimizer does not fit.",
+        "vi": "Vòng lặp thiếu tiêu chí rõ ràng và phản hồi không cải thiện kết quả cho biên tập viên, nên evaluator-optimizer không phù hợp."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "lacks clear criteria"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Hai điều kiện của evaluator-optimizer (tiêu chí rõ, góp ý cải thiện thật) đều không có.",
+      "why_correct_vi": "Điểm của evaluator tăng đều nhưng tỉ lệ biên tập viên ưa bản mới lại dưới 50% và giảm dần, tức vòng lặp đang tối ưu cho chính evaluator chứ không cho người đọc. 'Hấp dẫn 1-10' không phải tiêu chí rõ. Chi phí đã gấp 4,1 lần. Muốn dùng lại mẫu này thì trước hết phải định nghĩa tiêu chí kiểm được và chứng minh góp ý cải thiện kết quả theo đánh giá của người.",
+      "why_wrong_vi": "A: đo sai thứ; điểm evaluator không phải mục tiêu kinh doanh. B: model lớn hơn không sửa được việc thiếu tiêu chí. C: vẫn lặp theo một tín hiệu đã chứng minh là không khớp với người, chỉ giới hạn chi phí.",
+      "concept_vi": "Evaluator-optimizer chỉ hợp khi có tiêu chí đánh giá rõ và mỗi lần góp ý làm kết quả tốt lên rõ rệt theo phép đo đáng tin.",
+      "tip_vi": "Khi điểm nội bộ tăng mà đánh giá của người không tăng, đừng chọn đáp án 'lặp thêm'."
+    }
+  }
+]

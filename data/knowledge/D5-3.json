@@ -1,0 +1,43 @@
+{
+  "objective": "D5.3",
+  "title_vi": "Đánh giá và xếp hạng rủi ro",
+  "summary_vi": "Mục tiêu này hỏi: cho một deployment Claude đang được đề xuất, bạn có phân rủi ro vào đủ bốn nhóm (attack surface, failure modes, token and quota exhaustion, dependency and supply-chain) và xếp chúng theo mức phơi nhiễm hay không. Đề thường đưa sổ rủi ro, cấu hình MCP, cấu hình Agent SDK, telemetry hay ADR, rồi hỏi rủi ro nào đứng đầu, nhóm nào bị sót, phân loại đúng là gì, hay control nào giảm đúng rủi ro đó.",
+  "key_points_vi": [
+    "Trình tự: kiểm kê tài sản kèm độ nhạy, tác nhân đe doạ và vector tấn công → xếp vào bốn nhóm → chấm khả năng × tác động → giảm thiểu theo thứ hạng → ghi rủi ro còn lại và người chấp nhận.",
+    "Attack surface là chỗ nội dung của người ngoài (email, bài đăng, CV, báo lỗi, trang web) gặp quyền gây hại của agent. Quyền càng rộng thì bề mặt càng rộng; thu hẹp bằng allow pattern hẹp, deny rule, đích gửi cố định ở tầng tool.",
+    "Failure modes có hai loại phải tách: riêng của LLM (câu trả lời nghe hợp lý mà không có căn cứ, từ chối nhầm vì pattern an toàn quá rộng) và lỗi phần mềm chung (TLS hết hạn, timeout, cấu hình load balancer, tool nuốt lỗi trả kết quả rỗng).",
+    "Token and quota exhaustion: Agent SDK mặc định không giới hạn số turn và chi phí, nên cần max_turns, max_budget_usd. Request phình dần có thể chạm rate limit input token. Dùng chung workspace thì một vòng lặp có thể kéo hệ thống phục vụ khách ngừng theo; workspace riêng có limit riêng, nhưng limit tổ chức vẫn áp chung.",
+    "Dependency and supply-chain: MCP server chạy bằng npx không pin version, Skill của bên thứ ba, MCP server lấy nội dung bên ngoài, API và chính model. Control: pin version, đọc mã và review mỗi lần nâng cấp, sandbox quyền, audit mọi file của Skill, theo dõi lịch deprecation.",
+    "Lỗi API quá tải (529) hay ramp limit (429 khi lưu lượng tăng đột ngột) thường là tạm thời, SDK retry với backoff; với thao tác idempotent, tác động thấp. Cho chạy lệch giờ để giảm ramp.",
+    "Điểm khả năng và tác động là ước lượng của người review, không phải số đo; giá trị của chúng là buộc nêu lý do và so được các rủi ro khác loại trên cùng một thang."
+  ],
+  "choose_table": [
+    {"situation_vi": "Sổ rủi ro xếp theo phiếu bầu, mức lo hay điều đội hay nghe (model bị retire, API sập)", "choose_vi": "Chấm lại khả năng × tác động; thường rủi ro injection kèm quyền gây hại và cạn quota dùng chung sẽ lên đầu"},
+    {"situation_vi": "Đề hỏi việc đầu tiên khi được giao đánh giá rủi ro", "choose_vi": "Kiểm kê tài sản, độ nhạy, tác nhân đe doạ và vector tấn công trước khi chấm điểm"},
+    {"situation_vi": "Cấu hình có max_turns, max_budget_usd bị bỏ trống và dùng chung workspace với hệ thống phục vụ khách", "choose_vi": "Rủi ro cạn token/quota: đặt mức trần mỗi lần chạy, tách workspace có limit riêng, chừa khoảng dư dưới limit"},
+    {"situation_vi": "Cấu hình MCP có 'npx' kèm tên package không version, hoặc Skill từ kho cộng đồng có script", "choose_vi": "Rủi ro chuỗi cung ứng: pin version đã review, sandbox, audit mọi file"},
+    {"situation_vi": "Kết quả sai nhưng tool trả về rỗng hay lỗi bị nuốt", "choose_vi": "Lỗi phần mềm chung: cho tool trả lỗi rõ ràng, không đổ cho model bịa"},
+    {"situation_vi": "Câu trả lời chứa con số không có trong bất kỳ tài liệu truy xuất nào", "choose_vi": "Kiểu hỏng riêng của LLM: so output với dữ liệu nguồn bằng code hoặc kiểm groundedness"},
+    {"situation_vi": "Telemetry có lỗi 529/429 ramp limit nhưng không mất dữ liệu, job idempotent", "choose_vi": "Rủi ro phụ thuộc tác động thấp: dựa vào retry/backoff, chạy lệch giờ, ghi vào sổ kèm người theo dõi"},
+    {"situation_vi": "Tài liệu rủi ro ghi 'residual risk: none' hay 'đã loại bỏ hoàn toàn'", "choose_vi": "Sửa thành điểm còn lại sau giảm thiểu kèm người chấp nhận phần còn lại"}
+  ],
+  "traps_vi": [
+    "Xếp theo tác động đơn lẻ: rủi ro hiếm (model bị retire, server bị chiếm với khả năng 1) bị đẩy lên quá cao; phải nhân với khả năng.",
+    "Gọi mọi kết quả sai là 'model bịa': nếu tool nuốt lỗi và trả rỗng, model chỉ diễn giải đúng một kết quả sai; control groundedness sẽ không bắt được.",
+    "Tin rằng tách workspace là đóng hẳn rủi ro quota và bỏ max_turns/max_budget_usd: limit tổ chức vẫn áp chung và một vòng lặp vẫn đốt hết limit của workspace mình.",
+    "Thấy mức trần chi phí bị vượt một chút thì kết luận control hỏng: SDK kiểm ngân sách sau mỗi response nên vượt nhẹ là bình thường; cần chừa khoảng dư.",
+    "Giảm thiểu attack surface bằng câu dặn trong prompt hay đổi model mạnh hơn: quyền vẫn rộng như cũ; phải thu hẹp ở tầng tool/cấu hình."
+  ],
+  "examples": [
+    {
+      "title_vi": "Chuỗi phòng khám thú y: bốn nhóm và thứ hạng thật",
+      "scenario_vi": "Một chuỗi 40 phòng khám thú y muốn agent Claude đọc tin nhắn chủ nuôi gửi qua Zalo OA, tra hồ sơ thú cưng, đặt lịch tiêm và đặt thêm vaccine từ nhà phân phối qua email. Agent dùng một MCP server cộng đồng để đọc file PDF phiếu tiêm, chạy bằng npx không pin. Agent dùng chung workspace với bot nhắc lịch tiêm gửi cho 25.000 chủ nuôi. Đội lo nhất là 'model đổi phiên bản làm câu trả lời khác đi'.\n```\nR1 tin nhắn chủ nuôi chứa lệnh đặt vaccine số lượng lớn    L4 I4 = 16\nR2 vòng lặp không giới hạn ăn hết quota chung với bot nhắc  L3 I5 = 15\nR3 package đọc PDF bị chiếm, đọc được hồ sơ khách           L2 I5 = 10\nR4 model bị retire                                         L1 I3 = 3\n```",
+      "analysis_vi": "Bước đầu là kiểm kê: quyền đặt hàng với nhà phân phối (nghĩa vụ thanh toán), hồ sơ khách và thú cưng (dữ liệu cá nhân), hạn mức API dùng chung với bot nhắc lịch (một tài sản dễ bị quên). Từ đó bốn nhóm hiện ra đủ: R1 là attack surface vì nội dung người ngoài gặp quyền đặt hàng; R2 là cạn quota vì không có max_turns, max_budget_usd và chung workspace; R3 là chuỗi cung ứng vì npx không pin; R4 là phụ thuộc nhưng có lịch và thông báo trước. Xếp theo tích, nỗi lo của đội (R4) đứng cuối. Giảm thiểu R1 bằng cách để code tính số lượng đặt từ tồn kho và chỉ gửi đơn tới địa chỉ nhà phân phối trong danh bạ; R2 bằng mức trần mỗi lần chạy và workspace riêng; R3 bằng pin version và sandbox. Cuối cùng ghi điểm còn lại và người chấp nhận cho từng rủi ro."
+    },
+    {
+      "title_vi": "Bán vé câu lạc bộ bóng đá: phân loại đúng thì chọn đúng control",
+      "scenario_vi": "Agent bán vé của một câu lạc bộ bóng đá trả lời khách và giữ chỗ. Trong một trận lớn, nhiều khách được báo 'hết vé' dù còn ghế. Log cho thấy tool tra sơ đồ ghế bị timeout sau 10 giây và handler trả về danh sách ghế trống rỗng. Cùng tuần, agent từ chối trả lời câu hỏi 'có được mang pháo sáng hình ảnh lên khán đài không' vì bộ lọc an toàn khớp chữ 'pháo'. Đội định gộp cả hai thành 'model trả lời sai'.",
+      "analysis_vi": "Hai sự cố thuộc hai loại khác nhau trong nhóm failure modes. Sự cố 'hết vé' là lỗi phần mềm chung: tool nuốt timeout và trả rỗng, model chỉ đọc đúng cái nó nhận được; control là cho tool trả lỗi rõ ràng để agent nói 'chưa tra được, thử lại' thay vì 'hết vé'. Sự cố từ chối là kiểu hỏng riêng của LLM, do pattern an toàn đặt quá rộng phản ứng với câu chữ bề ngoài; control là đo tỷ lệ từ chối nhầm trên bộ câu hỏi hợp lệ và chỉnh lại guardrail. Gộp chung thì đội sẽ áp một control (như kiểm groundedness) không bắt được sự cố thứ nhất và không chữa được sự cố thứ hai."
+    }
+  ]
+}

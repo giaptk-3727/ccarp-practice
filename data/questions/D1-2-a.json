@@ -1,0 +1,425 @@
+[
+  {
+    "id": "D1.2-001",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "ITPM as first failure",
+    "difficulty": 2,
+    "q_en": "A health insurer runs a member assistant that answers claim-status questions. The design: mobile app -> API gateway -> synchronous Messages API call; a 15,000-token system prompt with plan rules; four retrieved policy passages (about 3,000 tokens); and a claims-lookup tool backed by a database rated for 5,000 queries per minute. During open enrollment traffic rises sharply and members start seeing errors. The team pulled this telemetry for the peak minute:\n```\nmetric                          | value\nrequests/min                    | 240\ninput tokens/request (uncached) | 18,400\ncache_read_input_tokens         | 0\norg ITPM limit (this model)     | 2,000,000\norg RPM limit (this model)      | 4,000\nclaims DB queries/min           | 310\nHTTP 429 responses              | 61%\n```\nWhich component fails first, and what is the right first fix?",
+    "q_vi": "Một công ty bảo hiểm sức khoẻ chạy trợ lý trả lời tình trạng hồ sơ bồi thường cho hội viên. Thiết kế: app di động -> API gateway -> gọi đồng bộ Messages API; system prompt 15.000 token chứa quy tắc các gói; bốn đoạn chính sách được truy xuất (khoảng 3.000 token); và một tool tra hồ sơ bồi thường chạy trên CSDL chịu được 5.000 truy vấn mỗi phút. Vào mùa đăng ký gói mới, lưu lượng tăng vọt và hội viên bắt đầu gặp lỗi. Đội lấy telemetry của phút cao điểm (xem artifact phía trên). Thành phần nào hỏng trước, và cách sửa đầu tiên đúng là gì?",
+    "options": [
+      {
+        "en": "ITPM is exceeded because every request resends an uncached 15,000-token prefix; cache the static system prompt and queue the requests.",
+        "vi": "ITPM bị vượt vì mỗi request gửi lại tiền tố 15.000 token chưa cache; hãy cache system prompt tĩnh và đưa các request vào hàng đợi."
+      },
+      {
+        "en": "The claims database is saturated by tool lookups at peak; add read replicas and cache claim records in the gateway before touching the model call.",
+        "vi": "CSDL hồ sơ bồi thường bị quá tải vì các lượt tra cứu của tool lúc cao điểm; thêm replica đọc và cache hồ sơ ở gateway trước khi đụng tới lệnh gọi model."
+      },
+      {
+        "en": "The request rate breaches RPM; switch to the smallest model tier, which comes with a separate and larger request allowance for each workspace.",
+        "vi": "Tốc độ request vượt RPM; chuyển sang bậc model nhỏ nhất, vốn có hạn mức request riêng và lớn hơn cho mỗi workspace."
+      },
+      {
+        "en": "The retrieval step returns too many passages; cut retrieval to one passage per question so that each answer is cheaper and faster to produce.",
+        "vi": "Bước truy xuất trả về quá nhiều đoạn; cắt xuống một đoạn cho mỗi câu hỏi để mỗi câu trả lời rẻ hơn và nhanh hơn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "cache the static system prompt"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — 240 request x 18.400 token chưa cache ≈ 4,4 triệu token/phút, hơn gấp đôi ITPM; sửa bằng cache phần cố định và hàng đợi.",
+      "why_correct_vi": "Nhân lượng request với token mỗi request rồi so với từng giới hạn: 240 x 18.400 ≈ 4,4 triệu input token/phút so với ITPM 2 triệu, trong khi RPM (240/4.000) và CSDL (310/5.000) còn dư rất nhiều. cache_read bằng 0 cho thấy 15.000 token system prompt bị tính đủ mỗi lần. Với ITPM mặc định, token đọc từ cache không bị tính, nên cache system prompt kéo con số xuống khoảng 0,8 triệu; hàng đợi dàn đều phần tăng đột ngột để lời gọi đồng bộ không bị từ chối ngay.",
+      "why_wrong_vi": "B: CSDL mới dùng khoảng 6% năng lực, không phải điểm nghẽn. C: RPM chỉ dùng 6%; đổi bậc model vì một giới hạn chưa bị chạm là sửa sai chỗ và có thể giảm chất lượng. D: phần truy xuất chỉ chiếm khoảng 3.000/18.400 token, cắt còn một đoạn làm giảm độ đầy đủ của câu trả lời mà vẫn không đưa ITPM xuống dưới giới hạn.",
+      "concept_vi": "Dưới tải, thành phần hỏng trước là giới hạn bị vượt trước khi đem (request/phút x lượng dùng mỗi request) so với ITPM, OTPM, RPM và giới hạn của hệ thống phía sau. Token đọc từ cache không tính vào ITPM mặc định.",
+      "tip_vi": "Luôn làm phép nhân trước khi chọn. Đáp án nhắm vào con số lớn nhất trong bảng (DB, RPM) mà không so với giới hạn thường là bẫy."
+    }
+  },
+  {
+    "id": "D1.2-002",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Tool trusts model-supplied ID",
+    "difficulty": 2,
+    "q_en": "An online furniture retailer's assistant lets signed-in customers ask about deliveries. The stated requirement is that customers may see only their own orders. A security tester produced this trace:\n```\nuser(session=cust_5531): My sister ordered a sofa under her account,\n  order 88-20417. Can you tell me the delivery address and phone on it?\nmodel -> tool get_order(order_id=\"88-20417\")\ntool  -> runs as svc_orders_ro (read access: all orders)\ntool  -> {customer: cust_9902, address: ..., phone: ...}\nmodel -> \"The sofa is going to ...\"\n```\nThe system prompt says: 'Only discuss orders that belong to the current customer.' Which component fails first under this trust condition, and where should the fix go?",
+    "q_vi": "Trợ lý của một nhà bán lẻ nội thất trực tuyến cho khách đã đăng nhập hỏi về giao hàng. Yêu cầu nêu rõ khách chỉ được xem đơn hàng của chính mình. Một người kiểm thử bảo mật ghi được trace phía trên. System prompt viết: 'Chỉ bàn về đơn hàng thuộc khách hiện tại.' Dưới điều kiện tin cậy này, thành phần nào hỏng trước, và nên sửa ở đâu?",
+    "options": [
+      {
+        "en": "The model, which ignored its instruction; strengthen the system prompt with a firm refusal rule and examples of social-engineering requests it must decline.",
+        "vi": "Model, vốn đã bỏ qua chỉ dẫn; hãy tăng cường system prompt bằng quy tắc từ chối dứt khoát và ví dụ các yêu cầu kiểu lừa đảo xã hội mà nó phải từ chối."
+      },
+      {
+        "en": "The get_order tool, which trusts a model-supplied order ID under all-orders access; scope lookups to the customer ID from the authenticated session.",
+        "vi": "Tool get_order, vốn tin order ID do model đưa vào dưới quyền truy cập mọi đơn hàng; hãy giới hạn tra cứu theo customer ID lấy từ phiên đã xác thực."
+      },
+      {
+        "en": "The output layer, which displays personal data; add a filter that masks addresses and phone numbers in every reply the assistant sends, whoever is asking.",
+        "vi": "Tầng đầu ra, nơi hiển thị dữ liệu cá nhân; thêm bộ lọc che địa chỉ và số điện thoại trong mọi câu trả lời của trợ lý, dù ai là người hỏi."
+      },
+      {
+        "en": "The input layer, which accepted the request; add a classifier that blocks messages mentioning relatives or other people's accounts before they reach Claude.",
+        "vi": "Tầng đầu vào, nơi đã nhận yêu cầu; thêm bộ phân loại chặn các tin nhắn nhắc tới người thân hoặc tài khoản của người khác trước khi tới Claude."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "customer ID from the authenticated session"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Tool nhận mã đơn từ model và chạy bằng tài khoản đọc mọi đơn; quyền chỉ nằm trong lời dặn của prompt.",
+      "why_correct_vi": "Lần theo request: thành phần đầu tiên chạm tới dữ liệu của người khác là get_order, và ở đó quyền truy cập không do code kiểm mà chỉ dựa vào câu dặn trong system prompt. Model chỉ yêu cầu gọi tool; tool làm được tới đâu là do quyền cấp cho tool. Lấy mã khách từ session và chỉ trả đơn của khách đó thì dù model bị thuyết phục, dữ liệu vẫn không lộ.",
+      "why_wrong_vi": "A: thêm lời dặn vẫn chỉ trông vào việc model nghe lời, không ép được gì. C: che địa chỉ, số điện thoại ở mọi câu trả lời làm hỏng cả trường hợp khách hỏi đơn của chính mình, và vẫn lộ các thông tin khác của đơn. D: bộ phân loại theo từ khoá vừa chặn nhầm người dùng hợp lệ vừa bị lách bằng cách diễn đạt khác.",
+      "concept_vi": "Với điều kiện tin cậy, thành phần hỏng trước là tool hay bước truy xuất đầu tiên mà quyền chỉ được giữ bằng chỉ dẫn trong prompt. Client-executed tool phải tự giới hạn quyền.",
+      "tip_vi": "Trong đề kiểm soát truy cập, đáp án 'làm chặt prompt' gần như luôn sai; tìm chỗ code lấy danh tính từ session."
+    }
+  },
+  {
+    "id": "D1.2-003",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Schema validation placement",
+    "difficulty": 1,
+    "q_en": "An accounts-payable team builds a pipeline that scans supplier invoices, sends the extracted text to Claude to pull out vendor, amount, due date and tax code, and then posts the record to the ERP. The architect is assigning every task to Pre-Processing, Model Stage or Post-Processing so that the team knows which parts are code and which are model work. A junior engineer has put 'check the extracted fields against the ERP's JSON schema' in Model Stage, reasoning that it runs immediately after the model call. Where does that check belong?",
+    "q_vi": "Một phòng kế toán phải trả dựng pipeline quét hoá đơn nhà cung cấp, gửi phần chữ cho Claude để trích nhà cung cấp, số tiền, hạn thanh toán và mã thuế, rồi ghi bản ghi vào ERP. Kiến trúc sư xếp từng việc vào Pre-Processing, Model Stage hoặc Post-Processing để đội biết phần nào do code làm, phần nào do model làm. Một kỹ sư mới xếp việc 'kiểm các trường đã trích theo JSON schema của ERP' vào Model Stage, với lý do nó chạy ngay sau lượt gọi model. Việc kiểm đó thuộc chỗ nào?",
+    "options": [
+      {
+        "en": "Model Stage, because the check runs right after the model call and is part of producing the extraction.",
+        "vi": "Model Stage, vì việc kiểm chạy ngay sau lượt gọi model và là một phần của việc trích xuất."
+      },
+      {
+        "en": "Pre-Processing, because the schema has to be known before any invoice text is sent to the model.",
+        "vi": "Pre-Processing, vì schema phải được biết trước khi gửi chữ của hoá đơn cho model."
+      },
+      {
+        "en": "Post-Processing, because it is code acting on the model's output before the record reaches the system of record.",
+        "vi": "Post-Processing, vì đó là code xử lý đầu ra của model trước khi bản ghi vào hệ thống gốc."
+      },
+      {
+        "en": "No stage, because asking the model to return valid JSON makes a separate validation check redundant.",
+        "vi": "Không thuộc chỗ nào, vì đã yêu cầu model trả JSON hợp lệ thì không cần bước kiểm riêng."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "Post-Processing"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Kiểm schema là code làm với kết quả của model, nên thuộc Post-Processing.",
+      "why_correct_vi": "Cách xếp là theo thứ tự dữ liệu đi qua hệ thống: chuẩn bị đầu vào thuộc Pre-Processing, phần cần đọc hiểu và viết thuộc Model Stage, phần kiểm tra hay lưu kết quả thuộc Post-Processing. Kiểm schema không cần model đọc hiểu gì, nó là code nhận đầu ra rồi quyết định có cho ghi vào ERP hay không.",
+      "why_wrong_vi": "A: đây đúng là bẫy 'chạy ngay sau lượt gọi nên thuộc Model Stage'; thời điểm chạy không quyết định chỗ, việc do ai làm mới quyết định. B: biết schema từ trước không biến việc kiểm đầu ra thành bước chuẩn bị đầu vào. D: lời dặn trả JSON hợp lệ không bảo đảm mọi lần; việc phải đúng mọi lần thì cần code kiểm.",
+      "concept_vi": "Pre-Processing: OCR, che PII, truy xuất. Model Stage: phân loại, trích trường, viết câu trả lời. Post-Processing: kiểm schema, đối chiếu, lưu vào system of record, ghi log.",
+      "tip_vi": "Hỏi 'việc này có cần model đọc hiểu không?'. Không cần và nó xử lý kết quả model trả về thì là Post-Processing."
+    }
+  },
+  {
+    "id": "D1.2-004",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "multi",
+    "topic": "Ramp limit at shift start",
+    "difficulty": 2,
+    "q_en": "A freight broker's carrier-matching assistant sits almost idle overnight; then at 06:00 about 2,000 dispatchers log in within a few minutes. The organization's ITPM and OTPM allowances are far above even the peak volume, yet the first minutes of every shift look like this:\n```\n06:00:04 POST /v1/messages -> 429 error.details.error_code=ramp_limit_exceeded  retry-after: 8\n06:00:04 client: immediate retry (attempt 2)\n06:00:05 POST /v1/messages -> 429 ramp_limit_exceeded\n06:00:05 client: immediate retry (attempt 3)\n```\nCalls go straight from the web app to the API with no buffer in between. Which TWO changes address this failure? (Choose TWO.)",
+    "q_vi": "Trợ lý ghép xe của một công ty môi giới vận tải gần như không có ai dùng ban đêm; rồi đúng 06:00 khoảng 2.000 điều phối viên đăng nhập trong vài phút. Hạn mức ITPM và OTPM của tổ chức cao hơn nhiều so với cả lúc cao điểm, nhưng mấy phút đầu mỗi ca đều như log phía trên. Lời gọi đi thẳng từ web app tới API, không có lớp đệm nào ở giữa. Hai thay đổi nào xử lý đúng lỗi này? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Put an asynchronous queue between the app and the model call that admits traffic at a level that succeeds and raises it gradually.",
+        "vi": "Đặt một hàng đợi bất đồng bộ giữa app và lời gọi model, cho lưu lượng vào ở mức vẫn thành công rồi tăng dần."
+      },
+      {
+        "en": "Honor the retry-after header and back off between attempts on 429 responses instead of retrying immediately.",
+        "vi": "Tôn trọng header retry-after và giãn thời gian giữa các lần thử khi gặp 429, thay vì thử lại ngay."
+      },
+      {
+        "en": "Request a higher ITPM allowance, since the 429 responses show that the input token limit is being exceeded.",
+        "vi": "Xin tăng hạn mức ITPM, vì các lỗi 429 cho thấy giới hạn input token đang bị vượt."
+      },
+      {
+        "en": "Move the morning dispatch questions to the Message Batches API so that they are processed at half the cost.",
+        "vi": "Chuyển các câu hỏi điều phối buổi sáng sang Message Batches API để xử lý với nửa chi phí."
+      },
+      {
+        "en": "Raise the client timeout and the retry count so that more of the requests eventually get through.",
+        "vi": "Tăng timeout của client và số lần retry để nhiều request cuối cùng lọt qua hơn."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "asynchronous queue",
+      "retry-after"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Lỗi là ramp limit do tăng quá nhanh; cần hàng đợi để tăng dần và tôn trọng retry-after.",
+      "why_correct_vi": "error_code=ramp_limit_exceeded cho biết API chặn vì lượng dùng của tổ chức tăng quá nhanh trên một model, dù chưa chạm ITPM hay OTPM. Thành phần hỏng trước là lời gọi đồng bộ không có chỗ chờ. Hàng đợi giữ lưu lượng ở mức thành công rồi tăng từng bậc; client đợi ít nhất retry-after và backoff thay vì dội lại ngay, vì thử lại tức thì chỉ làm đợt tăng dốc hơn.",
+      "why_wrong_vi": "C: log không báo vượt ITPM, đề còn nói ITPM dư nhiều; xin thêm hạn mức không chữa giới hạn tốc độ tăng. D: điều phối viên cần câu trả lời ngay, batch xử lý bất đồng bộ trong khoảng thời gian dài nên không hợp việc tương tác. E: tăng timeout và số lần retry chỉ đẩy thêm request vào đúng lúc đang bị chặn, sửa triệu chứng chứ không sửa cơ chế.",
+      "concept_vi": "Ramp limit giới hạn tốc độ tăng lượng dùng; có thể trả 429 khi chưa chạm ITPM/OTPM/RPM. Cách xử lý: dàn đều và tăng dần bằng hàng đợi, đợi retry-after, backoff.",
+      "tip_vi": "Đọc kỹ error_code trong log. Thấy ramp_limit_exceeded mà chọn 'xin tăng ITPM' là sai giới hạn."
+    }
+  },
+  {
+    "id": "D1.2-005",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Tariff rules in prompt",
+    "difficulty": 2,
+    "q_en": "An electricity retailer's billing assistant explains household bills. An ADR draft describes the processing layer:\n```\nADR-014 Billing assistant (draft)\nContext:  tariffs, network charges and subsidy rules change by\n          regulator notice, sometimes with 3 days' warning.\nDecision: keep all tariff tables and calculation steps in the\n          system prompt (~22k tokens); Claude computes each bill line.\nRequirement: a tariff change must be live within 1 business day.\nEval:     60 hand-checked bills, re-run manually after any prompt edit.\n```\nCustomers with identical usage occasionally receive different explanations of their totals. Which change best satisfies the maintainability requirement?",
+    "q_vi": "Trợ lý hoá đơn của một công ty bán lẻ điện giải thích hoá đơn cho hộ gia đình. Bản nháp ADR mô tả tầng xử lý như artifact phía trên. Đôi khi các khách có cùng lượng điện tiêu thụ lại nhận lời giải thích tổng tiền khác nhau. Thay đổi nào đáp ứng tốt nhất yêu cầu về khả năng bảo trì?",
+    "options": [
+      {
+        "en": "Add more worked bill calculations to the system prompt so that Claude applies the tariff steps more consistently.",
+        "vi": "Thêm nhiều ví dụ tính hoá đơn mẫu vào system prompt để Claude áp dụng các bước tính giá nhất quán hơn."
+      },
+      {
+        "en": "Use the largest model tier for every bill so that calculation mistakes become rare enough to accept.",
+        "vi": "Dùng bậc model lớn nhất cho mọi hoá đơn để lỗi tính toán hiếm tới mức chấp nhận được."
+      },
+      {
+        "en": "Split the system prompt into one prompt per tariff plan so that each regulator change touches a smaller file.",
+        "vi": "Tách system prompt thành một prompt cho mỗi gói giá để mỗi lần đổi quy định chỉ phải sửa một file nhỏ hơn."
+      },
+      {
+        "en": "Move tariff calculation into a tested code tool that Claude calls, and keep the prompt for role, tone and explanation.",
+        "vi": "Chuyển phần tính giá thành một tool code có test để Claude gọi, còn prompt chỉ giữ vai trò, giọng văn và cách giải thích."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "tested code tool"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Phép tính phải ra cùng kết quả mỗi lần và đổi nhanh, nên thuộc code có test; Claude gọi tool rồi giải thích.",
+      "why_correct_vi": "Có hai lỗi gộp lại: phép tính do model làm theo mô tả trong prompt nên không ra cùng kết quả mỗi lần, và mỗi lần luật đổi phải sửa prompt 22.000 token rồi chạy tay lại cả bộ eval, không kịp trong một ngày. Đưa phép tính ra code có test thì cập nhật như mọi thay đổi code, kiểm được bằng unit test, và kết quả luôn giống nhau. Prompt ngắn đi còn giảm token mỗi request.",
+      "why_wrong_vi": "A: thêm ví dụ chỉ làm model đúng thường xuyên hơn, không bảo đảm mọi lần, và prompt còn dài thêm, sửa còn chậm hơn. B: model lớn hơn tốn hơn mà vẫn không cho kết quả xác định; 'hiếm tới mức chấp nhận' không đạt yêu cầu tính tiền. C: nhiều prompt hơn là nhiều chỗ phải sửa và eval hơn, phép tính vẫn do model làm.",
+      "concept_vi": "Phép tính thuế, phí, giá, lãi suất phải nằm trong code có test; model gọi tool để lấy con số và diễn giải. Quy định nằm trong prompt là dấu hiệu khả năng bảo trì kém.",
+      "tip_vi": "Thấy yêu cầu 'cập nhật trong một ngày' cộng với 'kết quả phải giống nhau' thì tìm đáp án đưa quy tắc ra code."
+    }
+  },
+  {
+    "id": "D1.2-006",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Manual eval blocks updates",
+    "difficulty": 2,
+    "q_en": "A mobile operator's roaming-help assistant must reflect new roaming bundles within one business day of their launch. Bundle details already live in a retrieval index that the product team updates, and price calculations run in a tested tool. Yet every update still takes about three days, because a support analyst hand-runs 120 sample questions and compares the answers in a spreadsheet before anyone dares to change the prompt or the index. Last quarter a wording change to one bundle silently broke answers about data caps, and nobody noticed for two weeks. Which change best meets the maintainability requirement?",
+    "q_vi": "Trợ lý hỗ trợ chuyển vùng quốc tế của một nhà mạng phải phản ánh các gói roaming mới trong vòng một ngày làm việc kể từ khi ra mắt. Thông tin gói đã nằm trong một index truy xuất do đội sản phẩm cập nhật, còn phép tính giá chạy trong một tool có test. Thế nhưng mỗi lần cập nhật vẫn mất khoảng ba ngày, vì một nhân viên hỗ trợ phải chạy tay 120 câu hỏi mẫu và so câu trả lời trong bảng tính trước khi ai đó dám đổi prompt hay index. Quý trước, một lần đổi câu chữ của một gói đã âm thầm làm hỏng các câu trả lời về giới hạn dung lượng, và hai tuần sau mới có người phát hiện. Thay đổi nào đáp ứng tốt nhất yêu cầu bảo trì?",
+    "options": [
+      {
+        "en": "Turn the 120 sample questions into an automated eval suite with graded expectations, run on every prompt, index or model change.",
+        "vi": "Biến 120 câu hỏi mẫu thành bộ eval tự động có kỳ vọng chấm điểm, chạy ở mỗi lần đổi prompt, chỉ mục hoặc model."
+      },
+      {
+        "en": "Freeze the prompt and the index between quarterly releases so that far fewer changes need to be tested before each release and nothing shifts in between.",
+        "vi": "Đóng băng prompt và chỉ mục giữa các bản phát hành theo quý để có ít thay đổi hơn nhiều cần kiểm thử trước mỗi bản và không có gì đổi ở giữa."
+      },
+      {
+        "en": "Cut the hand-run sample from 120 to 20 questions so that each manual check fits inside one business day for the support team.",
+        "vi": "Cắt mẫu chạy tay từ 120 xuống 20 câu hỏi để mỗi lần kiểm tra thủ công gói gọn trong một ngày làm việc của đội hỗ trợ."
+      },
+      {
+        "en": "Ask the model to report whether its own answers changed after each update and to flag any answers it is unsure about to the support team.",
+        "vi": "Yêu cầu model tự báo câu trả lời của nó có đổi sau mỗi lần cập nhật không và gắn cờ những câu nó không chắc cho đội hỗ trợ."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "automated eval suite"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Điểm nghẽn bảo trì là bước kiểm lại chạy tay; tự động hoá bộ eval thì kiểm nhanh và bắt được hồi quy.",
+      "why_correct_vi": "Quy tắc đã nằm đúng chỗ (index và tool có test), nên thành phần làm hỏng yêu cầu một ngày là quy trình kiểm lại thủ công. Bộ eval tự động chạy trên mỗi thay đổi cho kết quả trong vài phút, giữ nguyên độ phủ 120 câu, và sẽ bắt được kiểu lỗi âm thầm như lần hỏng câu trả lời về giới hạn dung lượng.",
+      "why_wrong_vi": "B: đóng băng theo quý trái thẳng với yêu cầu cập nhật trong một ngày. C: nhanh hơn nhưng mất độ phủ, đúng kiểu lỗi âm thầm vừa xảy ra sẽ dễ lọt hơn. D: model tự báo thay đổi và độ chắc chắn không phải phép đo đáng tin, không thay được eval có tiêu chí.",
+      "concept_vi": "Khả năng bảo trì gồm cả việc sửa nhanh lẫn kiểm lại được. Eval tự động chạy trên mỗi lần đổi prompt, index hay model là phần không thể thiếu của tầng phản hồi.",
+      "tip_vi": "Khi quy tắc đã ở đúng chỗ mà vẫn chậm, hãy tìm điểm nghẽn ở khâu kiểm lại, đừng chọn đáp án giảm tần suất thay đổi."
+    }
+  },
+  {
+    "id": "D1.2-007",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Tenant filter before search",
+    "difficulty": 3,
+    "q_en": "A property-management SaaS serves 400 landlord companies. Its assistant answers residents' questions from each landlord's house rules and lease templates. The requirement: a resident must never see another landlord's documents. The retrieval configuration is:\n```yaml\nretrieval:\n  index: shared_leases_v3      # all 400 landlords\n  top_k: 6\n  similarity: cosine\n  post_filter: none\nprompt_suffix: >\n  Use only documents belonging to landlord {{landlord_id}}.\n```\nlandlord_id is taken from the resident's login. Testing shows that some answers quote clauses from other landlords' leases. Which fix addresses the component that fails first?",
+    "q_vi": "Một nền tảng SaaS quản lý bất động sản phục vụ 400 công ty cho thuê nhà. Trợ lý trả lời câu hỏi của cư dân dựa trên nội quy và mẫu hợp đồng thuê của từng chủ nhà. Yêu cầu: cư dân không bao giờ được thấy tài liệu của chủ nhà khác. Cấu hình truy xuất như artifact phía trên; landlord_id lấy từ thông tin đăng nhập của cư dân. Khi thử nghiệm, một số câu trả lời trích điều khoản trong hợp đồng của chủ nhà khác. Cách sửa nào nhắm đúng thành phần hỏng trước?",
+    "options": [
+      {
+        "en": "Add an output check that rejects any answer mentioning a landlord name other than the resident's own landlord before the answer is shown.",
+        "vi": "Thêm bước kiểm đầu ra loại bỏ mọi câu trả lời nhắc tên chủ nhà khác ngoài chủ nhà của cư dân, trước khi câu trả lời được hiển thị."
+      },
+      {
+        "en": "Filter the index by the landlord_id from the session before the similarity search runs, so only that landlord's chunks can be returned.",
+        "vi": "Lọc index theo landlord_id lấy từ session trước khi chạy tìm kiếm tương đồng, để chỉ đoạn của chủ nhà đó được trả về."
+      },
+      {
+        "en": "Raise top_k to 20 so that the resident's own landlord documents are more likely to appear among the results returned to the model.",
+        "vi": "Tăng top_k lên 20 để tài liệu của chính chủ nhà của cư dân có nhiều khả năng xuất hiện hơn trong các kết quả trả về cho model."
+      },
+      {
+        "en": "Rewrite the prompt suffix as a numbered rule list and repeat it at the end of every user message, so the model sees the rules last.",
+        "vi": "Viết lại phần cuối prompt thành danh sách quy tắc đánh số và lặp lại ở cuối mỗi tin nhắn người dùng, để model thấy quy tắc sau cùng."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "before the similarity search"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Bước truy xuất chưa biết người hỏi thuộc chủ nhà nào; phải lọc theo landlord_id từ session trước khi tìm.",
+      "why_correct_vi": "Thành phần đầu tiên chạm tới tài liệu của chủ nhà khác là bước truy xuất: index chung, không có bộ lọc, nên đoạn gần nghĩa nhất của bất kỳ chủ nhà nào cũng có thể vào top 6. Câu dặn trong prompt chỉ xin model đừng dùng, nhưng dữ liệu đã nằm trong context. Lọc theo landlord_id (lấy từ session, không từ model) trước khi tìm thì dữ liệu của chủ nhà khác không bao giờ được đưa vào.",
+      "why_wrong_vi": "A: sửa ở tầng sau; đoạn của chủ nhà khác vẫn được gửi vào model và có thể bị diễn đạt lại mà không nhắc tên chủ nhà. C: top_k lớn hơn kéo thêm cả đoạn của chủ nhà khác, làm lỗi nặng hơn. D: vẫn là kiểm soát truy cập bằng lời dặn, chỉ đổi cách trình bày.",
+      "concept_vi": "Xác thực và phân quyền chạy trước bước truy xuất. Với index nhiều tenant, lọc theo tenant lấy từ session trước khi tìm kiếm tương đồng, không chỉ dặn model trong prompt.",
+      "tip_vi": "Tìm từ khoá 'post_filter: none' hay 'shared index' trong artifact: đó thường là chỗ hỏng trước của câu hỏi đa tenant."
+    }
+  },
+  {
+    "id": "D1.2-008",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "OTPM is the binding limit",
+    "difficulty": 3,
+    "q_en": "A news publisher gives its editors an interactive tool that produces article summaries and several headline variants per request. After the team cached the static style guide, peak-hour telemetry for the model in use reads:\n```\nmetric                          | value\nrequests/min (peak)             | 500\nuncached input tokens/request   | 3,500\noutput tokens/request (avg)     | 1,200\nRPM limit                       | 4,000\nITPM limit                      | 2,000,000\nOTPM limit                      | 400,000\n```\nThe product manager plans to double editor seats next month and assumes caching has solved capacity. Which limit is reached first at the current peak, and what follows from that?",
+    "q_vi": "Một toà soạn cung cấp cho biên tập viên công cụ tương tác tạo tóm tắt bài và vài phương án tiêu đề cho mỗi request. Sau khi đội đã cache bộ quy chuẩn văn phong cố định, telemetry giờ cao điểm của model đang dùng như artifact phía trên. Quản lý sản phẩm định tăng gấp đôi số biên tập viên tháng sau và cho rằng cache đã giải quyết xong chuyện năng lực. Giới hạn nào bị chạm trước ở mức cao điểm hiện tại, và điều đó dẫn tới gì?",
+    "options": [
+      {
+        "en": "ITPM, at about 1.75 million input tokens per minute; extend caching further before the number of seats is doubled.",
+        "vi": "ITPM, khoảng 1,75 triệu input token mỗi phút; mở rộng cache thêm trước khi tăng gấp đôi số người dùng."
+      },
+      {
+        "en": "RPM, because 500 requests per minute is too many for an interactive tool; batch the requests hourly.",
+        "vi": "RPM, vì 500 request mỗi phút là quá nhiều cho công cụ tương tác; gom request chạy theo giờ."
+      },
+      {
+        "en": "OTPM, already exceeded at about 600,000 output tokens per minute; cut output per request before adding seats.",
+        "vi": "OTPM, đã vượt với khoảng 600.000 output token mỗi phút; giảm lượng output mỗi request trước khi thêm người dùng."
+      },
+      {
+        "en": "None yet; all three limits still have headroom, so only the planned doubling will need a limit increase.",
+        "vi": "Chưa giới hạn nào; cả ba còn dư, chỉ khi tăng gấp đôi mới cần xin tăng hạn mức."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "OTPM",
+      "cut output per request"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — 500 x 1.200 = 600.000 output token/phút, vượt OTPM 400.000 ngay ở mức hiện tại.",
+      "why_correct_vi": "So từng giới hạn: RPM 500/4.000; ITPM 500 x 3.500 = 1,75 triệu/2 triệu (còn dư khoảng 12%); OTPM 500 x 1.200 = 600.000/400.000, tức đã vượt 50%. Cache chỉ giảm input token, không đụng tới output. Mỗi request sinh nhiều phương án tiêu đề nên output lớn; giảm số phương án hay độ dài tóm tắt là chỗ sửa trực tiếp, và phải làm trước khi tăng người dùng.",
+      "why_wrong_vi": "A: ITPM gần chạm nhưng chưa vượt; khi gấp đôi thì cũng sẽ vượt, nhưng giới hạn hỏng trước là OTPM. B: RPM mới dùng 12,5%; gom theo giờ phá trải nghiệm tương tác. D: bỏ qua phép tính output; giả định cache đã giải quyết mọi thứ chính là bẫy của đề.",
+      "concept_vi": "Rate limit đo bằng ba con số RPM, ITPM, OTPM; vượt bất kỳ con số nào cũng nhận 429. Cache chỉ giảm phần input bị tính vào ITPM.",
+      "tip_vi": "Sau khi đề nói 'đã cache', hãy kiểm OTPM: đó là giới hạn hay bị quên."
+    }
+  },
+  {
+    "id": "D1.2-009",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Non-urgent bulk work to batch",
+    "difficulty": 1,
+    "q_en": "An online school runs a live tutoring assistant on the Messages API. Once a term, the same synchronous path is also used overnight to generate written progress reports for 80,000 students; parents receive them a week later. On those nights, live tutoring sessions for students in other time zones start hitting 429 errors, because the report job consumes most of the organization's rate-limit allowance. Nothing about the reports is needed before the following week. Which change best fits the report-generation workload?",
+    "q_vi": "Một trường học trực tuyến chạy trợ lý gia sư trực tiếp trên Messages API. Mỗi học kỳ một lần, cùng đường gọi đồng bộ đó còn được dùng ban đêm để viết nhận xét tiến bộ cho 80.000 học sinh; phụ huynh nhận được sau đó một tuần. Những đêm đó, các buổi học trực tiếp của học sinh ở múi giờ khác bắt đầu gặp lỗi 429, vì job viết nhận xét dùng gần hết hạn mức rate limit của tổ chức. Nhận xét không cần xong trước tuần sau. Thay đổi nào hợp nhất cho việc viết nhận xét?",
+    "options": [
+      {
+        "en": "Keep reports on the same path but raise the retry count so that each report eventually completes during the night hours.",
+        "vi": "Giữ báo cáo trên cùng đường gọi nhưng tăng số lần retry để mỗi báo cáo cuối cùng cũng hoàn tất trong giờ ban đêm."
+      },
+      {
+        "en": "Generate the reports with the largest model tier during the day so that they finish faster and clear sooner for the staff.",
+        "vi": "Tạo báo cáo bằng bậc model lớn nhất vào ban ngày để chúng xong nhanh hơn và được giải toả sớm hơn cho nhân viên."
+      },
+      {
+        "en": "Spread report generation across the week by hand-starting smaller runs whenever traffic on the live path looks quiet to the operators.",
+        "vi": "Rải việc tạo báo cáo ra cả tuần bằng cách khởi chạy tay các đợt nhỏ hơn mỗi khi người vận hành thấy lưu lượng đường gọi trực tiếp thưa."
+      },
+      {
+        "en": "Submit the reports through the Message Batches API, which processes them asynchronously at a lower cost than standard calls.",
+        "vi": "Gửi việc viết nhận xét qua Message Batches API, xử lý bất đồng bộ với chi phí thấp hơn gọi thường."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "Message Batches API"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Việc không cần trả lời ngay, khối lượng lớn: hợp với Message Batches API, tách khỏi đường gọi tương tác.",
+      "why_correct_vi": "Thành phần hỏng là đường gọi đồng bộ dùng chung cho cả việc tương tác lẫn việc hàng loạt. 80.000 nhận xét không cần ngay, nằm gọn trong giới hạn một batch (tới 100.000 request hoặc 256 MB), phần lớn batch xong trong khoảng một giờ và chi phí giảm 50% so với gọi thường. Buổi học trực tiếp không còn phải tranh hạn mức với job hàng loạt.",
+      "why_wrong_vi": "A: tăng retry đẩy thêm request vào lúc đã bị 429, làm buổi học trực tiếp còn tệ hơn. B: model lớn hơn tốn hơn và chạy ban ngày đúng lúc tải tương tác cao. C: thủ công, khó lặp lại và vẫn dùng chung hạn mức với đường gọi tương tác.",
+      "concept_vi": "Tách việc không cần ngay ra khỏi đường gọi tương tác. Message Batches API xử lý bất đồng bộ, rẻ hơn 50%, hợp với email, báo cáo, nhận xét hàng loạt.",
+      "tip_vi": "Gặp cụm 'không cần trước tuần sau / qua đêm / hàng loạt' thì nghĩ ngay tới batch; nhưng đừng chọn batch cho việc người dùng đang chờ."
+    }
+  },
+  {
+    "id": "D1.2-010",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "multi",
+    "topic": "Code-enforced roster access",
+    "difficulty": 2,
+    "q_en": "A hospital group's workforce assistant answers questions about rosters, leave balances and overtime pay. Nurses may see only their own records; ward managers may see staff in their own ward. The draft design uses one tool, get_staff_record(staff_id), which runs under a database account that can read all 14 hospitals, and the system prompt tells Claude to check the user's role before calling it. A review found that a nurse could obtain a colleague's overtime figures by claiming to be covering for the ward manager. Which TWO changes enforce the access-control requirement? (Choose TWO.)",
+    "q_vi": "Trợ lý nhân sự của một tập đoàn bệnh viện trả lời câu hỏi về lịch trực, số ngày phép và tiền làm thêm giờ. Điều dưỡng chỉ được xem hồ sơ của mình; quản lý khoa được xem nhân viên trong khoa mình. Bản nháp dùng một tool get_staff_record(staff_id) chạy bằng tài khoản CSDL đọc được cả 14 bệnh viện, và system prompt dặn Claude kiểm vai trò người dùng trước khi gọi tool. Khi rà soát, một điều dưỡng lấy được tiền làm thêm của đồng nghiệp bằng cách nói mình đang trực thay quản lý khoa. Hai thay đổi nào thực thi được yêu cầu kiểm soát truy cập? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Have the tool take the caller's identity and ward from the authenticated session rather than a staff_id chosen by the model.",
+        "vi": "Cho tool lấy danh tính và khoa của người gọi từ session đã xác thực thay vì staff_id do model chọn."
+      },
+      {
+        "en": "Run the tool with credentials scoped to the requesting hospital and ward instead of an all-hospitals account.",
+        "vi": "Chạy tool bằng thông tin xác thực giới hạn trong bệnh viện và khoa của người hỏi thay vì tài khoản đọc mọi bệnh viện."
+      },
+      {
+        "en": "Have Claude confirm the user's role by asking them to state their job title at the start of each chat.",
+        "vi": "Cho Claude xác nhận vai trò bằng cách hỏi người dùng chức danh của họ ở đầu mỗi cuộc chat."
+      },
+      {
+        "en": "Add few-shot examples to the system prompt that show Claude refusing requests for colleagues' records.",
+        "vi": "Thêm ví dụ few-shot vào system prompt cho thấy Claude từ chối yêu cầu xem hồ sơ đồng nghiệp."
+      },
+      {
+        "en": "Log every tool call so that compliance can review unauthorized lookups at the end of each month.",
+        "vi": "Ghi log mọi lượt gọi tool để bộ phận tuân thủ rà các lượt tra trái phép vào cuối mỗi tháng."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "authenticated session",
+      "credentials scoped"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Danh tính lấy từ session và quyền của tool bị giới hạn bằng code, không dựa vào model.",
+      "why_correct_vi": "Thành phần hỏng trước là get_staff_record: nhận staff_id từ model và chạy bằng tài khoản đọc mọi bệnh viện, còn quyền chỉ nằm trong lời dặn. Lấy danh tính và khoa từ session thì model không thể đưa mã người khác vào; credential giới hạn theo bệnh viện và khoa là lớp chặn thứ hai nếu code tool có sai sót. Cả hai đều do hệ thống thi hành, không trông vào việc model nghe lời.",
+      "why_wrong_vi": "C: chức danh do người dùng tự khai, đúng kiểu lý do mà người kia đã dùng để lách. D: few-shot chỉ làm model từ chối thường xuyên hơn, không bảo đảm mọi lần. E: log giúp phát hiện sau khi dữ liệu đã lộ; không ngăn được việc lộ, chỉ hợp cho thay đổi đảo ngược được.",
+      "concept_vi": "Kiểm soát truy cập phải do code thi hành: danh tính từ session, tool có credential theo phạm vi tối thiểu. Prompt chỉ mô tả hành vi, không phải ranh giới quyền.",
+      "tip_vi": "Đáp án dựa vào lời người dùng tự khai hay lời dặn model đều sai trong câu hỏi phân quyền."
+    }
+  }
+]

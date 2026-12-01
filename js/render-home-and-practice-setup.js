@@ -1,6 +1,6 @@
 "use strict";
 /* ---------------- home ---------------- */
-const accColor = p => p===null ? "var(--dim)" : p>=72 ? "var(--ok)" : "var(--bad)";
+const accColor = p => p===null ? "var(--dim)" : p>=PASS*100 ? "var(--ok)" : "var(--bad)";
 function renderHome(){
   const counts = {}; BANK.forEach(q=>counts[q.domain]=(counts[q.domain]||0)+1);
   const typeCounts = {}; BANK.forEach(q=>typeCounts[q.type]=(typeCounts[q.type]||0)+1);
@@ -19,7 +19,9 @@ function renderHome(){
     ["lang", `<b>${BANK.length} câu</b> tiếng Anh theo phong cách đề thật, kèm bản dịch tiếng Việt`],
     ["bulb", "Giải thích tiếng Việt 5 phần cho từng câu"],
     ["highlight", "Từ khoá trong đáp án đúng được tô đỏ"],
-    ["layers", `4 dạng câu: 1 đáp án (${typeCounts.single||0}), nhiều đáp án (${typeCounts.multi||0}), Matrix (${typeCounts.matrix||0}), Dropdown (${typeCounts.dropdown||0})`],
+    ["layers", `Đúng hình thức đề mới: câu tình huống, ghi rõ chọn mấy đáp án · 1 đáp án (${typeCounts.single||0}), nhiều đáp án (${typeCounts.multi||0})`],
+    ["file", "Nhiều câu kèm log, trace, config, ADR để suy luận như đề thật"],
+    ["book", `Ôn nhanh ${KNOWLEDGE.length} mục tiêu: ý chính, bảng tình huống → chọn gì, bẫy hay gặp`],
     ["filter", "Lọc theo domain, mục tiêu, dạng câu khi luyện"],
     ["chart", "Thống kê đúng/sai theo domain để biết phần cần ôn"],
   ].map(([i,t])=>`<li><span class="ic">${ic(i)}</span><span>${t}</span></li>`).join("");
@@ -29,17 +31,18 @@ function renderHome(){
   ${resume}
   <section class="panel hero">
     <div>
-      <span class="eyebrow">${ic("award")} Claude Certified Architect – Professional</span>
+      <span class="eyebrow">${ic("award")} Exam Guide v1.1 · đề từ 07/12/2026</span>
       <h1>Luyện thi CCAR-P</h1>
-      <p class="lead">${BANK.length} câu hỏi song ngữ Anh–Việt theo 7 domain của Exam Guide, có giải thích chi tiết. Bạn đã làm ${seenN}/${BANK.length} câu.</p>
+      <p class="lead">${BANK.length} câu hỏi song ngữ Anh–Việt theo ${Object.keys(OBJECTIVES).length} mục tiêu của Exam Guide v1.1, có giải thích chi tiết. Bạn đã làm ${seenN}/${BANK.length} câu.</p>
       <div class="cta">
         <button class="btn primary lg" onclick="startExam()">${ic("play")} Thi thử ngẫu nhiên</button>
         <button class="btn lg" onclick="go('practice-setup')">${ic("target")} Luyện theo chủ đề</button>
+        <button class="btn lg" onclick="openKnowledge(null)">${ic("book")} Ôn kiến thức</button>
       </div>
     </div>
     <div class="stats3">
-      <div class="stat"><span class="ic">${ic("file")}</span><div><b>63 câu</b><span>mỗi đề thi</span></div></div>
-      <div class="stat"><span class="ic">${ic("clock")}</span><div><b>120 phút</b><span>thời gian làm bài</span></div></div>
+      <div class="stat"><span class="ic">${ic("file")}</span><div><b>${EXAM_ITEMS} câu</b><span>mỗi đề · đề thật có 10 câu không tính điểm</span></div></div>
+      <div class="stat"><span class="ic">${ic("clock")}</span><div><b>${EXAM_MINUTES} phút</b><span>thời gian làm bài</span></div></div>
       <div class="stat"><span class="ic">${ic("award")}</span><div><b>72%</b><span>ngưỡng đậu (720/1000)</span></div></div>
     </div>
   </section>
@@ -48,8 +51,8 @@ function renderHome(){
   <div class="tiles">
     <button class="tile" onclick="startList('wrong')" ${DB.wrong.length?"":"disabled"}><div class="top"><span class="ic">${ic("rotate")}</span><span class="count">${DB.wrong.length}</span></div><b>Làm lại câu sai</b><span>Ôn những câu bạn đang trả lời sai</span></button>
     <button class="tile" onclick="startList('bookmarks')" ${DB.bookmarks.length?"":"disabled"}><div class="top"><span class="ic">${ic("star")}</span><span class="count">${DB.bookmarks.length}</span></div><b>Câu đã lưu</b><span>Các câu khó bạn đánh dấu sao</span></button>
-    <button class="tile" onclick="go('practice-setup')"><div class="top"><span class="ic">${ic("filter")}</span></div><b>Luyện có lọc</b><span>Chọn domain, mục tiêu, dạng câu</span></button>
-    <button class="tile" onclick="startExam()"><div class="top"><span class="ic">${ic("clock")}</span></div><b>Đề ngẫu nhiên</b><span>63 câu, ưu tiên câu ít gặp</span></button>
+    <button class="tile" onclick="openKnowledge(null)"><div class="top"><span class="ic">${ic("book")}</span><span class="count">${KNOWLEDGE.length}</span></div><b>Ôn kiến thức</b><span>Ý chính và bẫy đề theo từng mục tiêu</span></button>
+    <button class="tile" onclick="startExam()"><div class="top"><span class="ic">${ic("clock")}</span></div><b>Đề ngẫu nhiên</b><span>${EXAM_ITEMS} câu, ưu tiên câu ít gặp</span></button>
   </div>
 
   ${examCards()}
@@ -57,7 +60,7 @@ function renderHome(){
   <div class="grid2 section" style="margin-top:36px">
     <section class="panel">
       <h2>Tiến độ theo domain</h2>
-      <p class="kbd" style="margin:-6px 0 6px">Tỉ trọng trong đề thật · số câu trong ngân hàng · tỉ lệ đúng của bạn (mốc 72%)</p>
+      <p class="kbd" style="margin:-6px 0 6px">Tỉ trọng trong đề thật · số câu trong ngân hàng · tỉ lệ đúng của bạn (mốc ${PASS*100}%)</p>
       ${domRows}
       <details class="obj" style="margin-top:14px"><summary>${ic("right")} Độ bao phủ theo ${Object.keys(OBJECTIVES).length} mục tiêu của Exam Guide</summary>${objectiveTable()}</details>
     </section>
@@ -75,13 +78,13 @@ function examCards(){
   const cards = EXAMS.map((ids,k)=>{
     const hs = (DB.history||[]).filter(h=>h.examNo===k);
     const best = hs.length ? Math.round(Math.max(...hs.map(h=>h.correct/h.total))*100) : null;
-    const st = best===null ? `<span class="state">Chưa làm</span>` : `<span class="state ${best>=72?"ok":"no"}">${best>=72?"Đậu":"Chưa đậu"}</span>`;
+    const st = best===null ? `<span class="state">Chưa làm</span>` : `<span class="state ${best>=PASS*100?"ok":"no"}">${best>=PASS*100?"Đậu":"Chưa đậu"}</span>`;
     const body = best===null
-      ? `<span class="go">${ic("play")} Bắt đầu làm</span><span>63 câu · 120 phút</span>`
+      ? `<span class="go">${ic("play")} Bắt đầu làm</span><span>${EXAM_ITEMS} câu · ${EXAM_MINUTES} phút</span>`
       : `<span class="big" style="color:${accColor(best)}">${best}%</span><div class="bar"><div style="width:${best}%;background:${accColor(best)}"></div></div><span>Điểm cao nhất · ${hs.length} lượt</span>`;
     return `<button class="tile exam" onclick="startFixed(${k})"><div class="top"><span class="no">Đề ${k+1}</span>${st}</div>${body}</button>`;
   }).join("");
-  return `<div class="sec-head"><h2>Bộ đề cố định</h2><p>${EXAMS.length} đề × 63 câu · không trùng câu · đúng tỉ trọng domain</p></div>
+  return `<div class="sec-head"><h2>Bộ đề cố định</h2><p>${EXAMS.length} đề × ${EXAM_ITEMS} câu · không trùng câu · đúng tỉ trọng domain</p></div>
     <div class="tiles">${cards}</div>`;
 }
 function objectiveTable(){

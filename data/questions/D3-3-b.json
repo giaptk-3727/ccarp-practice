@@ -1,0 +1,430 @@
+[
+ {
+  "id": "D3.3-011",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Trimming retrieval depth from logs",
+  "difficulty": 2,
+  "q_en": "An edtech company's homework tutor retrieves 25 textbook chunks for every student question and answers with a mid-tier model. The success criteria are p95 time to complete of 4.0 seconds or less and at least 90% on the eval set. The architect pulls 90 days of production logs (about 120,000 turns):\n```\nrank of the chunk the answer cited | share of turns\n1-3                                | 96.8%\n4-5                                | 2.4%\n6-25                               | 0.6%\np95 time to complete: 6.4 s  (target <= 4.0 s)\neval: 93%                    (floor 90%)\n```\nWhich change should the team make?",
+  "q_vi": "Trợ lý làm bài tập của một công ty edtech truy xuất 25 đoạn sách giáo khoa cho mỗi câu hỏi của học sinh và trả lời bằng model tầng giữa. Tiêu chí thành công: p95 thời gian trả xong tối đa 4,0 giây và đạt tối thiểu 90% trên bộ eval. Kiến trúc sư lấy log production 90 ngày (khoảng 120.000 lượt) như artifact phía trên. Đội nên thực hiện thay đổi nào?",
+  "options": [
+   {
+    "en": "Keep 25 chunks but order them so the best-ranked ones sit last, next to the question, to help the model attend.",
+    "vi": "Giữ 25 đoạn nhưng sắp xếp để các đoạn hạng cao nhất nằm cuối, sát câu hỏi, giúp model chú ý hơn."
+   },
+   {
+    "en": "Cut retrieval to about 5 chunks, keeping a margin over the ranks answers use, and re-run the eval.",
+    "vi": "Giảm truy xuất còn khoảng 5 đoạn, chừa biên so với thứ hạng câu trả lời thường dùng, rồi chạy lại eval."
+   },
+   {
+    "en": "Cut retrieval to a single chunk, since ranks 1-3 cover almost every answer and the prompt becomes much shorter.",
+    "vi": "Cắt truy xuất còn một đoạn, vì hạng 1-3 bao phủ gần như mọi câu trả lời và prompt ngắn đi nhiều."
+   },
+   {
+    "en": "Keep 25 chunks and move the answer step to a smaller tier to make up the time lost on long prompts.",
+    "vi": "Giữ 25 đoạn và chuyển bước trả lời sang tầng nhỏ hơn để bù thời gian mất do prompt dài."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "Cut retrieval to about 5 chunks"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Log cho thấy đoạn 6-25 gần như không được dùng; giảm độ sâu còn khoảng 5 đoạn cắt token thừa mà hầu như không tốn chất lượng.",
+   "why_correct_vi": "Độ trễ đang chặn (6,4 so với 4,0 giây), độ chính xác dư 3 điểm. 99,2% câu trả lời dùng đoạn trong 5 hạng đầu, nên 20 đoạn còn lại chỉ làm prompt dài và chậm. Giảm còn khoảng 5 đoạn giữ được biên an toàn so với dữ liệu thật, và chạy lại eval xác nhận chất lượng không giảm quá phần dư.",
+   "why_wrong_vi": "A: sắp xếp lại không giảm số token phải xử lý, nên độ trễ gần như không đổi. C: một đoạn là quá tay — hạng 1-3 nghĩa là đoạn đúng có thể ở hạng 2 hay 3, cắt còn 1 sẽ làm mất đoạn đúng ở nhiều lượt. D: hạ tầng model tiêu chất lượng trong khi vẫn giữ nguyên phần token thừa — làm đòn bẩy tốn kém trước đòn bẩy miễn phí.",
+   "concept_vi": "Độ sâu truy xuất nên dựa trên dữ liệu: nếu log cho thấy câu trả lời chỉ dùng vài đoạn đầu, giảm số đoạn là cách gỡ độ trễ gần như không tốn chất lượng; nhớ chừa biên.",
+   "tip_vi": "Chọn con số có biên an toàn và có bước đo lại; loại các đáp án cắt cực đoan (1 đoạn) hay đổi đòn bẩy tốn kém trong khi còn đòn bẩy rẻ."
+  }
+ },
+ {
+  "id": "D3.3-012",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Sequencing latency proposals",
+  "difficulty": 3,
+  "q_en": "A retail bank's FAQ assistant must bring routine-question p95 from 6.9 seconds to 4.0 seconds or less while keeping at least 91% on its eval set; it currently scores 93%. Operations collected five proposals:\n```\nP1  Answer routine questions at low effort (complex ones stay at high)\nP2  Cache the 8,000-token static policy prefix (identical on every call)\nP3  Use the smallest tier for the query-rewrite step\nP4  Trim retrieval from 15 to 5 chunks (logs: 98% of cited chunks are in the top 4)\nP5  Move both the rewrite and the answer step to the smallest tier\n```\nWhich rollout plan is best?",
+  "q_vi": "Trợ lý hỏi đáp của một ngân hàng bán lẻ phải đưa p95 của câu hỏi thường từ 6,9 giây xuống tối đa 4,0 giây mà vẫn đạt tối thiểu 91% trên bộ eval; điểm hiện tại là 93%. Bộ phận vận hành gom được năm đề xuất như artifact phía trên. Kế hoạch triển khai nào tốt nhất?",
+  "options": [
+   {
+    "en": "Start with P5 because it gives the largest latency gain, and stop once the target is met.",
+    "vi": "Làm P5 trước vì nó giảm độ trễ nhiều nhất, đạt mục tiêu thì dừng."
+   },
+   {
+    "en": "Ship P1, P2, P3 and P4 together in one release to save time, then run the eval once on the combined build.",
+    "vi": "Phát hành P1, P2, P3 và P4 cùng một đợt để tiết kiệm thời gian, rồi chạy eval một lần trên bản gộp."
+   },
+   {
+    "en": "Apply P2, then P4, then P3, then P1 only if still needed, measuring after each; hold P5 back.",
+    "vi": "Làm P2, rồi P4, rồi P3, rồi P1 chỉ khi vẫn cần, đo lại sau mỗi bước; tạm gác P5."
+   },
+   {
+    "en": "Start with P1, since effort drives most latency, then add P2 and P4 if the target is still not met.",
+    "vi": "Bắt đầu bằng P1, vì effort chi phối phần lớn độ trễ, rồi thêm P2 và P4 nếu vẫn chưa đạt mục tiêu."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "measuring after each"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Làm trước các thay đổi không tốn chất lượng (cache, bớt đoạn), rồi tới thay đổi tốn ít, đo sau mỗi bước, giữ lại phương án tiêu nhiều chất lượng nhất.",
+   "why_correct_vi": "Ngân sách chất lượng chỉ có 2 điểm. P2 và P4 không đổi nội dung cần thiết model nhận nên gần như không tốn gì; P3 chỉ đụng bước viết lại câu đơn giản; P1 tiêu một phần chất lượng nên để cuối và chỉ làm khi còn cần. Đo sau mỗi thay đổi cho biết bước nào tiêu bao nhiêu. P5 hạ tầng cả bước trả lời, dễ tiêu quá 2 điểm dư.",
+   "why_wrong_vi": "A: P5 cho lợi lớn nhất về độ trễ nhưng cũng là đề xuất dễ làm vỡ mức sàn chất lượng nhất; làm nó trước bỏ qua các đòn bẩy miễn phí. B: gộp mọi thay đổi khiến không biết bước nào tiêu chất lượng, và có thể đã tiêu effort không cần thiết. D: bắt đầu bằng thay đổi tốn chất lượng trong khi còn hai thay đổi miễn phí là sai thứ tự.",
+   "concept_vi": "Xếp đề xuất theo mức có thể làm giảm tiêu chí còn lại, từ ít tới nhiều; thêm từng thay đổi một và đo lại trên cùng bộ eval.",
+   "tip_vi": "Câu hỏi về thứ tự: đáp án đúng gần như luôn là \"miễn phí trước, tốn kém sau, đo từng bước\"."
+  }
+ },
+ {
+  "id": "D3.3-013",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Batch processing for offline work",
+  "difficulty": 2,
+  "q_en": "A pharmacovigilance team screens about 30,000 newly published abstracts every night for possible adverse-event signals. Missing a true signal is the costly failure, so recall on the screening eval set is the top criterion, and it currently meets target on a mid-tier model called synchronously. Results are needed within 24 hours. As volume grows, the synchronous job keeps hitting rate limits and runs for most of the night, and finance wants the run cheaper. Which change best fits the constraints?",
+  "q_vi": "Một nhóm cảnh giác dược mỗi đêm sàng lọc khoảng 30.000 bản tóm tắt bài báo mới xuất bản để tìm tín hiệu biến cố bất lợi. Bỏ sót một tín hiệu thật là lỗi đắt giá, nên recall trên bộ eval sàng lọc là tiêu chí số một, và hiện đang đạt mục tiêu với model tầng giữa gọi đồng bộ. Kết quả cần có trong vòng 24 giờ. Khi khối lượng tăng, job đồng bộ liên tục chạm rate limit và chạy gần hết đêm, còn bộ phận tài chính muốn giảm chi phí mỗi lần chạy. Thay đổi nào phù hợp nhất với các ràng buộc?",
+  "options": [
+   {
+    "en": "Move to the smallest tier so the nightly run finishes faster within the rate limits.",
+    "vi": "Chuyển sang tầng nhỏ nhất để lần chạy hằng đêm xong nhanh hơn trong giới hạn rate limit."
+   },
+   {
+    "en": "Truncate each abstract to its first 200 tokens so every call is shorter.",
+    "vi": "Cắt mỗi bản tóm tắt còn 200 token đầu để mọi lời gọi ngắn hơn."
+   },
+   {
+    "en": "Lower effort to low for every abstract to shorten each call.",
+    "vi": "Hạ effort xuống low cho mọi bản tóm tắt để rút ngắn từng lời gọi."
+   },
+   {
+    "en": "Keep the model tier and submit the nightly screening through the Batch API, accepting asynchronous results.",
+    "vi": "Giữ tầng model và gửi lần sàng lọc hằng đêm qua Batch API, chấp nhận nhận kết quả bất đồng bộ."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "Batch API"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Việc không cần trả lời tức thời nên đổi cách gọi sang Batch API: rẻ hơn, không đụng tới recall.",
+   "why_correct_vi": "Recall là tiêu chí số một và đang đạt, nên mọi thay đổi không được tiêu nó. Độ trễ từng lời gọi không quan trọng vì kết quả chỉ cần trong 24 giờ. Batch API là đòn bẩy cách gọi model: gom request để xử lý sau với giá rẻ hơn, giữ nguyên model và prompt nên chất lượng không đổi; đổi lại đội chấp nhận kết quả về bất đồng bộ.",
+   "why_wrong_vi": "A: hạ tầng model tiêu chính recall đang được ưu tiên. B: cắt bản tóm tắt có thể bỏ mất đoạn mô tả biến cố, làm giảm recall. C: hạ effort cho mọi bản tóm tắt cũng có nguy cơ giảm recall, trong khi thứ cần giải quyết là chi phí và áp lực rate limit chứ không phải độ trễ từng lời gọi.",
+   "concept_vi": "Cách gọi model gồm cả việc gọi đồng bộ hay qua Batch API. Việc chạy offline có hạn chót rộng dùng Batch để giảm chi phí mà không đụng tới chất lượng.",
+   "tip_vi": "Khi đề nói kết quả chỉ cần trong nhiều giờ và tiêu chí chất lượng là số một, hãy tìm đáp án đổi cách gọi thay vì hạ model hay cắt đầu vào."
+  }
+ },
+ {
+  "id": "D3.3-014",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Choosing a config from eval results",
+  "difficulty": 2,
+  "q_en": "A food-delivery platform's support assistant must reach p95 time to complete of 3.5 seconds or less while staying at or above 91% on its eval set. The baseline is 5.6 seconds and 93%. The team measured four cumulative candidate configurations on the same 400-turn eval set:\n```\nconfig  change                                            p95     eval\nC1      smallest tier for both rewrite and answer steps   2.6 s   87%\nC2      cache prefix + 5 chunks + small-tier rewrite      3.3 s   93%\nC3      cache prefix only                                 4.9 s   93%\nC4      C2 + low effort on all turns                      2.9 s   90%\n```\nWhich configuration should the team ship?",
+  "q_vi": "Trợ lý hỗ trợ của một nền tảng giao đồ ăn phải đạt p95 thời gian trả xong tối đa 3,5 giây mà vẫn đạt từ 91% trở lên trên bộ eval. Cấu hình gốc đạt 5,6 giây và 93%. Đội đo bốn cấu hình ứng viên trên cùng bộ eval 400 lượt như artifact phía trên. Đội nên đưa cấu hình nào lên production?",
+  "options": [
+   {
+    "en": "C1, because it is the fastest configuration and cuts per-token cost the most.",
+    "vi": "C1, vì đây là cấu hình nhanh nhất và giảm chi phí mỗi token nhiều nhất."
+   },
+   {
+    "en": "C2, because it meets the 3.5-second target and keeps eval at 93%.",
+    "vi": "C2, vì nó đạt mục tiêu 3,5 giây và giữ eval ở 93%."
+   },
+   {
+    "en": "C3, because caching alone changes nothing the model sees.",
+    "vi": "C3, vì chỉ caching thì không thay đổi gì nội dung model nhận."
+   },
+   {
+    "en": "C4, because it has the most latency headroom under the target.",
+    "vi": "C4, vì nó có nhiều khoảng dư độ trễ nhất so với mục tiêu."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "meets the 3.5-second target"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — C2 là cấu hình duy nhất vừa gỡ được ràng buộc độ trễ vừa giữ độ chính xác trên mức sàn.",
+   "why_correct_vi": "Ràng buộc đang chặn là độ trễ; độ chính xác chỉ được tiêu trong 2 điểm dư (93% xuống tối thiểu 91%). C2 đạt 3,3 giây và không tiêu điểm nào. Các cấu hình nhanh hơn đều tiêu quá ngân sách, còn cấu hình an toàn hơn thì chưa gỡ được ràng buộc.",
+   "why_wrong_vi": "A: C1 nhanh nhất nhưng còn 87%, dưới mức sàn 91% — gỡ độ trễ bằng cách làm vỡ tiêu chí kia. C: C3 không tốn chất lượng nhưng 4,9 giây vẫn trượt mục tiêu. D: C4 xuống 90%, dưới mức sàn; khoảng dư độ trễ thêm không có giá trị khi tiêu chí kia đã trượt.",
+   "concept_vi": "Cấu hình được chọn phải gỡ được ràng buộc đang chặn và giữ tiêu chí kia trong mục tiêu; giữa các cấu hình hợp lệ, chọn cấu hình tốn ít nhất ở tiêu chí kia.",
+   "tip_vi": "Với bảng kết quả, lọc theo hai điều kiện cùng lúc (đạt độ trễ, đạt mức sàn); đừng bị hút vào cấu hình nhanh nhất."
+  }
+ },
+ {
+  "id": "D3.3-015",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Output-bound latency with no slack",
+  "difficulty": 3,
+  "q_en": "An insurance broker's assistant writes policy-comparison reports of about 1,200 output tokens from a short 3,000-token input. Brokers wait for the finished report, so the criterion is p95 time to complete of 20 seconds or less; measured p95 is 38 seconds, almost all of it output generation. Accuracy on the eval set is exactly at its 90% floor, with no headroom. The deployed model supports fast mode, and the business has approved a higher price per report if needed. Which change best relieves the binding constraint?",
+  "q_vi": "Trợ lý của một công ty môi giới bảo hiểm viết báo cáo so sánh hợp đồng dài khoảng 1.200 token đầu ra từ đầu vào ngắn 3.000 token. Người môi giới chờ báo cáo hoàn chỉnh, nên tiêu chí là p95 thời gian trả xong tối đa 20 giây; p95 đo được là 38 giây, gần như toàn bộ là thời gian sinh đầu ra. Độ chính xác trên bộ eval đúng bằng mức sàn 90%, không còn phần dư. Model đang dùng hỗ trợ fast mode, và doanh nghiệp đã đồng ý trả giá cao hơn cho mỗi báo cáo nếu cần. Thay đổi nào gỡ ràng buộc đang chặn tốt nhất?",
+  "options": [
+   {
+    "en": "Lower effort to medium so the model writes fewer thinking tokens for each report it produces.",
+    "vi": "Hạ effort xuống medium để model viết ít token suy nghĩ hơn cho mỗi báo cáo nó tạo ra."
+   },
+   {
+    "en": "Switch the report-writing step to a smaller, faster model tier to shorten generation time.",
+    "vi": "Chuyển bước viết báo cáo sang tầng model nhỏ hơn, nhanh hơn để rút ngắn thời gian sinh."
+   },
+   {
+    "en": "Enable fast mode on the same model, accepting a higher price per output token.",
+    "vi": "Bật fast mode trên chính model đó, chấp nhận giá mỗi token đầu ra cao hơn."
+   },
+   {
+    "en": "Cache the 3,000-token input so the model skips reprocessing it.",
+    "vi": "Cache 3.000 token đầu vào để model không phải xử lý lại."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "fast mode on the same model"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Độ trễ nằm ở sinh đầu ra và độ chính xác không còn dư; fast mode tăng tốc độ sinh trên cùng model, đổi bằng giá cao hơn.",
+   "why_correct_vi": "Thời gian chủ yếu là sinh 1.200 token đầu ra, nên đòn bẩy phải tác động lên tốc độ sinh. Độ chính xác đang ở đúng mức sàn, nên mọi thay đổi tiêu chất lượng (hạ effort, hạ tầng) đều bị loại. Fast mode chạy cùng model với cấu hình suy luận nhanh hơn, tăng tốc độ sinh token đầu ra, và cái giá là chi phí — đúng loại đánh đổi doanh nghiệp đã chấp nhận.",
+   "why_wrong_vi": "A: hạ effort có thể giảm thời gian nhưng tiêu chất lượng, mà không còn điểm nào để tiêu. B: tầng nhỏ hơn nhanh hơn nhưng có nguy cơ rơi dưới mức sàn 90%. D: đầu vào chỉ 3.000 token và thời gian tới token đầu tiên không phải phần lớn, nên cache gần như không đổi được 38 giây.",
+   "concept_vi": "Fast mode tăng tốc độ sinh đầu ra (không giảm TTFT) với giá cao hơn; nó hợp khi thời gian sinh đầu ra chi phối và tiêu chí chất lượng không còn chỗ để tiêu.",
+   "tip_vi": "Fast mode không phải lúc nào cũng là bẫy: nếu đầu ra dài chi phối thời gian, model hỗ trợ và chi phí được chấp nhận, nó là đòn bẩy đúng. Nó sai khi ràng buộc là TTFT."
+  }
+ },
+ {
+  "id": "D3.3-016",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "multi",
+  "topic": "Zero-cost latency levers",
+  "difficulty": 1,
+  "q_en": "A company's HR policy assistant answers employee questions in an internal chat tool. Each request sends a 12,000-token employee handbook prefix (identical on every call, currently not cached) and 20 retrieved policy chunks, although citation logs show answers almost always use chunks from the top 4. The p95 time to complete is 7 seconds against a 4-second target; accuracy is 3 points above its floor. Which TWO changes relieve the latency constraint without spending any accuracy? (Choose TWO.)",
+  "q_vi": "Trợ lý chính sách nhân sự của một công ty trả lời câu hỏi của nhân viên trong công cụ chat nội bộ. Mỗi request gửi phần đầu sổ tay nhân viên 12.000 token (giống hệt nhau ở mọi lời gọi, hiện chưa cache) và 20 đoạn chính sách truy xuất được, dù log trích dẫn cho thấy câu trả lời gần như luôn dùng đoạn trong 4 đoạn đầu. p95 thời gian trả xong là 7 giây so với mục tiêu 4 giây; độ chính xác cao hơn mức sàn 3 điểm. HAI thay đổi nào gỡ ràng buộc độ trễ mà không tiêu chút độ chính xác nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Cache the static handbook prefix.",
+    "vi": "Cache phần đầu sổ tay tĩnh."
+   },
+   {
+    "en": "Trim retrieval to about 5 chunks, based on the citation logs.",
+    "vi": "Giảm truy xuất còn khoảng 5 đoạn, dựa trên log trích dẫn."
+   },
+   {
+    "en": "Turn on streaming in the chat tool.",
+    "vi": "Bật streaming trong công cụ chat."
+   },
+   {
+    "en": "Set max_tokens to 100 on every request.",
+    "vi": "Đặt max_tokens bằng 100 cho mọi request."
+   },
+   {
+    "en": "Switch the answer step to the smallest model tier.",
+    "vi": "Chuyển bước trả lời sang tầng model nhỏ nhất."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "Cache the static handbook prefix",
+   "Trim retrieval"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Cache phần tĩnh và bớt đoạn truy xuất thừa đều giảm việc của model mà không đổi thông tin cần thiết.",
+   "why_correct_vi": "Độ trễ đang chặn. Cache giữ nguyên nội dung model nhận nên không tốn chất lượng, và bỏ được việc xử lý lại 12.000 token. Giảm từ 20 xuống khoảng 5 đoạn dựa trên log cho thấy câu trả lời hầu như chỉ dùng 4 đoạn đầu, nên token thừa bị bỏ mà đoạn cần dùng vẫn còn.",
+   "why_wrong_vi": "C: streaming chỉ làm thấy chữ sớm hơn, không giảm thời gian trả xong. D: max_tokens 100 cắt cụt câu trả lời dài, làm hỏng nội dung. E: hạ tầng model tiêu chất lượng, nên không thoả điều kiện \"không tiêu độ chính xác\".",
+   "concept_vi": "Hai đòn bẩy độ trễ gần như miễn phí về chất lượng: cache phần prompt lặp lại và bỏ đoạn truy xuất mà dữ liệu cho thấy không được dùng.",
+   "tip_vi": "Câu hỏi có cụm \"without spending accuracy\" → loại mọi đòn bẩy đổi model, effort hay cắt đầu ra; streaming thì không giảm thời gian trả xong."
+  }
+ },
+ {
+  "id": "D3.3-017",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "multi",
+  "topic": "Proposals that move the wrong way",
+  "difficulty": 2,
+  "q_en": "A tax advisory firm's research assistant answers accountants' questions on cross-border tax rules. The design puts accuracy first: the eval target is 92% and the current score is 84%. Accountants accept up to 30 seconds per answer; current p95 is 8 seconds. The configuration retrieves 12 chunks and answers with a mid-tier model. Before analysing failures, the architect screens five proposals. Which TWO proposals should be rejected outright because they move against the binding constraint? (Choose TWO.)",
+  "q_vi": "Trợ lý nghiên cứu của một công ty tư vấn thuế trả lời câu hỏi của kế toán viên về quy định thuế xuyên biên giới. Thiết kế đặt độ chính xác lên đầu: mục tiêu eval là 92% và điểm hiện tại là 84%. Kế toán viên chấp nhận chờ tới 30 giây mỗi câu trả lời; p95 hiện tại là 8 giây. Cấu hình truy xuất 12 đoạn và trả lời bằng model tầng giữa. Trước khi phân tích câu sai, kiến trúc sư sàng lọc năm đề xuất. HAI đề xuất nào nên bị loại ngay vì đi ngược ràng buộc đang chặn? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Cut retrieval from 12 to 4 chunks to shorten prompts.",
+    "vi": "Giảm truy xuất từ 12 xuống 4 đoạn để prompt ngắn hơn."
+   },
+   {
+    "en": "Cache the static tax-code preamble sent on every call.",
+    "vi": "Cache phần mở đầu bộ luật thuế tĩnh gửi kèm mọi lời gọi."
+   },
+   {
+    "en": "Retrieve 120 candidates, rerank them, and pass the top 20.",
+    "vi": "Lấy 120 ứng viên, rerank, rồi đưa 20 đoạn điểm cao nhất vào."
+   },
+   {
+    "en": "Move the answer step to the smallest tier to save cost.",
+    "vi": "Chuyển bước trả lời sang tầng nhỏ nhất để tiết kiệm chi phí."
+   },
+   {
+    "en": "Raise effort on questions tagged as multi-jurisdiction.",
+    "vi": "Tăng effort cho câu hỏi được gắn nhãn liên quan nhiều khu vực pháp lý."
+   }
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "keywords": [
+   "Cut retrieval from 12 to 4",
+   "smallest tier"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, D — Độ chính xác đang chặn; bớt đoạn truy xuất và hạ tầng model đều kéo độ chính xác xuống.",
+   "why_correct_vi": "Độ chính xác 84% so với 92% là ràng buộc đang chặn, còn độ trễ dư 22 giây. Bớt đoạn làm giảm khả năng đoạn đúng có trong prompt; hạ tầng model làm giảm khả năng đọc và suy luận. Cả hai đi ngược hướng cần đi nên bị loại trước mọi phân tích khác.",
+   "why_wrong_vi": "B: caching không làm đúng hơn nhưng cũng không làm sai hơn — nó không giúp ràng buộc đang chặn, nhưng không phải bị loại vì đi ngược. C: lấy rộng + rerank là đòn bẩy đúng hướng nếu lỗi nằm ở truy xuất. E: tăng effort cho câu khó đúng hướng và dùng phần độ trễ còn dư.",
+   "concept_vi": "Bước sàng lọc đầu tiên: loại mọi thay đổi đi ngược ràng buộc đang chặn (bớt đoạn hay hạ model khi cần đúng; tắt cache hay thêm việc khi cần nhanh).",
+   "tip_vi": "Phân biệt \"không giúp\" với \"đi ngược\": đề hỏi loại ngay thì chọn những thay đổi làm tệ ràng buộc đang chặn, không chọn thay đổi trung tính."
+  }
+ },
+ {
+  "id": "D3.3-018",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Parallelizing independent calls",
+  "difficulty": 2,
+  "q_en": "A logistics company's dispatch planner handles each shipment with four model calls. The criterion is p95 time to complete of 5.0 seconds or less with at least 92% on the eval set; the eval currently scores 94%. A trace of a typical job:\n```\njob 5521  call 1  summarize_shipment    mid tier  1.0 s  input: shipment record\njob 5521  call 2  check_customs_rules   mid tier  1.9 s  input: call 1 output\njob 5521  call 3  check_carrier_limits  mid tier  1.8 s  input: call 1 output\njob 5521  call 4  draft_dispatch_plan   mid tier  1.5 s  input: calls 2 + 3 output\njob 5521  total (calls run one after another)  6.2 s\n```\nWhich change relieves the binding constraint at the least cost to accuracy?",
+  "q_vi": "Bộ lập kế hoạch điều phối của một công ty logistics xử lý mỗi lô hàng bằng bốn lời gọi model. Tiêu chí: p95 thời gian trả xong tối đa 5,0 giây và đạt tối thiểu 92% trên bộ eval; eval hiện đạt 94%. Trace của một job điển hình như artifact phía trên. Thay đổi nào gỡ ràng buộc đang chặn mà tốn ít nhất ở độ chính xác?",
+  "options": [
+   {
+    "en": "Run check_customs_rules and check_carrier_limits concurrently, since neither needs the other's output.",
+    "vi": "Chạy song song check_customs_rules và check_carrier_limits, vì không lời gọi nào cần kết quả của lời gọi kia."
+   },
+   {
+    "en": "Merge all four calls into a single prompt on the largest model tier to remove the per-call overhead.",
+    "vi": "Gộp cả bốn lời gọi vào một prompt duy nhất trên tầng model lớn nhất để bỏ chi phí phát sinh của từng lời gọi."
+   },
+   {
+    "en": "Move draft_dispatch_plan to the smallest tier, since it produces the final plan.",
+    "vi": "Chuyển draft_dispatch_plan sang tầng nhỏ nhất, vì nó tạo ra kế hoạch cuối cùng."
+   },
+   {
+    "en": "Raise effort on summarize_shipment so that later calls receive better input to work from.",
+    "vi": "Tăng effort ở summarize_shipment để các lời gọi sau nhận được đầu vào tốt hơn để làm việc."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "concurrently"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Hai lời gọi kiểm tra chỉ phụ thuộc vào lời gọi 1, chạy song song bỏ được khoảng 1,8 giây mà không đổi gì nội dung.",
+   "why_correct_vi": "Độ trễ đang chặn (6,2 so với 5,0 giây). Lời gọi 2 và 3 cùng chỉ cần đầu ra của lời gọi 1, nên chạy song song làm tổng thời gian còn khoảng 1,0 + 1,9 + 1,5 = 4,4 giây. Mỗi lời gọi vẫn dùng đúng model, prompt và đầu vào như cũ, nên chất lượng không bị ảnh hưởng — đây là thay đổi cách gọi gần như miễn phí.",
+   "why_wrong_vi": "B: gộp vào một prompt trên tầng lớn nhất thay đổi toàn bộ hành vi, cần đo lại từ đầu và tầng lớn nhất không nhanh hơn. C: hạ tầng ở bước tạo kế hoạch cuối tiêu chất lượng ở chỗ nhạy nhất, trong khi còn cách miễn phí. D: tăng effort làm chậm thêm, đi ngược ràng buộc.",
+   "concept_vi": "Cách gọi model gồm cả số lời gọi nối tiếp: lời gọi độc lập với nhau nên chạy song song; chỉ giữ nối tiếp khi bước sau thật sự cần đầu ra của bước trước.",
+   "tip_vi": "Đọc cột \"input\" trong trace để tìm các bước độc lập — đó thường là cách gỡ độ trễ không tốn gì."
+  }
+ },
+ {
+  "id": "D3.3-019",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Effort sweep after a model change",
+  "difficulty": 2,
+  "q_en": "A construction firm's site-safety assistant answers supervisors' questions about safety procedures. Last month the team moved the answer step to the current generation of the mid-tier model and carried the old effort setting over unchanged. Eval accuracy rose from 92% to 94% (floor 91%), but p95 time to complete rose from 3.2 to 4.6 seconds against a 3.5-second target. The configuration change:\n```\n- model: mid tier (previous generation)\n+ model: mid tier (current generation)\n  effort: high        # carried over unchanged from the old config\n```\nWhat should the team do?",
+  "q_vi": "Trợ lý an toàn công trường của một công ty xây dựng trả lời câu hỏi của giám sát viên về quy trình an toàn. Tháng trước đội chuyển bước trả lời sang thế hệ hiện tại của model tầng giữa và giữ nguyên thiết lập effort cũ. Độ chính xác eval tăng từ 92% lên 94% (mức sàn 91%), nhưng p95 thời gian trả xong tăng từ 3,2 lên 4,6 giây so với mục tiêu 3,5 giây. Thay đổi cấu hình như artifact phía trên. Đội nên làm gì?",
+  "options": [
+   {
+    "en": "Revert to the previous-generation model, since the new one appears to be slower in production.",
+    "vi": "Quay về model thế hệ trước, vì model mới có vẻ chậm hơn trên production."
+   },
+   {
+    "en": "Keep effort at high and add streaming so supervisors see text sooner while the answer finishes.",
+    "vi": "Giữ effort ở mức high và thêm streaming để người giám sát thấy văn bản sớm hơn trong lúc câu trả lời hoàn tất."
+   },
+   {
+    "en": "Lower max_tokens to cap how long each answer can run and so shorten the completion time.",
+    "vi": "Hạ max_tokens để giới hạn độ dài mỗi câu trả lời và nhờ đó rút ngắn thời gian trả xong."
+   },
+   {
+    "en": "Run an effort sweep on the eval set and pick the lowest level that holds the floor.",
+    "vi": "Chạy quét effort trên bộ eval và chọn mức thấp nhất vẫn giữ được mức sàn."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "effort sweep"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Mức effort của model mới được hiệu chỉnh khác; đo lại ở từng mức để tìm điểm cân bằng thay vì giữ nguyên mức cũ.",
+   "why_correct_vi": "Effort áp lên mọi token đầu ra, và mỗi thế hệ model hiệu chỉnh các mức effort khác nhau, nên mang nguyên mức cũ sang là một giả định chưa được đo. Độ chính xác đang dư 3 điểm và độ trễ đang trượt, nên chạy effort sweep trên bộ eval rồi chọn mức thấp nhất còn giữ ≥ 91% gỡ đúng ràng buộc mà vẫn giữ phần lợi về chất lượng.",
+   "why_wrong_vi": "A: quay về model cũ bỏ mất phần chất lượng tăng thêm, trong khi chưa thử đòn bẩy rẻ hơn. B: streaming không giảm thời gian trả xong mà tiêu chí đo. C: max_tokens nhỏ cắt cụt câu trả lời về quy trình an toàn, rất nguy hiểm.",
+   "concept_vi": "Sau khi đổi model, các mức effort cần được đo lại (effort sweep) trên bộ eval; effort là đòn bẩy trực tiếp giữa độ trễ và chất lượng.",
+   "tip_vi": "Thấy cấu hình \"carried over unchanged\" sau khi đổi model → đáp án thường là đo lại tham số đó, không phải quay về model cũ."
+  }
+ },
+ {
+  "id": "D3.3-020",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "multi",
+  "topic": "Disciplined measurement of changes",
+  "difficulty": 2,
+  "q_en": "A city permits office is tuning its permit-question assistant, whose binding constraint is latency; accuracy is 2 points above its floor. The team has six approved candidate changes and a stakeholder demo next week. A project lead suggests shipping everything at once, and another engineer argues that a 1-point accuracy dip seen in a single run \"is just noise\". Which TWO practices should govern how the team rolls out the changes? (Choose TWO.)",
+  "q_vi": "Văn phòng cấp phép của một thành phố đang tinh chỉnh trợ lý trả lời câu hỏi về giấy phép, với ràng buộc đang chặn là độ trễ; độ chính xác cao hơn mức sàn 2 điểm. Đội có sáu thay đổi ứng viên đã được duyệt và một buổi demo với các bên liên quan vào tuần sau. Một trưởng dự án đề nghị đưa tất cả lên cùng lúc, còn một kỹ sư cho rằng mức giảm 1 điểm độ chính xác thấy trong một lần chạy \"chỉ là nhiễu\". HAI cách làm nào nên chi phối việc triển khai các thay đổi? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Apply one change at a time and re-run the same eval set after each one.",
+    "vi": "Áp từng thay đổi một và chạy lại cùng bộ eval sau mỗi thay đổi."
+   },
+   {
+    "en": "Bundle all approved changes in one release to minimize eval runs.",
+    "vi": "Gộp mọi thay đổi đã duyệt vào một bản phát hành để giảm số lần chạy eval."
+   },
+   {
+    "en": "Before calling an accuracy dip noise, measure run-to-run variance on the baseline.",
+    "vi": "Trước khi gọi một mức giảm độ chính xác là nhiễu, đo độ dao động giữa các lần chạy trên cấu hình gốc."
+   },
+   {
+    "en": "Judge each change by how fast it feels in the stakeholder demo.",
+    "vi": "Đánh giá mỗi thay đổi theo cảm giác nhanh hay chậm trong buổi demo."
+   },
+   {
+    "en": "Accept any change whose accuracy dip is under 2 points without further measurement.",
+    "vi": "Chấp nhận mọi thay đổi có mức giảm độ chính xác dưới 2 điểm mà không cần đo thêm."
+   }
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "keywords": [
+   "one change at a time",
+   "run-to-run variance"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, C — Thêm từng thay đổi và đo lại để biết mỗi bước tiêu bao nhiêu; chỉ gọi là nhiễu khi có số đo dao động.",
+   "why_correct_vi": "Ngân sách chất lượng chỉ có 2 điểm, nên đội cần biết từng thay đổi tiêu bao nhiêu trong đó; áp từng cái và chạy lại cùng bộ eval cho câu trả lời đó. Một mức giảm chỉ được coi là nhiễu khi chạy cấu hình gốc nhiều lần và thấy độ dao động lớn tương đương.",
+   "why_wrong_vi": "B: gộp lại thì không biết thay đổi nào gây giảm, và có thể giữ lại thay đổi tiêu chất lượng mà không cần. D: cảm giác trong demo không đo được p95 thời gian trả xong, lại dễ bị streaming đánh lừa. E: mỗi thay đổi dưới 2 điểm cộng lại có thể vượt ngân sách, và \"không đo thêm\" là bỏ qua bằng chứng.",
+   "concept_vi": "Gỡ ràng buộc là quá trình đo: một thay đổi mỗi lần, cùng bộ eval, và kiểm độ dao động giữa các lần chạy trước khi kết luận.",
+   "tip_vi": "Đáp án kiểu \"gộp để tiết kiệm\" hay \"đánh giá theo cảm nhận\" gần như luôn sai trong câu hỏi về đo lường."
+  }
+ }
+]

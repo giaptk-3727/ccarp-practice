@@ -1,0 +1,254 @@
+[
+{
+ "id": "D6.1-001",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Absolute accuracy commitment",
+ "difficulty": 1,
+ "q_en": "A pharmacy chain is building a Claude assistant that answers patients' questions about refill eligibility and pickup dates. The assistant calls a tool that reads the pharmacy management system. The commercial team sent the draft service schedule below for the contract with a regional health plan, and asked the architect to approve it this week.\n```\nSERVICE SCHEDULE (DRAFT v0.3)\n1. The assistant provides 100% accurate refill eligibility\n   and pickup-date answers.\n2. Questions the assistant cannot answer are handed to a\n   pharmacist within 2 business hours.\n3. Conversation records are retained for 24 months.\n```\nWhich revision of clause 1 turns it into a commitment the architecture can support?",
+ "q_vi": "Một chuỗi nhà thuốc đang xây trợ lý Claude trả lời bệnh nhân về điều kiện được cấp lại thuốc (refill) và ngày lấy thuốc. Trợ lý gọi một tool đọc hệ thống quản lý nhà thuốc. Đội kinh doanh gửi bản nháp phụ lục dịch vụ dưới đây cho hợp đồng với một quỹ bảo hiểm y tế khu vực và nhờ kiến trúc sư duyệt trong tuần (xem artifact phía trên). Sửa điều 1 thế nào để kiến trúc đáp ứng được cam kết?",
+ "options": [
+  {"en": "At least 98% correct on a versioned eval set refreshed quarterly, with dates taken only from the pharmacy-system tool and uncertain cases routed to a pharmacist.", "vi": "Ít nhất 98% đúng trên bộ eval có version, cập nhật mỗi quý; ngày tháng chỉ lấy từ tool hệ thống nhà thuốc và ca không chắc chuyển cho dược sĩ."},
+  {"en": "Keep 100% accuracy and add a system prompt instruction telling the assistant never to give an incorrect eligibility or pickup-date answer, and repeat that rule at the start of every conversation.", "vi": "Giữ 100% và thêm vào system prompt câu dặn trợ lý không bao giờ trả lời sai về điều kiện refill hay ngày lấy thuốc, và nhắc lại quy tắc đó ở đầu mỗi cuộc hội thoại."},
+  {"en": "Keep 100% accuracy but measure it only on a small monthly sample, so that occasional errors are unlikely to appear in the report.", "vi": "Giữ 100% nhưng chỉ đo trên một mẫu nhỏ mỗi tháng, để lỗi thỉnh thoảng xảy ra khó xuất hiện trong báo cáo."},
+  {"en": "Keep 100% accuracy and move the assistant to the largest model tier, whose higher capability is enough to guarantee fully correct answers, and no further review of its answers is planned.", "vi": "Giữ 100% và chuyển trợ lý sang bậc model lớn nhất, vì năng lực cao hơn đủ để bảo đảm trả lời đúng hoàn toàn, và không dự kiến rà soát thêm các câu trả lời."}
+ ],
+ "answer": [0],
+ "keywords": ["versioned eval set", "uncertain cases routed to a pharmacist"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Đổi 'đúng 100%' thành tỉ lệ đúng đo được trên bộ eval, lấy dữ liệu quan trọng từ tool và chuyển ca không chắc cho người.",
+  "why_correct_vi": "Không kiến trúc nào dùng model cam kết được đúng 100%; câu này bị vi phạm ngay ở câu sai đầu tiên và không nói phải làm gì tiếp. Nhu cầu thật là bệnh nhân không nhận thông tin sai, nên A đưa ngày tháng về tool (nguồn dữ liệu thật), cho phép chuyển cho dược sĩ khi không chắc, và viết cam kết thành con số đo được trên bộ eval có version.",
+  "why_wrong_vi": "B: câu dặn trong prompt không biến một tính chất model không có thành có, cam kết vẫn không giữ được. C: đo trên mẫu nhỏ để giấu lỗi là che số đo, không làm cam kết đúng hơn. D: model lớn hơn giảm lỗi nhưng không bảo đảm đúng tuyệt đối.",
+  "concept_vi": "Cam kết đòi tính chất model không có (đúng tuyệt đối) phải được thay bằng ngưỡng đo được trên bộ eval, kèm thiết kế đưa phần cần chắc chắn sang tool/code và đường chuyển cho người.",
+  "tip_vi": "Đáp án giữ nguyên '100%' rồi thêm biện pháp phụ đều sai; tìm đáp án đổi chính cam kết thành con số đo được."
+ }
+},
+{
+ "id": "D6.1-002",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Latency threshold below measurement",
+ "difficulty": 2,
+ "q_en": "A home-improvement retailer is adding a Claude assistant to in-store kiosks so shoppers can ask where products are and whether they are in stock. The draft partner agreement says 'every answer is displayed in under 300 ms'. The team ran a prototype with a stock-lookup tool under expected Saturday load and got the numbers below. Shoppers interviewed during discovery said they mainly need to see that the kiosk heard them and to get the aisle number within a few seconds.\n```\nmetric                         p50     p95\ntime to first token (TTFT)     0.9 s   1.8 s\ntime to complete answer        3.4 s   7.1 s\nstock tool call (inside above) 0.6 s   2.2 s\n```\nWhat should the architect do with the 300 ms commitment?",
+ "q_vi": "Một chuỗi bán lẻ đồ gia dụng gắn trợ lý Claude vào kiosk trong cửa hàng để khách hỏi sản phẩm ở đâu và còn hàng không. Bản nháp thoả thuận với đối tác ghi 'mọi câu trả lời hiển thị dưới 300 ms'. Đội chạy prototype có tool tra tồn kho ở lưu lượng dự kiến ngày thứ Bảy và đo được các số trên (xem artifact phía trên). Khách được phỏng vấn trong discovery nói họ chủ yếu cần thấy kiosk đã nghe mình và biết số dãy kệ trong vài giây. Kiến trúc sư nên xử lý cam kết 300 ms thế nào?",
+ "options": [
+  {"en": "Sign the 300 ms clause as written and plan to optimize after launch, since prompt tuning usually closes latency gaps of this size.", "vi": "Ký điều 300 ms như bản nháp và lên kế hoạch tối ưu sau khi ra mắt, vì chỉnh prompt thường bù được khoảng chênh độ trễ cỡ này."},
+  {"en": "Show the measured p50/p95 against 300 ms, then stream output, route simple intents to a faster tier, re-measure, and restate the clause as p95 TTFT plus completion limits.", "vi": "Đưa số đo p50/p95 thực tế so với 300 ms, rồi streaming đầu ra, chuyển các intent đơn giản sang bậc nhanh hơn, đo lại và viết lại điều khoản thành p95 TTFT cùng giới hạn thời gian hoàn tất."},
+  {"en": "Precompute answers for the most common questions and keep 300 ms, because cached answers will cover most of the traffic in the stores, and leave the rest to a later release.", "vi": "Tính sẵn câu trả lời cho các câu hỏi phổ biến nhất và giữ 300 ms, vì câu trả lời có sẵn sẽ phủ phần lớn lưu lượng ở cửa hàng, còn phần còn lại để bản phát hành sau."},
+  {"en": "Move the assistant to the largest model tier with higher effort so that answers are complete on the first attempt and no retries add delay.", "vi": "Chuyển trợ lý sang bậc model lớn nhất với effort cao hơn để câu trả lời đầy đủ ngay lần đầu và không có retry làm chậm thêm."}
+ ],
+ "answer": [1],
+ "keywords": ["measured p50/p95", "p95 TTFT"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Đưa số đo ra so với ngưỡng, đổi kiến trúc theo nhu cầu thật (thấy phản hồi ngay, có đáp án trong vài giây) rồi viết lại ngưỡng theo p95.",
+  "why_correct_vi": "Ngay p50 TTFT đã là 0,9 s, nên ký 300 ms là vi phạm ở hơn một nửa số câu. Nhu cầu thật của khách là thấy kiosk đã nhận câu hỏi và có số dãy kệ trong vài giây, nên streaming, bậc model nhanh hơn cho ý định đơn giản và ít token hơn là đúng hướng; sau đó đo lại và viết cam kết theo p95 TTFT và p95 thời gian hoàn tất.",
+  "why_wrong_vi": "A: ký một con số đã thấy là không đạt rồi hứa tối ưu sau là để vi phạm xảy ra từ tuần đầu. C: tính sẵn chỉ phủ một phần câu hỏi, các câu còn lại (có gọi tool tồn kho) vẫn vượt 300 ms. D: bậc lớn hơn với effort cao hơn còn chậm hơn.",
+  "concept_vi": "Cam kết độ trễ phải bám số đo p50/p95 ở lưu lượng dự kiến; tách TTFT với thời gian hoàn tất, và dùng streaming, model nhanh hơn, ít token để kéo số đo xuống.",
+  "tip_vi": "Khi bảng số đo cho thấy ngay p50 đã vượt ngưỡng, đáp án đúng luôn bắt đầu bằng đưa số đo cho stakeholder rồi viết lại ngưỡng."
+ }
+},
+{
+ "id": "D6.1-003",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Identical output commitment",
+ "difficulty": 2,
+ "q_en": "A legal-tech firm sells a Claude-based contract review service to procurement teams. Each review produces a risk report with a risk score and a written explanation. A large client's draft master agreement contains: 'Submitting the same contract twice will always produce an identical risk report, so that our auditors can verify any report we relied on.' The firm's engineers point out that the explanation text varies slightly between runs even with the same input and prompt. The client's real concern, raised in discovery, is proving later what the report said when a purchasing decision is challenged. What should replace this commitment?",
+ "q_vi": "Một công ty legal-tech bán dịch vụ review hợp đồng dùng Claude cho các phòng mua hàng. Mỗi lần review cho ra một báo cáo rủi ro gồm điểm rủi ro và phần giải thích bằng chữ. Bản nháp hợp đồng khung của một khách lớn ghi: 'Gửi cùng một hợp đồng hai lần sẽ luôn cho báo cáo rủi ro giống hệt nhau, để kiểm toán viên của chúng tôi kiểm được bất kỳ báo cáo nào đã dùng.' Kỹ sư của công ty chỉ ra rằng phần giải thích hơi khác nhau giữa các lần chạy dù input và prompt giống nhau. Mối lo thật của khách, nêu trong discovery, là chứng minh được về sau báo cáo đã nói gì khi một quyết định mua hàng bị chất vấn. Nên thay cam kết này bằng gì?",
+ "options": [
+  {"en": "Set temperature to 0 for every review call so that the same contract and prompt always reproduce the same report text.", "vi": "Đặt temperature bằng 0 cho mọi lời gọi review để cùng hợp đồng và prompt luôn tạo lại đúng văn bản báo cáo."},
+  {"en": "When an auditor asks about a report, re-run the review on the same contract and provide the newly generated report as the evidence.", "vi": "Khi kiểm toán viên hỏi về một báo cáo, chạy lại review trên cùng hợp đồng và đưa báo cáo vừa tạo ra làm bằng chứng."},
+  {"en": "Store every delivered report verbatim with its input, prompt version and model ID for an agreed period, and compute the risk score in code so it is repeatable.", "vi": "Lưu nguyên văn mọi báo cáo đã giao kèm input, version prompt và model ID trong thời hạn đã thoả thuận, và tính điểm rủi ro bằng code để lặp lại được."},
+  {"en": "Add an instruction to the system prompt that the assistant must phrase every explanation the same way whenever it reviews the same contract.", "vi": "Thêm vào system prompt câu dặn trợ lý phải diễn đạt mọi phần giải thích giống nhau mỗi khi review cùng một hợp đồng."}
+ ],
+ "answer": [2],
+ "keywords": ["verbatim", "model ID", "risk score in code"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Nhu cầu thật là bằng chứng về báo cáo đã giao, nên lưu nguyên văn kèm metadata; phần cần giống nhau (điểm số) làm bằng code.",
+  "why_correct_vi": "Model không bảo đảm output giống hệt nhau giữa các lần gọi, và không cấu hình nào đạt được cam kết đó. Khách cần chứng minh báo cáo đã nói gì, nên lưu nguyên văn báo cáo cùng input, version prompt và model ID là đủ, không cần tạo lại. Phần phải nhất quán như điểm rủi ro thì tính bằng code; câu chữ giải thích được phép khác và hợp đồng nói rõ điều đó.",
+  "why_wrong_vi": "A: temperature 0 không bảo đảm output giống hệt, và là cách làm cũ (model mới không còn nhận tham số này). B: chạy lại cho ra báo cáo mới, không phải báo cáo đã dùng, nên không phải bằng chứng. D: câu dặn trong prompt không tạo ra tính chất xác định.",
+  "concept_vi": "Cam kết 'cùng câu cùng đáp' thường che nhu cầu bằng chứng; sửa bằng làm rõ yêu cầu: lưu log nguyên văn để tra, và làm phần cần nhất quán bằng code hay structured outputs.",
+  "tip_vi": "Đáp án dùng temperature hay 'chạy lại để đối chiếu' là bẫy quen thuộc của dạng này."
+ }
+},
+{
+ "id": "D6.1-004",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "multi",
+ "topic": "Spotting unsupportable clauses",
+ "difficulty": 2,
+ "q_en": "An electricity distributor wants a Claude assistant on its website that tells customers whether their address is affected by an outage and when power is expected back. Restoration estimates come from the outage management system (OMS), which field crews update as they assess damage. The assistant runs on the Claude API standard tier, which publishes no uptime figure. The architect reviews the discovery notes below before scope is confirmed.\n```\nDISCOVERY NOTES - outage assistant\nN1 Outage status read from OMS via tool, per address\nN2 AI assistant available 99.99% of the time, incl. storms\nN3 Every answer shows the OMS incident number and update time\nN4 Assistant never gives a wrong restoration time\nN5 Chat transcripts retained 90 days for complaint handling\n```\nWhich commitments can the proposed architecture not support as written? (Choose TWO.)",
+ "q_vi": "Một công ty phân phối điện muốn đặt trợ lý Claude trên website để báo khách địa chỉ của họ có bị mất điện không và dự kiến khi nào có điện lại. Thời gian khôi phục dự kiến lấy từ hệ thống quản lý sự cố (OMS), do đội hiện trường cập nhật khi đánh giá thiệt hại. Trợ lý chạy trên standard tier của Claude API, tier này không công bố mức uptime nào. Kiến trúc sư xem ghi chú discovery (xem artifact phía trên) trước khi chốt phạm vi. Những cam kết nào kiến trúc đề xuất không đáp ứng được như đang viết? (Chọn HAI.)",
+ "options": [
+  {"en": "N1: outage status read from OMS through a tool for each address.", "vi": "N1: trạng thái mất điện đọc từ OMS qua tool theo từng địa chỉ."},
+  {"en": "N2: the AI assistant is available 99.99% of the time, including during storms.", "vi": "N2: trợ lý AI sẵn sàng 99,99% thời gian, kể cả khi có bão."},
+  {"en": "N3: every answer shows the OMS incident number and its update time.", "vi": "N3: mọi câu trả lời hiển thị mã sự cố OMS và thời điểm cập nhật."},
+  {"en": "N4: the assistant never gives a wrong restoration time.", "vi": "N4: trợ lý không bao giờ đưa sai thời gian khôi phục."},
+  {"en": "N5: chat transcripts are retained for 90 days for complaint handling.", "vi": "N5: bản ghi chat được giữ 90 ngày để xử lý khiếu nại."}
+ ],
+ "answer": [1, 3],
+ "keywords": ["99.99%", "never gives a wrong restoration time"],
+ "explain": {
+  "answer_vi": "Đáp án: B, D — 99,99% cho riêng trợ lý AI vượt mức nền tảng nêu, và 'không bao giờ sai' là tính chất model không có (lại còn phụ thuộc OMS thay đổi liên tục).",
+  "why_correct_vi": "N2 hứa một con số uptime cho phần trả lời bằng AI trong khi standard tier không nêu mức uptime nào; cần tách ra đường dự phòng không cần model (trang trạng thái đọc thẳng OMS) với cam kết riêng. N4 đòi đúng tuyệt đối, trong khi chính thời gian khôi phục trong OMS cũng thay đổi; cần viết lại thành 'thời gian lấy từ OMS kèm giờ cập nhật' và tỉ lệ đúng đo được.",
+  "why_wrong_vi": "A: đọc trạng thái từ OMS qua tool là thiết kế kiến trúc làm được, chính là cách giảm sai. C: hiển thị mã sự cố và giờ cập nhật lấy từ tool là việc của code, kiểm được. E: giữ transcript 90 ngày là yêu cầu lưu trữ bình thường, kiến trúc đáp ứng được.",
+  "concept_vi": "Hai loại cam kết không đáp ứng được: đòi tính chất model không có (đúng tuyệt đối) và đặt con số vượt mức nền tảng bảo đảm (uptime).",
+  "tip_vi": "Các yêu cầu do code và tool làm (đọc dữ liệu, hiển thị mã, lưu log) thường đáp ứng được; tập trung vào câu có 'never', 'always', hay số 9 dày đặc."
+ }
+},
+{
+ "id": "D6.1-005",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Uptime beyond platform target",
+ "difficulty": 2,
+ "q_en": "A state agency is launching a Claude assistant that tells residents the status of their unemployment benefit claims. The procurement document requires 'the AI assistant shall be available 99.95% of each month', with financial penalties for breach. The assistant calls the Claude API on the standard tier, where requests are served best-effort and no uptime figure is published. Claim status itself lives in the agency's case system, which is already run at 99.9% monthly availability. In discovery, the program director explained the actual worry: residents who cannot get status during a payment delay flood the phone lines. How should the architect resolve this requirement?",
+ "q_vi": "Một cơ quan nhà nước ra mắt trợ lý Claude báo cho người dân tình trạng hồ sơ trợ cấp thất nghiệp. Tài liệu mua sắm yêu cầu 'trợ lý AI sẵn sàng 99,95% mỗi tháng', vi phạm thì bị phạt tiền. Trợ lý gọi Claude API ở standard tier, nơi request được phục vụ kiểu best-effort và không công bố mức uptime nào. Bản thân trạng thái hồ sơ nằm trong hệ thống hồ sơ của cơ quan, hệ thống này đang chạy ở mức 99,9% mỗi tháng. Trong discovery, giám đốc chương trình nói mối lo thật: người dân không tra được trạng thái khi khoản chi bị chậm sẽ gọi dồn vào tổng đài. Kiến trúc sư nên xử lý yêu cầu này thế nào?",
+ "options": [
+  {"en": "Keep 99.95% and add client-side retries with longer timeouts, so that transient API errors are absorbed before residents notice them, and log each retry so the team can review failures weekly.", "vi": "Giữ 99,95% và thêm retry phía client với timeout dài hơn, để lỗi API thoáng qua được hấp thụ trước khi người dân nhận ra, và ghi log từng lần retry để đội xem lại các lỗi mỗi tuần."},
+  {"en": "Keep 99.95% and buy a higher service tier for the assistant, since a paid capacity commitment guarantees that level of availability, with the vendor's support team on call for incidents.", "vi": "Giữ 99,95% và mua service tier cao hơn cho trợ lý, vì cam kết dung lượng trả phí sẽ bảo đảm mức sẵn sàng đó, cùng đội hỗ trợ của nhà cung cấp trực khi có sự cố."},
+  {"en": "Keep 99.95% but define the measurement so that minutes when the model provider is degraded are excluded from the monthly calculation.", "vi": "Giữ 99,95% nhưng định nghĩa cách đo sao cho những phút nhà cung cấp model bị suy giảm không tính vào số liệu tháng."},
+  {"en": "Add a status page that reads the case system without the model, commit availability for it, and set a separate measured answer-rate target for the AI assistant.", "vi": "Thêm trang trạng thái đọc thẳng hệ thống hồ sơ không cần model, cam kết mức sẵn sàng cho trang đó, và đặt chỉ tiêu tỉ lệ trả lời riêng, đo được, cho trợ lý AI."}
+ ],
+ "answer": [3],
+ "keywords": ["reads the case system without the model", "separate measured answer-rate target"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Tách nhu cầu 'người dân vẫn tra được trạng thái' khỏi trợ lý AI bằng đường dự phòng không cần model, mỗi phần một cam kết đo được.",
+  "why_correct_vi": "Nền tảng phía dưới không nêu mức uptime, nên hứa 99,95% cho riêng trợ lý AI là hứa con số không ai bảo đảm. Nhu cầu thật là người dân vẫn biết trạng thái khi AI không trả lời; trang trạng thái đọc thẳng hệ thống hồ sơ đáp ứng việc đó và có thể cam kết theo mức của hệ thống hồ sơ. Trợ lý AI nhận chỉ tiêu tỉ lệ trả lời đặt theo tỉ lệ lỗi đo được, và lượt lỗi chuyển sang trang trạng thái.",
+  "why_wrong_vi": "A: retry và timeout dài chỉ giảm tần suất lỗi thoáng qua, không xử lý sự cố kéo dài, cam kết vẫn không có cơ sở. B: không có tier nào bảo đảm 99,95%, và cam kết dung lượng ưu tiên là tính năng cũ không bán mới. C: loại trừ thời gian lỗi khỏi cách đo là giấu số đo, người dân vẫn không tra được.",
+  "concept_vi": "Cam kết uptime vượt mức nền tảng được sửa bằng đổi kiến trúc: đường dự phòng không cần model cho thông tin cốt lõi, và chỉ tiêu riêng cho phần AI.",
+  "tip_vi": "Đáp án 'giữ nguyên con số rồi định nghĩa lại cách đo' nghe khôn nhưng là che số liệu; loại ngay."
+ }
+},
+{
+ "id": "D6.1-006",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Multi-year model lock-in",
+ "difficulty": 2,
+ "q_en": "A hospital network is contracting a vendor for a Claude-based assistant that drafts patient-friendly versions of discharge instructions, reviewed by nurses before release. The draft seven-year contract says: 'The vendor will use the same approved AI model, without change, for the full term.' The hospital's clinical safety board inserted this because a previous vendor silently swapped an underlying engine and output quality dropped for months before anyone noticed. Anthropic gives at least 60 days' notice before retiring a publicly released model, and the model in the pilot has no retirement date announced yet. What should replace the clause?",
+ "q_vi": "Một mạng lưới bệnh viện thuê nhà cung cấp làm trợ lý Claude soạn bản dễ hiểu của hướng dẫn ra viện, điều dưỡng duyệt trước khi phát. Bản nháp hợp đồng bảy năm ghi: 'Nhà cung cấp sẽ dùng cùng một model AI đã duyệt, không thay đổi, suốt thời hạn hợp đồng.' Hội đồng an toàn lâm sàng thêm câu này vì một nhà cung cấp trước đã âm thầm đổi engine bên dưới và chất lượng giảm nhiều tháng mới có người phát hiện. Anthropic báo trước ít nhất 60 ngày trước khi retire một model đã phát hành công khai, và model dùng trong pilot chưa có ngày retire. Nên thay điều khoản bằng gì?",
+ "options": [
+  {"en": "Name the exact model ID in use, allow a change only after the new model passes the same eval thresholds, and notify the hospital in advance of each change.", "vi": "Ghi chính xác model ID đang dùng, chỉ cho đổi khi model mới đạt cùng ngưỡng eval, và báo trước cho bệnh viện mỗi lần đổi."},
+  {"en": "Point the integration at a model alias that always resolves to the newest version, so that no contractual change is ever needed, and re-validate only when users report problems.", "vi": "Trỏ tích hợp vào alias model luôn trỏ tới bản mới nhất, để không bao giờ cần sửa hợp đồng, và chỉ kiểm tra lại khi người dùng báo có vấn đề."},
+  {"en": "Keep the clause, since the 60-day retirement notice means the approved model will remain available for the seven-year term, so no separate change control is needed during that time.", "vi": "Giữ điều khoản, vì thời hạn báo trước 60 ngày khi retire nghĩa là model đã duyệt sẽ còn dùng được suốt bảy năm, nên không cần quy trình kiểm soát thay đổi riêng trong thời gian đó."},
+  {"en": "Remove any reference to the model from the contract, so that the vendor can switch freely when better models are released.", "vi": "Bỏ mọi nhắc tới model khỏi hợp đồng, để nhà cung cấp tự do đổi khi có model tốt hơn."}
+ ],
+ "answer": [0],
+ "keywords": ["exact model ID", "same eval thresholds", "notify the hospital in advance"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Nhu cầu thật là chất lượng không bị đổi ngầm: pin model ID, đổi chỉ khi đạt lại eval, và báo trước.",
+  "why_correct_vi": "Model nào cũng có vòng đời và sẽ bị retire; giữ một model bảy năm là cam kết điều cả hai bên không kiểm soát được. Hội đồng an toàn lo bị đổi ngầm, nên A biến mỗi lần đổi model thành một quyết định có ghi lại, bị chặn bởi cùng ngưỡng eval, và có thông báo trước để bệnh viện kiểm thử.",
+  "why_wrong_vi": "B: alias luôn trỏ bản mới chính là cách đổi ngầm mà hội đồng muốn tránh. C: 60 ngày là thời hạn báo trước, không phải lời hứa model còn chạy tới năm thứ bảy. D: bỏ hết nhắc tới model là bỏ luôn nhu cầu kiểm soát chất lượng của bệnh viện.",
+  "concept_vi": "Cam kết giữ nguyên một thứ nhà cung cấp có thể đổi được sửa bằng làm rõ yêu cầu: pin model ID, eval lại trước khi đổi, báo trước cho đối tác.",
+  "tip_vi": "Phân biệt 'thời hạn báo trước khi retire' với 'thời gian model còn chạy'; đề hay gài nhầm hai khái niệm này."
+ }
+},
+{
+ "id": "D6.1-007",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Structured discovery before scope",
+ "difficulty": 1,
+ "q_en": "The chief commercial officer of a regional bus operator tells the architect: 'We want to use AI to improve the passenger experience. Please start the design next week.' There is no description yet of which passenger journeys are failing, how failure would be measured, which passengers are in scope, or what latency, cost, audit and data-sensitivity limits apply. The architect has two weeks before the steering committee expects a scope proposal. What should the architect do first?",
+ "q_vi": "Giám đốc thương mại của một hãng xe buýt khu vực nói với kiến trúc sư: 'Chúng tôi muốn dùng AI để nâng trải nghiệm hành khách. Tuần sau bắt đầu thiết kế nhé.' Hiện chưa có mô tả hành trình nào của hành khách đang hỏng, đo cái hỏng đó bằng gì, nhóm hành khách nào trong phạm vi, hay giới hạn nào về độ trễ, chi phí, audit và độ nhạy dữ liệu được áp dụng. Kiến trúc sư có hai tuần trước khi ban chỉ đạo chờ đề xuất phạm vi. Kiến trúc sư nên làm gì trước?",
+ "options": [
+  {"en": "Build a general-purpose passenger chatbot prototype this week so that stakeholders can react to something concrete before defining scope, then derive the metrics from that feedback.", "vi": "Làm ngay tuần này một prototype chatbot hành khách đa năng để các bên có cái cụ thể mà góp ý trước khi định phạm vi, rồi suy ra các chỉ số từ phản hồi đó."},
+  {"en": "Run structured discovery workshops to find the failing journey and its metric, users in scope, success criteria and non-functional constraints.", "vi": "Tổ chức các workshop discovery có cấu trúc để tìm hành trình đang hỏng và chỉ số đo nó, nhóm người dùng trong phạm vi, tiêu chí thành công và ràng buộc phi chức năng."},
+  {"en": "Select the most capable model tier now and design for the worst-case load, so that any later requirement can be met without redesign, with a budget sized for that load.", "vi": "Chọn ngay bậc model mạnh nhất và thiết kế cho tải xấu nhất, để yêu cầu nào đến sau cũng đáp ứng được mà không phải thiết kế lại, cùng ngân sách tính theo mức tải đó."},
+  {"en": "Draft an SLA using industry-standard figures for chatbots so that the commercial team has commitments to put in the steering proposal.", "vi": "Soạn SLA với các con số chuẩn ngành cho chatbot để đội thương mại có cam kết đưa vào đề xuất cho ban chỉ đạo."}
+ ],
+ "answer": [1],
+ "keywords": ["structured discovery", "non-functional constraints"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Yêu cầu còn mơ hồ thì chạy discovery có cấu trúc trước, để ràng buộc độ trễ, chi phí, audit lộ ra trước khi chốt phạm vi.",
+  "why_correct_vi": "'Nâng trải nghiệm' không nói hành trình nào hỏng hay chỉ số nào đo, nên mọi thiết kế lúc này đều là đoán. Discovery có cấu trúc (workshop có agenda, số liệu, biên bản quyết định) ghi mục tiêu, tiêu chí thành công, nhóm người dùng và ràng buộc phi chức năng trước khi xác nhận phạm vi.",
+  "why_wrong_vi": "A: prototype chung chung là đặt phạm vi theo giả định của đội, không có chỉ số để biết nó giúp gì. C: chọn model và thiết kế trước khi biết ràng buộc là làm ngược thứ tự và có thể vượt chi phí. D: SLA với số 'chuẩn ngành' chưa đối chiếu kiến trúc là cách tạo ra cam kết không đáp ứng được.",
+  "concept_vi": "Trước khi xác nhận yêu cầu: ghi mục tiêu kinh doanh, tiêu chí thành công kèm ngưỡng thất bại, nhóm người dùng, và các ràng buộc phi chức năng (độ trễ, chi phí, audit, độ nhạy dữ liệu, quy định).",
+  "tip_vi": "Câu hỏi kiểu 'làm gì trước' thì đáp án thường là xác định yêu cầu và chỉ số, không phải prototype hay SLA."
+ }
+},
+{
+ "id": "D6.1-008",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "multi",
+ "topic": "Functional vs non-functional requirements",
+ "difficulty": 1,
+ "q_en": "A freight forwarder is scoping a Claude assistant for importers. The business analyst has listed candidate requirements from the first workshop and wants to confirm scope. The architect notices that only one kind of requirement has been captured so far and asks the analyst to identify, before scope is confirmed, the items that state how well the system must perform rather than what it does.\n```\nR1 Look up a shipment by container or bill-of-lading number\nR2 p95 time to complete answer under 6 s at expected peak load\nR3 Keep an audit log of every answer for 5 years (customs rule)\nR4 Suggest an alternative delivery slot when a truck is delayed\nR5 Generate a pre-filled customs query form for the importer\n```\nWhich items are non-functional requirements? (Choose TWO.)",
+ "q_vi": "Một công ty giao nhận hàng hoá đang định phạm vi cho trợ lý Claude dành cho nhà nhập khẩu. Chuyên viên phân tích nghiệp vụ liệt kê các yêu cầu từ workshop đầu tiên và muốn xác nhận phạm vi. Kiến trúc sư thấy mới có một loại yêu cầu được ghi và đề nghị chỉ ra, trước khi chốt phạm vi, những mục nói hệ thống phải làm tốt tới đâu chứ không phải làm gì (xem artifact phía trên). Mục nào là yêu cầu phi chức năng? (Chọn HAI.)",
+ "options": [
+  {"en": "R1: look up a shipment by container or bill-of-lading number.", "vi": "R1: tra lô hàng theo số container hay số vận đơn."},
+  {"en": "R2: p95 time to complete answer under 6 s at expected peak load.", "vi": "R2: p95 thời gian hoàn tất câu trả lời dưới 6 s ở tải cao điểm dự kiến."},
+  {"en": "R3: keep an audit log of every answer for 5 years under the customs rule.", "vi": "R3: lưu audit log mọi câu trả lời trong 5 năm theo quy định hải quan."},
+  {"en": "R4: suggest an alternative delivery slot when a truck is delayed.", "vi": "R4: gợi ý khung giờ giao thay thế khi xe tải bị trễ."},
+  {"en": "R5: generate a pre-filled customs query form for the importer.", "vi": "R5: tạo sẵn mẫu đơn hỏi hải quan đã điền thông tin cho nhà nhập khẩu."}
+ ],
+ "answer": [1, 2],
+ "keywords": ["p95 time to complete answer", "audit log"],
+ "explain": {
+  "answer_vi": "Đáp án: B, C — Độ trễ p95 và lưu audit log 5 năm nói hệ thống làm tốt tới đâu và giữ dữ liệu ra sao, tức là phi chức năng.",
+  "why_correct_vi": "Yêu cầu phi chức năng đặt ràng buộc về độ trễ, sẵn sàng, chi phí, audit, độ nhạy dữ liệu và quy định. R2 là ràng buộc độ trễ có ngưỡng và điều kiện tải; R3 là ràng buộc audit do quy định hải quan. Hai loại này phải lên bàn trước khi chốt phạm vi để không phát hiện muộn ở lúc tích hợp.",
+  "why_wrong_vi": "A, D, E: tra lô hàng, gợi ý khung giờ và tạo mẫu đơn đều mô tả hệ thống làm gì, là yêu cầu chức năng.",
+  "concept_vi": "Chức năng = hệ thống làm gì; phi chức năng = làm tốt tới đâu (nhanh, sẵn sàng, chính xác, giữ dữ liệu, tuân thủ). Cả hai phải ghi trước khi xác nhận phạm vi.",
+  "tip_vi": "Câu có con số kèm điều kiện đo hay viện dẫn quy định thường là phi chức năng."
+ }
+},
+{
+ "id": "D6.1-009",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Four parts of an SLA",
+ "difficulty": 2,
+ "q_en": "A mobile game studio runs a Claude assistant that answers player questions about purchases and account recovery. After an earlier draft promised 'instant answers', the team measured a prototype and rewrote the clause below. The partner's operations lead says it is still not something either side can operate against, because nobody can tell when it has been breached or what happens next.\n```\nSLA 4.2 (revised)\nMetric:    time to complete answer, p95\nThreshold: under 6 seconds\n```\nWhich revision makes clause 4.2 operational?",
+ "q_vi": "Một studio game di động chạy trợ lý Claude trả lời người chơi về giao dịch mua và khôi phục tài khoản. Sau khi bản nháp trước hứa 'trả lời tức thì', đội đã đo prototype và viết lại điều khoản như trên (xem artifact phía trên). Trưởng vận hành của đối tác nói điều khoản vẫn chưa vận hành được, vì không ai biết khi nào nó bị vi phạm và vi phạm thì sao. Sửa thế nào để điều 4.2 vận hành được?",
+ "options": [
+  {"en": "Tighten the metric to p99 under 6 seconds, so that the clause covers slow outliers as well as typical requests.", "vi": "Siết chỉ số thành p99 dưới 6 giây, để điều khoản bao cả các request chậm bất thường lẫn request thông thường."},
+  {"en": "Add 'on a best-effort basis' after the threshold, so that both sides understand the figure is a goal rather than a strict obligation.", "vi": "Thêm 'trên cơ sở nỗ lực tối đa' sau ngưỡng, để hai bên hiểu con số là mục tiêu chứ không phải nghĩa vụ chặt."},
+  {"en": "Add a measurement window, such as all requests in each calendar month, and a breach consequence, such as a root-cause report within 5 business days.", "vi": "Thêm cửa sổ đo, ví dụ mọi request trong mỗi tháng dương lịch, và hệ quả khi vi phạm, ví dụ báo cáo nguyên nhân trong 5 ngày làm việc."},
+  {"en": "Add a second metric for average latency, so that the partner can see both the typical and the tail experience in the report.", "vi": "Thêm chỉ số thứ hai về độ trễ trung bình, để đối tác thấy cả trải nghiệm thường gặp lẫn phần đuôi trong báo cáo."}
+ ],
+ "answer": [2],
+ "keywords": ["measurement window", "breach consequence"],
+ "explain": {
+  "answer_vi": "Đáp án: C — SLA vận hành được cần đủ bốn phần: chỉ số, ngưỡng, cửa sổ đo và hệ quả khi vi phạm; điều 4.2 thiếu hai phần sau.",
+  "why_correct_vi": "Điều 4.2 đã có chỉ số và ngưỡng nhưng không nói gom số đo trong bao lâu nên không biết lúc nào là vi phạm, và không nói vi phạm thì sao. Thêm cửa sổ đo (mọi request trong tháng) và hệ quả (báo cáo nguyên nhân trong 5 ngày làm việc) trả lời đúng hai câu hỏi trưởng vận hành nêu.",
+  "why_wrong_vi": "A: đổi sang p99 vẫn thiếu cửa sổ đo và hệ quả, lại có thể thành ngưỡng không đạt được. B: 'nỗ lực tối đa' làm điều khoản mất giá trị đo, không thêm phần nào còn thiếu. D: thêm chỉ số trung bình vẫn thiếu cửa sổ đo và hệ quả.",
+  "concept_vi": "Bốn phần của một SLA có ý nghĩa vận hành: chỉ số, ngưỡng, cửa sổ đo, hệ quả khi vi phạm.",
+  "tip_vi": "Khi đề nói 'không biết khi nào vi phạm và vi phạm thì sao', đáp án là cửa sổ đo và hệ quả, không phải đổi con số."
+ }
+},
+{
+ "id": "D6.1-010",
+ "domain": 6,
+ "objective": "D6.1",
+ "type": "single",
+ "topic": "Monthly SLA hiding peak breaches",
+ "difficulty": 3,
+ "q_en": "A tax-preparation firm's Claude assistant helps clients check filing status and missing documents. The signed SLA says 'p95 time to complete answer under 8 s, measured over all requests in each calendar month.' Three months in, a partner accounting network complains the assistant is unusable in the days before the filing deadline. The architect pulls the telemetry below; traces show the slow requests spend most of their time waiting on the document-status tool, which queries a back-office system that saturates under deadline load.\n```\nwindow                 requests   p95 complete\nApril, whole month     412,000    7.4 s\nApr 13-15 (deadline)   131,000    11.9 s\nother April days       281,000    5.8 s\n```\nWhat is the best response to the partner?",
+ "q_vi": "Trợ lý Claude của một công ty dịch vụ khai thuế giúp khách kiểm tra trạng thái nộp hồ sơ và giấy tờ còn thiếu. SLA đã ký ghi 'p95 thời gian hoàn tất dưới 8 s, đo trên mọi request trong mỗi tháng dương lịch.' Sau ba tháng, một mạng lưới kế toán đối tác phàn nàn trợ lý không dùng được trong những ngày sát hạn nộp. Kiến trúc sư lấy số đo như trên (xem artifact phía trên); trace cho thấy request chậm tốn phần lớn thời gian chờ tool tra trạng thái giấy tờ, tool này gọi một hệ thống back-office bị quá tải khi tới hạn. Phản hồi tốt nhất với đối tác là gì?",
+ "options": [
+  {"en": "Reply that April met the contracted 7.4 s against an 8 s threshold, so the SLA was honored and no change is required, and recommend no further review of the SLA.", "vi": "Trả lời rằng tháng Tư đạt 7,4 s so với ngưỡng 8 s đã ký, nên SLA vẫn đạt và không cần thay đổi gì, và đề nghị không rà soát thêm SLA."},
+  {"en": "Explain that response time is an inherent limitation of large language models during heavy load and is outside the team's control, and ask users to avoid deadline days.", "vi": "Giải thích rằng thời gian phản hồi là giới hạn vốn có của mô hình ngôn ngữ lớn khi tải nặng và nằm ngoài tầm kiểm soát của đội, và đề nghị người dùng tránh các ngày hạn chót."},
+  {"en": "Move every request permanently to the smallest model tier so that model time falls enough to absorb the deadline-day spike.", "vi": "Chuyển vĩnh viễn mọi request sang bậc model nhỏ nhất để thời gian model giảm đủ bù đợt tăng vọt ngày sát hạn."},
+  {"en": "Share the per-window figures, fix the saturating tool path, and add a separate threshold for deadline periods so the monthly figure stops hiding them.", "vi": "Chia sẻ số đo theo từng khung giờ, sửa đường tool đang bị nghẽn và thêm ngưỡng riêng cho các kỳ hạn chót để số trung bình tháng không còn che chúng."}
+ ],
+ "answer": [3],
+ "keywords": ["separate threshold for deadline periods", "fix the saturating tool path"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Đưa số đo thật, sửa đúng nguyên nhân (tool chậm), và sửa định nghĩa SLA để ngưỡng tháng không che những ngày quan trọng nhất.",
+  "why_correct_vi": "Số tháng 7,4 s vẫn dưới ngưỡng, nhưng ba ngày sát hạn có p95 11,9 s, đúng lúc đối tác cần nhất. Trace chỉ ra nguyên nhân là tool back-office, không phải model, nên sửa đường đó. Đồng thời nói thẳng rằng cửa sổ đo theo tháng đang che vấn đề và thêm ngưỡng riêng cho đợt sát hạn, thay vì giấu số đo hay nói SLA vẫn đạt.",
+  "why_wrong_vi": "A: đúng chữ hợp đồng nhưng bỏ qua dữ liệu cho thấy định nghĩa SLA không phản ánh trải nghiệm thật, kỳ vọng hai bên sẽ lệch tiếp. B: đổ cho giới hạn của LLM là sai khi trace cho thấy tool mới là chỗ chậm. C: bậc nhỏ nhất không sửa tool chậm và có thể làm thủng ngưỡng chất lượng.",
+  "concept_vi": "Giữ kỳ vọng khớp số đo khi dự án đang chạy: đưa p50/p95 theo đúng khoảng có vấn đề, tìm nguyên nhân từ trace, và sửa định nghĩa SLA khi cửa sổ đo che mất thời điểm quan trọng.",
+  "tip_vi": "Câu trả lời 'SLA vẫn đạt' hay 'giới hạn của LLM' gần như luôn là bẫy trong dạng câu phàn nàn độ trễ."
+ }
+}
+]

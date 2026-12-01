@@ -1,0 +1,204 @@
+[
+  {
+    "id": "D2.3-011",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Worked example with thinking",
+    "difficulty": 2,
+    "q_en": "A pension administrator uses a mid-tier model with adaptive thinking at high effort to compute early-withdrawal amounts, which combine tax withholding, penalty tiers and partial vesting. After a self-check instruction was added, errors fell from 14 to 6 per 200 test cases; all six misapply the vesting schedule in the same way. A teammate argues that few-shot examples cannot help here because thinking is already on and examples only affect output format. What is the best next step?",
+    "q_vi": "Một đơn vị quản lý quỹ hưu trí dùng model bậc trung có adaptive thinking ở effort high để tính số tiền rút trước hạn, gồm khấu trừ thuế, các bậc phạt và tỷ lệ hưởng quyền (vesting) từng phần. Sau khi thêm câu tự kiểm, lỗi giảm từ 14 xuống 6 trên 200 ca kiểm; cả sáu ca đều áp sai lịch vesting theo cùng một kiểu. Một đồng nghiệp cho rằng ví dụ few-shot không giúp được vì thinking đã bật và ví dụ chỉ ảnh hưởng định dạng output. Bước tiếp theo tốt nhất là gì?",
+    "options": [
+      {"en": "Add one worked example with the problem, approach and answer, since examples shape how the model reasons while thinking.", "vi": "Thêm một ví dụ đã giải gồm đề bài, cách giải và đáp án, vì ví dụ định hình cách model suy luận trong phần thinking."},
+      {"en": "Switch thinking off and replace it with a prompted chain-of-thought so that the reasoning follows the example exactly, step for step.", "vi": "Tắt thinking và thay bằng chain-of-thought viết trong prompt để phần suy luận đi đúng theo ví dụ, từng bước một."},
+      {"en": "Raise effort from high to max for all cases and leave the prompt unchanged, accepting the higher token cost per request.", "vi": "Nâng effort từ high lên max cho mọi ca và giữ nguyên prompt, chấp nhận chi phí token cao hơn cho mỗi request."},
+      {"en": "Add a JSON schema field named vesting_percentage so the model must output the vesting value explicitly.", "vi": "Thêm trường vesting_percentage vào JSON schema để model buộc phải xuất rõ giá trị vesting."}
+    ],
+    "answer": [0],
+    "keywords": ["worked example"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Sáu lỗi cùng một kiểu hiểu sai lịch vesting; một ví dụ đã giải neo đúng cách tiếp cận, và ví dụ few-shot dùng được cùng thinking.",
+      "why_correct_vi": "Lỗi còn lại không ngẫu nhiên mà lặp một kiểu hiểu sai quy tắc, nên đây là chỗ ví dụ phát huy. Ví dụ few-shot không chỉ neo định dạng; khi thinking bật, chúng định hình cách model tiếp cận bài tương tự trong phần thinking. Một ví dụ đã giải chỉ tốn ít token và nhắm đúng kiểu lỗi.",
+      "why_wrong_vi": "B: bỏ thinking sẵn có để dùng cách dự phòng là đi lùi, và tiền đề 'ví dụ không dùng được với thinking' vốn sai. C: effort đã high, lỗi là hiểu sai quy tắc chứ không phải thiếu độ sâu; max cho mọi ca tốn thêm mà không nhắm đúng chỗ. D: schema chỉ buộc có trường vesting_percentage, không làm giá trị trong đó đúng hơn.",
+      "concept_vi": "Ví dụ few-shot kết hợp được với native thinking: chúng neo cách tiếp cận cả trong phần suy luận, không chỉ ở output.",
+      "tip_vi": "Lỗi lặp cùng một kiểu sau khi đã tăng effort → nghĩ tới ví dụ đã giải, không phải tăng effort tiếp."
+    }
+  },
+  {
+    "id": "D2.3-012",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Rigid procedure vs native thinking",
+    "difficulty": 3,
+    "q_en": "A tax-preparation firm compared two prompts on 500 returns for reconciling multi-state income allocations, using a mid-tier model with adaptive thinking at high effort:\n```\nvariant  instruction                                    accuracy  output tokens\nV1       14-step reasoning script written by staff         81%       5,900\n         + 'write your reasoning in <thinking> tags'\nV2       'Think carefully about the allocation rules,      88%       3,700\n         then verify totals match the federal return'\n```\nA senior preparer insists V1 must be better because it encodes the firm's expertise. What does the result most likely indicate?",
+    "q_vi": "Một công ty dịch vụ thuế so sánh hai prompt trên 500 hồ sơ để đối chiếu phân bổ thu nhập giữa nhiều bang, dùng model bậc trung có adaptive thinking ở effort high, kết quả như artifact phía trên. Một chuyên viên lâu năm khăng khăng V1 phải tốt hơn vì nó chứa kinh nghiệm của công ty. Kết quả này nhiều khả năng cho thấy điều gì?",
+    "options": [
+      {"en": "V1 failed because the thinking tags conflicted with the schema; moving the script into the system prompt would make V1 the winner.", "vi": "V1 thua vì thẻ thinking xung đột với schema; dời quy trình vào system prompt sẽ giúp V1 thắng."},
+      {"en": "With native thinking on, a general instruction plus a verification step often beats a rigid human-written plan, and avoids paying for reasoning twice.", "vi": "Khi thinking có sẵn đang bật, chỉ dẫn chung kèm bước kiểm tra thường tốt hơn kế hoạch cứng do người viết, và tránh trả tiền suy luận hai lần."},
+      {"en": "The accuracy gap is noise; the team should adopt V1 because its explicit steps make every answer easier for auditors to follow.", "vi": "Chênh lệch độ chính xác chỉ là nhiễu; nên dùng V1 vì các bước rõ ràng giúp kiểm toán viên dễ theo dõi mọi câu trả lời."},
+      {"en": "V2 wins only because it uses fewer tokens; lowering max_tokens for V1 to shorten its output would close the gap.", "vi": "V2 thắng chỉ vì dùng ít token hơn; hạ max_tokens cho V1 để rút ngắn output sẽ thu hẹp khoảng cách."}
+    ],
+    "answer": [1],
+    "keywords": ["general instruction plus a verification step"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Trên model đã có thinking, quy trình cứng do người viết thường kém hơn chỉ dẫn chung, còn bắt viết suy luận là trả tiền hai lần.",
+      "why_correct_vi": "V1 vừa kém chính xác hơn 7 điểm vừa tốn thêm khoảng 2.200 token đầu ra mỗi hồ sơ. Cách Claude tự suy luận thường tốt hơn kế hoạch con người viết sẵn, và đoạn suy luận viết ra cộng với thinking là hai lần trả tiền cho cùng một bài. V2 giữ phần có giá trị của chuyên môn, tức bước đối chiếu tổng với tờ khai liên bang, dưới dạng câu tự kiểm.",
+      "why_wrong_vi": "A: không có schema nào trong tình huống; dời quy trình sang chỗ khác không đổi bản chất của kế hoạch cứng. C: 500 hồ sơ với 7 điểm chênh không phải nhiễu hiển nhiên, và chọn phương án kém chính xác lại đắt hơn để dễ audit là bỏ qua chất lượng. D: hạ max_tokens khi thinking tính chung vào giới hạn sẽ làm output bị cắt, không làm V1 chính xác hơn.",
+      "concept_vi": "Với adaptive thinking, dùng chỉ dẫn mức cao ('suy nghĩ kỹ') cộng câu tự kiểm; chain-of-thought viết sẵn từng bước là cách dự phòng khi thinking tắt.",
+      "tip_vi": "Thấy 'quy trình N bước + viết suy luận trong thẻ thinking' trên model có thinking thì nghi ngay là phương án tốn kém mà kém hơn."
+    }
+  },
+  {
+    "id": "D2.3-013",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "No technique without failure",
+    "difficulty": 1,
+    "q_en": "A news publisher tags each incoming wire story with one of six desk names (politics, business, sport, culture, science, local). The desk descriptions are clear, and the zero-shot prompt is 98% accurate on a labeled set, meeting the target. One developer suggests adding 'reason step by step before choosing a desk' to be safe; another suggests adding examples for every desk. The publisher processes 50,000 stories a day under a tight latency target. What should the architect recommend?",
+    "q_vi": "Một toà soạn gắn mỗi bản tin thông tấn với một trong sáu ban (chính trị, kinh tế, thể thao, văn hoá, khoa học, địa phương). Mô tả các ban đã rõ, prompt zero-shot đạt 98% trên bộ có nhãn, đúng mục tiêu. Một lập trình viên đề xuất thêm câu 'suy luận từng bước trước khi chọn ban' cho chắc; người khác đề xuất thêm ví dụ cho mọi ban. Toà soạn xử lý 50.000 bản tin mỗi ngày với giới hạn độ trễ chặt. Kiến trúc sư nên đề xuất gì?",
+    "options": [
+      {"en": "Add the step-by-step instruction, since extra reasoning never hurts accuracy and its latency cost is negligible.", "vi": "Thêm câu dặn suy luận từng bước, vì suy luận thêm không bao giờ làm giảm độ chính xác và độ trễ tăng không đáng kể."},
+      {"en": "Add two examples per desk, because few-shot prompts are the standard choice for any classification task.", "vi": "Thêm hai ví dụ cho mỗi ban, vì few-shot là lựa chọn chuẩn cho mọi việc phân loại."},
+      {"en": "Keep the zero-shot prompt at low effort; neither addition targets an observed failure, and both add tokens.", "vi": "Giữ prompt zero-shot ở effort low; cả hai đề xuất đều không nhắm vào lỗi nào đã quan sát, mà đều tốn thêm token."},
+      {"en": "Switch to structured outputs with an enum of desks and add a reasoning field inside the JSON for every story.", "vi": "Chuyển sang structured outputs với enum các ban và thêm trường suy luận trong JSON cho mọi bản tin."}
+    ],
+    "answer": [2],
+    "keywords": ["Keep the zero-shot prompt"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Việc đơn giản đã đạt mục tiêu bằng zero-shot; thêm kỹ thuật khi không có lỗi để sửa chỉ tốn token và độ trễ.",
+      "why_correct_vi": "Chọn một trong sáu ban đã mô tả rõ là phân loại tập đóng đơn giản, và 98% đã đạt mục tiêu. Kỹ thuật chỉ đáng trả token khi nó sửa một kiểu lỗi quan sát được; ở đây không có lỗi nào cần sửa, còn ràng buộc độ trễ thì chặt.",
+      "why_wrong_vi": "A: suy luận thêm tốn token đầu ra và độ trễ ở 50.000 bản tin mỗi ngày, trong khi việc không nhiều bước. B: few-shot không phải 'chuẩn cho mọi phân loại'; ví dụ thêm vào bị gửi lại ở mọi request mà không có lỗi để sửa. D: trường suy luận trong JSON là chain-of-thought trá hình, tốn token đầu ra; schema cũng không cần khi chưa có lỗi parse.",
+      "concept_vi": "Chọn kỹ thuật theo kiểu lỗi quan sát được và độ khó của việc; việc dễ đã đạt ngưỡng thì giữ zero-shot, effort thấp.",
+      "tip_vi": "Đề nói 'đã đạt mục tiêu' mà các phương án đều thêm kỹ thuật 'cho chắc' → chọn phương án không thêm gì."
+    }
+  },
+  {
+    "id": "D2.3-014",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Few-shot to anchor voice",
+    "difficulty": 1,
+    "q_en": "A boutique hotel chain drafts replies to guest reviews with Claude. The brand guide below is already in the system prompt, yet managers say replies 'don't sound like us' and vary in structure:\n```\nVoice: warm, understated, never effusive\nAddress guests by first name; one apology at most\nMention a specific detail from the review\nClose with an invitation, not a discount\n```\nReplies are posted only after a manager reads them. Which technique best addresses this?",
+    "q_vi": "Một chuỗi khách sạn boutique dùng Claude soạn trả lời đánh giá của khách. Hướng dẫn thương hiệu như artifact phía trên đã có trong system prompt, nhưng các quản lý vẫn nói câu trả lời 'không giống giọng mình' và cấu trúc mỗi bài một kiểu. Câu trả lời chỉ được đăng sau khi quản lý đọc. Kỹ thuật nào xử lý tốt nhất?",
+    "options": [
+      {"en": "Add a step-by-step reasoning instruction so the model analyzes each review's sentiment before drafting a reply.", "vi": "Thêm câu dặn suy luận từng bước để model phân tích cảm xúc của từng đánh giá trước khi soạn."},
+      {"en": "Rewrite the guide in capital letters with the word MUST on each rule, so the model follows it more strictly.", "vi": "Viết lại hướng dẫn bằng chữ in hoa, thêm chữ MUST cho từng quy tắc để model làm theo chặt hơn."},
+      {"en": "Enforce a JSON schema with greeting, body and closing fields so every reply follows the same structure.", "vi": "Áp JSON schema với các trường greeting, body, closing để câu trả lời nào cũng cùng cấu trúc."},
+      {"en": "Add three to five varied example replies approved by managers, wrapped in example tags, to show the voice.", "vi": "Thêm ba tới năm câu trả lời mẫu đa dạng đã được quản lý duyệt, bọc trong thẻ example, để thể hiện giọng văn."}
+    ],
+    "answer": [3],
+    "keywords": ["example replies", "example tags"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Giọng văn khó tả hết bằng lời; vài mẫu đã duyệt neo giọng và cấu trúc tốt hơn mọi quy tắc viết thêm.",
+      "why_correct_vi": "Hướng dẫn đã có mà output vẫn lệch giọng, tức lời mô tả chưa truyền được thứ cần truyền. Few-shot hợp nhất khi cần neo định dạng, giọng văn hay những gì khó tả bằng lời. Ba tới năm mẫu khác nhau tránh việc model chép một mẫu, bọc trong thẻ example để không lẫn với chỉ dẫn.",
+      "why_wrong_vi": "A: phân tích cảm xúc không phải chỗ đang hỏng, và suy luận thêm tốn token mà không neo được giọng. B: chữ in hoa và MUST dễ khiến model mới làm theo quá tay, cứng nhắc hơn chứ không đúng giọng hơn. C: schema chia trường không làm câu văn ấm áp hay tiết chế hơn; đây là văn bản cho người đọc, không có parser cần JSON.",
+      "concept_vi": "Few-shot (multishot) neo giọng văn và định dạng khó mô tả; ví dụ nên sát việc thật, đa dạng, 3-5 cái, bọc trong thẻ example.",
+      "tip_vi": "'Không giống giọng mình' dù đã có hướng dẫn → nghĩ tới ví dụ mẫu, không phải viết quy tắc to hơn."
+    }
+  },
+  {
+    "id": "D2.3-015",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "multi",
+    "topic": "Thinking token accounting",
+    "difficulty": 2,
+    "q_en": "A telecom's billing-dispute agent was moved from low to high effort for disputes involving more than three invoices. Finance asks why costs rose even though visible answers are no longer, and support reports some answers ending mid-sentence. Sample usage for one dispute:\n```\neffort  output_tokens  visible answer tokens  stop_reason\nlow         1,150              820             end_turn\nhigh        4,000              610             max_tokens   (max_tokens=4000)\n```\nWhich TWO statements explain these observations? (Choose TWO.)",
+    "q_vi": "Agent xử lý khiếu nại cước của một nhà mạng được chuyển từ effort low lên high cho các khiếu nại liên quan tới hơn ba hoá đơn. Bộ phận tài chính hỏi vì sao chi phí tăng dù câu trả lời hiển thị không dài hơn, còn bộ phận hỗ trợ báo có câu trả lời bị cụt giữa chừng. Usage mẫu của một khiếu nại như artifact phía trên. Hai nhận định nào giải thích được các quan sát này? (Chọn HAI.)",
+    "options": [
+      {"en": "Thinking tokens are billed as output tokens even when the thinking text is not returned to the application.", "vi": "Token thinking được tính tiền như token đầu ra, kể cả khi phần thinking không được trả về cho ứng dụng."},
+      {"en": "Thinking tokens are billed at the cache read rate, so the cost increase must come from cache writes instead.", "vi": "Token thinking tính theo giá đọc cache, nên phần chi phí tăng phải đến từ việc ghi cache."},
+      {"en": "Thinking counts toward max_tokens together with the answer, so the limit must be raised for these disputes.", "vi": "Thinking tính chung vào max_tokens với câu trả lời, nên phải tăng giới hạn cho loại khiếu nại này."},
+      {"en": "Higher effort only raises latency; the extra cost comes from longer system prompts used at high effort.", "vi": "Effort cao chỉ làm tăng độ trễ; chi phí thêm đến từ system prompt dài hơn khi dùng effort cao."},
+      {"en": "The truncation is caused by the model refusing, which always appears as a max_tokens stop reason.", "vi": "Việc bị cụt là do model từ chối, vốn luôn hiện ra dưới dạng stop reason max_tokens."}
+    ],
+    "answer": [0, 2],
+    "keywords": ["billed as output tokens", "counts toward max_tokens"],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Thinking tốn tiền như token đầu ra dù không hiện ra, và chiếm chỗ trong max_tokens nên câu trả lời bị cắt.",
+      "why_correct_vi": "Ở effort high, output_tokens chạm đúng 4.000 trong khi phần hiển thị chỉ 610 token: phần còn lại là thinking, vẫn bị tính tiền như đầu ra. Vì thinking và câu trả lời dùng chung max_tokens, thinking dài hơn đẩy câu trả lời chạm giới hạn, nên stop_reason là max_tokens và câu bị cụt. Cách sửa là tăng max_tokens cho đúng loại khiếu nại dùng effort high.",
+      "why_wrong_vi": "B: thinking không tính theo giá cache; nó là token đầu ra. D: usage cho thấy chi phí tăng nằm ở output_tokens, không phải đầu vào; effort cao làm model nghĩ nhiều hơn chứ không đổi system prompt. E: refusal có stop_reason riêng là refusal, không hiện dưới dạng max_tokens.",
+      "concept_vi": "Thinking không miễn phí: tính như token đầu ra kể cả khi không trả về, và tính chung vào max_tokens với câu trả lời.",
+      "tip_vi": "Nâng effort thì nhớ nâng max_tokens cho đúng loại request đó, và tính thêm chi phí đầu ra."
+    }
+  },
+  {
+    "id": "D2.3-016",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Example leakage and diversity",
+    "difficulty": 2,
+    "q_en": "A property portal generates listing descriptions from agents' notes. The prompt mixes instructions and a single sample listing in one paragraph:\n```\nWrite a 120-word description. Here is how we like it: Bright two-bed\nflat in Riverside, five minutes from Riverside Park, newly fitted kitchen...\nUse the agent's notes below. Notes: {notes}\n```\nAudits find that 9% of new descriptions mention Riverside or Riverside Park for properties elsewhere, and most open with the same phrase. What is the best fix?",
+    "q_vi": "Một cổng bất động sản tạo mô tả tin đăng từ ghi chú của môi giới. Prompt trộn chỉ dẫn với một tin đăng mẫu trong cùng một đoạn như artifact phía trên. Kiểm tra cho thấy 9% mô tả mới nhắc tới Riverside hay Riverside Park dù căn nhà ở chỗ khác, và phần lớn mở đầu bằng cùng một câu. Cách sửa tốt nhất là gì?",
+    "options": [
+      {"en": "Separate samples into example tags apart from the instructions, and use three or four varied listings from different areas.", "vi": "Tách mẫu ra khỏi chỉ dẫn bằng thẻ example, và dùng ba bốn tin đăng đa dạng ở các khu vực khác nhau."},
+      {"en": "Remove the sample and add 'Do NOT mention Riverside' in capitals, keeping everything else zero-shot.", "vi": "Bỏ tin mẫu và thêm câu 'KHÔNG được nhắc tới Riverside' bằng chữ in hoa, phần còn lại giữ zero-shot."},
+      {"en": "Enable structured outputs with a description field so the generated text cannot include other neighbourhoods.", "vi": "Bật structured outputs với trường description để văn bản sinh ra không thể chứa khu vực khác."},
+      {"en": "Raise effort so the model reasons about whether each detail in its output appears in the agent's notes.", "vi": "Nâng effort để model suy luận xem từng chi tiết trong output có nằm trong ghi chú của môi giới không."}
+    ],
+    "answer": [0],
+    "keywords": ["example tags", "varied listings"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Mẫu duy nhất lẫn vào chỉ dẫn nên bị chép cả nội dung lẫn câu mở đầu; tách bằng thẻ example và dùng vài mẫu đa dạng.",
+      "why_correct_vi": "Model lấy chi tiết của mẫu (Riverside) làm như dữ kiện vì mẫu không được tách khỏi chỉ dẫn và dữ liệu thật. Chỉ có một mẫu nên model bắt chước luôn câu mở đầu. Bọc mẫu trong thẻ example và dùng ba bốn mẫu khác nhau về khu vực, cách mở đầu giúp neo giọng văn mà không neo nội dung cụ thể.",
+      "why_wrong_vi": "B: bỏ mẫu là mất luôn thứ neo giọng văn, còn lời cấm chỉ vá đúng một từ, không sửa cơ chế chép mẫu. C: schema chỉ ràng buộc hình dạng, một trường văn bản tự do vẫn chứa được bất kỳ địa danh nào. D: tăng effort tốn thêm token cho mọi tin đăng mà không sửa cách prompt trình bày mẫu.",
+      "concept_vi": "Ví dụ few-shot phải được tách rõ khỏi chỉ dẫn (thẻ example) và đủ đa dạng để model học kiểu cách, không chép chi tiết.",
+      "tip_vi": "Output lặp lại chi tiết của ví dụ → kiểm cách bọc và độ đa dạng của ví dụ trước khi nghĩ tới kỹ thuật khác."
+    }
+  },
+  {
+    "id": "D2.3-017",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Schema guarantees shape only",
+    "difficulty": 2,
+    "q_en": "During a design review for an insurance claims extraction service, the following notes were recorded:\n```\n1. Structured outputs will guarantee valid JSON with all required fields\n   whenever the response ends normally.\n2. Because the schema types amount_due as a number, the amount extracted\n   will be correct; we can drop the value-accuracy eval.\n3. The first request with a new schema may be slower while the grammar\n   is compiled; later requests reuse it.\n4. Few-shot examples remain useful for ambiguous cases such as amounts\n   stated net versus gross of the deductible.\n```\nWhich note should the architect challenge, and why?",
+    "q_vi": "Trong buổi review thiết kế dịch vụ trích xuất hồ sơ bồi thường bảo hiểm, nhóm ghi lại các ghi chú như artifact phía trên. Kiến trúc sư nên phản bác ghi chú nào, và vì sao?",
+    "options": [
+      {"en": "Note 1: constrained decoding still yields invalid JSON on a meaningful share of normal responses, so parse retries remain essential.", "vi": "Ghi chú 1: constrained decoding vẫn sinh JSON không hợp lệ ở một tỷ lệ đáng kể response bình thường, nên retry khi parse lỗi vẫn bắt buộc."},
+      {"en": "Note 2: a schema constrains the shape and type of output, not whether the value is right, so the value-accuracy eval must stay.", "vi": "Ghi chú 2: schema ràng buộc hình dạng và kiểu của output, không bảo đảm giá trị đúng, nên eval độ chính xác giá trị phải giữ lại."},
+      {"en": "Note 3: grammar compilation happens on every request, so latency rises permanently once structured outputs are on.", "vi": "Ghi chú 3: việc biên dịch grammar xảy ra ở mọi request, nên độ trễ tăng vĩnh viễn khi bật structured outputs."},
+      {"en": "Note 4: once a schema is in place, few-shot examples conflict with it and should be removed from the prompt.", "vi": "Ghi chú 4: khi đã có schema, ví dụ few-shot xung đột với nó và nên bỏ khỏi prompt."}
+    ],
+    "answer": [1],
+    "keywords": ["shape and type"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Ghi chú 2 sai: đúng kiểu số không có nghĩa là đúng số tiền; bỏ eval giá trị là bỏ mất cách phát hiện lỗi cách hiểu.",
+      "why_correct_vi": "Structured outputs chỉ cho phép sinh token khớp schema, nên bảo đảm hình dạng và kiểu, không bảo đảm nội dung. Một số tiền trước hay sau khấu trừ vẫn là một số hợp lệ. Vì vậy eval giá trị vẫn cần, và ghi chú 4 về ví dụ cho ca mơ hồ là cách sửa đúng cho loại lỗi này.",
+      "why_wrong_vi": "A: ghi chú 1 đúng; khi response kết thúc bình thường, output luôn khớp schema, ngoại lệ chỉ là refusal và bị cắt vì max_tokens. C: grammar được biên dịch ở lần đầu dùng schema rồi được cache, nên độ trễ không tăng vĩnh viễn. D: ví dụ và schema bổ sung cho nhau, schema lo tên trường còn ví dụ lo ca khó.",
+      "concept_vi": "Schema → đúng hình dạng; ví dụ / mô tả → đúng cách hiểu; eval giá trị → phát hiện phần sai còn lại.",
+      "tip_vi": "Câu nào nói 'có schema nên giá trị sẽ đúng' là câu cần bắt lỗi."
+    }
+  },
+  {
+    "id": "D2.3-018",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "multi",
+    "topic": "Route effort by deterministic signal",
+    "difficulty": 3,
+    "q_en": "A customs brokerage classifies import declarations into tariff codes on a mid-tier model with adaptive thinking. Monthly profile:\n```\ndeclaration type            volume   error at low effort  error at high effort\nsingle line item            52,000          0.8%                 0.7%\n6+ line items, mixed goods   7,500          9.5%                 2.1%\n```\nThe line-item count is stored in the declaration system before the model is called. The budget allows higher cost only where it changes accuracy. Which TWO design choices fit? (Choose TWO.)",
+    "q_vi": "Một công ty khai thuê hải quan phân loại tờ khai nhập khẩu vào mã HS trên model bậc trung có adaptive thinking. Số liệu mỗi tháng như artifact phía trên. Số dòng hàng của tờ khai đã có sẵn trong hệ thống trước khi gọi model. Ngân sách chỉ cho phép chi thêm ở chỗ làm thay đổi độ chính xác. Hai lựa chọn thiết kế nào phù hợp? (Chọn HAI.)",
+    "options": [
+      {"en": "Run every declaration at high effort, since the extra cost is small compared with the cost of a misclassification.", "vi": "Chạy mọi tờ khai ở effort high, vì chi phí thêm nhỏ so với thiệt hại khi phân loại sai."},
+      {"en": "Select effort per request in code from the stored line-item count, using high effort only for 6+ line-item declarations.", "vi": "Code chọn effort cho từng request dựa vào số dòng hàng đã lưu, chỉ dùng effort high cho tờ khai từ 6 dòng hàng trở lên."},
+      {"en": "Let the model first rate each declaration's difficulty and switch to high effort when it reports low confidence.", "vi": "Cho model tự chấm độ khó của từng tờ khai trước, rồi chuyển sang effort high khi nó báo độ tin cậy thấp."},
+      {"en": "Keep single-item declarations at low effort, where high effort gives no measurable accuracy gain.", "vi": "Giữ tờ khai một dòng hàng ở effort low, vì effort high không cải thiện độ chính xác đáng kể ở loại này."},
+      {"en": "Add a prompted chain-of-thought instruction for all declarations on top of adaptive thinking.", "vi": "Thêm câu dặn chain-of-thought trong prompt cho mọi tờ khai, chồng lên adaptive thinking."}
+    ],
+    "answer": [1, 3],
+    "keywords": ["line-item count", "Keep single-item declarations at low effort"],
+    "explain": {
+      "answer_vi": "Đáp án: B, D — Chỉ trả thêm effort cho loại việc mà effort thật sự cải thiện, và chọn loại đó bằng tín hiệu xác định trong code.",
+      "why_correct_vi": "Effort high giảm lỗi của tờ khai nhiều dòng từ 9,5% xuống 2,1%, nhưng gần như không đổi gì ở tờ khai một dòng (0,8% so với 0,7%). Số dòng hàng đã có trước khi gọi model, nên code chọn effort theo tín hiệu này là chắc chắn và rẻ. Chi phí thêm chỉ rơi vào 7.500 trên 59.500 tờ khai mỗi tháng.",
+      "why_wrong_vi": "A: trả thêm cho 52.000 tờ khai không được lợi gì, trái với điều kiện ngân sách. C: thêm một lượt gọi để model tự chấm độ khó tốn token, và độ tin cậy do model tự báo không đáng tin bằng tín hiệu đã có sẵn trong hệ thống. E: chain-of-thought viết trong prompt chồng lên thinking là trả tiền suy luận hai lần, lại áp cho mọi tờ khai.",
+      "concept_vi": "Chỉ trả token cho kỹ thuật ở loại việc cần nó; định tuyến bằng tín hiệu xác định (code) thắng tự đánh giá của model.",
+      "tip_vi": "Bảng có cột 'error at low / high' theo loại việc → tìm loại nào effort thật sự đổi kết quả, chỉ nâng ở đó."
+    }
+  }
+]

@@ -1,0 +1,254 @@
+[
+{
+ "id": "D7.3-001",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "Owning AI-written changes",
+ "difficulty": 1,
+ "q_en": "A payments startup shipped a fee-calculation change that Claude Code wrote from an engineer's task description. The engineer accepted the edits, a teammate approved the pull request after a quick look, and the change overcharged some merchants for two days. In the incident review, the engineer's written root cause is \"the AI generated an incorrect formula\", and the proposed action item is \"improve the prompt next time\". The engineering manager asks who is accountable for the change and what the review should conclude. What is the best answer?",
+ "q_vi": "Một startup thanh toán đã phát hành thay đổi tính phí do Claude Code viết từ mô tả công việc của một kỹ sư. Kỹ sư bấm chấp nhận các chỉnh sửa, một đồng nghiệp duyệt pull request sau khi xem lướt, và thay đổi đó thu thừa phí của một số merchant trong hai ngày. Trong buổi rà sự cố, nguyên nhân gốc kỹ sư viết là \"AI sinh ra công thức sai\", còn việc cần làm đề xuất là \"lần sau viết prompt tốt hơn\". Quản lý kỹ thuật hỏi ai chịu trách nhiệm cho thay đổi và buổi rà nên kết luận gì. Câu trả lời tốt nhất là gì?",
+ "options": [
+  {"en": "The engineer who shipped it and the approver own the outcome; the review should ask why nobody verified the formula and fix that check.", "vi": "Kỹ sư đưa thay đổi ra và người duyệt chịu trách nhiệm cho kết quả; buổi rà nên hỏi vì sao không ai kiểm công thức và sửa bước kiểm đó."},
+  {"en": "Accountability sits with the tool vendor, so the review should file a model-quality report and wait for an improved model before changing anything.", "vi": "Trách nhiệm thuộc về nhà cung cấp công cụ, nên buổi rà gửi báo cáo chất lượng model và chờ model tốt hơn trước khi thay đổi bất cứ điều gì."},
+  {"en": "No individual is accountable because the error originated in generated code, so the review should only record the AI's role in the incident log.", "vi": "Không cá nhân nào chịu trách nhiệm vì lỗi bắt nguồn từ code được sinh ra, nên buổi rà chỉ ghi nhận vai trò của AI trong nhật ký sự cố."},
+  {"en": "The approver alone is accountable; the engineer who delegated to Claude only passed the task along and bears no ownership.", "vi": "Chỉ người duyệt chịu trách nhiệm; kỹ sư giao việc cho Claude chỉ chuyển tiếp công việc nên không sở hữu gì."}
+ ],
+ "answer": [0],
+ "keywords": ["own the outcome", "fix that check"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Người đưa thay đổi ra dùng và người duyệt sở hữu kết quả; 'AI viết' không phải nguyên nhân gốc hay lời bào chữa.",
+  "why_correct_vi": "Người xây sản phẩm chịu trách nhiệm cho điều thay đổi gây ra khi đem dùng, không chỉ cho đoạn code. Ở đây cả người chấp nhận chỉnh sửa lẫn người duyệt PR đều không kiểm công thức tính phí. Buổi rà phải tìm bước kiểm đã bị bỏ (hiểu code, test trường hợp biên) và sửa quy trình, chứ không dừng ở 'AI sai'.",
+  "why_wrong_vi": "B: đẩy trách nhiệm cho nhà cung cấp công cụ không sửa được quy trình kiểm của đội. C: 'không ai chịu trách nhiệm' chính là chỗ hở cần đóng. D: người giao việc cho Claude và chấp nhận chỉnh sửa là người đầu tiên phải hiểu và kiểm thay đổi.",
+  "concept_vi": "Diligence trong khung AI Fluency: sở hữu trọn vẹn việc làm có AI trợ giúp; người đưa thay đổi ra dùng chịu trách nhiệm cho tác động của nó.",
+  "tip_vi": "Đáp án nào chuyển trách nhiệm sang 'công cụ', 'model' hay 'không ai' đều sai ở mục tiêu này."
+ }
+},
+{
+ "id": "D7.3-002",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "Auto-merge removes merge decision",
+ "difficulty": 2,
+ "q_en": "A clinic-scheduling software company lets developers comment @claude on an issue so a GitHub Actions workflow has Claude implement the fix and open a pull request. To keep up with volume, the team added the step below and removed the required-approval rule from the main branch so the step could run. Last week a Claude-authored change to double-booking logic merged on green tests and broke reminders for one clinic group.\n```\n- name: Auto-merge Claude PRs\n  if: github.actor == 'claude[bot]' && steps.tests.outcome == 'success'\n  run: gh pr merge --squash --auto \"$PR_URL\"\n```\nWhich control restores human ownership?",
+ "q_vi": "Một công ty phần mềm đặt lịch phòng khám cho phép lập trình viên comment @claude trên issue để một workflow GitHub Actions nhờ Claude sửa và mở pull request. Để theo kịp khối lượng, đội thêm bước như artifact phía trên và bỏ luật bắt buộc người duyệt ở nhánh chính để bước đó chạy được. Tuần trước một thay đổi do Claude viết cho logic chống đặt trùng lịch được merge vì test xanh, và làm hỏng nhắc lịch của một nhóm phòng khám. Kiểm soát nào trả lại quyền sở hữu cho người?",
+ "options": [
+  {"en": "Keep the auto-merge step but add more unit tests around double-booking so green tests better reflect real correctness, and report the coverage to the team weekly.", "vi": "Giữ bước tự merge nhưng thêm unit test quanh logic đặt trùng để test xanh phản ánh đúng hơn, và báo cáo độ phủ cho đội mỗi tuần."},
+  {"en": "Remove the auto-merge step and re-enable branch protection requiring a human approval; Claude still opens PRs that wait like any other.", "vi": "Bỏ bước tự merge và bật lại branch protection bắt buộc người duyệt; Claude vẫn mở PR, PR đó chờ như mọi PR khác."},
+  {"en": "Stop using @claude in GitHub Actions entirely and let developers use Claude only in their local terminals.", "vi": "Ngừng hẳn dùng @claude trong GitHub Actions, lập trình viên chỉ dùng Claude trong terminal của mình."},
+  {"en": "Add a 24-hour delay before the auto-merge runs so that anyone who notices a problem can cancel it in time, and notify the team channel when it is scheduled.", "vi": "Thêm độ trễ 24 giờ trước khi tự merge để ai thấy vấn đề còn kịp huỷ, và báo kênh chat của đội khi nó được lên lịch."}
+ ],
+ "answer": [1],
+ "keywords": ["Remove the auto-merge step", "branch protection requiring a human approval"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Tự merge bỏ hẳn người quyết định merge; phải bỏ bước đó và bật lại branch protection bắt buộc người duyệt.",
+  "why_correct_vi": "Sự cố xảy ra vì không có người nào quyết định merge. Cách sửa không phải loại Claude khỏi quy trình mà tách hai việc: Claude vẫn nhận việc và mở PR, còn người review giữ quyền duyệt theo branch protection của nhánh chính. Luật bắt buộc người duyệt đã bị tắt để tự merge chạy, nên phải bật lại.",
+  "why_wrong_vi": "A: thêm test vẫn để test xanh thay cho quyết định của người; test chỉ phủ những gì người viết nghĩ tới. C: bỏ hẳn GitHub Actions là làm quá tay, mất năng suất mà vấn đề nằm ở bước merge. D: độ trễ chỉ là chờ ai đó tình cờ để ý, vẫn không có người nào chịu trách nhiệm duyệt.",
+  "concept_vi": "Claude phân tích, sửa code và mở PR; quyền approve và merge thuộc người theo branch protection.",
+  "tip_vi": "Thấy 'test xanh là tự merge' hay 'tắt required review' thì đáp án đúng gần như luôn là trả quyền duyệt về người."
+ }
+},
+{
+ "id": "D7.3-003",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "Line-count review exemption",
+ "difficulty": 2,
+ "q_en": "A logistics company's platform team adopted Claude Code across 60 developers, and open pull requests now outnumber reviewers three to one. The team's draft review policy is below. A recent 9-line AI-authored change to the route-cost function slipped through under rule 2 and mispriced cross-border shipments for a day.\n```\nREVIEW POLICY v3 (draft)\n1. Human PRs: 1 approval required.\n2. AI-authored PRs < 60 changed lines: merge without review if CI is green.\n3. AI-authored PRs >= 60 lines: 1 approval required.\n```\nWhich revision best preserves human ownership while addressing reviewer load?",
+ "q_vi": "Đội platform của một công ty logistics đưa Claude Code cho 60 lập trình viên, và số pull request đang mở nay gấp ba số người review. Bản nháp chính sách review như artifact phía trên. Gần đây một thay đổi 9 dòng do AI viết ở hàm tính chi phí tuyến đã lọt qua theo quy tắc 2 và tính sai giá các lô hàng xuyên biên giới trong một ngày. Bản sửa nào giữ tốt nhất quyền sở hữu của người mà vẫn giải quyết tải review?",
+ "options": [
+  {"en": "Lower the threshold in rule 2 from 60 to 20 lines so that fewer risky AI changes qualify for the exemption, and publish the new limit to the team.", "vi": "Hạ ngưỡng ở quy tắc 2 từ 60 xuống 20 dòng để ít thay đổi rủi ro của AI được miễn hơn, và công bố ngưỡng mới cho cả đội."},
+  {"en": "Reject all AI-authored PRs until the team hires enough reviewers to match the volume of human PRs.", "vi": "Từ chối mọi PR do AI viết cho tới khi đội tuyển đủ người review tương xứng với số PR của người."},
+  {"en": "Require review for every PR, and cut reviewer effort with Claude comments on risky areas plus author-supplied test evidence.", "vi": "Bắt buộc review mọi PR, và giảm công cho người review bằng comment của Claude chỉ ra chỗ rủi ro cùng bằng chứng test do người đứng tên PR cung cấp."},
+  {"en": "Keep rule 2 but exclude files under the pricing directory, since that is where the incident happened, and add a pricing-specific reviewer.", "vi": "Giữ quy tắc 2 nhưng loại trừ các file trong thư mục pricing, vì sự cố xảy ra ở đó, và thêm một người review riêng cho phần pricing."}
+ ],
+ "answer": [2],
+ "keywords": ["Require review for every PR", "test evidence"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Giữ review cho mọi PR, giảm tải bằng comment của Claude và bằng chứng test, không bằng ngoại lệ theo số dòng.",
+  "why_correct_vi": "Review là cơ chế kiểm output của AI; miễn review cho một nhóm PR của AI là bỏ kiểm đúng chỗ cần kiểm nhất. Số dòng lại là thước đo rủi ro kém, như 9 dòng ở hàm tính giá. Tải review được giảm bằng cách khác: Claude chỉ sẵn chỗ cần đọc kỹ, người đứng tên PR ghi sẵn lệnh test và output thật, nên người review không bắt đầu từ số không.",
+  "why_wrong_vi": "A: hạ ngưỡng vẫn giữ một nhóm thay đổi không ai duyệt; 9 dòng vẫn lọt. B: từ chối mọi PR của AI là làm quá tay, mất năng suất mà AI mang lại. D: vá theo vị trí sự cố vừa xảy ra; thay đổi nhỏ ở thư mục khác vẫn không có người duyệt.",
+  "concept_vi": "Không có ngoại lệ bỏ review theo kích thước thay đổi; giảm tải review bằng phân tích của Claude và bằng chứng test, không bằng bỏ người duyệt.",
+  "tip_vi": "Đáp án đổi ngưỡng (60 → 20, 50 → 200) là sửa tần suất, không sửa cơ chế."
+ }
+},
+{
+ "id": "D7.3-004",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "Zero findings is not approval",
+ "difficulty": 3,
+ "q_en": "An insurer's engineering organization, on a Claude Team plan, enabled Claude Code Review on its policy-administration repositories. Reviewers are stretched, and a staff engineer proposes the rule: \"If Claude Code Review reports zero findings, the PR may merge without a human approval.\" The check output on a typical PR is below.\n```\nClaude Code Review: completed\nFindings: 0\nSummary: No issues found across 11 changed files.\nCheck run: posted to Checks tab\n```\nWhat is the correct response to the proposal?",
+ "q_vi": "Bộ phận kỹ thuật của một công ty bảo hiểm, dùng gói Claude Team, đã bật Claude Code Review cho các repo quản lý hợp đồng. Người review đang quá tải, và một staff engineer đề xuất quy tắc: \"Nếu Claude Code Review báo không có finding nào thì PR được merge không cần người duyệt.\" Output của check trên một PR điển hình như artifact phía trên. Phản hồi đúng cho đề xuất này là gì?",
+ "options": [
+  {"en": "Accept it, because a completed Code Review check with zero findings is equivalent to an approving review from a code owner.", "vi": "Chấp nhận, vì check Code Review hoàn tất với không finding tương đương một lượt duyệt của code owner."},
+  {"en": "Accept it only for files outside the claims module, where defects are cheaper to fix after release, with a human approval for the claims module.", "vi": "Chỉ chấp nhận cho các file ngoài module bồi thường, nơi lỗi rẻ hơn để sửa sau phát hành, còn module claims vẫn cần người duyệt."},
+  {"en": "Reject it and disable Code Review, since automated review encourages reviewers to read less carefully, and go back to reviews done entirely by hand.", "vi": "Bác bỏ và tắt Code Review, vì review tự động khiến người review đọc kém kỹ đi, và quay lại cách review hoàn toàn thủ công."},
+  {"en": "Reject it: Code Review never approves or blocks, and zero findings is not proof of correctness, so human approval is still required.", "vi": "Bác bỏ: Code Review không bao giờ approve hay chặn, và không có finding không có nghĩa là code đúng, nên vẫn bắt buộc người duyệt."}
+ ],
+ "answer": [3],
+ "keywords": ["never approves or blocks", "human approval is still required"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Code Review chỉ đăng finding; không finding không phải bằng chứng code an toàn, quyền merge vẫn ở người.",
+  "why_correct_vi": "Code Review đăng finding thành comment theo mức nghiêm trọng, kèm tóm tắt và một check run, nhưng không bao giờ approve hay chặn PR; quyết định merge thuộc về đội. Một lần review không có finding không có nghĩa là code không lỗi hay đã an toàn. Đội nên ghi vào quy ước rằng dù Claude không comment gì thì người duyệt vẫn phải đọc PR.",
+  "why_wrong_vi": "A: coi 'không finding' là approve là biến công cụ thành người quyết định merge. B: chia theo module chỉ dời chỗ hở sang file khác, vẫn có thay đổi không ai duyệt. C: tắt Code Review là bỏ một công cụ giảm tải có ích; vấn đề nằm ở quy tắc merge, không ở công cụ.",
+  "concept_vi": "Claude Code Review là trợ lý của người review: chỉ ra chỗ cần đọc kỹ, không thay người duyệt.",
+  "tip_vi": "Mọi đề xuất biến kết quả của AI (không finding, điểm tin cậy) thành điều kiện merge tự động đều là bẫy."
+ }
+},
+{
+ "id": "D7.3-005",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "multi",
+ "topic": "PR ownership and evidence",
+ "difficulty": 2,
+ "q_en": "A retail e-commerce team has Claude open most of its pull requests. Reviewers complain they cannot tell who stands behind a change or what was actually tested. A typical PR description is below.\n```\nTitle: Fix promo stacking on cart page\nOpened by: claude[bot]\nAssignee: (none)\nTesting: All tests pass.\n```\nThe team lead wants changes to the PR process that give every Claude-authored PR a human owner and let reviewers check evidence quickly. Which TWO changes should the team make? (Choose TWO.)",
+ "q_vi": "Một đội thương mại điện tử bán lẻ để Claude mở phần lớn pull request. Người review phàn nàn rằng họ không biết ai đứng sau thay đổi hay thực tế đã test những gì. Mô tả PR điển hình như artifact phía trên. Trưởng nhóm muốn sửa quy trình PR để mỗi PR do Claude viết có một người sở hữu và người review kiểm bằng chứng được nhanh. Đội nên làm HAI thay đổi nào? (Chọn HAI.)",
+ "options": [
+  {"en": "Name as owner the developer who delegated the task; they read the change before requesting review.", "vi": "Ghi người đứng tên là lập trình viên đã giao việc; người này đọc thay đổi trước khi yêu cầu review."},
+  {"en": "Add a \"Generated by AI\" label to each PR so that reviewers know to look more carefully.", "vi": "Gắn nhãn \"Generated by AI\" cho mỗi PR để người review biết cần xem kỹ hơn."},
+  {"en": "Ask Claude to append a confidence score to each PR and fast-track those scoring above 0.9.", "vi": "Nhờ Claude thêm điểm tin cậy vào mỗi PR và cho đi nhanh những PR trên 0,9."},
+  {"en": "Require the owner to paste the commands they ran and the actual test output into the PR description.", "vi": "Bắt người đứng tên dán các lệnh đã chạy và output test thật vào mô tả PR."},
+  {"en": "Have a second Claude agent approve each PR so that two independent reviews exist before merge.", "vi": "Cho một agent Claude thứ hai approve mỗi PR để có hai lượt review độc lập trước khi merge."}
+ ],
+ "answer": [0, 3],
+ "keywords": ["developer who delegated the task", "actual test output"],
+ "explain": {
+  "answer_vi": "Đáp án: A, D — Người giao việc đứng tên PR và ghi lệnh đã chạy kèm output thật.",
+  "why_correct_vi": "PR không có người đứng tên nghĩa là không ai chịu trách nhiệm đọc và duyệt nó. Người giao việc cho Claude là người hiểu yêu cầu nhất, nên đứng tên, đọc thay đổi và output test Claude đã chạy, chạy lại khi nghi ngờ. Một dòng 'All tests pass' cho người review biết rất ít; lệnh kèm output thật thì đọc nhanh hơn tự chạy lại từ đầu.",
+  "why_wrong_vi": "B: nhãn chỉ báo nguồn gốc, không đặt ai chịu trách nhiệm. C: điểm tin cậy do model tự báo không phải bằng chứng và không được thay quyết định của người. E: agent thứ hai approve vẫn là công cụ duyệt công cụ, không có người sở hữu.",
+  "concept_vi": "Mỗi thay đổi do AI viết cần một người đã hiểu, đã kiểm và đứng ra trước người review, kèm bằng chứng kiểm thật.",
+  "tip_vi": "Bằng chứng kiểm chứng (lệnh + output) thắng lời khẳng định ('tests pass', 'confidence 0,95')."
+ }
+},
+{
+ "id": "D7.3-006",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "Layered limits on production data",
+ "difficulty": 3,
+ "q_en": "A county tax office's developers use Claude Code with an MCP server connected to the live property-assessment database. Nothing has gone wrong yet, but a security review flags the setup below. The team occasionally needs to correct a mis-keyed assessment record, and the database's audit logging must stay on.\n```\n// .mcp.json\n\"assess-db\": { \"command\": \"assess-mcp\", \"env\": { \"DB_ROLE\": \"assess_rw\" } }\n// .claude/agents: appeal-helper.md  tools: (inherits all)\n//                 report-writer.md  tools: (inherits all)\n```\nWhich change best limits the agent at the point where it touches real data?",
+ "q_vi": "Lập trình viên của một văn phòng thuế quận dùng Claude Code với một MCP server nối vào database định giá tài sản đang chạy thật. Chưa có sự cố nào, nhưng một đợt rà bảo mật gắn cờ cấu hình như artifact phía trên. Đội thỉnh thoảng cần sửa một bản ghi định giá bị nhập sai, và audit logging của database phải luôn bật. Thay đổi nào giới hạn tốt nhất agent ở chỗ nó chạm dữ liệu thật?",
+ "options": [
+  {"en": "Make the default server use a read-only database role, give subagents only that server's tools, and put the separate write tools under an ask rule.", "vi": "Cho server mặc định dùng role database chỉ đọc, chỉ cấp tool của server đó cho subagent, và đặt các tool ghi riêng dưới ask rule."},
+  {"en": "Add a line to CLAUDE.md telling Claude never to modify assessment records unless a developer explicitly asks for it, and remind developers of it each sprint.", "vi": "Thêm một dòng vào CLAUDE.md dặn Claude không bao giờ sửa bản ghi định giá trừ khi lập trình viên yêu cầu rõ, và nhắc các lập trình viên về điều đó mỗi sprint."},
+  {"en": "Set every developer's session to plan mode permanently so Claude can only read and propose changes to the database, with developers applying the changes by hand.", "vi": "Đặt session của mọi lập trình viên ở plan mode vĩnh viễn để Claude chỉ đọc và đề xuất thay đổi database, còn các lập trình viên tự áp dụng các thay đổi bằng tay."},
+  {"en": "Keep the current setup and rely on the nightly database backup to restore any record that Claude changes by mistake.", "vi": "Giữ cấu hình hiện tại và dựa vào bản sao lưu database hằng đêm để khôi phục bản ghi Claude sửa nhầm."}
+ ],
+ "answer": [0],
+ "keywords": ["read-only database role", "ask rule"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Ba lớp chồng nhau: credential chỉ đọc là mặc định, subagent chỉ có tool đọc, mọi lần ghi phải qua người xác nhận.",
+  "why_correct_vi": "Lớp chắc nhất là credential chỉ đọc nằm ở chính database, không phụ thuộc Claude làm gì. Giới hạn tool của subagent ngăn subagent gọi server ghi. Khi thật sự cần sửa bản ghi, server ghi riêng có mọi tool nằm trong ask rule nên mỗi lần ghi đều cần người bấm đồng ý. Mỗi lớp hở một chỗ (ask rule cần người đọc lệnh, tool của subagent không giới hạn session chính, chỉ đọc thì không sửa được), nên cần cả ba. Audit logging vẫn bật.",
+  "why_wrong_vi": "B: lời dặn trong CLAUDE.md không phải kiểm soát cưỡng chế; code thắng lời dặn. C: plan mode vĩnh viễn khiến đội không sửa được bản ghi nhập sai khi cần. D: khôi phục từ backup là kiểm sau, mất dữ liệu trong ngày và không có người xác nhận trước khi ghi.",
+  "concept_vi": "Đọc là mặc định, ghi là ngoại lệ phải có người xác nhận; kiểm soát đặt ở credential, danh sách tool và permission rule.",
+  "tip_vi": "Lời dặn trong prompt/CLAUDE.md không bao giờ là đáp án đúng khi điều cần giữ là 'không được ghi nhầm vào dữ liệu thật'."
+ }
+},
+{
+ "id": "D7.3-007",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "Rubber-stamped permission prompts",
+ "difficulty": 2,
+ "q_en": "A game studio put every tool of its player-economy database MCP server under an ask rule so that a developer confirms each call. A month later the telemetry below shows how the confirmations are actually being used. Last week a developer approved a write that reset item balances for a test cohort that turned out to be live players.\n```\nmetric                                   | value\npermission prompts per developer per day | 130\nshare of prompts that are read queries   | 91%\nshare that are writes                    | 4%\nmedian time from prompt to approval      | 1.6 s\n```\nWhich change makes the human confirmation a real control again?",
+ "q_vi": "Một studio game đặt mọi tool của MCP server database kinh tế người chơi dưới ask rule để lập trình viên xác nhận từng lần gọi. Một tháng sau, telemetry như artifact phía trên cho thấy việc xác nhận thực tế diễn ra thế nào. Tuần trước một lập trình viên đã duyệt một lệnh ghi đặt lại số dư vật phẩm cho một nhóm test, hoá ra là người chơi thật. Thay đổi nào khiến bước xác nhận của người lại là một kiểm soát thật?",
+ "options": [
+  {"en": "Switch developers to bypassPermissions so that the prompts disappear and developers can focus on reviewing the final diff, and the team lead reviews the diffs weekly.", "vi": "Chuyển lập trình viên sang bypassPermissions để hết bị hỏi và tập trung review diff cuối cùng, và trưởng nhóm xem lại các diff mỗi tuần."},
+  {"en": "Serve reads through a read-only credential with no prompt, and keep the ask rule only on the separate write tools so confirmations are rare.", "vi": "Phục vụ việc đọc qua credential chỉ đọc không cần hỏi, chỉ giữ ask rule trên các tool ghi riêng để mỗi lần xác nhận đều hiếm."},
+  {"en": "Require a second developer to confirm every prompt as well, so that each call has two approvals instead of one, including every read-only query.", "vi": "Bắt thêm một lập trình viên thứ hai xác nhận mọi lần hỏi, để mỗi lần gọi có hai người duyệt thay vì một, kể cả mọi truy vấn chỉ đọc."},
+  {"en": "Let Claude rate each call's risk and auto-approve those it labels low-risk, prompting only for the rest.", "vi": "Để Claude tự chấm rủi ro mỗi lần gọi và tự duyệt những lần nó gắn nhãn rủi ro thấp, chỉ hỏi phần còn lại."}
+ ],
+ "answer": [1],
+ "keywords": ["read-only credential", "ask rule only on the separate write tools"],
+ "explain": {
+  "answer_vi": "Đáp án: B — 130 lần hỏi mỗi ngày, duyệt trong 1,6 giây là rubber-stamp; bỏ hỏi cho việc đọc an toàn để mỗi lần hỏi về ghi đều được đọc.",
+  "why_correct_vi": "Ask rule chỉ có tác dụng khi người bấm đồng ý có đọc lệnh. 91% lần hỏi là truy vấn đọc, khiến người dùng quen bấm cho qua và lỡ tay duyệt cả lệnh ghi nguy hiểm. Đọc qua credential chỉ đọc thì không cần hỏi mà vẫn an toàn ở tầng database; ask rule chỉ còn trên tool ghi, nên lần hỏi hiếm và người duyệt chú ý tới nó.",
+  "why_wrong_vi": "A: bypassPermissions bỏ hẳn bước xác nhận trước lệnh ghi không đảo ngược. C: thêm người duyệt cho mọi lần hỏi làm approval fatigue nặng hơn. D: rủi ro do model tự chấm không phải kiểm soát cưỡng chế, và quyết định ghi vẫn không có người.",
+  "concept_vi": "Gate của người chỉ hiệu quả khi đặt đúng chỗ rủi ro; gate ở mọi nơi biến thành rubber-stamp.",
+  "tip_vi": "Telemetry 'thời gian duyệt vài giây, hàng trăm lần mỗi ngày' là dấu hiệu gate đặt quá rộng, không phải thiếu gate."
+ }
+},
+{
+ "id": "D7.3-008",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "Docs generated from code, reviewed",
+ "difficulty": 2,
+ "q_en": "An energy retailer uses a Claude Code subagent to draft API documentation for partner developers, defined as below. A pipeline step copies its output straight to the partner portal. Partners report that the docs still describe a meter-read parameter that was removed two releases ago.\n```\n---\nname: api-docs\ndescription: Write partner API reference pages.\ntools: Write\n---\nWrite clear reference docs for the meter-data API.\n# pipeline: api-docs output -> publish-to-portal (no PR)\n```\nWhich fix best addresses both problems?",
+ "q_vi": "Một công ty bán lẻ điện dùng một subagent Claude Code để soạn tài liệu API cho lập trình viên đối tác, định nghĩa như artifact phía trên. Một bước pipeline chép output của nó thẳng lên cổng đối tác. Đối tác báo tài liệu vẫn mô tả một tham số đọc công tơ đã bị xoá từ hai bản trước. Cách sửa nào giải quyết tốt nhất cả hai vấn đề?",
+ "options": [
+  {"en": "Remove the Write tool as well so the subagent can only reply in chat, and have a developer copy its text to the portal.", "vi": "Bỏ luôn tool Write để subagent chỉ trả lời trong chat, rồi một lập trình viên chép nội dung lên cổng."},
+  {"en": "Add to the subagent's prompt an instruction to double-check that every parameter it documents still exists.", "vi": "Thêm vào prompt của subagent lời dặn kiểm lại từng tham số nó mô tả xem còn tồn tại không."},
+  {"en": "Give the subagent Read, Grep and Glob so it works from the current code, and send its output through the normal PR review.", "vi": "Cấp cho subagent Read, Grep và Glob để nó làm việc từ code hiện tại, và đưa output qua quy trình review PR bình thường."},
+  {"en": "Switch the subagent to the largest model tier, which has broader knowledge of typical meter-data APIs.", "vi": "Chuyển subagent sang bậc model lớn nhất, vốn biết rộng hơn về các API dữ liệu công tơ điển hình."}
+ ],
+ "answer": [2],
+ "keywords": ["Read, Grep and Glob", "normal PR review"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Subagent phải đọc code thật của repo, và tài liệu phải đi qua review như mọi PR.",
+  "why_correct_vi": "Subagent chỉ có Write nên viết theo những gì model nhớ về các API kiểu này, không theo code hiện tại; vì thế nó tả một tham số đã xoá. Cấp tool đọc file và tìm code để tài liệu bám code. Đồng thời bỏ đường đăng thẳng: thay đổi tài liệu đi qua review bình thường để có người chịu trách nhiệm trước khi đối tác đọc.",
+  "why_wrong_vi": "A: bớt tool cho 'an toàn hơn' làm tài liệu càng không thể bám code, và chép tay không phải review. B: lời dặn không cho subagent cách kiểm khi nó không đọc được code. D: model lớn hơn vẫn viết theo trí nhớ chung, không biết repo này đã xoá gì.",
+  "concept_vi": "Output của AI tới tay người dùng (tài liệu, thông báo) cũng phải dựa trên nguồn thật và đi qua review của người như code.",
+  "tip_vi": "'Viết từ trí nhớ' thì sửa bằng cách cho đọc nguồn thật; 'đăng thẳng' thì sửa bằng review."
+ }
+},
+{
+ "id": "D7.3-009",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "single",
+ "topic": "REVIEW.md read from base branch",
+ "difficulty": 3,
+ "q_en": "A legal-tech company keeps instructions for Claude Code Review in a REVIEW.md file, including \"flag any change to privilege-log redaction as high severity\". Its security lead worries that a developer could open a PR that both edits the redaction code and weakens that line in REVIEW.md, so that the review of that very PR runs under the relaxed instructions. She proposes blocking every PR that touches REVIEW.md. What is the most accurate assessment?",
+ "q_vi": "Một công ty công nghệ pháp lý giữ hướng dẫn cho Claude Code Review trong file REVIEW.md, trong đó có dòng \"gắn mức nghiêm trọng cao cho mọi thay đổi ở phần che thông tin trong sổ đặc quyền\". Trưởng bảo mật lo rằng một lập trình viên có thể mở PR vừa sửa code che thông tin vừa nới dòng đó trong REVIEW.md, để chính PR đó được soát theo hướng dẫn đã nới. Chị đề xuất chặn mọi PR chạm vào REVIEW.md. Đánh giá nào chính xác nhất?",
+ "options": [
+  {"en": "The risk is real; move all review instructions into the PR template so each author states the rules for their own change.", "vi": "Rủi ro là thật; chuyển mọi hướng dẫn review vào mẫu PR để mỗi tác giả tự nêu luật cho thay đổi của mình."},
+  {"en": "The risk is real; let Claude Code Review approve REVIEW.md edits automatically so that humans are not involved in rule changes.", "vi": "Rủi ro là thật; để Claude Code Review tự approve các sửa đổi REVIEW.md để người không can thiệp vào việc đổi luật."},
+  {"en": "The risk is real; blocking every PR that touches REVIEW.md is the only way to keep the review rules intact.", "vi": "Rủi ro là thật; chặn mọi PR chạm REVIEW.md là cách duy nhất giữ nguyên luật review."},
+  {"en": "Code Review reads REVIEW.md from the base branch, so a PR cannot loosen its own review; edits to it go through normal human review.", "vi": "Code Review đọc REVIEW.md ở nhánh gốc, nên một PR không tự nới được luật review của chính nó; sửa file này đi qua review của người như thường."}
+ ],
+ "answer": [3],
+ "keywords": ["base branch", "cannot loosen its own review"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Code Review chỉ đọc REVIEW.md ở nhánh gốc/mặc định, không đọc bản trong PR.",
+  "why_correct_vi": "Code Review không bao giờ đọc REVIEW.md nằm trong chính thay đổi của PR, nên PR không thể nới luật đang dùng để soát nó. Thay đổi REVIEW.md chỉ có hiệu lực sau khi được merge vào nhánh gốc, tức là sau khi qua người duyệt như mọi PR. Chặn hết mọi PR chạm file này là làm quá tay, khiến đội không cập nhật được hướng dẫn.",
+  "why_wrong_vi": "A: để tác giả tự nêu luật cho thay đổi của mình chính là để PR tự nới luật. B: giao cho công cụ quyết định luật review là bỏ người khỏi chỗ cần người nhất, và Code Review không approve PR. C: dựa trên hiểu sai cơ chế, và chặn toàn bộ làm luật không bao giờ được cải thiện.",
+  "concept_vi": "Hướng dẫn review là cấu hình kiểm soát; nó phải đến từ nhánh đã được duyệt, không từ thay đổi đang bị soát.",
+  "tip_vi": "Trước khi chọn biện pháp mạnh, kiểm xem cơ chế có sẵn đã đóng rủi ro chưa; 'chặn tất cả' thường là làm quá tay."
+ }
+},
+{
+ "id": "D7.3-010",
+ "domain": 7,
+ "objective": "D7.3",
+ "type": "multi",
+ "topic": "Preparing an AI workflow pilot",
+ "difficulty": 3,
+ "q_en": "A broadcaster's engineering head has already made company-wide fixes to merge and review rules after an AI-related incident. Now she wants to pilot a newer workflow with the subtitles team only: a read-only MCP server for the captions archive, a separate write server, and a subagent that checks caption-timing migrations. Pilot starts in two weeks, and she wants to learn from it before writing broader policy. Which TWO tasks must be done before the pilot starts? (Choose TWO.)",
+ "q_vi": "Trưởng kỹ thuật của một đài truyền hình đã sửa luật merge và review cho toàn công ty sau một sự cố liên quan tới AI. Giờ chị muốn pilot một workflow mới hơn chỉ với đội phụ đề: một MCP server chỉ đọc cho kho phụ đề, một server ghi riêng, và một subagent soát migration về thời gian phụ đề. Pilot bắt đầu sau hai tuần, và chị muốn học từ pilot trước khi viết chính sách rộng hơn. HAI việc nào phải làm xong trước khi pilot bắt đầu? (Chọn HAI.)",
+ "options": [
+  {"en": "Define which workflow steps AI adds value to and where human authority must remain, such as merges and writes to the archive.", "vi": "Xác định bước nào trong workflow AI thêm giá trị và bước nào người phải giữ quyền, như merge và ghi vào kho phụ đề."},
+  {"en": "Write a formal document on permission boundaries and collect sign-off from every department manager.", "vi": "Viết tài liệu chính thức về ranh giới quyền và lấy chữ ký của từng trưởng bộ phận."},
+  {"en": "Configure the pilot repository at project scope with the MCP servers, permission rules, subagent and CLAUDE.md.", "vi": "Cấu hình repo pilot ở project scope gồm các MCP server, permission rule, subagent và CLAUDE.md."},
+  {"en": "Route all of the subtitles team's Claude requests through a shared chat bot so that every generation is logged centrally.", "vi": "Chuyển mọi yêu cầu nhờ Claude của đội phụ đề qua một bot chat dùng chung để mọi lần sinh code được ghi log tập trung."},
+  {"en": "Revise the company review process based on what the subtitles team experiences during the pilot.", "vi": "Sửa quy trình review của công ty dựa trên trải nghiệm của đội phụ đề trong pilot."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["where human authority must remain", "project scope"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Trước pilot: xác định chỗ AI thêm giá trị và chỗ người giữ quyền, rồi cấu hình sẵn ở project scope.",
+  "why_correct_vi": "Pilot cần ranh giới rõ từ đầu: Claude viết, soát và đề xuất ở đâu; người giữ quyền merge và quyền ghi dữ liệu thật ở đâu. Ranh giới đó phải thành cấu hình thật trong repo pilot: MCP server, permission rule (ask cho server ghi), subagent và CLAUDE.md, lưu ở project scope để cả nhóm dùng chung.",
+  "why_wrong_vi": "B: tài liệu mô tả ranh giới cho người khác đọc và chữ ký các trưởng bộ phận để sau, khi đã có kết quả pilot. D: bắt rời IDE sang bot chat thêm ma sát, đi ngược mục tiêu năng suất. E: sửa quy trình theo kết quả pilot là việc sau pilot, không phải trước.",
+  "concept_vi": "Việc phải làm trước pilot: định ranh giới quyền và cấu hình cưỡng chế nó; tài liệu, chữ ký và điều chỉnh theo kết quả làm sau.",
+  "tip_vi": "Câu hỏi 'trước khi…' thường chọn việc xác định ranh giới và cấu hình; tài liệu, đào tạo, chỉnh sửa theo kết quả là bước sau."
+ }
+}
+]

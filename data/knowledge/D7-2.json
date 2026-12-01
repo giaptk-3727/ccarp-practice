@@ -1,0 +1,63 @@
+{
+  "objective": "D7.2",
+  "title_vi": "Cấu hình Agent SDK và Claude Code trong giới hạn an toàn",
+  "summary_vi": "Mục tiêu này hỏi cách dịch từng câu trong chính sách an toàn thành đúng loại cấu hình Claude Code hay Agent SDK: permission mode, deny/ask/allow rule, hook, định nghĩa subagent và cách chạy headless/CI. Đề thường đưa settings.json, frontmatter subagent, option của Agent SDK hay log bị từ chối rồi hỏi vì sao cấu hình không giữ được giới hạn, hay sửa thế nào cho đúng.",
+  "key_points_vi": [
+    "Sáu mode: default (hỏi với hầu hết hành động), acceptEdits (tự duyệt sửa file và lệnh filesystem thường gặp), plan (chỉ đọc, lập kế hoạch), auto (classifier xét và duyệt phần lớn hành động), dontAsk (chỉ tool đã cho phép, còn lại từ chối, hợp CI), bypassPermissions (chỉ container/VM cô lập).",
+    "Mode lúc bắt đầu: cờ --permission-mode → permissions.defaultMode → mode có sẵn. Bản gần đây: session terminal mặc định auto, claude -p và Agent SDK mặc định default. defaultMode auto hay bypassPermissions đặt trong settings của project bị bỏ qua.",
+    "Rule xét theo thứ tự deny → ask → allow; mode nền chỉ áp khi không rule nào khớp. Deny chặn ở mọi mode (kể cả bypass), allow không mở ngoại lệ trong deny, ask vẫn hỏi kể cả ở acceptEdits, và ở dontAsk thì ask thành từ chối. Rule Edit(...) áp cho mọi tool sửa file.",
+    "Rule Bash khớp theo mẫu chữ nên bỏ lọt -f, git -C, chuỗi &&. Điều kiện phụ thuộc toàn bộ câu lệnh thì dùng hook PreToolUse trả permissionDecision \"deny\" hoặc exit code 2. PostToolUse dùng cho phản hồi sau hành động như chạy lint.",
+    "Subagent: giới hạn chắc nhất là tools (hoặc disallowedTools cho 'mọi tool trừ vài tool'); permissionMode bị bỏ qua khi session chính ở acceptEdits, auto hay bypassPermissions; maxTurns giới hạn số lượt; subagent có context window riêng. Subagent trong plugin bị bỏ qua hooks, mcpServers và permissionMode.",
+    "Headless: claude -p với dontAsk + --allowedTools hẹp; rule và hook của project vẫn áp; --output-format json có total_cost_usd. Agent SDK: permission_mode, allowed_tools, và setting_sources phải có \"project\" để nạp rule của repo (managed luôn được nạp).",
+    "Chẩn đoán: bị từ chối bất ngờ → /permissions xem rule ở mọi scope rồi mới sửa hẹp; MCP không xuất hiện → claude mcp list hay /mcp; connected mà 0 tool → Reconnect rồi --debug=mcp; autocompact thrashing → đọc theo đoạn hay giao subagent; skill có tác dụng phụ bị tự gọi → disable-model-invocation: true."
+  ],
+  "choose_table": [
+    {
+      "situation_vi": "Khi giới hạn là điều không ai được làm ở bất kỳ mode nào",
+      "choose_vi": "Chọn deny rule, đặt ở managed nếu không ai được ghi đè"
+    },
+    {
+      "situation_vi": "Khi mỗi lần làm việc đó phải có người duyệt",
+      "choose_vi": "Chọn ask rule (ở job không người trông nó thành từ chối)"
+    },
+    {
+      "situation_vi": "Khi giới hạn phụ thuộc nội dung đầy đủ của câu lệnh",
+      "choose_vi": "Chọn hook PreToolUse trả deny hoặc exit code 2"
+    },
+    {
+      "situation_vi": "Khi job CI hay bot Agent SDK chạy không người duyệt",
+      "choose_vi": "Chọn dontAsk với allowedTools hẹp, và setting_sources có \"project\" với Agent SDK"
+    },
+    {
+      "situation_vi": "Khi một phần việc cần quyền hẹp hơn session chính",
+      "choose_vi": "Chọn subagent giới hạn bằng tools, kèm maxTurns; permissionMode chỉ là lớp phụ"
+    },
+    {
+      "situation_vi": "Khi tổ chức cấm hẳn bypass hay auto trên máy lập trình viên",
+      "choose_vi": "Chọn disableBypassPermissionsMode / disableAutoMode ở managed settings"
+    },
+    {
+      "situation_vi": "Khi Claude bị từ chối một việc tưởng đã cho phép",
+      "choose_vi": "Chọn chạy /permissions xem rule ở mọi scope trước, rồi mới sửa hẹp"
+    }
+  ],
+  "traps_vi": [
+    "Tưởng acceptEdits tự duyệt mọi lần sửa: ask rule vẫn thắng mode nền.",
+    "Dùng permissionMode: plan để làm subagent chỉ đọc: bị bỏ qua khi session chính ở acceptEdits; phải giới hạn bằng tools.",
+    "Thêm allow rule để vượt deny hay ask: allow luôn được xét sau, không có tác dụng.",
+    "Gỡ một lần bị từ chối bằng allow Bash không giới hạn hay bypass: bỏ cả chính sách để sửa một chỗ.",
+    "Agent SDK đặt setting_sources mà thiếu \"project\": deny rule và hook của repo không được nạp dù vẫn nằm trong file."
+  ],
+  "examples": [
+    {
+      "title_vi": "Công ty cấp nước và job CI viết test",
+      "scenario_vi": "Một công ty cấp nước có chính sách: không đọc thư mục credentials/, mọi thay đổi file trong scada-config/ phải có kỹ sư duyệt, job không người trông chỉ dùng tool đã duyệt. Họ chạy một job CI viết test và để lập trình viên dùng acceptEdits khi làm tính năng.\n```\n\"deny\": [\"Read(./credentials/**)\"],\n\"ask\":  [\"Edit(./scada-config/**)\"]\n```",
+      "analysis_vi": "Ba giới hạn, ba loại cấu hình. Không đọc credentials/ là điều tuyệt đối → deny. Sửa scada-config/ cần người duyệt từng lần → ask; ở acceptEdits lập trình viên vẫn được hỏi vì ask xét trước mode nền. Job CI chạy dontAsk với allowedTools hẹp; ở đó ask thành từ chối nên job không sửa được scada-config/, đúng ý chính sách. Loại hướng dùng allow kèm lời dặn trong CLAUDE.md (không giữ được mọi lần) và hướng cho CI chạy bypass trên runner dùng chung."
+    },
+    {
+      "title_vi": "Sàn thương mại điện tử và bot báo cáo bằng Agent SDK",
+      "scenario_vi": "Một sàn thương mại điện tử viết bot Agent SDK đọc log đơn hàng lỗi mỗi sáng. Repo có deny rule chặn đọc exports/customers/ và hook chặn lệnh gửi dữ liệu ra ngoài. Bot đặt permission_mode=\"dontAsk\" và setting_sources=[\"user\"]. Kiểm tra cho thấy bot đã mở một file trong exports/customers/.",
+      "analysis_vi": "Ràng buộc cứng là dữ liệu khách hàng không được đọc. Deny rule đúng, mode đúng, nhưng setting_sources thiếu \"project\" nên rule và hook của repo không được nạp. Sửa bằng cách thêm \"project\"; managed thì luôn được nạp nên nếu muốn chắc hơn có thể đưa deny này lên managed. Loại hướng chuyển bot sang default (không ai trả lời) và hướng viết lại deny thành system prompt (chỉ là lời dặn)."
+    }
+  ]
+}

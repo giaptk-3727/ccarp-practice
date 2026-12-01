@@ -1,0 +1,304 @@
+[
+ {
+  "id": "D4.2-008",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "multi",
+  "topic": "Release gate for a new channel",
+  "difficulty": 3,
+  "q_en": "A pharmacy chain's refill agent has run for a year on its mobile app. It will now also accept refill requests by SMS, including photos of prescriptions issued by outside clinics, which the app never received. The draft release gate is below.\n```\nRELEASE GATE - SMS channel (draft)\n[x] smoke test: 5 SMS requests processed\n[x] unit tests: prompt template renders for SMS\n[x] overall eval score >= 98% on app history (12,000 cases)\n[ ] ...\n```\nWhich THREE items should be added to the gate? (Choose THREE.)",
+  "q_vi": "Agent cấp lại thuốc của một chuỗi nhà thuốc đã chạy một năm trên ứng dụng di động. Giờ nó sẽ nhận thêm yêu cầu qua SMS, kèm ảnh chụp đơn thuốc do phòng khám bên ngoài kê, loại mà ứng dụng chưa từng nhận. Bản nháp cổng phát hành ở phía trên (xem artifact). Nên thêm BA mục nào vào cổng? (Chọn BA.)",
+  "options": [
+   {
+    "en": "An SMS and outside-prescription slice, labeled by pharmacists, with the 98% threshold met on that slice alone.",
+    "vi": "Một slice SMS và đơn thuốc bên ngoài, do dược sĩ gán nhãn, ngưỡng 98% phải đạt trên riêng slice đó."
+   },
+   {
+    "en": "An integration test of the full path: SMS gateway, image text extraction, agent, and the pharmacy system where refills are queued.",
+    "vi": "Một integration test cho cả luồng: cổng SMS, trích chữ từ ảnh, agent, và hệ thống nhà thuốc nơi yêu cầu được xếp hàng."
+   },
+   {
+    "en": "An adversarial set of prescription photos and messages containing embedded instructions, since the content now comes from outside parties.",
+    "vi": "Một bộ adversarial gồm ảnh đơn thuốc và tin nhắn có chèn chỉ dẫn, vì nội dung giờ đến từ bên ngoài."
+   },
+   {
+    "en": "Five more smoke-test SMS requests covering each store region.",
+    "vi": "Thêm năm yêu cầu SMS smoke test cho mỗi vùng cửa hàng."
+   },
+   {
+    "en": "A higher overall threshold of 99% on the existing 12,000 app cases.",
+    "vi": "Ngưỡng chung cao hơn là 99% trên 12.000 ca ứng dụng hiện có."
+   }
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "keywords": [
+   "slice alone",
+   "integration test",
+   "adversarial set"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B, C — Cổng phát hành cho phạm vi mới cần slice riêng, integration test và adversarial test.",
+   "why_correct_vi": "Lịch sử ứng dụng không có SMS hay đơn ngoài, nên cần slice mới có nhãn và ngưỡng đạt trên riêng slice đó. Luồng mới có thêm cổng SMS và bước đọc ảnh, lỗi ở chỗ nối chỉ lộ khi chạy cả luồng (integration). Ảnh và tin nhắn từ bên ngoài là bề mặt injection, nên cần adversarial set.",
+   "why_wrong_vi": "D: smoke test chỉ kiểm nhanh vài luồng chính, thêm năm cái vẫn không đo chất lượng. E: điểm chung cao hơn trên dữ liệu cũ không chứa ca nào của kênh mới.",
+   "concept_vi": "Release gate cần tổ hợp rộng nhất: ngưỡng trên slice của phạm vi mới, integration end-to-end, adversarial, và theo dõi sau phát hành.",
+   "tip_vi": "Smoke test và unit test có chỗ của chúng nhưng không đủ cho một cổng phát hành; đó là hai bẫy thường gặp."
+  }
+ },
+ {
+  "id": "D4.2-009",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "multi",
+  "topic": "Post-release monitoring purpose",
+  "difficulty": 2,
+  "q_en": "A county planning office opened its permit-application checking agent to commercial permits after the agent passed a release gate that included a labeled commercial slice, integration tests and adversarial tests. The director asks what the team should do in the first weeks after launch. Which TWO actions fit the purpose of post-release monitoring? (Choose TWO.)",
+  "q_vi": "Văn phòng quy hoạch của một hạt mở agent kiểm hồ sơ xin giấy phép cho giấy phép thương mại, sau khi agent qua cổng phát hành gồm slice thương mại có nhãn, integration test và adversarial test. Giám đốc hỏi đội nên làm gì trong vài tuần đầu sau khi mở. HAI việc nào đúng mục đích của theo dõi sau phát hành? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Have plan reviewers read the first 50 commercial applications the agent checked and compare them with their own findings.",
+    "vi": "Cho chuyên viên thẩm tra đọc 50 hồ sơ thương mại đầu tiên agent đã kiểm và so với kết quả của chính họ."
+   },
+   {
+    "en": "Track how many agent-checked applications are later returned by plan reviewers or rejected at inspection, and alert on a rise.",
+    "vi": "Theo dõi số hồ sơ agent đã kiểm nhưng sau đó bị chuyên viên trả lại hoặc bị từ chối khi kiểm tra thực địa, cảnh báo khi tăng."
+   },
+   {
+    "en": "Stop running the automated eval, since the release gate already proved the agent on commercial permits.",
+    "vi": "Ngừng chạy eval tự động, vì cổng phát hành đã chứng minh agent làm tốt giấy phép thương mại."
+   },
+   {
+    "en": "Rely on applicant thumbs-up ratings as the main signal of whether the checks are correct.",
+    "vi": "Dựa vào lượt bấm thích của người nộp hồ sơ làm tín hiệu chính về việc kiểm có đúng không."
+   },
+   {
+    "en": "Freeze the prompt and model for a year so that the release-gate results stay valid.",
+    "vi": "Đóng băng prompt và model trong một năm để kết quả cổng phát hành còn hiệu lực."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "first 50 commercial applications",
+   "returned by plan reviewers"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Theo dõi sau phát hành bắt những gì người dựng eval chưa nghĩ tới: đọc các ca đầu và theo dõi kết quả ở khâu sau.",
+   "why_correct_vi": "Eval tự động chỉ thử những ca người dựng đã nghĩ ra. Đọc lại các hồ sơ đầu tiên và theo dõi tỉ lệ bị trả lại hoặc bị từ chối ở khâu sau là cách thấy những kiểu lỗi mới trên phân phối thật, đúng nguồn nhãn của quy trình.",
+   "why_wrong_vi": "C: eval tự động vẫn cần chạy ở mỗi thay đổi; giám sát production bổ sung chứ không thay. D: người nộp hồ sơ không biết kiểm có đúng không, đó là proxy. E: đóng băng không giúp phát hiện lỗi và chặn cả các bản sửa cần thiết.",
+   "concept_vi": "Eval tự động chạy trước phát hành và ở mỗi thay đổi; theo dõi production bắt những gì bộ eval chưa có. Hai việc bổ sung cho nhau.",
+   "tip_vi": "Tín hiệu theo dõi tốt nhất thường là kết quả ở khâu sau của chính quy trình (trả lại, từ chối, sửa)."
+  }
+ },
+ {
+  "id": "D4.2-010",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Ground-truth labels from downstream",
+  "difficulty": 1,
+  "q_en": "A manufacturer uses Claude to assign general-ledger codes to supplier invoices before an accountant posts them. The team needs ground-truth labels for an eval of an upcoming prompt change. Which source gives the best labels?",
+  "q_vi": "Một nhà sản xuất dùng Claude gán mã tài khoản sổ cái cho hoá đơn nhà cung cấp trước khi kế toán ghi sổ. Đội cần nhãn đúng (ground truth) cho bộ eval của lần sửa prompt sắp tới. Nguồn nào cho nhãn tốt nhất?",
+  "options": [
+   {
+    "en": "The codes the current Claude prompt assigned last quarter, since they are already in a structured format that is easy to compare.",
+    "vi": "Các mã mà prompt Claude hiện tại đã gán quý trước, vì đã có sẵn dạng có cấu trúc, dễ so sánh."
+   },
+   {
+    "en": "Codes generated by a larger model tier on the same invoices, used as a reference for the comparison between prompts.",
+    "vi": "Mã do một bậc model lớn hơn sinh ra trên cùng hoá đơn, dùng làm tham chiếu cho phép so sánh giữa các prompt."
+   },
+   {
+    "en": "The codes accountants finally posted after their review and month-end corrections, taken from the general ledger.",
+    "vi": "Các mã kế toán cuối cùng đã ghi sổ sau khi rà soát và điều chỉnh cuối tháng, lấy từ sổ cái."
+   },
+   {
+    "en": "A survey asking accountants which codes they think Claude gets wrong most often when it classifies invoices.",
+    "vi": "Một khảo sát hỏi kế toán họ nghĩ Claude hay sai những mã nào nhất khi phân loại hoá đơn."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "codes accountants finally posted"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Nhãn tốt nhất là kết quả của khâu sau trong quy trình: mã kế toán đã ghi sổ sau rà soát và điều chỉnh.",
+   "why_correct_vi": "Khâu sau của quy trình cho biết đáp án thật mà khâu AI lẽ ra phải đưa ra. Mã đã ghi sổ sau điều chỉnh cuối tháng phản ánh mọi chỗ kế toán đã sửa, nên là nguồn nhãn đáng tin nhất doanh nghiệp có sẵn.",
+   "why_wrong_vi": "A: dùng output của chính hệ thống làm nhãn thì mọi lỗi cũ thành 'đúng'. B: model lớn hơn cũng có thể sai và không phải kết quả nghiệp vụ. D: ý kiến chủ quan không phải nhãn từng ca.",
+   "concept_vi": "Nguồn đáp án cho eval rút từ quy trình là những gì các khâu sau phát hiện hoặc sửa: chỉnh sửa của nhân viên, từ chối, điều chỉnh.",
+   "tip_vi": "Phương án lấy output của model (cũ hay lớn hơn) làm nhãn là bẫy quen thuộc."
+  }
+ },
+ {
+  "id": "D4.2-011",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Inputs as they entered the step",
+  "difficulty": 3,
+  "q_en": "A shipping line's agent checks draft bills of lading for inconsistencies before documentation staff finalize them. The eval plan for a model change is below.\n```\nEVAL PLAN - BL check, model change\ninput:   BL documents exported from the archive (final, as issued)\nlabels:  discrepancies logged by documentation staff during review\nslices:  by trade lane (Asia-EU, Asia-US, intra-Asia)\nmetric:  discrepancy recall per lane >= 98%; false flags <= 0.4 per BL\n```\nWhat is the critical flaw?",
+  "q_vi": "Agent của một hãng tàu kiểm bản nháp vận đơn (bill of lading) tìm chỗ không khớp trước khi nhân viên chứng từ hoàn thiện. Kế hoạch eval cho lần đổi model ở phía trên (xem artifact). Lỗi nghiêm trọng nhất là gì?",
+  "options": [
+   {
+    "en": "Slicing by trade lane is unnecessary, because the model change affects all lanes equally.",
+    "vi": "Chia slice theo tuyến là không cần, vì đổi model ảnh hưởng mọi tuyến như nhau."
+   },
+   {
+    "en": "The false-flag limit should be removed, since missing a discrepancy is the only costly error.",
+    "vi": "Nên bỏ giới hạn cờ báo nhầm, vì bỏ sót chỗ không khớp là loại sai duy nhất tốn kém."
+   },
+   {
+    "en": "Labels should come from customer complaints after delivery rather than from staff review.",
+    "vi": "Nhãn nên lấy từ khiếu nại của khách sau khi giao hàng thay vì từ rà soát của nhân viên."
+   },
+   {
+    "en": "The archive holds documents after staff fixed them, so the eval must use the drafts as they entered the check step.",
+    "vi": "Kho lưu trữ chứa tài liệu đã được nhân viên sửa, nên eval phải dùng bản nháp đúng như lúc đi vào bước kiểm."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "drafts as they entered the check step"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Đầu vào lấy từ bản đã sửa xong, nên các chỗ không khớp đã biến mất; eval phải dùng bản nháp lúc vào bước kiểm.",
+   "why_correct_vi": "Vận đơn trong kho là bản cuối đã phát hành, tức nhân viên đã sửa hết các chỗ không khớp. Chạy agent trên đó thì không còn gì để bắt, trong khi nhãn vẫn liệt kê lỗi; kết quả vô nghĩa. Eval hợp lệ giữ đầu vào đúng như lúc vào khâu agent làm.",
+   "why_wrong_vi": "A: chia slice theo tuyến là đúng, model mới có thể kém ở một tuyến. B: cờ báo nhầm vẫn có giá (thời gian nhân viên), nên giới hạn hợp lý. C: khiếu nại sau giao hàng trộn thêm nhiều yếu tố ngoài bước kiểm, kém hơn nhãn từ rà soát ngay sau đó.",
+   "concept_vi": "Đầu vào của eval là dữ liệu đúng như lúc đi vào khâu AI; đáp án lấy từ khâu sau. Dùng dữ liệu đã qua chỉnh sửa làm đầu vào là rò rỉ đáp án.",
+   "tip_vi": "Đọc kỹ dòng 'input' của kế hoạch eval: 'final', 'as issued', 'after review' là dấu hiệu đầu vào sai thời điểm."
+  }
+ },
+ {
+  "id": "D4.2-012",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Matching decisions to test mixes",
+  "difficulty": 1,
+  "q_en": "A legal-services company has three upcoming decisions for its contract-review agent: (1) a prompt edit adding a rule for indemnity clauses, (2) a switch to a newer model, and (3) opening the agent to a new jurisdiction. Which mapping of decision to test mix is right?",
+  "q_vi": "Một công ty dịch vụ pháp lý có ba quyết định sắp tới cho agent rà soát hợp đồng: (1) sửa prompt thêm quy tắc cho điều khoản bồi hoàn, (2) chuyển sang model mới hơn, và (3) mở agent cho một khu vực pháp lý mới. Cách ghép quyết định với tổ hợp test nào đúng?",
+  "options": [
+   {
+    "en": "(1) regression on known-good contracts plus indemnity cases; (2) all slices compared slice by slice; (3) jurisdiction slice, integration, adversarial tests.",
+    "vi": "(1) regression trên hợp đồng known-good cộng ca bồi hoàn; (2) chạy mọi slice và so từng slice; (3) slice khu vực mới, integration, adversarial test."
+   },
+   {
+    "en": "(1) all slices compared slice by slice; (2) a smoke test after deploy; (3) regression on known-good contracts, plus a month of monitoring.",
+    "vi": "(1) chạy mọi slice và so từng slice; (2) smoke test sau khi deploy; (3) regression trên hợp đồng known-good, cộng một tháng theo dõi."
+   },
+   {
+    "en": "(1) an end-to-end integration test; (2) regression on known-good contracts only; (3) the overall score on the existing eval set for the new model.",
+    "vi": "(1) integration test từ đầu tới cuối; (2) chỉ regression trên hợp đồng known-good; (3) điểm chung trên bộ eval hiện có cho model mới."
+   },
+   {
+    "en": "(1) unit tests of the prompt template; (2) adversarial tests; (3) a month of production monitoring without any pre-launch tests in the new jurisdiction.",
+    "vi": "(1) unit test cho prompt template; (2) adversarial test; (3) một tháng theo dõi production mà không có test nào trước khi mở ở khu vực mới."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "regression on known-good contracts plus indemnity cases"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Mỗi quyết định có tổ hợp test riêng: prompt → regression, model → mọi slice, release gate → slice mới + integration + adversarial + theo dõi.",
+   "why_correct_vi": "Sửa prompt hỏi ca từng đúng còn đúng không, cộng phần quy tắc mới có chạy không. Đổi model có thể tốt chỗ này kém chỗ kia nên phải chạy mọi slice và so từng slice. Mở khu vực mới là cổng phát hành, cần slice riêng, integration, adversarial và theo dõi sau phát hành.",
+   "why_wrong_vi": "B: smoke test không đủ cho đổi model, regression known-good không phủ khu vực mới. C: điểm chung cũ không có ca khu vực mới. D: unit test chỉ kiểm một thành phần, và mở phạm vi mới mà không test trước là để khách gánh lỗi.",
+   "concept_vi": "Ba loại quyết định điển hình: prompt change, model change, release gate; mỗi loại trả lời một câu hỏi khác nên cần tổ hợp test khác.",
+   "tip_vi": "Nhớ cặp: prompt ↔ regression known-good; model ↔ so từng slice; release gate ↔ slice mới + integration + adversarial + monitoring."
+  }
+ },
+ {
+  "id": "D4.2-013",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Well-formed success criterion",
+  "difficulty": 2,
+  "q_en": "A medical-billing company uses Claude to flag coding errors in claims before submission. A missed error can trigger a payer audit; a false flag costs a coder about five minutes. On historical claims the current agent catches 94% of audit-triggering errors, with the misses concentrated in two known error types. Which success criterion is best written?",
+  "q_vi": "Một công ty dịch vụ thanh toán y tế dùng Claude gắn cờ lỗi mã hoá trên hồ sơ trước khi gửi. Một lỗi bị bỏ sót có thể khiến bên chi trả mở cuộc kiểm toán; một cờ báo nhầm tốn của nhân viên mã hoá khoảng năm phút. Trên hồ sơ lịch sử, agent hiện tại bắt được 94% lỗi dẫn tới kiểm toán, và các ca bỏ sót tập trung ở hai loại lỗi đã biết. Tiêu chí thành công nào được viết tốt nhất?",
+  "options": [
+   {
+    "en": "The agent should be highly accurate at finding coding errors and should rarely bother coders.",
+    "vi": "Agent phải rất chính xác khi tìm lỗi mã hoá và hiếm khi làm phiền nhân viên."
+   },
+   {
+    "en": "Catch at least 97% of audit-triggering errors in each specialty, with no more than 0.5 false flags per 100 claims on average.",
+    "vi": "Bắt được tối thiểu 97% lỗi dẫn tới kiểm toán ở từng chuyên khoa, trung bình không quá 0,5 cờ báo nhầm trên 100 hồ sơ."
+   },
+   {
+    "en": "Catch 100% of audit-triggering errors with zero false flags across all specialties.",
+    "vi": "Bắt được 100% lỗi dẫn tới kiểm toán và không có cờ báo nhầm nào ở mọi chuyên khoa."
+   },
+   {
+    "en": "Extract CPT and ICD codes from claims with at least 99% field-level accuracy.",
+    "vi": "Trích mã CPT và ICD từ hồ sơ với accuracy mức trường tối thiểu 99%."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "at least 97% of audit-triggering errors in each specialty"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Tiêu chí cụ thể, đo được, khả thi và gắn với kết quả nghiệp vụ, chia theo từng chuyên khoa.",
+   "why_correct_vi": "B đo đúng thứ gây thiệt hại (lỗi dẫn tới kiểm toán), có con số cho cả hai loại sai theo đúng tỉ lệ giá của chúng, và đòi đạt trên từng chuyên khoa thay vì điểm gộp. Mức 97% khả thi vì agent đang ở 94% và phần thiếu nằm ở hai loại lỗi đã biết.",
+   "why_wrong_vi": "A: không đo được. C: 100% và không báo nhầm là không khả thi với mức hiện tại 94%, tiêu chí như vậy không giúp ra quyết định. D: trích mã đúng là metric kỹ thuật, không cho biết có bắt được lỗi gây kiểm toán không.",
+   "concept_vi": "Tiêu chí tốt phải cụ thể (specific), đo được (measurable), khả thi (achievable) và liên quan (relevant) tới mục đích của hệ thống.",
+   "tip_vi": "Loại phương án mơ hồ trước, rồi phương án tuyệt đối không khả thi, rồi phương án đo thứ dễ đo."
+  }
+ },
+ {
+  "id": "D4.2-014",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "When false positives are the costly error",
+  "difficulty": 3,
+  "q_en": "A payroll provider wants Claude to review outgoing payroll batches and hold suspicious payments for manual review. The operations team provides these figures:\n```\nerror                         cost\nfraudulent payment not held   avg USD 1,200 (insured above USD 5k)\nlegitimate payment held       wages late; statutory penalty USD 250 + client churn risk\nreview capacity               ~150 held payments/day before payroll cut-off\nvolume                        ~60,000 payments/day, ~0.01% fraudulent\n```\nWhich success criterion fits this business outcome?",
+  "q_vi": "Một nhà cung cấp dịch vụ trả lương muốn Claude rà soát các lô lương sắp chi và giữ lại thanh toán đáng ngờ để người kiểm tay. Bộ phận vận hành đưa các số liệu ở phía trên (xem artifact). Tiêu chí thành công nào phù hợp với kết quả nghiệp vụ này?",
+  "options": [
+   {
+    "en": "Hold every payment the model is not fully confident about, since a missed fraud is a direct financial loss that the company can never recover once the wage is paid out.",
+    "vi": "Giữ mọi khoản model không hoàn toàn chắc chắn, vì bỏ sót gian lận là khoản mất tiền trực tiếp mà công ty không bao giờ thu hồi được sau khi lương đã chi ra."
+   },
+   {
+    "en": "Catch at least 99.9% of fraudulent payments, with no limit on holds, as the main release criterion for the new model.",
+    "vi": "Bắt được tối thiểu 99,9% khoản gian lận, không giới hạn số khoản bị giữ, làm tiêu chí phát hành chính cho model mới."
+   },
+   {
+    "en": "Catch as much fraud as possible with holds within the roughly 150 per day that can be cleared, and count any wage delayed past cut-off as a failure.",
+    "vi": "Bắt càng nhiều gian lận càng tốt với số khoản bị giữ trong khoảng 150 mỗi ngày có thể xử lý, và tính mọi khoản lương bị trễ qua giờ chốt là một lần trượt."
+   },
+   {
+    "en": "Maximize overall accuracy across all payments, since fraud is rare and accuracy reflects the typical batch of wages processed.",
+    "vi": "Tối đa accuracy tổng thể trên mọi khoản, vì gian lận hiếm và accuracy phản ánh lô lương điển hình được xử lý."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "within the roughly 150 per day",
+   "delayed past cut-off as a failure"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Ở đây giữ nhầm lương hợp lệ mới là lỗi đắt và bị giới hạn bởi năng lực xử lý, nên tiêu chí đặt trần số khoản bị giữ.",
+   "why_correct_vi": "Khoảng 6 khoản gian lận mỗi ngày, mỗi khoản trung bình 1.200 USD và khoản lớn có bảo hiểm. Ngược lại, mỗi khoản lương hợp lệ bị giữ quá giờ chốt tốn 250 USD tiền phạt cộng rủi ro mất khách, và đội chỉ xử lý được khoảng 150 khoản mỗi ngày. Tiêu chí phải giữ số khoản bị giữ trong năng lực xử lý, coi lương trễ là trượt, rồi tối đa lượng gian lận bắt được trong giới hạn đó.",
+   "why_wrong_vi": "A: giữ mọi khoản không chắc sẽ vượt xa 150 khoản/ngày và làm trễ lương hàng loạt. B: không giới hạn số khoản bị giữ là bỏ qua đúng loại sai tốn kém nhất ở đây. D: với 0,01% gian lận, hệ thống không giữ gì cũng đạt 99,99% accuracy.",
+   "concept_vi": "Tiêu chí rút từ cái giá thật của từng loại sai trong nghiệp vụ, không phải từ thói quen 'bỏ sót luôn tệ hơn'; đôi khi báo nhầm mới là lỗi đắt.",
+   "tip_vi": "Đừng mặc định ưu tiên recall; tính giá của từng loại sai và năng lực xử lý trong artifact trước khi chọn."
+  }
+ }
+]

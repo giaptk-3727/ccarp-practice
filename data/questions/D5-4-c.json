@@ -1,0 +1,313 @@
+[
+  {
+    "id": "D5.4-016",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "multi",
+    "topic": "Consistent escalation criteria",
+    "difficulty": 3,
+    "q_en": "A city benefits office uses a Claude agent to answer questions and process routine paperwork for housing-assistance recipients. Only a few actions are gated; most requests run without approval. Caseworkers complain that some sensitive requests reach them and others do not, depending on who is on shift and how the agent phrased things. A classifier call returning a request category, a confidence score and an ambiguity flag already runs before the agent. Which THREE rules should decide when a request goes to a caseworker before the agent acts? (Choose THREE.)",
+    "q_vi": "Văn phòng trợ cấp của một thành phố dùng agent Claude trả lời câu hỏi và xử lý giấy tờ thường lệ cho người nhận hỗ trợ nhà ở. Chỉ vài hành động có gate; phần lớn yêu cầu chạy không cần duyệt. Cán bộ phụ trách phàn nàn rằng có yêu cầu nhạy cảm tới tay họ, có cái thì không, tuỳ ai trực ca và agent diễn đạt thế nào. Một lời gọi classifier trả về nhóm yêu cầu, điểm tin cậy và cờ mơ hồ đã chạy trước agent. Ba quy tắc nào nên quyết định khi nào yêu cầu được chuyển cho cán bộ trước khi agent hành động? (Chọn BA.)",
+    "options": [
+      {
+        "en": "The classifier's confidence score is below a fixed, documented threshold.",
+        "vi": "Điểm tin cậy của classifier thấp hơn một ngưỡng cố định đã ghi thành văn bản."
+      },
+      {
+        "en": "The agent decides case by case whether the request feels sensitive enough to escalate.",
+        "vi": "Agent tự quyết từng trường hợp xem yêu cầu có đủ nhạy cảm để chuyển hay không."
+      },
+      {
+        "en": "The request falls into a high-impact category such as an eviction notice or a benefit dispute.",
+        "vi": "Yêu cầu thuộc nhóm tác động cao như thông báo cưỡng chế trả nhà hay tranh chấp trợ cấp."
+      },
+      {
+        "en": "The person explicitly asks to speak with a human caseworker.",
+        "vi": "Người dân yêu cầu rõ được nói chuyện với cán bộ."
+      },
+      {
+        "en": "Whichever caseworker has free time picks requests from the stream that look interesting.",
+        "vi": "Cán bộ nào rảnh thì chọn những yêu cầu trông đáng chú ý từ luồng yêu cầu."
+      }
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "keywords": [
+      "fixed, documented threshold",
+      "high-impact category",
+      "speak with a human"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C, D — Tiêu chí escalation phải rõ ràng và nhất quán: ngưỡng tin cậy cố định, nhóm tác động cao, người dùng xin gặp người.",
+      "why_correct_vi": "Vấn đề là kết quả phụ thuộc vào người trực và cách agent diễn đạt. Tiêu chí cố định giúp hai cán bộ khác nhau đưa ra cùng quyết định với cùng một yêu cầu. Ngưỡng tin cậy đã định, danh sách nhóm tác động cao và yêu cầu gặp người thật đều kiểm được bằng code từ output của classifier, nên lần nào cũng như nhau. Điểm tin cậy ở đây chỉ dùng để chuyển thêm việc cho người.",
+      "why_wrong_vi": "B: để model tự quyết từng lần chính là nguồn gốc của sự thiếu nhất quán. E: ai rảnh thì xem là ngẫu hứng, không đảm bảo ca nhạy cảm được xem.",
+      "concept_vi": "Phần không có gate vẫn cần người giám sát qua escalation theo tiêu chí rõ ràng (điểm dưới ngưỡng, nhóm tác động cao, cờ mơ hồ, người dùng yêu cầu) và qua lấy mẫu.",
+      "tip_vi": "Escalation đúng là quy tắc kiểm được bằng code; đáp án dựa vào 'cảm nhận' của model hay người rảnh đều sai."
+    }
+  },
+  {
+    "id": "D5.4-017",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Risk-stratified sampling plan",
+    "difficulty": 2,
+    "q_en": "A telehealth provider's intake agent handles about 3,000 ungated requests a month: appointment changes, prescription-refill reminders and insurance questions. Low-confidence and high-impact requests are already escalated to nurses before the agent acts. The clinical lead has capacity for roughly 300 reviews a month and wants to catch problems before patients complain. Four sampling plans are proposed.\n```\nplan | approach\nP1   | review 100% of agent-handled requests every month\nP2   | review all agent-handled cases with confidence 0.70-0.85 (~220),\n     | plus a random 5% of the remaining cases (~90)\nP3   | review only cases where the patient later complains\nP4   | review a uniform random 10% of all requests (~300)\n```\nWhich plan should the lead adopt?",
+    "q_vi": "Agent tiếp nhận của một dịch vụ khám bệnh từ xa xử lý khoảng 3.000 yêu cầu không có gate mỗi tháng: đổi lịch hẹn, nhắc tái kê đơn và câu hỏi bảo hiểm. Yêu cầu có điểm tin cậy thấp và tác động cao đã được chuyển cho điều dưỡng trước khi agent hành động. Trưởng nhóm lâm sàng có thể xem lại khoảng 300 ca mỗi tháng và muốn phát hiện vấn đề trước khi bệnh nhân phàn nàn. Có bốn phương án lấy mẫu (xem artifact phía trên). Nên chọn phương án nào?",
+    "options": [
+      {
+        "en": "P1, because reviewing everything is the only way to guarantee that nothing is missed in the queue.",
+        "vi": "P1, vì xem xét tất cả là cách duy nhất bảo đảm không bỏ sót gì trong hàng đợi."
+      },
+      {
+        "en": "P2, because it reviews every middle-risk case and samples the low-risk tier within capacity.",
+        "vi": "P2, vì nó xem lại mọi ca rủi ro trung bình và lấy mẫu tầng rủi ro thấp trong giới hạn năng lực."
+      },
+      {
+        "en": "P3, because complaints are the clearest signal that a real problem exists in the process.",
+        "vi": "P3, vì phàn nàn là tín hiệu rõ nhất cho thấy quy trình có vấn đề thật."
+      },
+      {
+        "en": "P4, because uniform random sampling avoids any bias in which cases get reviewed by the team.",
+        "vi": "P4, vì lấy mẫu ngẫu nhiên đều tránh mọi thiên lệch trong việc ca nào được nhóm xem xét."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "every middle-risk case",
+      "samples the low-risk tier"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Lấy mẫu theo rủi ro: xem hết tầng giữa, lấy mẫu ngẫu nhiên tầng thấp, vừa năng lực 300 ca.",
+      "why_correct_vi": "Tầng rủi ro cao nhất đã được điều dưỡng xử lý qua escalation. Tầng giữa (agent tự xử lý nhưng điểm chỉ 0,70-0,85) là nơi lỗi dễ nằm nhất, nên xem hết. Tầng thấp lấy mẫu 5% để vẫn có tín hiệu. Tổng khoảng 310 ca, vừa năng lực và phát hiện vấn đề trước khi bệnh nhân phàn nàn.",
+      "why_wrong_vi": "A: 3.000 ca vượt xa năng lực 300 ca, sẽ dẫn tới xem qua loa. C: chờ phàn nàn nghĩa là vấn đề đã ảnh hưởng tới bệnh nhân. D: mẫu ngẫu nhiên đều dồn phần lớn công sức vào ca rủi ro thấp và chỉ thấy rất ít ca tầng giữa.",
+      "concept_vi": "Risk-stratified sampling: chia ca đã xử lý theo tầng rủi ro, tầng càng rủi ro thì tỷ lệ xem lại càng cao.",
+      "tip_vi": "Bị giới hạn năng lực xem lại thì chọn phương án phân bổ theo rủi ro, không phải 'xem hết' hay 'ngẫu nhiên đều'."
+    }
+  },
+  {
+    "id": "D5.4-018",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "multi",
+    "topic": "Using reviewer decisions",
+    "difficulty": 1,
+    "q_en": "An online university's enrollment agent processes course-change and fee-plan requests. Advisors now review escalated cases and a risk-based sample of agent-handled cases each month, marking each as correct, needs correction, or wrong. The program director asks how these review outcomes should be used going forward. Which TWO practices are appropriate? (Choose TWO.)",
+    "q_vi": "Agent tuyển sinh của một trường đại học trực tuyến xử lý yêu cầu đổi môn học và đổi kế hoạch đóng học phí. Mỗi tháng, cố vấn học tập xem lại các ca được chuyển lên và một mẫu ca do agent xử lý theo rủi ro, đánh dấu mỗi ca là đúng, phải sửa, hay sai. Giám đốc chương trình hỏi nên dùng kết quả xem lại này thế nào. Hai cách làm nào phù hợp? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Discard the outcomes after each month's report, since they have served their purpose.",
+        "vi": "Bỏ các kết quả sau mỗi báo cáo tháng, vì chúng đã xong việc."
+      },
+      {
+        "en": "Store each outcome as labeled data and add it to the agent's evaluation set.",
+        "vi": "Lưu mỗi kết quả làm dữ liệu đã gắn nhãn và bổ sung vào bộ eval của agent."
+      },
+      {
+        "en": "Use the agreement rate to lower the bar so gated fee-plan changes can skip approval.",
+        "vi": "Dùng tỷ lệ đồng ý để hạ chuẩn, cho các thay đổi kế hoạch học phí có gate được bỏ qua bước duyệt."
+      },
+      {
+        "en": "Let advisors disagree with the model freely and do not use reviews-per-advisor as a quality measure.",
+        "vi": "Để cố vấn được tự do không đồng ý với model và không dùng số lần xem lại của mỗi người làm thước đo chất lượng."
+      },
+      {
+        "en": "Rank advisors by how often they agree with the agent, to reward consistency.",
+        "vi": "Xếp hạng cố vấn theo mức độ đồng ý với agent để khen thưởng sự nhất quán."
+      }
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "keywords": [
+      "labeled data",
+      "disagree with the model freely"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B, D — Quyết định của người xem lại thành dữ liệu eval; người xem lại không bị ép đồng ý, không dùng số lần xem làm KPI.",
+      "why_correct_vi": "Mỗi lần xem lại là một ca thật đã có nhãn của người, nên bổ sung vào bộ eval giúp eval ngày càng sát với yêu cầu thực tế. Nhãn chỉ có giá trị khi người xem lại phán đoán độc lập: không bị buộc đồng ý với model, không bị chấm theo số lượng.",
+      "why_wrong_vi": "A: bỏ đi là phí nguồn dữ liệu sát thực tế nhất. C: tỷ lệ đồng ý ở phần không có gate không phải căn cứ để bỏ gate ở hành động khác. E: thưởng việc đồng ý với agent làm hỏng tính độc lập của nhãn.",
+      "concept_vi": "Escalation và sampling không chỉ để bắt lỗi mà còn sinh labeled data cho bộ eval.",
+      "tip_vi": "Đáp án dùng kết quả xem lại để 'nới gate' hay 'chấm điểm người duyệt theo mức đồng ý' là bẫy."
+    }
+  },
+  {
+    "id": "D5.4-019",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Sequencing before a pilot",
+    "difficulty": 2,
+    "q_en": "An industrial equipment manufacturer will pilot a Claude agent that schedules field-service visits, orders replacement parts and, in some cases, issues warranty credits to distributors. The pilot starts in three weeks with 10% of distributors. The program manager lists candidate tasks: train the service desk, write the approval-deadline runbook, build a review dashboard, and adjust the design based on pilot results. What should the team complete first, before the pilot?",
+    "q_vi": "Một nhà sản xuất thiết bị công nghiệp sẽ chạy thử agent Claude đặt lịch kỹ thuật viên hiện trường, đặt mua linh kiện thay thế và trong một số trường hợp ghi có bảo hành cho nhà phân phối. Ba tuần nữa bắt đầu chạy thử với 10% nhà phân phối. Quản lý chương trình liệt kê các việc: đào tạo bộ phận dịch vụ, viết runbook thời hạn duyệt, dựng dashboard xem lại, và chỉnh thiết kế theo kết quả chạy thử. Đội nên làm xong việc gì trước tiên, trước khi chạy thử?",
+    "options": [
+      {
+        "en": "Train the service desk on the agent's interface and its escalation screens so they are ready on day one.",
+        "vi": "Đào tạo bộ phận hỗ trợ về giao diện của agent và các màn hình chuyển cấp để họ sẵn sàng từ ngày đầu."
+      },
+      {
+        "en": "Build the review dashboard so that every agent action is visible to the service desk from the start.",
+        "vi": "Xây dashboard duyệt để mọi hành động của agent đều hiển thị cho bộ phận hỗ trợ ngay từ đầu."
+      },
+      {
+        "en": "Run the pilot first and decide the checkpoints later, from what goes wrong in practice with real data.",
+        "vi": "Chạy thử trước rồi quyết định các điểm kiểm sau, dựa trên những gì sai trong thực tế với dữ liệu thật."
+      },
+      {
+        "en": "Identify where human checkpoints are needed by impact and reversibility, then set the gates, sampling and escalation criteria for each.",
+        "vi": "Xác định các điểm cần người dựa trên tác động và khả năng đảo ngược, rồi đặt gate, cách lấy mẫu và tiêu chí escalation cho từng điểm."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "impact and reversibility",
+      "escalation criteria"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Trước khi chạy thử: xác định điểm cần người, rồi đặt control cho từng điểm; đào tạo, runbook, dashboard đến sau.",
+      "why_correct_vi": "Ghi có bảo hành là chuyển giá trị không dễ lấy lại, đặt mua linh kiện có chi phí; những chỗ này phải được xác định trước khi agent chạm tới nhà phân phối thật. Có thiết kế điểm duyệt và control rồi thì đào tạo, runbook và dashboard mới biết phải nói về cái gì.",
+      "why_wrong_vi": "A: đào tạo khi chưa có tiêu chí duyệt thì không biết dạy gì. B: dashboard chỉ cho thấy sau khi chạy, không chặn hành động không đảo ngược. C: để lỗi xảy ra với nhà phân phối thật rồi mới đặt gate là sai thứ tự.",
+      "concept_vi": "Thứ tự: xác định điểm cần người (tác động, khả năng đảo ngược) → đặt control (gate, sampling, escalation) → đào tạo, tài liệu → chỉnh theo kết quả chạy thử.",
+      "tip_vi": "Câu hỏi 'trước khi chạy thử' hầu như luôn chọn bước xác định yêu cầu/ranh giới, không chọn đào tạo hay dashboard."
+    }
+  },
+  {
+    "id": "D5.4-020",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "multi",
+    "topic": "Meaningful approval criteria",
+    "difficulty": 2,
+    "q_en": "A travel agency gates every refund to a customer's card. Reviewers currently receive a bare request ('refund 640 USD, booking 7Q2K') and must open three systems to check it, so each approval takes about twelve minutes and the queue backs up on Mondays. The agency wants to keep the gate but make each approval fast and meaningful. Which TWO changes should it make? (Choose TWO.)",
+    "q_vi": "Một đại lý du lịch đặt gate cho mọi khoản hoàn tiền vào thẻ của khách. Hiện người duyệt chỉ nhận một yêu cầu trơn ('hoàn 640 USD, booking 7Q2K') và phải mở ba hệ thống để kiểm, nên mỗi lần duyệt mất khoảng mười hai phút và hàng chờ dồn ứ vào thứ Hai. Đại lý muốn giữ gate nhưng làm mỗi lần duyệt nhanh và có ý nghĩa. Hai thay đổi nào nên làm? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Define explicit criteria for the gate and have the agent assemble an approval package with the amount, reason, policy clause and supplier cancellation record.",
+        "vi": "Định tiêu chí rõ ràng cho gate và để agent soạn sẵn gói duyệt gồm số tiền, lý do, điều khoản chính sách và bản ghi huỷ của nhà cung cấp."
+      },
+      {
+        "en": "Show the agent's self-reported confidence so reviewers can approve high-confidence items without reading them.",
+        "vi": "Hiển thị độ tin cậy agent tự báo để người duyệt duyệt luôn các mục tin cậy cao mà không cần đọc."
+      },
+      {
+        "en": "Let code verify the deterministic checks, such as whether this booking was already refunded, before the item reaches the reviewer.",
+        "vi": "Để code kiểm các điểm tất định, như booking này đã được hoàn tiền chưa, trước khi mục tới tay người duyệt."
+      },
+      {
+        "en": "Batch all refund approvals into a single daily session to reduce context switching.",
+        "vi": "Gộp mọi lần duyệt hoàn tiền vào một phiên duy nhất mỗi ngày để giảm chuyển đổi công việc."
+      },
+      {
+        "en": "Require two reviewers per refund so that errors from fast reviews are caught.",
+        "vi": "Bắt hai người duyệt cho mỗi khoản hoàn tiền để bắt lỗi từ những lần duyệt nhanh."
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "keywords": [
+      "approval package",
+      "code verify the deterministic checks"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Tiêu chí rõ ràng + gói duyệt soạn sẵn, và code kiểm trước phần tất định.",
+      "why_correct_vi": "Không có tiêu chí thì duyệt chỉ là hình thức; không có gói duyệt thì người duyệt tự đi tìm dữ liệu. Agent làm hết các bước không cần duyệt (tra booking, đối chiếu chính sách) và soạn gói theo tiêu chí. Những gì code tự kiểm được, như đã hoàn tiền lần nào chưa, kiểm trước để người duyệt chỉ phán đoán phần còn lại.",
+      "why_wrong_vi": "B: duyệt theo độ tin cậy model tự báo mà không đọc là bỏ gate trá hình. D: gộp vào một phiên mỗi ngày làm khách chờ lâu hơn. E: thêm người duyệt gấp đôi tải, không giải quyết việc thiếu dữ liệu và tiêu chí.",
+      "concept_vi": "Giữ gate theo loại rủi ro nhưng làm mỗi lần duyệt nhẹ đi: gói duyệt soạn sẵn, tiêu chí rõ, code kiểm phần tất định.",
+      "tip_vi": "Muốn gate nhanh mà vẫn an toàn thì giảm công việc mỗi lần duyệt, không bỏ việc đọc."
+    }
+  },
+  {
+    "id": "D5.4-021",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Plan approval versus action gate",
+    "difficulty": 3,
+    "q_en": "A law firm's settlement agent prepares and pays approved settlement amounts to claimants. To avoid gating each tool call, the firm gates only the plan: a partner approves the agent's proposed plan, after which the agent executes. An audit found the trace below.\n```\n10:02 plan_proposed  pay claimant C-88 USD 12,000 (per settlement S-31)\n10:41 plan_approved  by partner J.R.\n10:43 read_document  S-31-addendum.pdf  (uploaded by claimant counsel)\n10:44 tool_call      make_payment claimant=C-88 amount=48,000\n10:44 tool_result    payment sent\n```\nWhat change closes this gap?",
+    "q_vi": "Agent dàn xếp của một hãng luật soạn và chi trả các khoản dàn xếp đã được chấp thuận cho bên yêu cầu. Để khỏi đặt gate cho từng tool call, hãng chỉ gate bản kế hoạch: một luật sư thành viên duyệt kế hoạch agent đề xuất, sau đó agent thực hiện. Kiểm toán tìm thấy trace như trên (xem artifact phía trên). Thay đổi nào đóng được lỗ hổng này?",
+    "options": [
+      {
+        "en": "Ask the partner to read plans more carefully and include the expected total in the approval note.",
+        "vi": "Yêu cầu luật sư thành viên đọc kế hoạch kỹ hơn và ghi tổng số tiền dự kiến vào ghi chú duyệt."
+      },
+      {
+        "en": "Block the agent from reading any document uploaded after the plan was approved by the partner.",
+        "vi": "Chặn agent đọc mọi tài liệu được tải lên sau khi đối tác đã duyệt kế hoạch."
+      },
+      {
+        "en": "Gate make_payment itself, so the reviewer approves the actual payee and amount at execution.",
+        "vi": "Đặt gate ngay trên make_payment, để người duyệt phê duyệt đúng người nhận và số tiền thực tế lúc thực thi."
+      },
+      {
+        "en": "Add an audit alert that notifies the partner within five minutes of any payment above the plan.",
+        "vi": "Thêm cảnh báo kiểm toán báo cho luật sư thành viên trong vòng năm phút khi có khoản chi vượt kế hoạch."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "gate make_payment itself",
+      "actual payee and amount"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Gate phải nằm trước chính hành động không đảo ngược, với tham số thực tế, không chỉ ở bản kế hoạch.",
+      "why_correct_vi": "Trace cho thấy sau khi kế hoạch 12.000 USD được duyệt, agent đọc thêm một tài liệu do bên kia tải lên rồi chi 48.000 USD. Duyệt kế hoạch không ràng buộc được hành động lúc chạy. Gate đặt ở make_payment, do code kích hoạt theo tên tool và tham số, cho người duyệt thấy đúng số tiền sắp chuyển.",
+      "why_wrong_vi": "A: đọc kỹ kế hoạch không ngăn agent đổi số tiền sau đó. B: chặn đọc tài liệu mới chỉ bịt một đường; agent có thể đổi tham số vì lý do khác, và có thể chặn cả thông tin hợp lệ. D: cảnh báo sau khi tiền đã chuyển là kiểm sau hành động không đảo ngược.",
+      "concept_vi": "Duyệt kế hoạch vẫn bắt mọi yêu cầu chờ người mà không chặn được hành động lệch kế hoạch. Gate đúng là trước hành động không đảo ngược, với tham số thật.",
+      "tip_vi": "Trace có 'plan_approved' rồi một tool_call với tham số khác kế hoạch → đáp án là gate ở chính tool call."
+    }
+  },
+  {
+    "id": "D5.4-022",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Interactive approval callback mode",
+    "difficulty": 2,
+    "q_en": "A hotel chain's front-desk tool embeds an Agent SDK agent that can comp room nights. A duty manager sits next to the desk during every shift, approvals take under a minute, and the team wants the agent to pause and show a dialog to the manager before each comp. They implemented a canUseTool callback for comp_room_night, but no dialog ever appears and every comp attempt is simply refused. The agent is configured with permission mode dontAsk, and comp_room_night has no allow rule. What should they change?",
+    "q_vi": "Công cụ lễ tân của một chuỗi khách sạn nhúng một agent Agent SDK có thể tặng miễn phí đêm phòng. Ca nào cũng có quản lý trực ngồi cạnh quầy, việc duyệt mất dưới một phút, và đội muốn agent tạm dừng, hiện hộp thoại cho quản lý trước mỗi lần tặng. Họ đã viết callback canUseTool cho comp_room_night, nhưng hộp thoại không bao giờ hiện và mọi lần tặng đều bị từ chối. Agent được cấu hình permission mode dontAsk, và comp_room_night không có allow rule. Họ nên đổi gì?",
+    "options": [
+      {
+        "en": "Add an allow rule for comp_room_night so that the call can reach the callback, and approve it there.",
+        "vi": "Thêm allow rule cho comp_room_night để lời gọi tới được callback, rồi duyệt ở đó."
+      },
+      {
+        "en": "Switch the permission mode to default, because in dontAsk the canUseTool callback is never called.",
+        "vi": "Chuyển permission mode sang default, vì ở dontAsk callback canUseTool không bao giờ được gọi."
+      },
+      {
+        "en": "Switch to bypassPermissions so that the callback runs for every tool before the call is allowed.",
+        "vi": "Chuyển sang bypassPermissions để callback chạy cho mọi tool trước khi lời gọi được cho phép."
+      },
+      {
+        "en": "Replace the callback with a system prompt instruction to ask the manager in chat before comping.",
+        "vi": "Thay callback bằng chỉ dẫn trong system prompt bảo agent hỏi quản lý trong khung chat trước khi tặng."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "switch the permission mode to default",
+      "never called"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — canUseTool không bao giờ được gọi ở dontAsk; với người trực sẵn và chờ ngắn, dùng mode default.",
+      "why_correct_vi": "Ở dontAsk, mọi tool call lẽ ra phải hỏi người đều bị từ chối thẳng, không tới canUseTool, đúng triệu chứng đội thấy. Khi có người trực sẵn và thời gian chờ ngắn, canUseTool ở mode default là cách hợp lý: callback dừng việc chạy cho tới khi app trả allow hay deny.",
+      "why_wrong_vi": "A: allow rule cho chạy luôn ở bước trước, lời gọi sẽ không bao giờ tới callback và gate mất tác dụng. C: bypassPermissions duyệt trước khi tới callback, kiểm tra trong callback bị bỏ qua. D: chỉ dẫn trong prompt không phải cơ chế model không vượt được.",
+      "concept_vi": "canUseTool chỉ chạy khi chưa bước nào trong chuỗi quyết định; hợp với chờ ngắn có người trực. Chờ dài trong backend thì dùng defer.",
+      "tip_vi": "Callback 'không bao giờ hiện' → kiểm permission mode và allow rule trước tiên."
+    }
+  }
+]

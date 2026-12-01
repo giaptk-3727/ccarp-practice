@@ -1,0 +1,131 @@
+[
+ {
+  "id": "D3.3-021",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Misreads with the right chunk present",
+  "difficulty": 2,
+  "q_en": "A hospital pharmacy's formulary assistant answers nurses' dosing questions. Accuracy is the binding constraint: the eval scores 90% against a 96% target, while p95 latency is 6 seconds and nurses accept up to 25 seconds. The configuration retrieves 10 chunks and answers with a mid-tier model at medium effort. The failure review:\n```\nfailed eval items: 30\n  correct formulary chunk in prompt, model used the row for another formulation  24\n  correct chunk not retrieved                                                      4\n  other                                                                            2\n```\nWhich change should the team evaluate first?",
+  "q_vi": "Trợ lý danh mục thuốc của khoa dược một bệnh viện trả lời câu hỏi về liều dùng của điều dưỡng. Độ chính xác là ràng buộc đang chặn: eval đạt 90% so với mục tiêu 96%, trong khi p95 độ trễ là 6 giây và điều dưỡng chấp nhận chờ tới 25 giây. Cấu hình truy xuất 10 đoạn và trả lời bằng model tầng giữa ở effort medium. Kết quả rà câu sai như artifact phía trên. Đội nên đánh giá thay đổi nào trước?",
+  "options": [
+   {
+    "en": "Increase retrieval depth from 10 to 40 chunks to widen the context.",
+    "vi": "Tăng độ sâu truy xuất từ 10 lên 40 đoạn để mở rộng ngữ cảnh."
+   },
+   {
+    "en": "Cache the formulary chunks to reduce latency on repeat questions.",
+    "vi": "Cache các đoạn danh mục thuốc để giảm độ trễ cho các câu hỏi lặp lại."
+   },
+   {
+    "en": "Raise effort on the answer step, using the latency headroom, then re-measure.",
+    "vi": "Tăng effort cho bước trả lời, dùng phần độ trễ còn dư, rồi đo lại."
+   },
+   {
+    "en": "Reduce retrieval to 3 chunks so fewer formulations compete in the prompt.",
+    "vi": "Giảm truy xuất còn 3 đoạn để ít dạng bào chế cạnh tranh nhau trong prompt."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Raise effort"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Đa số lỗi xảy ra khi đoạn đúng đã có mà model đọc nhầm; cho model nghĩ kỹ hơn là đòn bẩy khớp với nhóm lỗi đó.",
+   "why_correct_vi": "24/30 câu sai có đúng đoạn trong prompt nhưng model lấy nhầm hàng của dạng bào chế khác — đây là lỗi đọc/suy luận, không phải lỗi truy xuất. Tăng effort (hoặc tầng model) giúp model đọc kỹ hơn, và còn dư khoảng 19 giây độ trễ để tiêu. Đo lại trên bộ eval để xác nhận nhóm lỗi này giảm.",
+   "why_wrong_vi": "A: truy xuất chỉ gây 4 lỗi; thêm 30 đoạn còn có thể làm model phân tâm thêm. B: caching không làm đúng hơn và độ trễ không phải ràng buộc đang chặn. D: bớt còn 3 đoạn có nguy cơ làm mất đoạn đúng, đi ngược ràng buộc độ chính xác.",
+   "concept_vi": "Khi đoạn đúng đã có trong prompt mà model vẫn sai, đòn bẩy là cho model nghĩ kỹ hơn (effort, tầng model); tăng độ sâu truy xuất chỉ giúp khi đoạn đúng bị thiếu.",
+   "tip_vi": "Đừng mặc định \"độ chính xác thấp → tăng truy xuất\"; luôn xem phân loại lỗi để chọn đòn bẩy."
+  }
+ },
+ {
+  "id": "D3.3-022",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "single",
+  "topic": "Cache misses from prompt order",
+  "difficulty": 3,
+  "q_en": "A water utility's customer assistant enabled prompt caching last sprint, but p95 time to first token barely moved and remains the binding constraint; answer quality is above target. The architect inspects the prompt layout and usage telemetry:\n```\nprompt order (every request)\n  1. customer account summary (differs per request)    ~600 tokens\n  2. tariff rules + outage procedures (identical)      ~11,000 tokens   <- cache breakpoint here\n  3. customer question\nusage: cache_creation_input_tokens high on every request\n       cache_read_input_tokens = 0\n```\nWhich change should the team make?",
+  "q_vi": "Trợ lý khách hàng của một công ty cấp nước đã bật prompt caching ở sprint trước, nhưng p95 thời gian tới token đầu tiên gần như không đổi và vẫn là ràng buộc đang chặn; chất lượng câu trả lời cao hơn mục tiêu. Kiến trúc sư xem thứ tự prompt và telemetry usage như artifact phía trên. Đội nên thay đổi gì?",
+  "options": [
+   {
+    "en": "Disable caching altogether, since cache writes cost more than plain input tokens.",
+    "vi": "Tắt hẳn caching, vì ghi cache tốn hơn token đầu vào thường."
+   },
+   {
+    "en": "Put the identical tariff and procedure block ahead of the account summary, breakpoint after it.",
+    "vi": "Đặt khối biểu phí và quy trình giống hệt nhau lên trước phần tóm tắt tài khoản, với breakpoint đặt sau nó."
+   },
+   {
+    "en": "Add a second cache breakpoint after the customer question to cover the whole request.",
+    "vi": "Thêm breakpoint cache thứ hai sau câu hỏi của khách để bao phủ toàn bộ request."
+   },
+   {
+    "en": "Switch to a smaller model tier to offset the cost of the cache-write overhead.",
+    "vi": "Chuyển sang tầng model nhỏ hơn để bù chi phí phát sinh của việc ghi cache."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "ahead of the account summary"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Cache chỉ khớp phần đầu giống hệt nhau; phần thay đổi theo từng khách đang nằm trước nên không bao giờ có cache hit.",
+   "why_correct_vi": "Caching giữ phần đầu prompt giống nhau giữa các request. Ở đây phần tóm tắt tài khoản khác nhau ở mọi request lại đứng đầu, nên phần đầu tới breakpoint không bao giờ trùng, dẫn tới ghi cache mỗi lần mà cache_read luôn bằng 0. Đặt khối ổn định 11.000 token lên trước và đặt breakpoint sau nó thì các request sau đọc được cache, giảm TTFT mà nội dung model nhận không đổi.",
+   "why_wrong_vi": "A: tắt cache bỏ luôn đòn bẩy rẻ nhất; vấn đề nằm ở thứ tự, không phải ở caching. C: breakpoint sau câu hỏi bao cả phần thay đổi theo từng request, nên vẫn không khớp. D: hạ tầng model tiêu chất lượng để chữa một lỗi cấu hình, và không sửa được việc cache không bao giờ hit.",
+   "concept_vi": "Ổn định trước, thay đổi sau: phần prompt giống nhau phải nằm đầu, breakpoint đặt cuối phần ổn định. Cache read bằng 0 trong khi cache write cao là dấu hiệu phần đầu đang thay đổi theo request.",
+   "tip_vi": "Thấy cache_read_input_tokens = 0 → kiểm thứ tự prompt trước khi kết luận caching vô dụng."
+  }
+ },
+ {
+  "id": "D3.3-023",
+  "domain": 3,
+  "objective": "D3.3",
+  "type": "multi",
+  "topic": "Voice assistant first-token latency",
+  "difficulty": 3,
+  "q_en": "A bank's phone assistant reads answers to callers through text-to-speech that starts speaking as soon as the first sentence arrives, so the binding metric is p95 time to first token: currently 2.8 seconds against a 1.2-second target. Eval accuracy is 3 points above its floor. Each call runs an intent-classification step on the largest tier at high effort (about 0.9 s), then an answer step on a mid-tier model whose 9,000-token static prefix of product rules is not cached (time to first token about 1.9 s). Which TWO changes should the team make? (Choose TWO.)",
+  "q_vi": "Trợ lý điện thoại của một ngân hàng đọc câu trả lời cho người gọi qua bộ chuyển văn bản thành giọng nói, bắt đầu đọc ngay khi có câu đầu tiên, nên chỉ số đang chặn là p95 thời gian tới token đầu tiên: hiện 2,8 giây so với mục tiêu 1,2 giây. Độ chính xác eval cao hơn mức sàn 3 điểm. Mỗi cuộc gọi chạy bước phân loại ý định trên tầng lớn nhất ở effort high (khoảng 0,9 giây), rồi bước trả lời trên model tầng giữa với phần đầu tĩnh 9.000 token về quy định sản phẩm chưa được cache (thời gian tới token đầu tiên khoảng 1,9 giây). Đội nên làm HAI thay đổi nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Cache the 9,000-token static prefix of the answer step.",
+    "vi": "Cache phần đầu tĩnh 9.000 token của bước trả lời."
+   },
+   {
+    "en": "Run intent classification on the smallest tier at low effort.",
+    "vi": "Chạy bước phân loại ý định trên tầng nhỏ nhất ở effort low."
+   },
+   {
+    "en": "Enable fast mode on the answer step to speed up the first sentence.",
+    "vi": "Bật fast mode cho bước trả lời để câu đầu tiên tới nhanh hơn."
+   },
+   {
+    "en": "Lower max_tokens so that the first sentence arrives sooner.",
+    "vi": "Hạ max_tokens để câu đầu tiên tới sớm hơn."
+   },
+   {
+    "en": "Raise retrieval depth so fewer callers need to repeat their question.",
+    "vi": "Tăng độ sâu truy xuất để ít người gọi phải hỏi lại hơn."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "Cache the 9,000-token static prefix",
+   "smallest tier at low effort"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — TTFT gồm thời gian bước phân loại cộng thời gian xử lý đầu vào của bước trả lời; cache và model nhẹ cho bước phân loại gỡ đúng hai phần đó.",
+   "why_correct_vi": "Thời gian tới token đầu tiên mà người gọi chịu là 0,9 giây của bước phân loại cộng khoảng 1,9 giây trước khi bước trả lời ra chữ đầu. Cache 9.000 token tĩnh giảm phần xử lý đầu vào mà không đổi nội dung. Phân loại ý định là việc đơn giản, chuyển sang tầng nhỏ nhất ở effort low cắt phần lớn 0,9 giây với rủi ro chất lượng thấp, và vẫn còn 3 điểm dư để đo lại.",
+   "why_wrong_vi": "C: fast mode tăng tốc độ sinh đầu ra, không rút ngắn TTFT. D: max_tokens chỉ giới hạn độ dài đầu ra, không làm token đầu tới sớm hơn. E: thêm đoạn truy xuất làm đầu vào dài hơn, tăng TTFT — đi ngược ràng buộc.",
+   "concept_vi": "TTFT trong pipeline nhiều bước = thời gian các bước trước + thời gian xử lý đầu vào của bước trả lời. Đòn bẩy: model nhẹ cho bước đơn giản phía trước, cache phần đầu tĩnh của bước trả lời.",
+   "tip_vi": "Khi chỉ số là TTFT, loại ngay fast mode và max_tokens; tìm đáp án giảm việc xảy ra trước token đầu tiên."
+  }
+ }
+]

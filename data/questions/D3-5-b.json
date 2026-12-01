@@ -1,0 +1,306 @@
+[
+  {
+    "id": "D3.5-009",
+    "domain": 3,
+    "objective": "D3.5",
+    "type": "single",
+    "topic": "Chunking on natural boundaries",
+    "difficulty": 2,
+    "q_en": "A national tax authority is indexing 18,000 pages of tax rulings and guidance notes, which are organized as numbered sections and paragraphs. The first prototype's chunking configuration and a sample miss are shown below.\n```\nchunker: fixed_length\nsize: 400 characters\noverlap: 0\nsample chunk end:   \"...the deduction is not available where the taxpayer\"\nsample next start:  \"has elected the simplified regime under s.12(4).\"\n```\nTaxpayer-facing staff report that answers about the simplified regime are often incomplete. What should the architect change first in the chunking?",
+    "q_vi": "Cơ quan thuế quốc gia đang dựng index cho 18.000 trang văn bản hướng dẫn và giải đáp thuế, được tổ chức theo mục và đoạn có đánh số. Cấu hình chia đoạn của prototype đầu tiên và một lần tìm hụt mẫu nằm trong artifact (xem artifact phía trên). Nhân viên tiếp dân báo câu trả lời về chế độ đơn giản hoá thường thiếu ý. Kiến trúc sư nên đổi gì trước tiên trong cách chia đoạn?",
+    "options": [
+      {
+        "en": "Split on section and paragraph boundaries, add a small overlap between chunks, then re-measure retrieval.",
+        "vi": "Tách theo ranh giới mục và đoạn văn, thêm một phần chồng lấn nhỏ giữa các chunk, rồi đo lại truy xuất."
+      },
+      {
+        "en": "Keep fixed-length chunks but shrink them to 200 characters so each one holds a single precise idea.",
+        "vi": "Giữ đoạn cố định nhưng giảm còn 200 ký tự để mỗi đoạn chỉ giữ một ý chính xác."
+      },
+      {
+        "en": "Keep the chunker and retrieve 60 chunks instead of 20 so both halves of split sentences are usually present.",
+        "vi": "Giữ cách chia và lấy 60 đoạn thay vì 20 để hai nửa của câu bị cắt thường cùng có mặt."
+      },
+      {
+        "en": "Drop chunking and load all 18,000 pages into the context window of the largest model for each question.",
+        "vi": "Bỏ chia đoạn và nạp cả 18.000 trang vào context window của model lớn nhất cho mỗi câu hỏi."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "section and paragraph boundaries",
+      "small overlap"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Đoạn cố định cắt ngang câu; chia theo ranh giới tự nhiên kèm overlap nhỏ rồi đo lại.",
+      "why_correct_vi": "Artifact cho thấy một câu điều kiện bị tách làm hai đoạn, nên mỗi embedding chỉ mang nửa nghĩa và thường bị tìm hụt. Văn bản thuế đã có cấu trúc mục, đoạn đánh số, nên chia theo đúng cấu trúc đó; overlap nhỏ giữ câu ở ranh giới nguyên vẹn trong ít nhất một đoạn. Cỡ đoạn và chỗ cắt ảnh hưởng tới kết quả, nên phải đo lại sau khi đổi.",
+      "why_wrong_vi": "B: đoạn ngắn hơn còn cắt ngang câu nhiều hơn. C: lấy nhiều đoạn hơn chỉ tăng khả năng có đủ hai nửa, tốn token và không sửa lỗi gốc. D: 18.000 trang vượt xa ngưỡng nạp cả bộ, chi phí và độ chính xác đều kém.",
+      "concept_vi": "Cách chia đoạn theo loại tài liệu: tài liệu có cấu trúc chia theo mục, đoạn; code chia theo hàm; bản ghi ngắn mỗi bản một đoạn. Overlap nhỏ bảo vệ câu ở ranh giới.",
+      "tip_vi": "Thấy artifact có câu bị cắt giữa chừng thì đáp án nằm ở cách chia đoạn, không ở top_k hay model."
+    }
+  },
+  {
+    "id": "D3.5-010",
+    "domain": 3,
+    "objective": "D3.5",
+    "type": "single",
+    "topic": "Rerank versus latency ceiling",
+    "difficulty": 3,
+    "q_en": "A ride-hailing company's driver-support assistant must answer in-app within a hard p95 ceiling of 4.0 seconds, written into the driver-app SLA. The team measured each retrieval upgrade on 400 labeled driver questions.\n```\nconfiguration (cumulative)                  miss@20   p95\nbaseline: semantic chunks, dense only        11%      2.6 s\n+ BM25 + rank fusion                          7%      2.8 s\n+ contextual embeddings + contextual BM25     5%      2.9 s\n+ rerank 150 -> keep 20                       3%      4.3 s\n```\nWhich configuration should ship?",
+    "q_vi": "Trợ lý hỗ trợ tài xế của một công ty gọi xe phải trả lời trong app với trần p95 cứng là 4,0 giây, đã ghi vào SLA của app tài xế. Đội đã đo từng bước nâng cấp truy xuất trên 400 câu hỏi của tài xế đã gán nhãn (xem artifact phía trên). Cấu hình nào nên đưa lên production?",
+    "options": [
+      {
+        "en": "The full stack with rerank, because the lowest miss rate matters more than a 0.3-second overrun.",
+        "vi": "Đủ cả bộ có rerank, vì tỉ lệ tìm hụt thấp nhất quan trọng hơn việc vượt 0,3 giây."
+      },
+      {
+        "en": "The baseline only, because every added step increases latency and complexity for little gain.",
+        "vi": "Chỉ dùng baseline, vì mỗi bước thêm vào đều làm tăng độ trễ và độ phức tạp mà ít lợi ích."
+      },
+      {
+        "en": "Hybrid retrieval with contextual embeddings and contextual BM25, without rerank for now.",
+        "vi": "Truy xuất lai với contextual embedding và contextual BM25, tạm chưa dùng rerank."
+      },
+      {
+        "en": "The full stack with rerank, but cut retrieval to the top 5 chunks so the model call finishes faster.",
+        "vi": "Đủ cả bộ có rerank, nhưng chỉ lấy 5 đoạn đầu để lời gọi model xong nhanh hơn."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "contextual embeddings and contextual BM25",
+      "without rerank"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Trần 4,0 giây là ràng buộc cứng; chọn cấu hình tốt nhất còn nằm trong trần, chấp nhận tỉ lệ hụt 5% thay vì 3%.",
+      "why_correct_vi": "SLA 4,0 giây loại ngay cấu hình 4,3 giây dù nó tốt nhất. Contextual retrieval làm ở lúc dựng index nên chỉ thêm 0,1 giây lúc hỏi, còn rerank là bước chạy thêm lúc hỏi nên đội p95 lên. Đáp án đúng nhận đánh đổi rõ ràng: tỉ lệ hụt 5% thay vì 3% để giữ cam kết.",
+      "why_wrong_vi": "A: phá SLA đã cam kết; ràng buộc cứng không được đánh đổi. B: bỏ qua các bước gần như không tốn độ trễ mà giảm hụt từ 11% xuống 5%. D: cấu hình 5 đoạn chưa hề được đo trên bộ 400 câu, bớt đoạn dễ làm tăng tỉ lệ hụt, và rerank 150 ứng viên vẫn là bước tốn thời gian lúc hỏi nên không chắc kéo p95 về dưới 4,0 giây.",
+      "concept_vi": "Chi phí của contextual retrieval nằm ở lúc dựng index; rerank tốn thời gian ở lúc hỏi. Chọn bộ cấu hình tối đa chất lượng trong giới hạn độ trễ.",
+      "tip_vi": "Tìm ràng buộc cứng trước (SLA ghi trong hợp đồng), loại mọi dòng vượt trần, rồi mới chọn chất lượng cao nhất trong phần còn lại."
+    }
+  },
+  {
+    "id": "D3.5-011",
+    "domain": 3,
+    "objective": "D3.5",
+    "type": "multi",
+    "topic": "Fallback configuration design",
+    "difficulty": 2,
+    "q_en": "A city government runs a resident-benefits assistant over an indexed corpus of housing, childcare and transport subsidy rules, with hybrid retrieval and a reranker. Answers must arrive within 6 seconds, and the city's legal team forbids answers about eligibility that are not grounded in the published rules. The architect is writing the fallback configuration for production. Which TWO fallback behaviors should be specified? (Choose TWO.)",
+    "q_vi": "Chính quyền một thành phố vận hành trợ lý trợ cấp cho cư dân trên một kho đã dựng index gồm quy định hỗ trợ nhà ở, giữ trẻ và đi lại, có tìm lai và reranker. Câu trả lời phải có trong 6 giây, và bộ phận pháp chế cấm mọi câu trả lời về điều kiện hưởng không dựa trên quy định đã công bố. Kiến trúc sư đang viết cấu hình dự phòng cho production. HAI hành vi dự phòng nào nên được quy định? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "If the reranker does not respond within a set timeout, use the top chunks from rank fusion directly.",
+        "vi": "Nếu reranker không trả kết quả trong thời gian chờ đã đặt, dùng thẳng các đoạn đầu sau rank fusion."
+      },
+      {
+        "en": "If no chunk clears the relevance threshold, say the rule was not found and ask which subsidy the resident means.",
+        "vi": "Nếu không đoạn nào vượt ngưỡng liên quan, nói rõ là không tìm thấy quy định và hỏi lại cư dân đang hỏi về khoản trợ cấp nào."
+      },
+      {
+        "en": "If no chunk clears the relevance threshold, let the model answer from its general knowledge of subsidy schemes.",
+        "vi": "Nếu không đoạn nào vượt ngưỡng liên quan, để model trả lời theo hiểu biết chung về các chương trình trợ cấp."
+      },
+      {
+        "en": "If the reranker fails, retry it until it succeeds so that every answer is reranked.",
+        "vi": "Nếu reranker lỗi, thử lại tới khi thành công để mọi câu trả lời đều được rerank."
+      },
+      {
+        "en": "Set the relevance threshold to zero so that some chunks are always passed to the model.",
+        "vi": "Đặt ngưỡng liên quan bằng 0 để lúc nào cũng có đoạn đưa cho model."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "use the top chunks from rank fusion",
+      "say the rule was not found"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Reranker chậm thì bỏ rerank để giữ 6 giây; không đoạn nào đủ điểm thì nói không tìm thấy và hỏi lại.",
+      "why_correct_vi": "A giữ được giới hạn 6 giây khi reranker chậm hay lỗi, chất lượng chỉ lùi về mức trước khi có rerank. B tôn trọng ràng buộc pháp lý: không có căn cứ thì không trả lời về điều kiện hưởng, mà nói rõ và hỏi lại để truy xuất lại cho trúng.",
+      "why_wrong_vi": "C: trả lời từ trí nhớ của model vi phạm đúng yêu cầu của pháp chế. D: thử lại không giới hạn phá giới hạn 6 giây; đây là tăng retry chứ không phải đường dự phòng. E: ngưỡng 0 đẩy đoạn không liên quan vào prompt, dẫn tới câu trả lời có vẻ có căn cứ nhưng sai.",
+      "concept_vi": "Cấu hình dự phòng cần định trước cho từng kiểu hỏng: reranker chậm, không đoạn nào đủ điểm, tài liệu mới chưa xử lý xong.",
+      "tip_vi": "Đường dự phòng phải giữ được cả ràng buộc độ trễ lẫn ràng buộc groundedness; loại mọi phương án hy sinh một trong hai."
+    }
+  },
+  {
+    "id": "D3.5-012",
+    "domain": 3,
+    "objective": "D3.5",
+    "type": "single",
+    "topic": "Reranker failure fallback",
+    "difficulty": 2,
+    "q_en": "A logistics company's dispatcher assistant answers questions from 9 million tokens of carrier contracts and hazardous-goods rules with a p95 limit of 5 seconds. Last night the hosted reranker degraded, and the incident log shows the following.\n```\n21:04:10 rerank request timeout after 8000 ms (attempt 1)\n21:04:18 rerank request timeout after 8000 ms (attempt 2)\n21:04:18 retrieval failed -> HTTP 503 returned to dispatcher UI\n21:04:18 p95 (5 min window): 16.2 s, error rate 38%\n```\nWhich fallback should the architect add?",
+    "q_vi": "Trợ lý điều phối của một công ty logistics trả lời câu hỏi từ 9 triệu token hợp đồng vận chuyển và quy định hàng nguy hiểm, giới hạn p95 là 5 giây. Đêm qua reranker thuê ngoài bị chậm, và log sự cố ghi như trong artifact (xem artifact phía trên). Kiến trúc sư nên thêm đường dự phòng nào?",
+    "options": [
+      {
+        "en": "Raise the rerank timeout to 15 seconds and allow three attempts so slow responses still complete.",
+        "vi": "Tăng timeout của rerank lên 15 giây và cho thử ba lần để phản hồi chậm vẫn hoàn tất."
+      },
+      {
+        "en": "Cap rerank at a short timeout and, on expiry or error, pass the fused hybrid results to the model.",
+        "vi": "Giới hạn rerank ở một timeout ngắn và, khi hết hạn hoặc lỗi, chuyển kết quả hybrid đã hợp nhất cho model."
+      },
+      {
+        "en": "Remove the reranker permanently, since a component that can fail should not sit on the request path.",
+        "vi": "Bỏ hẳn reranker, vì thành phần có thể lỗi không nên nằm trên đường xử lý request."
+      },
+      {
+        "en": "Return a cached answer from the most similar previous question whenever retrieval fails or times out.",
+        "vi": "Trả về câu trả lời đã cache của câu hỏi trước đó giống nhất mỗi khi truy xuất lỗi hoặc quá hạn."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "short timeout",
+      "fused hybrid results"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Đặt timeout ngắn cho rerank và khi lỗi thì dùng thẳng kết quả sau rank fusion.",
+      "why_correct_vi": "Log cho thấy reranker chậm kéo cả request thành lỗi 503 và p95 16 giây. Đường dự phòng đúng là chờ rerank có giới hạn, quá giờ thì dùng kết quả tìm lai đã gộp: chất lượng lùi về mức trước khi có rerank, nhưng dispatcher vẫn có câu trả lời trong 5 giây.",
+      "why_wrong_vi": "A: tăng timeout và số lần thử làm lỗi chậm hơn nữa; chỉ đổi tần suất, không sửa cơ chế. C: bỏ hẳn reranker là làm quá tay, mất phần chất lượng của những lúc reranker chạy bình thường. D: câu trả lời của câu hỏi khác về hợp đồng hay hàng nguy hiểm có thể sai cho câu hiện tại, rủi ro an toàn.",
+      "concept_vi": "Rerank là bước tăng chất lượng nhưng không bắt buộc; đường dự phòng hạ chất lượng có kiểm soát thay vì làm hỏng cả request.",
+      "tip_vi": "Đáp án 'tăng timeout, tăng retry' gần như luôn là bẫy khi đề có trần độ trễ."
+    }
+  },
+  {
+    "id": "D3.5-013",
+    "domain": 3,
+    "objective": "D3.5",
+    "type": "single",
+    "topic": "No chunk above threshold",
+    "difficulty": 3,
+    "q_en": "A multinational HR team runs an employee-benefits assistant over an index of benefits handbooks: one handbook per country, each 20-60 pages, about 70 countries in total. When the best reranked chunk falls below the relevance threshold, the assistant currently answers anyway from the top chunks. Audit found confident but wrong answers about parental-leave pay for several smaller countries. Each employee's country is known from their HR profile. Which fallback best handles the below-threshold case?",
+    "q_vi": "Đội nhân sự của một tập đoàn đa quốc gia chạy trợ lý phúc lợi trên index các sổ tay phúc lợi: mỗi nước một cuốn, mỗi cuốn 20-60 trang, khoảng 70 nước. Khi đoạn tốt nhất sau rerank vẫn dưới ngưỡng liên quan, trợ lý hiện vẫn trả lời từ các đoạn đầu. Kiểm tra phát hiện các câu trả lời tự tin nhưng sai về lương nghỉ thai sản ở vài nước nhỏ. Quốc gia của mỗi nhân viên đã biết từ hồ sơ nhân sự. Đường dự phòng nào xử lý tốt nhất trường hợp dưới ngưỡng?",
+    "options": [
+      {
+        "en": "Load that employee's full country handbook and answer with citations, or say nothing was found.",
+        "vi": "Nạp toàn bộ sổ tay của nước của nhân viên đó và trả lời kèm trích dẫn, hoặc nói rằng không tìm thấy gì."
+      },
+      {
+        "en": "Lower the relevance threshold for smaller countries so the assistant answers more of their questions.",
+        "vi": "Hạ ngưỡng liên quan cho các nước nhỏ để trợ lý trả lời được nhiều câu hỏi của họ hơn."
+      },
+      {
+        "en": "Answer from the closest neighbouring country's handbook, since benefits in a region are usually similar.",
+        "vi": "Trả lời theo sổ tay của nước láng giềng gần nhất, vì phúc lợi trong một khu vực thường giống nhau."
+      },
+      {
+        "en": "Ask the model to state a confidence score and only show answers it rates above 80% confidence.",
+        "vi": "Yêu cầu model nêu điểm tin cậy và chỉ hiển thị các câu trả lời nó tự chấm trên 80%."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "full country handbook",
+      "say nothing was found"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Khi index tìm hụt, nạp cả cuốn sổ tay của đúng nước (nhỏ, đã biết) vào context; không có thì nói không tìm thấy.",
+      "why_correct_vi": "Mỗi cuốn chỉ 20-60 trang và quốc gia đã biết từ hồ sơ, nên nạp nguyên cuốn là khả thi và có căn cứ. Đây là ví dụ ba kiến trúc không loại trừ nhau: index trả lời nhanh phần lớn câu, full-corpus đỡ cho câu bị tìm hụt. Nếu sổ tay không đề cập, nói rõ thay vì đoán.",
+      "why_wrong_vi": "B: hạ ngưỡng chỉ đưa đoạn yếu hơn vào, làm tăng đúng loại câu trả lời sai đang gặp. C: phúc lợi theo luật từng nước khác nhau; dùng sổ tay nước khác là bịa có nguồn. D: độ tin cậy do model tự báo không phải cơ chế kiểm soát đáng tin.",
+      "concept_vi": "Đường dự phòng 'không đoạn nào đủ điểm': không trả lời từ trí nhớ model; nạp nguyên tài liệu liên quan nếu nhỏ và xác định được, nếu không thì nói rõ và hỏi lại.",
+      "tip_vi": "Dữ kiện 'mỗi tài liệu nhỏ' và 'đã biết tài liệu nào' trong đề là gợi ý cho đường dự phòng nạp cả tài liệu."
+    }
+  },
+  {
+    "id": "D3.5-014",
+    "domain": 3,
+    "objective": "D3.5",
+    "type": "multi",
+    "topic": "Full-corpus context facts",
+    "difficulty": 1,
+    "q_en": "A university's admissions office has a 140,000-token handbook of admission rules that changes once per intake. The architect plans to load the whole handbook into every request rather than build a retrieval index, and is preparing the design review. Reviewers ask which statements about this full-corpus approach are accurate. Which TWO statements are accurate? (Choose TWO.)",
+    "q_vi": "Phòng tuyển sinh của một trường đại học có sổ tay quy chế tuyển sinh 140.000 token, đổi mỗi kỳ tuyển. Kiến trúc sư định nạp nguyên sổ tay vào mỗi request thay vì dựng index truy xuất, và đang chuẩn bị buổi review thiết kế. Người review hỏi những nhận định nào về cách nạp cả bộ này là chính xác. HAI nhận định nào chính xác? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Prompt caching lets repeated requests reuse the identical handbook prefix, cutting latency and input cost.",
+        "vi": "Prompt caching cho các request lặp lại dùng lại phần đầu prompt giống hệt (sổ tay), giảm độ trễ và chi phí input."
+      },
+      {
+        "en": "Because the handbook fits in the context window, answer accuracy is guaranteed and no evaluation is needed.",
+        "vi": "Vì sổ tay vừa context window nên độ chính xác được đảm bảo, không cần đánh giá."
+      },
+      {
+        "en": "Accuracy can degrade as context grows, so the team should test answers on real admissions questions.",
+        "vi": "Độ chính xác có thể giảm khi context dài ra, nên đội cần thử câu trả lời trên câu hỏi tuyển sinh thật."
+      },
+      {
+        "en": "Full-corpus context still requires embeddings so the model can locate the right section.",
+        "vi": "Nạp cả bộ vẫn cần embedding để model tìm đúng mục."
+      },
+      {
+        "en": "Full-corpus context is the right choice for any corpus that fits in the largest model's context window.",
+        "vi": "Nạp cả bộ là lựa chọn đúng cho mọi bộ tài liệu vừa context window của model lớn nhất."
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "keywords": [
+      "prompt caching",
+      "accuracy can degrade"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Prompt caching làm nạp cả bộ rẻ và nhanh; context dài có thể giảm độ chính xác nên vẫn phải đo.",
+      "why_correct_vi": "A: phần sổ tay giống nhau giữa các request được đọc từ cache, nên độ trễ và chi phí input giảm mạnh. C: context càng dài thì độ chính xác và khả năng nhớ thông tin có thể giảm (context rot), nên phải thử trên câu hỏi thật trước khi chạy.",
+      "why_wrong_vi": "B: vừa context window không có nghĩa là trả lời đúng; vẫn phải eval. D: nạp cả bộ không có bước tìm, không cần embedding. E: bộ tài liệu vừa context window lớn chưa chắc nên nạp nguyên, vì context rot và giá tăng theo độ dài prompt; ngưỡng thực tế là khoảng 200.000 token.",
+      "concept_vi": "Full-corpus context = đơn giản nhất, nhờ prompt caching mà rẻ; nhưng chỉ hợp với bộ tài liệu nhỏ và vẫn cần đo độ chính xác.",
+      "tip_vi": "Câu nào nói 'đảm bảo', 'không cần đo', 'mọi trường hợp' thì thường là đáp án sai."
+    }
+  },
+  {
+    "id": "D3.5-015",
+    "domain": 3,
+    "objective": "D3.5",
+    "type": "single",
+    "topic": "Fresh documents before contextualization",
+    "difficulty": 2,
+    "q_en": "An energy utility indexes 15 million tokens of grid-equipment manuals with contextual retrieval. The context-generation job runs nightly because it is batched to keep costs down. Field crews complain that a firmware advisory published at 10:00 was not findable until the next morning, even though it was urgent. The current pipeline holds every new document out of the index until its chunk contexts have been generated. What should the architect change?",
+    "q_vi": "Một công ty điện lực dựng index cho 15 triệu token sổ tay thiết bị lưới điện, có contextual retrieval. Job sinh ngữ cảnh chạy mỗi đêm vì được gom theo lô để tiết kiệm chi phí. Đội hiện trường phàn nàn một khuyến cáo firmware công bố lúc 10:00 không tìm được cho tới sáng hôm sau, dù rất gấp. Pipeline hiện giữ mọi tài liệu mới ngoài index cho tới khi sinh xong ngữ cảnh cho các đoạn. Kiến trúc sư nên đổi gì?",
+    "options": [
+      {
+        "en": "Run the context-generation job for the whole corpus every hour so new documents are processed sooner.",
+        "vi": "Chạy job sinh ngữ cảnh cho cả bộ tài liệu mỗi giờ để tài liệu mới được xử lý sớm hơn."
+      },
+      {
+        "en": "Turn off contextual retrieval for the whole corpus so documents can be indexed the moment they arrive.",
+        "vi": "Tắt contextual retrieval cho cả bộ để tài liệu được đưa vào index ngay khi tới."
+      },
+      {
+        "en": "Tell crews to read new advisories in the document portal until the next morning's index refresh.",
+        "vi": "Bảo đội hiện trường đọc khuyến cáo mới trên cổng tài liệu cho tới khi index làm mới vào sáng hôm sau."
+      },
+      {
+        "en": "Index new documents immediately as plain chunks, then add contexts and re-embed them in the nightly run.",
+        "vi": "Đưa tài liệu mới vào index ngay dưới dạng đoạn thường, rồi thêm ngữ cảnh và tạo lại embedding trong đợt chạy đêm."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "index new documents immediately",
+      "nightly run"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Tài liệu mới vào index ngay dù chưa có ngữ cảnh; đợt chạy đêm bổ sung ngữ cảnh và tạo lại embedding, BM25.",
+      "why_correct_vi": "Đây là đường dự phòng cho kiểu hỏng 'tài liệu mới chưa xử lý xong'. Đoạn chưa có ngữ cảnh tìm kém hơn một chút nhưng vẫn tìm được từ phút đầu, điều quan trọng với khuyến cáo gấp. Job đêm giữ được lợi ích chi phí của việc gom lô.",
+      "why_wrong_vi": "A: chạy lại cho cả bộ mỗi giờ làm chi phí tăng vọt chỉ để xử lý vài tài liệu mới. B: bỏ contextual retrieval cho cả 15 triệu token làm giảm chất lượng của toàn bộ để sửa một vấn đề của tài liệu mới. C: đẩy việc sang người dùng và vẫn để lỗ hổng tìm không thấy tài liệu gấp.",
+      "concept_vi": "Contextual retrieval là bước làm giàu chạy sau; không nên chặn việc đưa tài liệu vào index.",
+      "tip_vi": "Đáp án đúng thường giữ cả hai: tìm được ngay (chất lượng tạm thấp hơn) và chất lượng đầy đủ sau đợt xử lý."
+    }
+  }
+]

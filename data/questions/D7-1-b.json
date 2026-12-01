@@ -1,0 +1,432 @@
+[
+ {
+  "id": "D7.1-011",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Federated marketplace governance",
+  "difficulty": 2,
+  "q_en": "A public-sector agency has created an internal plugin marketplace repo for its 16 development teams. Three governance options are on the table. Option 1: a 4-person platform team writes every skill and plugin. Option 2: each team publishes directly to the marketplace with no review. Option 3: each team owns its own plugin directory in the marketplace repo and writes its own skills, but every pull request needs one approval from the platform team and one from security, with extra scrutiny for hooks, new MCP servers and scripts. Teams already complain that central requests take weeks, and security insists nothing reaches all machines unreviewed. Which option should the architect choose?",
+  "q_vi": "Một cơ quan nhà nước đã tạo repo marketplace plugin nội bộ cho 16 đội phát triển. Có ba phương án quản trị. Phương án 1: một đội nền tảng 4 người viết mọi skill và plugin. Phương án 2: mỗi đội publish thẳng vào marketplace không qua review. Phương án 3: mỗi đội giữ thư mục plugin của mình trong repo marketplace và tự viết skill, nhưng mọi pull request cần một người duyệt của đội nền tảng và một người của bảo mật, soát kỹ hơn với hook, MCP server mới và script. Các đội đã than phiền yêu cầu gửi lên trung tâm mất hàng tuần, còn bảo mật nhất quyết không có gì tới mọi máy mà chưa được review. Kiến trúc sư nên chọn phương án nào?",
+  "options": [
+   {
+    "en": "Option 3: teams author in their own directories, with a central review and publish gate.",
+    "vi": "Phương án 3: các đội tự viết trong thư mục của mình, đi qua một cổng review và publish tập trung."
+   },
+   {
+    "en": "Option 1: the platform team writes everything, because central authorship guarantees quality.",
+    "vi": "Phương án 1: đội nền tảng viết hết, vì tập trung việc viết thì bảo đảm chất lượng."
+   },
+   {
+    "en": "Option 2: direct publishing, with security auditing the marketplace once a quarter.",
+    "vi": "Phương án 2: publish thẳng, bảo mật kiểm toán marketplace mỗi quý một lần."
+   },
+   {
+    "en": "Skip a shared marketplace and let each team keep plugins in its own repos.",
+    "vi": "Bỏ marketplace chung, để mỗi đội giữ plugin trong repo riêng của mình."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "central review and publish gate"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Mô hình liên kết: các đội tự viết, đi qua một cổng review tập trung.",
+   "why_correct_vi": "Hai ràng buộc cùng lúc: không được thành nút thắt (đội đã chờ hàng tuần) và không gì tới mọi máy khi chưa review. Mô hình liên kết thoả cả hai: việc viết phân tán theo đội, còn việc publish đi qua cổng chung có nền tảng và bảo mật duyệt, tập trung soát hook, MCP server và script vì đó là nơi chạy code.",
+   "why_wrong_vi": "B: một đội 4 người viết cho 16 đội chính là nút thắt mà các đội đang than. C: kiểm toán theo quý để plugin lỗi tới mọi người trước khi bị phát hiện. D: không có danh mục chung thì quay lại tình trạng mỗi đội một bản, không ai biết plugin nào đáng tin.",
+   "concept_vi": "Quản trị marketplace nên tách 'ai viết' (phân tán theo đội) khỏi 'ai cho publish' (cổng review chung).",
+   "tip_vi": "Hai thái cực (trung tâm làm hết / ai cũng tự publish) thường đều sai; tìm phương án tách quyền viết và quyền phát hành."
+  }
+ },
+ {
+  "id": "D7.1-012",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "multi",
+  "topic": "Plugin trust and review focus",
+  "difficulty": 2,
+  "q_en": "A gaming studio's security lead is writing the review policy for its internal Claude Code plugin marketplace. A developer argues that plugins are \"just prompts\" and can be approved by any teammate after a quick read of the skill text. The lead needs the policy to reflect what a plugin can actually do on a developer's machine. Which statements should the policy include? (Choose TWO.)",
+  "q_vi": "Trưởng bảo mật của một studio game đang viết chính sách review cho marketplace plugin Claude Code nội bộ. Một lập trình viên cho rằng plugin 'chỉ là prompt' và bất kỳ đồng nghiệp nào cũng duyệt được sau khi đọc lướt phần skill. Trưởng bảo mật cần chính sách phản ánh đúng những gì plugin thực sự làm được trên máy lập trình viên. Chính sách nên có những phát biểu nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Plugins run with the user's privileges and can execute arbitrary code, so install only from reviewed sources.",
+    "vi": "Plugin chạy với quyền của người dùng và có thể chạy code tuỳ ý, nên chỉ cài từ nguồn đã review."
+   },
+   {
+    "en": "Changes that add hooks, new MCP servers or scripts get the closest review.",
+    "vi": "Thay đổi có thêm hook, MCP server mới hay script được soát kỹ nhất."
+   },
+   {
+    "en": "Plugins run in an isolated sandbox, so the review only needs to check prompt wording.",
+    "vi": "Plugin chạy trong sandbox cô lập, nên review chỉ cần soát câu chữ trong prompt."
+   },
+   {
+    "en": "Skills are the riskiest component, so hooks and MCP servers can skip review.",
+    "vi": "Skill là thành phần rủi ro nhất, nên hook và MCP server có thể bỏ qua review."
+   },
+   {
+    "en": "A plugin that passed review once never needs review again for later versions.",
+    "vi": "Plugin đã qua review một lần thì các version sau không cần review lại."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "user's privileges",
+   "hooks, new MCP servers or scripts"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Plugin chạy code với quyền người dùng; soát kỹ nhất phần hook, MCP server và script.",
+   "why_correct_vi": "Plugin không chỉ là prompt: hook và MCP server chạy chương trình trên máy với quyền của người dùng. Vì vậy chính sách phải giới hạn nguồn cài về nơi đã review, và dồn sức review vào những thay đổi chạy code (hook, MCP server, script).",
+   "why_wrong_vi": "C: plugin không chạy trong sandbox cô lập như mô tả; giả định này bỏ qua phần nguy hiểm nhất. D: đảo ngược mức rủi ro, hook và MCP server mới là phần chạy code. E: mỗi version mới có thể thêm hook hay script, nên mọi thay đổi vẫn qua cổng review.",
+   "concept_vi": "Mức tin cậy của plugin ngang với phần mềm cài trên máy; review dựa trên việc nó chạy được gì, không chỉ đọc được gì.",
+   "tip_vi": "Câu nào nói plugin 'an toàn sẵn' hay 'chỉ là văn bản' thì loại."
+  }
+ },
+ {
+  "id": "D7.1-013",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Project-enabled plugin not installed",
+  "difficulty": 2,
+  "q_en": "A logistics team wants its route-planning plugin on for everyone working in the dispatch repo, while other teams stay free not to use it. They commit this to the repo:\n```\n# dispatch-api/.claude/settings.json\n\"enabledPlugins\": { \"route-planner@fleet-internal\": true }\n```\nTwo new hires clone the repo and report the plugin's skills are missing. The marketplace is registered on their machines and the plugin passed review. What should the team lead do?",
+  "q_vi": "Một đội logistics muốn plugin lập lộ trình được bật cho mọi người làm trên repo điều phối, còn các đội khác vẫn được tự do không dùng. Họ commit cấu hình như artifact phía trên vào repo. Hai người mới clone repo và báo không thấy skill của plugin. Marketplace đã được đăng ký trên máy họ và plugin đã qua review. Trưởng nhóm nên làm gì?",
+  "options": [
+   {
+    "en": "Move enabledPlugins into managed settings so the plugin is forced on for every developer in the company.",
+    "vi": "Chuyển enabledPlugins vào managed settings để ép bật plugin cho mọi lập trình viên trong công ty."
+   },
+   {
+    "en": "Copy the plugin's skills into the repo's own skills folder so they load for everyone without any installation step.",
+    "vi": "Chép skill của plugin vào thư mục skills của repo để mọi người nạp được mà không cần bước cài nào."
+   },
+   {
+    "en": "Have each developer run claude plugin install route-planner@fleet-internal --scope project once per clone.",
+    "vi": "Bảo từng người chạy claude plugin install route-planner@fleet-internal --scope project một lần cho mỗi bản clone."
+   },
+   {
+    "en": "Rename the marketplace in the file because the @ suffix is not valid in project settings.",
+    "vi": "Đổi tên marketplace trong file vì hậu tố @ không hợp lệ ở project settings."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "--scope project once per clone"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Mỗi người cài plugin ở project scope một lần cho mỗi bản clone; file commit chỉ bật plugin.",
+   "why_correct_vi": "enabledPlugins trong .claude/settings.json chỉ bật plugin cho repo, không tải plugin về máy. Mỗi người vẫn phải cài plugin ở project scope một lần cho mỗi bản clone. Cách này giữ đúng ý đồ: đội tự chọn dùng plugin ở repo của mình, không ép cả công ty.",
+   "why_wrong_vi": "A: ép bật ở managed vượt quá phạm vi, trong khi các đội khác cần được tự do không dùng. B: chép skill vào repo quay lại kiểu chép tay, mất version và cập nhật từ marketplace. D: dạng tên-plugin@tên-marketplace là đúng cú pháp.",
+   "concept_vi": "Bật (enabledPlugins) và cài (plugin install) là hai bước khác nhau; file project chỉ làm bước bật.",
+   "tip_vi": "Quyết định của một đội nằm ở project scope; đừng đẩy lên managed chỉ để sửa một bước cài còn thiếu."
+  }
+ },
+ {
+  "id": "D7.1-014",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Forcing a baseline plugin",
+  "difficulty": 2,
+  "q_en": "A law firm's platform team maintains a baseline plugin, firm-guards, whose hooks block commits containing client matter numbers. Telemetry shows it running on only 61% of sessions:\n```\nplugin            sessions  enabled_by\nfirm-guards       61%       user / project choice\nmatter-search     34%       project choice\n```\nPartners require firm-guards in every session; matter-search should stay optional per team. The firm's managed settings already restrict marketplaces to its internal one. Which change meets the requirement?",
+  "q_vi": "Đội nền tảng của một công ty luật giữ plugin nền firm-guards, có hook chặn commit chứa số hồ sơ vụ việc của khách hàng. Telemetry cho thấy nó chỉ chạy ở 61% session (xem artifact phía trên). Các luật sư thành viên yêu cầu firm-guards có mặt ở mọi session; matter-search vẫn tuỳ từng đội. Managed settings của công ty đã giới hạn marketplace chỉ còn marketplace nội bộ. Thay đổi nào đáp ứng yêu cầu?",
+  "options": [
+   {
+    "en": "Send a firm-wide email asking everyone to enable firm-guards in their user settings.",
+    "vi": "Gửi email toàn công ty nhờ mọi người bật firm-guards trong user settings."
+   },
+   {
+    "en": "Force-enable both firm-guards and matter-search in managed settings so behavior is uniform across all teams.",
+    "vi": "Ép bật cả firm-guards và matter-search ở managed settings để hành vi đồng nhất giữa mọi đội."
+   },
+   {
+    "en": "Add firm-guards to every repo's .claude/settings.json enabledPlugins.",
+    "vi": "Thêm firm-guards vào enabledPlugins trong .claude/settings.json của mọi repo."
+   },
+   {
+    "en": "Register the marketplace via extraKnownMarketplaces and enable firm-guards in managed enabledPlugins.",
+    "vi": "Đăng ký marketplace bằng extraKnownMarketplaces và bật firm-guards trong enabledPlugins ở managed."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "managed enabledPlugins"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Đăng ký marketplace và ép bật firm-guards bằng enabledPlugins ở managed.",
+   "why_correct_vi": "extraKnownMarketplaces đăng ký marketplace nội bộ trên mọi máy, còn enabledPlugins ở managed cài và bật firm-guards từ session tiếp theo. Người dùng tắt plugin ở scope của mình cũng không làm nó ngừng nạp, vì managed đứng trên mọi scope. matter-search vẫn để các đội tự bật ở project.",
+   "why_wrong_vi": "A: nhờ qua email vẫn để mỗi người tự quyết, chính là lý do chỉ có 61%. B: ép cả matter-search là làm quá tay, trái yêu cầu để nó tuỳ đội. C: project settings do đội sửa được và repo mới có thể thiếu dòng này.",
+   "concept_vi": "Thứ phải có mặt ở mọi session → managed enabledPlugins; thứ tuỳ đội → enabledPlugins ở project.",
+   "tip_vi": "Phân biệt rõ cái gì 'bắt buộc' và cái gì 'tuỳ chọn' trong đề; đáp án ép mọi thứ thường sai."
+  }
+ },
+ {
+  "id": "D7.1-015",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Misplaced setting scope",
+  "difficulty": 2,
+  "q_en": "A retail chain's platform architect drafts where each Claude Code setting will live before rollout:\n```\nSETTING                                          SCOPE\n1 Deny reading .env and secrets/                 managed\n2 Disable bypassPermissions mode                 project (.claude/settings.json)\n3 Repo MCP servers and shared test allow rules   project (.claude/settings.json)\n4 Trying a new allow rule before proposing it    local (.claude/settings.local.json)\n5 Theme and response language                    user (~/.claude/settings.json)\n```\nSecurity asks the architect to fix the one row that would let a team undo an organization-wide safeguard. Which row and what change?",
+  "q_vi": "Kiến trúc sư nền tảng của một chuỗi bán lẻ phác thảo nơi đặt từng thiết lập Claude Code trước khi triển khai (xem artifact phía trên). Bảo mật yêu cầu sửa đúng một dòng cho phép một đội gỡ bỏ một biện pháp bảo vệ của cả tổ chức. Dòng nào và đổi thế nào?",
+  "options": [
+   {
+    "en": "Row 3: move repo MCP servers to managed settings so that every team gets exactly the same servers.",
+    "vi": "Dòng 3: chuyển MCP server của repo lên managed settings để mọi đội có đúng cùng một bộ server."
+   },
+   {
+    "en": "Row 2: move disableBypassPermissionsMode to managed settings, since teams can edit their project file.",
+    "vi": "Dòng 2: chuyển disableBypassPermissionsMode lên managed settings, vì đội tự sửa được file project."
+   },
+   {
+    "en": "Row 4: move the trial allow rule to project settings so that the whole team tests it together.",
+    "vi": "Dòng 4: chuyển allow rule đang thử lên project settings để cả đội cùng thử."
+   },
+   {
+    "en": "Row 5: move theme and response language to managed settings for consistency across all teams.",
+    "vi": "Dòng 5: chuyển theme và ngôn ngữ trả lời lên managed settings để đồng nhất giữa mọi đội."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "move disableBypassPermissionsMode to managed settings"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Dòng 2: tắt bypass phải ở managed, vì file project do đội tự sửa.",
+   "why_correct_vi": "Tắt bypass là biện pháp bảo vệ của cả tổ chức: nếu một đội bật lại bypass thì hậu quả không dừng ở đội đó. Đặt ở project thì chính đội có thể xoá dòng này, nên phải chuyển lên managed. Các dòng khác đặt đúng theo phạm vi ảnh hưởng.",
+   "why_wrong_vi": "A: MCP server của repo là cách làm việc chung của một đội, để ở project là đúng. C: allow rule còn đang thử chỉ nên ảnh hưởng người thử, local là đúng. D: theme và ngôn ngữ đi theo người, ép ở managed là làm quá tay.",
+   "concept_vi": "Xếp scope theo phạm vi hậu quả: tổ chức → managed; đội/repo → project; một người đang thử → local; sở thích cá nhân → user.",
+   "tip_vi": "Đề hỏi 'dòng nào cho phép gỡ biện pháp bảo vệ' thì tìm thiết lập bảo mật đang nằm ở scope mà đội sửa được."
+  }
+ },
+ {
+  "id": "D7.1-016",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Skills over legacy commands",
+  "difficulty": 1,
+  "q_en": "A healthcare software team is packaging its workflow as a plugin. Their old setup used slash commands; they are now writing a new \"release-notes\" step that needs a template file and a small validation script bundled with it, and developers want to invoke it by name. A reviewer asks which plugin component type the new step should use. What is the best answer?",
+  "q_vi": "Một đội phần mềm y tế đang đóng gói workflow thành plugin. Bản cũ dùng slash command; nay họ viết một bước mới 'release-notes' cần kèm một file template và một script kiểm tra nhỏ, và lập trình viên muốn gọi nó theo tên. Một người review hỏi bước mới nên dùng loại thành phần plugin nào. Câu trả lời tốt nhất là gì?",
+  "options": [
+   {
+    "en": "A skill, because it can be invoked by name like a command and can carry supporting files.",
+    "vi": "Một skill, vì nó gọi được theo tên như command và mang theo được file phụ trợ."
+   },
+   {
+    "en": "A command, because commands are the newer format that replaced skills for anything invoked by name.",
+    "vi": "Một command, vì command là định dạng mới hơn đã thay skill cho mọi thứ được gọi theo tên."
+   },
+   {
+    "en": "A hook, because anything invoked by name must run as a PreToolUse event.",
+    "vi": "Một hook, vì mọi thứ gọi theo tên đều phải chạy như một sự kiện PreToolUse."
+   },
+   {
+    "en": "An MCP server, because only MCP servers can bundle a template file.",
+    "vi": "Một MCP server, vì chỉ MCP server mới đóng gói được file template."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "skill",
+   "supporting files"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Skill: gọi được theo tên và mang theo file phụ trợ.",
+   "why_correct_vi": "Command là định dạng cũ hơn của skill. Skill vẫn gọi được bằng tên như command, lại mang theo được file phụ trợ như template và script, nên phần viết mới nên làm thành skill.",
+   "why_wrong_vi": "B: đảo ngược quan hệ, command mới là định dạng cũ. C: hook chạy theo sự kiện vòng đời tool, không phải thứ người dùng gọi theo tên. D: MCP server dùng để nối công cụ bên ngoài, không phải cách đóng gói một bước quy trình có template.",
+   "concept_vi": "Plugin chứa skill, subagent (agents/), hook (hooks/hooks.json), MCP server (.mcp.json) và manifest; command còn được hỗ trợ nhưng skill là lựa chọn cho phần mới.",
+   "tip_vi": "Nhớ chức năng từng thành phần: skill = bước quy trình gọi được; hook = chặn/kiểm theo sự kiện; subagent = việc tách context; MCP = nối công cụ."
+  }
+ },
+ {
+  "id": "D7.1-017",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "multi",
+  "topic": "Plugins on an offline CI runner",
+  "difficulty": 2,
+  "q_en": "An airline's CI runners can reach only the internal network, so they cannot clone the plugin marketplace from GitHub at run time. A nightly Claude Code job needs the reviewed plugin fare-rules@air-internal. A first attempt produced:\n```\n[03:00:02] marketplace fetch github.com/air-eng/claude-plugins: network unreachable\n[03:00:02] init plugins_loaded=[]\n[03:00:41] job finished: skill /fare-rules:validate not found\n```\nWhich steps should the platform engineer take? (Choose TWO.)",
+  "q_vi": "Runner CI của một hãng hàng không chỉ vào được mạng nội bộ, nên không clone được marketplace plugin từ GitHub lúc chạy. Một job Claude Code mỗi đêm cần plugin đã review fare-rules@air-internal. Lần chạy đầu cho log như artifact phía trên. Kỹ sư nền tảng nên làm những bước nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Install the plugin into a seed directory when building the runner image and point CLAUDE_CODE_PLUGIN_SEED_DIR at it at run time.",
+    "vi": "Cài plugin vào một thư mục seed khi build image của runner, và trỏ CLAUDE_CODE_PLUGIN_SEED_DIR tới thư mục đó lúc chạy."
+   },
+   {
+    "en": "Enable the plugin with enabledPlugins, and record the init event from stream-json output to confirm which plugins loaded.",
+    "vi": "Bật plugin bằng enabledPlugins, và ghi lại sự kiện init trong output stream-json để xác nhận plugin nào đã nạp."
+   },
+   {
+    "en": "Rely on seeded plugins enabling themselves automatically once the seed directory is present.",
+    "vi": "Dựa vào việc plugin trong seed tự bật khi đã có thư mục seed."
+   },
+   {
+    "en": "Open outbound internet access on the runner for the duration of each job.",
+    "vi": "Mở truy cập internet ra ngoài cho runner trong suốt thời gian mỗi job chạy."
+   },
+   {
+    "en": "Paste the plugin's skill text into the job prompt instead of loading the plugin.",
+    "vi": "Dán nội dung skill của plugin vào prompt của job thay vì nạp plugin."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "CLAUDE_CODE_PLUGIN_SEED_DIR",
+   "enabledPlugins"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Seed plugin trong image, bật bằng enabledPlugins và kiểm bằng sự kiện init.",
+   "why_correct_vi": "Runner không ra mạng được nên plugin phải có sẵn trong image: cài vào thư mục seed lúc build, rồi trỏ CLAUDE_CODE_PLUGIN_SEED_DIR tới đó. Plugin trong seed không tự bật, nên vẫn phải bật bằng enabledPlugins. Sự kiện init của stream-json liệt kê plugin đã nạp, dùng để kiểm sau mỗi lần chạy.",
+   "why_wrong_vi": "C: plugin trong seed không tự bật. D: mở mạng ra ngoài phá ràng buộc mạng nội bộ chỉ để giải quyết việc phân phối. E: dán nội dung skill bỏ mất hook, subagent và version của plugin, quay lại kiểu chép tay.",
+   "concept_vi": "Môi trường không ra mạng nhận plugin qua seed trong image; seed chỉ làm plugin có mặt, còn bật vẫn qua enabledPlugins.",
+   "tip_vi": "Ràng buộc mạng là ràng buộc cứng; đáp án nới ràng buộc đó để sửa lỗi phân phối là sai."
+  }
+ },
+ {
+  "id": "D7.1-018",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Background plugin install in CI",
+  "difficulty": 2,
+  "q_en": "A fintech's CI job installs a reviewed plugin at the start of each run, then immediately calls Claude Code. Results are inconsistent:\n```\nrun 4411  plugin install started (background)\nrun 4411  claude -p turn 1: skill /recon:match not found\nrun 4411  plugin install finished\nrun 4412  claude -p turn 1: skill /recon:match ok\n```\nNetwork and marketplace access are fine, and the plugin is enabled. What is the simplest reliable fix?",
+  "q_vi": "Job CI của một công ty fintech cài một plugin đã review ở đầu mỗi lần chạy, rồi gọi Claude Code ngay. Kết quả không ổn định (xem artifact phía trên). Mạng và marketplace đều ổn, plugin đã được bật. Cách sửa đơn giản mà chắc chắn nhất là gì?",
+  "options": [
+   {
+    "en": "Add a fixed 60-second sleep between the install and the first Claude Code call.",
+    "vi": "Thêm lệnh sleep cố định 60 giây giữa bước cài và lần gọi Claude Code đầu tiên."
+   },
+   {
+    "en": "Retry the whole job whenever the first turn reports a missing skill.",
+    "vi": "Chạy lại cả job mỗi khi lượt đầu báo thiếu skill."
+   },
+   {
+    "en": "Set CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 so the job waits for installation to finish before running.",
+    "vi": "Đặt CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 để job chờ cài xong rồi mới chạy."
+   },
+   {
+    "en": "Switch the job to bypassPermissions so the skill can run without waiting for the plugin to be installed.",
+    "vi": "Chuyển job sang bypassPermissions để skill chạy được mà không phải chờ plugin cài xong."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Đặt CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 để chờ cài xong.",
+   "why_correct_vi": "Việc cài plugin lúc chạy diễn ra ở background, nên lượt gọi đầu có thể chưa thấy plugin. Biến CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 bắt job chờ cài xong, sửa đúng cơ chế gây lỗi.",
+   "why_wrong_vi": "A: sleep cố định chỉ giảm tần suất lỗi, cài lâu hơn 60 giây thì vẫn hỏng và lúc nhanh thì phí thời gian. B: chạy lại cả job tốn tài nguyên và che lỗi thay vì sửa. D: bypass không liên quan việc nạp plugin và nới quyền vô cớ.",
+   "concept_vi": "Lỗi phụ thuộc thứ tự (race) thì sửa bằng cách đồng bộ hoá, không bằng chờ đoán hay retry.",
+   "tip_vi": "Thấy đáp án 'sleep' hay 'retry' cho một race condition thì đó là giảm tần suất, không phải sửa cơ chế."
+  }
+ },
+ {
+  "id": "D7.1-019",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Rollout sequencing before pilot",
+  "difficulty": 2,
+  "q_en": "An HR-software company wants to take a payroll team's Claude Code workflow to all 12 teams. The VP asks for a plan. Proposed activities: write onboarding docs and open a support channel; pilot with the payroll team plus one team that has never used the workflow; build a usage dashboard; identify each team's workflows and security boundaries and decide which controls belong in managed settings versus project scope, then set up a baseline project configuration in a reference repo. What should happen BEFORE the pilot?",
+  "q_vi": "Một công ty phần mềm nhân sự muốn đưa workflow Claude Code của đội tính lương ra cả 12 đội. Phó chủ tịch yêu cầu một kế hoạch. Các hoạt động được đề xuất: viết tài liệu onboarding và mở kênh hỗ trợ; pilot với đội tính lương và một đội chưa từng dùng workflow; dựng dashboard mức sử dụng; xác định workflow và ranh giới bảo mật của từng đội, quyết định kiểm soát nào thuộc managed settings và kiểm soát nào thuộc project scope, rồi dựng cấu hình project nền cho một repo mẫu. Việc gì phải làm TRƯỚC khi pilot?",
+  "options": [
+   {
+    "en": "Write the onboarding docs and open the support channel so pilot teams have help from day one.",
+    "vi": "Viết tài liệu onboarding và mở kênh hỗ trợ để đội pilot có hỗ trợ ngay từ ngày đầu."
+   },
+   {
+    "en": "Identify workflows and security boundaries, decide managed versus project controls, and set up the baseline project configuration.",
+    "vi": "Xác định workflow và ranh giới bảo mật, quyết định kiểm soát nào ở managed và ở project, rồi dựng cấu hình project nền."
+   },
+   {
+    "en": "Build the usage dashboard so adoption can be measured during the pilot, before any controls are defined.",
+    "vi": "Dựng dashboard mức sử dụng để đo mức áp dụng trong lúc pilot, trước khi xác định bất kỳ kiểm soát nào."
+   },
+   {
+    "en": "Roll out to all 12 teams at once so the pilot reflects real organizational load, rather than testing on a few teams first.",
+    "vi": "Triển khai cho cả 12 đội cùng lúc để pilot phản ánh tải thật của tổ chức, thay vì thử trên vài đội trước."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "decide managed versus project controls",
+   "baseline project configuration"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Trước pilot: xác định ranh giới, chia managed/project, dựng baseline.",
+   "why_correct_vi": "Pilot chỉ có ý nghĩa khi đã có thứ để thử: ranh giới bảo mật, quyết định kiểm soát nào khoá ở managed và cái gì để project, và một cấu hình nền trên repo mẫu. Pilot với cả đội gốc lẫn một đội mới giúp lộ ra giả định ngầm của đội gốc; tài liệu, kênh hỗ trợ và mở rộng đi sau khi baseline đã ổn.",
+   "why_wrong_vi": "A: tài liệu và kênh hỗ trợ đi kèm lúc mở rộng, sau khi baseline đã ổn định qua pilot. C: dashboard hữu ích nhưng không phải điều kiện để pilot; đo khi chưa có ranh giới là đo sai thứ. D: triển khai cùng lúc bỏ mất mục đích của pilot là sửa lỗi trước khi nhân lên.",
+   "concept_vi": "Thứ tự triển khai: xác định ranh giới và phân scope → baseline project → pilot (đội gốc + đội mới) → sửa → mở rộng kèm tài liệu và hỗ trợ.",
+   "tip_vi": "Câu hỏi 'trước khi …' thường có đáp án là xác định yêu cầu và ranh giới; dashboard, tài liệu, đào tạo là bước sau."
+  }
+ },
+ {
+  "id": "D7.1-020",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "multi",
+  "topic": "Isolated container for bypass",
+  "difficulty": 3,
+  "q_en": "A semiconductor company's managed settings set disableBypassPermissionsMode to \"disable\" on all laptops and shared CI runners. The verification team needs one nightly suite to run Claude Code with --dangerously-skip-permissions because it touches many tools. Security drafts the setup below:\n```\nrunner:   dedicated container, created per job, no shared volumes\nimage:    /etc/claude-code/managed-settings.json\n          deny: [\"Read(./.env*)\", \"Bash(git push *)\"]\n          disableBypassPermissionsMode: \"disable\"\n```\nThe job fails immediately with the bypass flag rejected. Which statements are correct? (Choose TWO.)",
+  "q_vi": "Managed settings của một công ty bán dẫn đặt disableBypassPermissionsMode là 'disable' trên mọi laptop và runner CI dùng chung. Đội kiểm chứng cần một bộ test chạy mỗi đêm với --dangerously-skip-permissions vì nó dùng nhiều tool. Bảo mật soạn cấu hình như artifact phía trên. Job thất bại ngay vì cờ bypass bị từ chối. Những phát biểu nào đúng? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The container image's managed file should not set disableBypassPermissionsMode, otherwise the bypass flag is rejected.",
+    "vi": "File managed trong image của container không nên đặt disableBypassPermissionsMode, nếu không cờ bypass sẽ bị từ chối."
+   },
+   {
+    "en": "Keep the deny rules in the container's managed file, because deny rules still block in bypass mode.",
+    "vi": "Giữ deny rule trong file managed của container, vì deny vẫn chặn cả ở chế độ bypass."
+   },
+   {
+    "en": "Remove the deny rules too, because bypass mode ignores every rule anyway.",
+    "vi": "Bỏ luôn deny rule, vì chế độ bypass đằng nào cũng bỏ qua mọi rule."
+   },
+   {
+    "en": "Run the suite on the shared runner instead, after temporarily lifting the org-wide setting.",
+    "vi": "Chạy bộ test trên runner dùng chung, sau khi tạm gỡ thiết lập của toàn tổ chức."
+   },
+   {
+    "en": "Use acceptEdits in the container, since it is equivalent to bypass for shell commands.",
+    "vi": "Dùng acceptEdits trong container, vì nó tương đương bypass với lệnh shell."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "should not set disableBypassPermissionsMode",
+   "deny rules still block in bypass mode"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Container riêng không đặt disableBypassPermissionsMode nhưng giữ deny rule.",
+   "why_correct_vi": "Bypass chỉ hợp lệ trong môi trường cô lập như container riêng cho một job, nên ở đây được phép. File managed của container này không được đặt disableBypassPermissionsMode, nếu không cờ bypass bị từ chối như log. Deny rule vẫn giữ, vì deny chặn cả khi chạy bypass, tạo lớp bảo vệ cuối cho .env và push.",
+   "why_wrong_vi": "C: sai sự thật, deny vẫn chặn ở bypass, bỏ đi là mất lớp bảo vệ. D: runner dùng chung không cô lập, và gỡ thiết lập toàn tổ chức mở lỗ cho mọi người. E: acceptEdits chỉ tự duyệt sửa file và lệnh filesystem thường gặp, không tương đương bypass.",
+   "concept_vi": "Bypass chỉ trong container/VM cô lập; deny rule vẫn có hiệu lực ở bypass, nên luôn giữ deny cho những điều tuyệt đối.",
+   "tip_vi": "Ngoại lệ cho một job phải được khoanh vào môi trường của job đó, không nới chính sách chung."
+  }
+ }
+]

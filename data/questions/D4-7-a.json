@@ -1,0 +1,434 @@
+[
+  {
+    "id": "D4.7-001",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Deprecated versus retired model",
+    "difficulty": 1,
+    "q_en": "An insurer's claims-triage service classifies about 9,000 first-notice-of-loss reports a day using one Claude model on the Claude API. The platform team receives a notice that this model is now deprecated, with a retirement date eleven weeks away, and that a successor model is recommended. The team lead proposes to log the notice and revisit it next year, reasoning that 'deprecated only means it stops getting updates, the service will keep working'. Claims intake runs around the clock and has no manual fallback. What is the correct reading of the notice?",
+    "q_vi": "Dịch vụ phân loại hồ sơ bồi thường của một công ty bảo hiểm phân loại khoảng 9.000 báo cáo tổn thất ban đầu mỗi ngày bằng một model Claude trên Claude API. Đội nền tảng nhận thông báo model này đã chuyển sang deprecated, có ngày retire sau mười một tuần, và có model kế nhiệm được khuyên dùng. Trưởng nhóm đề xuất ghi nhận thông báo rồi xem lại vào năm sau, vì cho rằng 'deprecated chỉ là ngừng cập nhật, dịch vụ vẫn chạy bình thường'. Việc nhận hồ sơ chạy suốt ngày đêm và không có phương án làm tay dự phòng. Đọc thông báo này thế nào mới đúng?",
+    "options": [
+      {
+        "en": "The model still serves requests now, but after the retirement date every request to it will fail, so migration must finish before that date.",
+        "vi": "Model vẫn trả lời request lúc này, nhưng sau ngày retire mọi request tới nó sẽ lỗi, nên phải chuyển xong trước ngày đó."
+      },
+      {
+        "en": "Deprecated models keep serving traffic indefinitely at reduced priority, so migration can wait until latency visibly degrades.",
+        "vi": "Model deprecated vẫn phục vụ traffic vô thời hạn với mức ưu tiên thấp hơn, nên có thể chờ tới khi độ trễ tăng rõ rồi mới chuyển."
+      },
+      {
+        "en": "On the retirement date requests are automatically redirected to the successor model, so only a short eval run is needed afterwards.",
+        "vi": "Tới ngày retire, request tự được chuyển sang model kế nhiệm, nên chỉ cần chạy eval ngắn sau đó."
+      },
+      {
+        "en": "The notice only matters for new integrations; existing API keys keep access to the model after the retirement date.",
+        "vi": "Thông báo chỉ áp cho tích hợp mới; API key hiện có vẫn gọi được model sau ngày retire."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "every request to it will fail",
+      "before that date"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Deprecated vẫn chạy nhưng đã có ngày retire; qua ngày đó mọi request lỗi, nên phải chuyển trước hạn.",
+      "why_correct_vi": "Thông báo deprecate nghĩa là model không còn được khuyên dùng và đã có ngày gỡ hẳn. Dịch vụ chạy 24/7, không có phương án tay, nên ngày retire là ràng buộc cứng: sau ngày đó toàn bộ hồ sơ sẽ không được phân loại. Phải lên kế hoạch audit, chạy regression và chuyển trước hạn.",
+      "why_wrong_vi": "B: không có chuyện phục vụ vô thời hạn; đó là cách hiểu của trạng thái legacy chứ không phải deprecated có ngày retire. C: không có chuyển hướng tự động; request tới model đã retire chỉ trả lỗi. D: ngày retire áp cho mọi request, không phân biệt key cũ hay mới.",
+      "concept_vi": "Ba trạng thái: legacy (không cập nhật nữa), deprecated (vẫn chạy, có model thay thế và ngày retire), retired (request lỗi). Hạn chót thật là ngày retire.",
+      "tip_vi": "Đáp án nào hứa 'tự chuyển hướng' hay 'vẫn chạy vô thời hạn' sau khi model bị deprecate thì loại."
+    }
+  },
+  {
+    "id": "D4.7-002",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Alias included in retirement",
+    "difficulty": 2,
+    "q_en": "A logistics company received a deprecation notice for Claude Sonnet 4.5: retirement in 64 days on the Claude API, covering both the dated ID and the undated alias. All four services below call the Claude API. An engineer drafts the migration scope from the configuration export.\n```\nservice            model_id\nroute-planner      claude-sonnet-4-5-20250929\ncustoms-classifier claude-sonnet-4-5\ndriver-chat        claude-sonnet-4-5\ninvoice-reader     claude-sonnet-4-6\n```\nThe draft lists only route-planner, arguing that the alias 'always points to whatever is current, so those services will follow automatically'. Which scope is correct?",
+    "q_vi": "Một công ty logistics nhận thông báo deprecate Claude Sonnet 4.5: retire sau 64 ngày trên Claude API, áp cho cả model ID có ngày lẫn alias không kèm ngày. Cả bốn dịch vụ (xem artifact phía trên) đều gọi Claude API. Một kỹ sư soạn phạm vi chuyển đổi từ bản export cấu hình. Bản nháp chỉ ghi route-planner, với lý do alias 'luôn trỏ tới bản hiện hành nên các dịch vụ kia tự theo'. Phạm vi nào đúng?",
+    "options": [
+      {
+        "en": "Only route-planner, because the alias resolves to the successor model automatically once the dated snapshot retires.",
+        "vi": "Chỉ route-planner, vì alias tự động trỏ sang model kế nhiệm khi snapshot có ngày retire."
+      },
+      {
+        "en": "route-planner, customs-classifier and driver-chat: the notice covers the alias, so each is pinned to a new fixed ID.",
+        "vi": "route-planner, customs-classifier và driver-chat: thông báo tính cả alias, nên mỗi dịch vụ phải được pin vào một ID cố định mới."
+      },
+      {
+        "en": "All four services, because invoice-reader shares the same model family and must move in the same release as the rest.",
+        "vi": "Cả bốn dịch vụ, vì invoice-reader cùng họ model nên phải chuyển trong cùng một đợt phát hành với các dịch vụ còn lại."
+      },
+      {
+        "en": "customs-classifier and driver-chat only, because dated IDs are exempt from retirement while only aliases are affected.",
+        "vi": "Chỉ customs-classifier và driver-chat, vì ID có ngày được miễn retire còn chỉ alias mới bị ảnh hưởng."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "the notice covers the alias",
+      "pinned to a new fixed ID"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Alias của Sonnet 4.5 chỉ trỏ tới snapshot của chính 4.5, nên ba dịch vụ dùng 4.5 (kể cả qua alias) đều phải chuyển.",
+      "why_correct_vi": "Với các model trước thế hệ 4.6, alias chỉ là tên trỏ tới snapshot mới nhất của cùng minor version, không nhảy sang model kế nhiệm. Thông báo đã nói rõ tính cả alias, nên customs-classifier và driver-chat sẽ lỗi cùng ngày với route-planner. invoice-reader chạy Sonnet 4.6, chưa bị deprecate, nên không nằm trong phạm vi bắt buộc.",
+      "why_wrong_vi": "A: alias không tự trỏ sang model đời mới; đây chính là giả định sai của bản nháp. C: invoice-reader chạy model còn active, gom vào cùng đợt là mở rộng phạm vi không cần thiết khi hạn đang gấp. D: ID có ngày không được miễn; route-planner cũng retire.",
+      "concept_vi": "Alias của model cũ không thoát được ngày retire. Sau khi chuyển, pin vào model ID cố định để model chỉ đổi khi đội tự sửa cấu hình.",
+      "tip_vi": "Thấy lập luận 'alias sẽ tự theo bản mới' trong kế hoạch migration là bẫy."
+    }
+  },
+  {
+    "id": "D4.7-003",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "API change causing 400 errors",
+    "difficulty": 2,
+    "q_en": "A hospital network uses Claude to extract structured fields (medication, dose, frequency) from discharge notes. The current model retires in seven weeks. The first regression run against the successor model, changing only the model ID, produced:\n```\neval: discharge-extract (600 notes)   floor: 96% field accuracy\nold model ............ 96.8%\nsuccessor (ID only) .. 0 scored, 600/600 requests -> HTTP 400\nsample error: assistant message prefill is not supported\nrequest params: temperature=0, last message role=assistant content=\"{\"\n```\nThe team has a week of engineering time this sprint. What should they do next?",
+    "q_vi": "Một chuỗi bệnh viện dùng Claude trích các trường có cấu trúc (thuốc, liều, tần suất) từ giấy ra viện. Model hiện tại sẽ retire sau bảy tuần. Lần regression đầu trên model kế nhiệm, chỉ đổi model ID, cho kết quả như artifact phía trên. Đội có một tuần công kỹ thuật trong sprint này. Bước tiếp theo nên làm gì?",
+    "options": [
+      {
+        "en": "Re-tune the extraction prompt with stronger JSON instructions and more worked examples, then re-run the regression.",
+        "vi": "Re-tune prompt trích xuất với chỉ dẫn JSON chặt hơn và thêm nhiều ví dụ mẫu, rồi chạy lại regression."
+      },
+      {
+        "en": "Defer this component and keep the current model ID until the successor supports prefill, then migrate it separately.",
+        "vi": "Defer thành phần này và giữ model ID hiện tại cho tới khi model kế nhiệm hỗ trợ prefill, rồi chuyển riêng sau."
+      },
+      {
+        "en": "Change the call: replace the prefill with structured outputs and drop temperature, then re-run the regression.",
+        "vi": "Sửa cách gọi: thay prefill bằng structured outputs và bỏ temperature, rồi chạy lại regression."
+      },
+      {
+        "en": "Record 0% as the new baseline for the component so that later runs are compared against the successor model's score.",
+        "vi": "Ghi 0% làm mốc mới của thành phần để các lần chạy sau được so với điểm của model kế nhiệm."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "replace the prefill with structured outputs",
+      "drop temperature"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Lỗi 400 trên mọi request là thay đổi API, phải sửa ở code (structured outputs thay prefill, bỏ temperature) rồi đo lại.",
+      "why_correct_vi": "Không request nào được chấm điểm, nên chưa thể nói gì về chất lượng model; nguyên nhân nằm ở cách gọi: model mới không nhận prefill ở lượt assistant cuối và trả 400 với temperature. Sửa theo migration guide là việc có tính xác định, vừa sức một tuần, và để lại thời gian chạy regression thật trước hạn bảy tuần.",
+      "why_wrong_vi": "A: prompt không chữa được lỗi 400 do tham số; request vẫn bị từ chối trước khi model đọc prompt. B: model hiện tại sắp retire nên không thể defer qua hạn, và chờ model mới hỗ trợ lại prefill là không có cơ sở. D: re-baseline là bước cuối sau khi đã chuyển và đạt sàn; 0% chỉ là lỗi gọi, không phải hành vi model.",
+      "concept_vi": "Phân loại kết quả regression: lỗi 400 = thay đổi API (sửa code); chạy được nhưng dưới sàn = drift hành vi (re-tune). Mỗi loại một cách xử lý.",
+      "tip_vi": "Thấy 'mọi request lỗi 400' thì đừng chọn re-tune prompt; sửa cách gọi trước."
+    }
+  },
+  {
+    "id": "D4.7-004",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "multi",
+    "topic": "Behavioral drift below floor",
+    "difficulty": 2,
+    "q_en": "An online tutoring platform runs a homework-help chat assistant. Its current model retires in nine weeks. A regression run on the successor model, with only the model ID changed and no thinking or effort settings in the request, shows no errors but:\n```\neval: tutor-chat (350 conversations, rubric)   floor: 88%\n                 rubric   p95 latency   avg output tokens\nold model        91%      2.0 s         310\nsuccessor        84%      4.8 s         720\nreviewer note: answers longer than requested, tone too formal for teens\n```\nWhich TWO actions should the team take before migrating? (Choose TWO.)",
+    "q_vi": "Một nền tảng gia sư trực tuyến chạy trợ lý chat giúp làm bài tập. Model hiện tại retire sau chín tuần. Lần regression trên model kế nhiệm, chỉ đổi model ID và request không đặt thinking hay effort, không có lỗi nhưng cho kết quả như artifact phía trên. Đội nên làm HAI việc nào trước khi chuyển? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Set effort explicitly and run an effort sweep on the eval set, starting from low or medium, to find the lowest level that meets the floor.",
+        "vi": "Đặt effort rõ ràng và chạy effort sweep trên bộ eval, bắt đầu từ low hoặc medium, để tìm mức thấp nhất đạt sàn."
+      },
+      {
+        "en": "Revise the prompt, removing instructions written for the old model and stating the desired length and tone, then re-run the eval.",
+        "vi": "Sửa prompt, bỏ các chỉ dẫn viết riêng cho model cũ và ghi rõ độ dài cùng giọng văn mong muốn, rồi chạy lại eval."
+      },
+      {
+        "en": "Set temperature lower to make the successor's answers shorter and more consistent with the old model.",
+        "vi": "Hạ temperature để câu trả lời của model kế nhiệm ngắn hơn và giống model cũ hơn."
+      },
+      {
+        "en": "Lower the rubric floor to 84% because the successor is a newer model and its style is the new norm.",
+        "vi": "Hạ sàn rubric xuống 84% vì model kế nhiệm mới hơn và văn phong của nó là chuẩn mới."
+      },
+      {
+        "en": "Keep calling the old model through its undated alias so the component can be deferred past the retirement date.",
+        "vi": "Tiếp tục gọi model cũ qua alias không kèm ngày để defer thành phần này qua ngày retire."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "effort sweep",
+      "desired length and tone"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Đây là drift hành vi (không lỗi, dưới sàn, chậm, dài): đặt effort và sweep, đồng thời re-tune prompt về độ dài và giọng văn.",
+      "why_correct_vi": "Request không đặt effort nên model mới chạy mức mặc định cao và có thể suy nghĩ trước khi trả lời, làm p95 và số token output tăng. Effort sweep trên bộ eval sẵn có tìm được mức vừa đủ, với ứng dụng chat nên bắt đầu từ low/medium. Ghi chú của người chấm chỉ ra lệch độ dài và giọng văn, nên prompt phải nói rõ hai thứ đó và bỏ những chỉ dẫn viết cho model cũ.",
+      "why_wrong_vi": "C: temperature là tham số bị bỏ trên model mới (gửi lên sẽ lỗi 400), và đó cũng là cách làm cũ. D: hạ sàn để 'qua' là đổi thước đo chứ không xử lý drift; sàn đặt theo nhu cầu nghiệp vụ. E: alias của model cũ cũng retire cùng ngày, không thể defer qua hạn.",
+      "concept_vi": "Drift hành vi (điểm tụt, chậm hơn, dài hơn mà không lỗi) xử lý bằng re-tune prompt và tham số, đặt effort rõ ràng, rồi đo lại tới khi đạt sàn trước hạn.",
+      "tip_vi": "Đáp án hạ sàn chất lượng hay chỉnh temperature là bẫy quen thuộc."
+    }
+  },
+  {
+    "id": "D4.7-005",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Defer within the timeline",
+    "difficulty": 2,
+    "q_en": "A law firm's knowledge team is mid-way through migrating its contract-review agent, which is on a deprecated model retiring in five weeks and still below its eval floor on the successor. A second component, a weekly matter-summary job, is also on the migration board.\n```\ncomponent       model                   status   retirement            floor  current  successor\nmatter-summary  claude-sonnet-4-6       active   not before 2027-02-17  85%    88%      85%\n```\nToday is 2026-10-20. The partner sponsoring the program asks what to do with matter-summary now. Which response is best?",
+    "q_vi": "Đội tri thức của một hãng luật đang chuyển dở agent rà soát hợp đồng, thành phần này chạy trên model deprecated sẽ retire sau năm tuần và vẫn dưới sàn eval trên model kế nhiệm. Thành phần thứ hai, job tóm tắt vụ việc hằng tuần, cũng nằm trên bảng migration (xem artifact phía trên). Hôm nay là 20/10/2026. Partner bảo trợ chương trình hỏi giờ nên làm gì với matter-summary. Phương án nào tốt nhất?",
+    "options": [
+      {
+        "en": "Migrate matter-summary to the successor now, since it already meets its floor and moving all components together reduces later work and risk.",
+        "vi": "Chuyển matter-summary sang model kế nhiệm ngay, vì đã đạt sàn và chuyển hết các thành phần cùng lúc thì đỡ việc và rủi ro về sau."
+      },
+      {
+        "en": "Switch matter-summary to an undated alias so that it picks up the newest model automatically as soon as it is ready.",
+        "vi": "Đổi matter-summary sang alias không kèm ngày để nó tự lấy model mới nhất ngay khi sẵn sàng."
+      },
+      {
+        "en": "Re-baseline matter-summary's eval on the successor now so that the 85% becomes the reference score for future runs.",
+        "vi": "Re-baseline eval của matter-summary trên model kế nhiệm ngay để 85% trở thành điểm tham chiếu cho các lần chạy sau."
+      },
+      {
+        "en": "Defer it: keep the fixed claude-sonnet-4-6 ID, schedule a regression re-run and tuning in January, and watch the deprecations page.",
+        "vi": "Defer: giữ ID cố định claude-sonnet-4-6, hẹn chạy lại regression và chỉnh prompt vào tháng 1, theo dõi trang deprecation."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "keep the fixed claude-sonnet-4-6 ID",
+      "schedule a regression re-run"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Model còn active, hạn còn xa, bản ứng viên chỉ vừa chạm sàn và thấp hơn 3 điểm: hoãn có kế hoạch là hợp lý.",
+      "why_correct_vi": "Ràng buộc thật của chương trình là agent rà soát hợp đồng phải xong trước hạn năm tuần. matter-summary không có hạn gần, và chuyển ngay đồng nghĩa nhận chất lượng thấp hơn mà không cần thiết. Giữ ID cố định để model không tự đổi, đặt ngày chạy lại regression và theo dõi trang deprecation (nếu có thông báo vẫn còn ít nhất 60 ngày) là defer có kiểm soát.",
+      "why_wrong_vi": "A: 'đạt sàn' ở đây chỉ là chạm sàn, thấp hơn model đang chạy, và chiếm công của thành phần đang gấp. B: alias làm model đổi ngoài tầm kiểm soát, ngược với nguyên tắc pin. C: re-baseline chỉ làm sau khi đã chuyển; thành phần chưa chuyển thì mốc vẫn là model đang chạy.",
+      "concept_vi": "Defer chỉ đúng khi thời hạn cho phép, và phải đi kèm ID cố định, ngày hẹn đo lại và theo dõi lịch deprecation.",
+      "tip_vi": "Defer không phải 'quên đi': đáp án defer đúng luôn có ID cố định và ngày hẹn chạy lại."
+    }
+  },
+  {
+    "id": "D4.7-006",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Why pin the model ID",
+    "difficulty": 1,
+    "q_en": "A retail chain has just finished migrating its product-description generator to a successor Claude model and passed its regression suite. A developer proposes configuring the service with a generic 'latest' style name instead of the exact model ID, so the team 'never has to touch the config again'. The merchandising director requires that any change in model behavior be caught by the regression suite before it reaches 40,000 live product pages. How should the model be referenced?",
+    "q_vi": "Một chuỗi bán lẻ vừa chuyển xong bộ sinh mô tả sản phẩm sang model Claude kế nhiệm và đã qua bộ regression. Một lập trình viên đề xuất cấu hình dịch vụ bằng một tên chung kiểu 'latest' thay vì model ID chính xác, để đội 'không bao giờ phải sửa cấu hình nữa'. Giám đốc ngành hàng yêu cầu mọi thay đổi hành vi của model phải được bộ regression bắt trước khi lên 40.000 trang sản phẩm đang chạy. Nên tham chiếu model thế nào?",
+    "options": [
+      {
+        "en": "Pin the exact model ID so the model changes only on a config edit that goes through the regression suite.",
+        "vi": "Pin đúng model ID để model chỉ đổi khi sửa cấu hình, và lần sửa đó phải qua bộ regression."
+      },
+      {
+        "en": "Use the generic name and run the regression suite monthly to detect any change after it has reached production traffic.",
+        "vi": "Dùng tên chung và chạy bộ regression hằng tháng để phát hiện thay đổi sau khi nó đã lên traffic production."
+      },
+      {
+        "en": "Use the generic name but add a prompt instruction asking the model to keep the same writing style as before the update.",
+        "vi": "Dùng tên chung nhưng thêm chỉ dẫn trong prompt yêu cầu model giữ văn phong như trước khi cập nhật."
+      },
+      {
+        "en": "Pin the ID only in staging and use the generic name in production, to receive provider improvements sooner.",
+        "vi": "Chỉ pin ID ở staging, còn production dùng tên chung để nhận cải tiến của nhà cung cấp sớm hơn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Pin the exact model ID",
+      "goes through the regression suite"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Pin model ID để mọi lần đổi model là quyết định có chủ ý và phải qua regression trước khi lên production.",
+      "why_correct_vi": "Yêu cầu của giám đốc là bắt thay đổi hành vi trước khi lên trang thật. Chỉ khi model được tham chiếu bằng ID cố định thì model mới không tự đổi; lần đổi tiếp theo là một thay đổi cấu hình có thể chặn bằng regression.",
+      "why_wrong_vi": "B: phát hiện sau khi đã lên production là trái yêu cầu 'trước khi'. C: lời dặn trong prompt không kiểm soát được việc model nền bị đổi. D: production mới là nơi cần kiểm soát; staging và production lệch model làm kết quả regression vô nghĩa.",
+      "concept_vi": "Sau khi chuyển, mọi thành phần nên pin vào model ID cố định; đổi model là đổi cấu hình và phải qua regression.",
+      "tip_vi": "'Không bao giờ phải sửa cấu hình' nghe tiện nhưng là dấu hiệu mất kiểm soát drift."
+    }
+  },
+  {
+    "id": "D4.7-007",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Platform-specific retirement schedules",
+    "difficulty": 3,
+    "q_en": "A fintech company serves its fraud-explanation feature from two surfaces: EU customers through Amazon Bedrock (a residency requirement) and all others through the Claude API. Anthropic has announced deprecation of the model both paths use. The migration plan reads:\n```\nADR-31 Model migration (draft)\nDeadline: 2027-01-12 (Anthropic retirement date) for all traffic\nPlan: single cut-over of both surfaces on 2027-01-05\nRisk: none identified for EU path; same model, same date\n```\nEU traffic must stay on Bedrock. What is the most important correction to the ADR?",
+    "q_vi": "Một công ty fintech phục vụ tính năng giải thích giao dịch gian lận qua hai surface: khách EU qua Amazon Bedrock (yêu cầu về vùng dữ liệu), còn lại qua Claude API. Anthropic đã thông báo deprecate model mà cả hai đường đang dùng. Kế hoạch migration như artifact phía trên. Traffic EU bắt buộc ở lại Bedrock. Điều chỉnh quan trọng nhất cho ADR là gì?",
+    "options": [
+      {
+        "en": "Move EU traffic to the Claude API for the cut-over so that both paths share one deadline, one eval run and one release.",
+        "vi": "Chuyển traffic EU sang Claude API trong đợt cut-over để hai đường dùng chung một hạn, một lượt eval và một đợt phát hành."
+      },
+      {
+        "en": "Keep the single date but add a rollback to the old model on Bedrock in case the successor underperforms after the cut-over.",
+        "vi": "Giữ một ngày chung nhưng thêm rollback về model cũ trên Bedrock phòng khi model kế nhiệm kém hơn sau cut-over."
+      },
+      {
+        "en": "Look up Bedrock's own retirement date and successor availability for the EU path, and plan against its own deadline.",
+        "vi": "Tra lịch retire riêng của Bedrock và tình trạng có model kế nhiệm cho đường EU, rồi lên kế hoạch theo hạn riêng của nó."
+      },
+      {
+        "en": "Remove the risk line, because Bedrock always retires models later than the Claude API and so gives the team extra time.",
+        "vi": "Bỏ dòng rủi ro, vì Bedrock luôn retire model muộn hơn Claude API nên đội có thêm thời gian."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "Bedrock's own retirement date",
+      "its own deadline"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Ngày retire Anthropic công bố áp cho nền tảng do Anthropic vận hành; Bedrock tự đặt lịch, nên đường EU có thể có hạn khác.",
+      "why_correct_vi": "ADR coi ngày retire của Anthropic là hạn cho cả hai đường, nhưng Bedrock có lịch riêng, và model kế nhiệm có thể lên Bedrock vào thời điểm khác. Vì EU bắt buộc ở Bedrock (ràng buộc cứng), phải tra hạn và model sẵn có trên chính Bedrock và lập kế hoạch riêng; dòng 'không có rủi ro' là khẳng định quá mức.",
+      "why_wrong_vi": "A: vi phạm ràng buộc vùng dữ liệu của khách EU. B: rollback về model cũ không giải quyết việc hạn trên Bedrock có thể khác, và sẽ vô dụng nếu model cũ đã retire ở đó. D: không có quy tắc 'Bedrock luôn muộn hơn'; giả định đó là nguồn rủi ro chứ không phải lý do bỏ rủi ro.",
+      "concept_vi": "Một model có thể có nhiều hạn chót tuỳ surface: lịch của Anthropic cho Claude API, còn Bedrock và Google Cloud tự đặt lịch.",
+      "tip_vi": "Đề có hai surface thì kiểm xem đáp án có coi hai hạn là một hay không."
+    }
+  },
+  {
+    "id": "D4.7-008",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Re-baseline token alerts",
+    "difficulty": 2,
+    "q_en": "An energy utility migrated its outage-report summarizer to a successor model last week. Quality is above the floor, but the on-call channel is now noisy.\n```\nalert: input_tokens_per_request > 4000   (set 2026-03, old model)\nweek    alerts fired   avg report length (chars)   avg input tokens\nW-2     3              11,900                       2,950\nW-1     41             11,850                       3,870\nmigration deployed start of W-1; report sources unchanged\n```\nThe successor uses a different tokenizer. What should the team do?",
+    "q_vi": "Một công ty điện lực tuần trước đã chuyển bộ tóm tắt báo cáo sự cố mất điện sang model kế nhiệm. Chất lượng trên sàn, nhưng kênh trực sự cố giờ báo động liên tục (xem artifact phía trên). Model kế nhiệm dùng tokenizer khác. Đội nên làm gì?",
+    "options": [
+      {
+        "en": "Roll back to the old model until the reports can be shortened, since the alert shows that the inputs grew longer.",
+        "vi": "Rollback về model cũ cho tới khi rút ngắn được báo cáo, vì cảnh báo cho thấy input đã dài hơn."
+      },
+      {
+        "en": "Recount representative inputs with token counting on the successor and reset the alert threshold and max_tokens.",
+        "vi": "Đếm lại token của các input tiêu biểu bằng token counting trên model kế nhiệm, rồi đặt lại ngưỡng cảnh báo và max_tokens."
+      },
+      {
+        "en": "Mute the alert permanently, because token counts no longer reflect the real length of reports on the new model.",
+        "vi": "Tắt hẳn cảnh báo, vì số token không còn phản ánh độ dài thật của báo cáo trên model mới."
+      },
+      {
+        "en": "Raise the threshold by the old-to-new price ratio so that the alert tracks the spend instead of token counts.",
+        "vi": "Nâng ngưỡng theo tỉ lệ giá cũ/mới để cảnh báo bám theo chi tiêu thay vì số token."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "token counting on the successor",
+      "reset the alert threshold"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Cùng một đoạn chữ cho ra nhiều token hơn trên tokenizer mới; ngưỡng đặt theo model cũ phải đo lại trên model mới.",
+      "why_correct_vi": "Độ dài báo cáo không đổi nhưng token tăng khoảng 30% đúng lúc chuyển model, nên cảnh báo đang kêu vì mốc cũ chứ không phải vì input bất thường. Re-baseline đúng cách là đếm lại bằng token counting trên model mới, đặt lại ngưỡng cảnh báo, và kiểm max_tokens (giờ còn phải đủ chỗ cho phần suy nghĩ).",
+      "why_wrong_vi": "A: input không dài hơn, rollback vì một cảnh báo lệch mốc là sai chẩn đoán, và model cũ còn đang trên đường retire. C: tắt hẳn làm mất khả năng phát hiện input bất thường thật. D: giá mỗi token không liên quan tới tokenizer; trộn chi phí vào ngưỡng token làm cảnh báo mất ý nghĩa.",
+      "concept_vi": "Sau khi chuyển model phải re-baseline cả cảnh báo và max_tokens, không chỉ điểm eval, vì tokenizer và output (thinking) đều có thể khác.",
+      "tip_vi": "Cảnh báo tăng vọt ngay sau migration mà dữ liệu nguồn không đổi: nghĩ tới mốc cũ trước khi nghĩ tới sự cố."
+    }
+  },
+  {
+    "id": "D4.7-009",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "multi",
+    "topic": "Post-migration re-baselining",
+    "difficulty": 3,
+    "q_en": "A media group has moved three Claude components (headline suggestions, transcript cleanup, archive tagging) to a successor model, each passing its floor. The finance controller wants next quarter's budget, and the platform lead wants next month's regression run to flag only genuinely new problems. Today, eval dashboards, cost forecasts and alerts still use figures recorded on the old model. The successor uses a different tokenizer, has a different per-token price and may spend output tokens on thinking. Which THREE steps belong in the post-migration re-baseline? (Choose THREE.)",
+    "q_vi": "Một tập đoàn truyền thông đã chuyển ba thành phần Claude (gợi ý tiêu đề, làm sạch transcript, gắn thẻ kho lưu trữ) sang model kế nhiệm, thành phần nào cũng đạt sàn. Kiểm soát viên tài chính cần ngân sách quý tới, còn trưởng nhóm nền tảng muốn lần regression tháng sau chỉ báo những lỗi thật sự mới. Hiện dashboard eval, dự báo chi phí và cảnh báo vẫn dùng số đo trên model cũ. Model kế nhiệm dùng tokenizer khác, giá mỗi token khác và có thể tốn token output cho phần suy nghĩ. BA bước nào thuộc phần re-baseline sau migration? (Chọn BA.)",
+    "options": [
+      {
+        "en": "Record each component's eval score on the successor as the new baseline for future regression comparisons.",
+        "vi": "Ghi điểm eval của từng thành phần trên model kế nhiệm làm mốc mới cho các lần so regression sau."
+      },
+      {
+        "en": "Measure tokens per request, monthly cost and p95 latency on the successor after a period of full production traffic.",
+        "vi": "Đo token mỗi request, chi phí mỗi tháng và p95 độ trễ trên model kế nhiệm sau một thời gian chạy toàn bộ traffic thật."
+      },
+      {
+        "en": "Recount tokens and reset alert thresholds and max_tokens using the successor's tokenizer and thinking output.",
+        "vi": "Đếm lại token và đặt lại ngưỡng cảnh báo cùng max_tokens theo tokenizer và output thinking của model kế nhiệm."
+      },
+      {
+        "en": "Estimate next quarter's cost by scaling the old model's invoices by the ratio of per-token prices.",
+        "vi": "Ước tính chi phí quý tới bằng cách nhân hoá đơn của model cũ với tỉ lệ giá mỗi token."
+      },
+      {
+        "en": "Keep the old model's eval scores as the baseline so the successor's drift stays visible in every future run.",
+        "vi": "Giữ điểm eval của model cũ làm mốc để drift của model kế nhiệm luôn hiện ra ở mọi lần chạy sau."
+      }
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "keywords": [
+      "new baseline",
+      "full production traffic",
+      "reset alert thresholds"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B, C — Re-baseline ba nhóm số trên model mới: điểm eval, chi phí/độ trễ đo trên traffic thật, cảnh báo và max_tokens.",
+      "why_correct_vi": "Nếu mốc eval vẫn là model cũ, lần regression sau sẽ trộn drift của lần chuyển này với lỗi mới, trái với yêu cầu của trưởng nhóm nền tảng. Tokenizer, giá và token suy nghĩ đều thay đổi, nên chi phí và độ trễ chỉ tin được khi đo trên traffic thật của model mới, đúng nhu cầu lập ngân sách. Cảnh báo và max_tokens cũng phải đặt lại theo cách đếm mới.",
+      "why_wrong_vi": "D: chỉ nhân theo giá là bỏ qua việc cùng một nội dung giờ ra nhiều token hơn và có thêm token suy nghĩ, nên dự báo sẽ lệch. E: giữ mốc cũ chính là thứ làm lẫn drift đã được chấp nhận với lỗi mới.",
+      "concept_vi": "Re-baseline là bước cuối của migration: eval, chi phí, độ trễ, cảnh báo đều lấy số của model mới làm mốc.",
+      "tip_vi": "Đáp án 'suy chi phí từ hoá đơn cũ' hay 'giữ mốc cũ để thấy drift' nghe cẩn thận nhưng sai."
+    }
+  },
+  {
+    "id": "D4.7-010",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Blank replies after migration",
+    "difficulty": 3,
+    "q_en": "A city government's resident-services chatbot was moved to a successor model in a 10% canary. The request still sets no thinking field. Rubric scores are above the floor, but residents report empty chat bubbles on some turns.\n```\n# canary trace, turn 7\nresponse.content = [\n  {type: \"thinking\", thinking: \"...\"},\n  {type: \"text\", text: \"Bulky-waste pickup is booked for ...\"}\n]\n# app code\nreply = response.content[0].text   # -> None, bubble renders empty\n```\nThe canary ends in two days and the old model retires in four weeks. What is the right fix?",
+    "q_vi": "Chatbot dịch vụ cư dân của một chính quyền thành phố được chuyển sang model kế nhiệm theo kiểu canary 10%. Request vẫn không đặt trường thinking. Điểm rubric trên sàn, nhưng cư dân báo một số lượt hiện khung chat trống (xem artifact phía trên). Canary kết thúc sau hai ngày và model cũ retire sau bốn tuần. Cách sửa đúng là gì?",
+    "options": [
+      {
+        "en": "Add a prompt instruction telling the model never to think before answering in the chat channel, then redeploy the bot to production.",
+        "vi": "Thêm chỉ dẫn trong prompt bảo model không bao giờ suy nghĩ trước khi trả lời ở kênh chat, rồi triển khai lại bot lên production."
+      },
+      {
+        "en": "Roll back to the old model and defer the chatbot until the successor stops returning thinking blocks in its replies.",
+        "vi": "Rollback về model cũ và defer chatbot cho tới khi model kế nhiệm thôi trả khối thinking trong câu trả lời."
+      },
+      {
+        "en": "Retry the request whenever the reply is empty, so that residents eventually see a text answer in the chat window.",
+        "vi": "Gửi lại request mỗi khi câu trả lời trống, để cư dân cuối cùng cũng thấy câu trả lời bằng chữ trong cửa sổ chat."
+      },
+      {
+        "en": "Change the client to select the content block whose type is text instead of reading by position, then re-run canaries.",
+        "vi": "Sửa client để chọn khối content có type là text thay vì đọc theo vị trí, rồi chạy lại các canary."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "whose type is text",
+      "instead of reading by position"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Model mới có thể suy nghĩ trước (adaptive thinking) nên phần tử đầu là khối thinking; client phải lấy khối text theo type.",
+      "why_correct_vi": "Trên model kế nhiệm, request không có trường thinking vẫn có thể có bước suy nghĩ, nên content[0] không còn chắc là chữ trả lời. Đây là giả định trong code client bị drift làm lộ ra; sửa cơ chế (chọn theo type) là xác định, nhỏ, kịp trước khi hết canary và còn dư nhiều thời gian trước hạn retire.",
+      "why_wrong_vi": "A: lời dặn trong prompt không đảm bảo cấu trúc response, và vấn đề thật nằm ở code đọc theo vị trí. B: model cũ retire sau bốn tuần nên không thể defer; khối thinking là hành vi bình thường của model mới. C: retry chỉ giảm tần suất, tốn thêm token và độ trễ, không sửa cơ chế.",
+      "concept_vi": "Migration có thể làm lộ giả định ngầm trong code (như response luôn bắt đầu bằng text). Đọc kết quả canary để tìm và sửa ở code.",
+      "tip_vi": "'Sửa cơ chế, đừng giảm tần suất': retry hay dặn prompt đều không chữa được lỗi đọc theo vị trí."
+    }
+  }
+]

@@ -1,0 +1,307 @@
+[
+  {
+    "id": "D4.4-015",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "multi",
+    "topic": "Reporting a configuration comparison",
+    "difficulty": 2,
+    "q_en": "A hotel chain compared two prompts for its guest-request assistant: both ran on the same 360 held-out requests drawn from 60 properties, with 5 trials per request. The draft report for leadership contains only one line: 'Prompt B scored 87.1% vs 84.0% for prompt A.' Which THREE items should the report add so that the comparison can be interpreted? (Choose THREE.)",
+    "q_vi": "Một chuỗi khách sạn so hai prompt cho trợ lý xử lý yêu cầu của khách: cả hai chạy trên cùng 360 yêu cầu held-out lấy từ 60 khách sạn, mỗi yêu cầu 5 trial. Bản nháp báo cáo cho ban lãnh đạo chỉ có một dòng: 'Prompt B đạt 87,1% so với 84,0% của prompt A.' Báo cáo nên bổ sung BA mục nào để phép so diễn giải được? (Chọn BA.)",
+    "options": [
+      {
+        "en": "The mean paired difference computed per request across the two prompts.",
+        "vi": "Chênh lệch trung bình theo cặp, tính theo từng yêu cầu giữa hai prompt."
+      },
+      {
+        "en": "The standard error clustered by property and the resulting 95% confidence interval.",
+        "vi": "Sai số chuẩn tính theo cụm khách sạn và khoảng tin cậy 95% tương ứng."
+      },
+      {
+        "en": "The correlation between the two prompts' per-request scores.",
+        "vi": "Hệ số tương quan giữa điểm từng yêu cầu của hai prompt."
+      },
+      {
+        "en": "The single best of the five full runs for each prompt, to show peak capability.",
+        "vi": "Lần chạy toàn bộ tốt nhất trong năm lần của mỗi prompt, để thể hiện năng lực cao nhất."
+      },
+      {
+        "en": "A p-value computed by treating all 1,800 trials as independent observations.",
+        "vi": "Giá trị p tính bằng cách coi cả 1.800 trial là các quan sát độc lập."
+      }
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "keywords": [
+      "mean paired difference",
+      "clustered by property",
+      "correlation"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B, C — Báo cáo cần chênh lệch theo cặp, sai số theo cụm kèm khoảng tin cậy, và tương quan giữa hai cấu hình.",
+      "why_correct_vi": "Hai con số tỉ lệ đúng không cho biết khoảng chênh có thật hay không. Chênh lệch theo cặp là ước lượng chính; sai số theo cụm khách sạn (vì yêu cầu cùng khách sạn không độc lập) và khoảng tin cậy cho biết độ bất định; tương quan cho biết so theo cặp đã giảm sai số tới đâu.",
+      "why_wrong_vi": "D: chọn lần chạy tốt nhất là chọn số đẹp, bỏ qua đúng phần nhiễu cần đo. E: coi 1.800 trial là độc lập bỏ qua cả việc trial lặp trên cùng yêu cầu lẫn cụm khách sạn, nên sai số bị thu nhỏ giả tạo.",
+      "concept_vi": "Một báo cáo so cấu hình đủ dùng gồm: chênh lệch trung bình theo cặp, sai số chuẩn (theo cụm nếu có), khoảng tin cậy, tương quan giữa hai cấu hình.",
+      "tip_vi": "Phương án nào làm kết quả trông chắc chắn hơn bằng cách bỏ qua cấu trúc dữ liệu (độc lập giả, lần tốt nhất) thường là bẫy."
+    }
+  },
+  {
+    "id": "D4.4-016",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Power analysis before running",
+    "difficulty": 3,
+    "q_en": "A B2B software company plans to compare two models for its contract-renewal email assistant. The pre-registered minimum effect worth the price difference is 2 points. The pilot-based projection for the planned design is below.\n```\nplanned design      150 questions, 30 customer accounts, 6 trials\nprojected clustered SE of paired difference   1.6 pts\nSE at 12 trials (same questions)              1.55 pts\nbudget remaining after planned run            enough for ~150 more questions\n```\nWhat should the architect recommend before the main run?",
+    "q_vi": "Một công ty phần mềm B2B định so hai model cho trợ lý soạn email gia hạn hợp đồng. Mức chênh tối thiểu đã chốt, đủ để bù chênh lệch giá, là 2 điểm. Dự báo từ lần chạy thử cho thiết kế dự kiến như artifact phía trên. Kiến trúc sư nên khuyến nghị gì trước lần chạy chính?",
+    "options": [
+      {
+        "en": "Run the planned design as is and decide using the point estimate, since the CI will be wide anyway.",
+        "vi": "Chạy đúng thiết kế dự kiến và quyết định bằng ước lượng điểm, vì khoảng tin cậy đằng nào cũng rộng."
+      },
+      {
+        "en": "Enlarge the question set with new accounts so the projected SE drops well below the 2-point effect before running.",
+        "vi": "Mở rộng bộ câu hỏi với các tài khoản khách hàng mới để sai số dự báo giảm xuống thấp hơn nhiều so với mức 2 điểm trước khi chạy."
+      },
+      {
+        "en": "Double the trials to 12 per question, which is the cheapest way to raise power for this design.",
+        "vi": "Tăng gấp đôi lên 12 trial mỗi câu, cách rẻ nhất để tăng power cho thiết kế này."
+      },
+      {
+        "en": "Use an 80% confidence interval instead of 95% so the planned design has enough power.",
+        "vi": "Dùng khoảng tin cậy 80% thay cho 95% để thiết kế dự kiến đủ power."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "new accounts",
+      "projected SE"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Với SE 1,6, mức chênh 2 điểm chỉ khoảng 1,25 lần sai số: thí nghiệm thiếu power; cần thêm câu từ tài khoản mới trước khi chạy.",
+      "why_correct_vi": "Phân tích power cho biết cần bao nhiêu câu và trial để phát hiện mức chênh đã chốt. Mức chênh nên cách 0 khoảng ba lần sai số để có power tốt; ở đây xa mới tới. Thêm trial gần như vô ích (1,6 → 1,55), còn ngân sách đủ cho thêm câu, nên thêm câu từ tài khoản mới (cụm mới) là cách hiệu quả.",
+      "why_wrong_vi": "A: chạy thí nghiệm thiếu power rồi quyết bằng ước lượng điểm là đọc nhiễu thành kết luận. C: bảng cho thấy gấp đôi trial chỉ giảm SE 0,05. D: hạ mức tin cậy không làm thí nghiệm mạnh hơn, chỉ nới tiêu chuẩn kết luận.",
+      "concept_vi": "Power analysis làm trước khi chạy: từ mức chênh tối thiểu và nhiễu ước lượng, tính cỡ mẫu (số câu, số trial) đủ để thấy mức chênh nếu có thật.",
+      "tip_vi": "So nhanh mức chênh tối thiểu với SE dự báo; tỉ lệ dưới ~2–3 lần là dấu hiệu thiếu power."
+    }
+  },
+  {
+    "id": "D4.4-017",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "No metric switching after results",
+    "difficulty": 1,
+    "q_en": "An airline compared two prompts for its rebooking assistant. The pre-registered primary metric was the rate of correct rebooking options, and the new prompt showed no meaningful improvement on it. However, among the 14 secondary metrics on the dashboard, the new prompt scored noticeably higher on 'friendliness of tone.' The marketing lead proposes declaring friendliness the primary metric and shipping the new prompt. How should the architect respond?",
+    "q_vi": "Một hãng hàng không so hai prompt cho trợ lý đổi chuyến bay. Metric chính đã chốt trước là tỉ lệ đưa ra phương án đổi chuyến đúng, và prompt mới không cải thiện đáng kể trên metric đó. Tuy nhiên, trong 14 metric phụ trên dashboard, prompt mới cao hơn rõ ở 'độ thân thiện của giọng văn'. Trưởng nhóm marketing đề xuất lấy độ thân thiện làm metric chính và phát hành prompt mới. Kiến trúc sư nên phản hồi thế nào?",
+    "options": [
+      {
+        "en": "Keep the pre-registered metric for this decision; if tone matters, define it as a new hypothesis and test it separately.",
+        "vi": "Giữ metric đã chốt cho quyết định này; nếu giọng văn quan trọng, đặt nó thành giả thuyết mới và kiểm riêng."
+      },
+      {
+        "en": "Accept the change, since friendliness is a legitimate customer-experience goal for an airline.",
+        "vi": "Chấp nhận đổi, vì độ thân thiện là mục tiêu trải nghiệm khách hàng chính đáng của hãng hàng không."
+      },
+      {
+        "en": "Accept the change if friendliness also wins when the comparison is rerun once more.",
+        "vi": "Chấp nhận đổi nếu độ thân thiện vẫn thắng khi chạy lại phép so thêm một lần."
+      },
+      {
+        "en": "Average all 15 metrics into a single composite score and ship whichever prompt wins on it.",
+        "vi": "Gộp cả 15 metric thành một điểm tổng hợp và phát hành prompt nào thắng trên điểm đó."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "pre-registered metric",
+      "new hypothesis"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Không đổi metric chính sau khi thấy số; mục tiêu mới phải thành giả thuyết mới, kiểm riêng.",
+      "why_correct_vi": "Chốt metric trước là để không ai chọn metric đẹp sau khi thấy kết quả. Trong 14 metric phụ, có một cái 'thắng' do may rủi là chuyện dễ xảy ra. Nếu giọng văn thật sự quan trọng, đặt giả thuyết, mức chênh và luật quyết định mới rồi kiểm trên dữ liệu chưa dùng.",
+      "why_wrong_vi": "B: mục tiêu có thể chính đáng, nhưng đổi metric sau khi thấy số làm phép so mất giá trị. C: chạy lại một lần vẫn là chọn metric theo kết quả. D: tạo điểm tổng hợp sau khi thấy số cũng là dời cột gôn.",
+      "concept_vi": "Pre-registration chống việc chọn metric/ngưỡng theo kết quả; nhiều metric phụ làm tăng khả năng một metric 'thắng' do ngẫu nhiên.",
+      "tip_vi": "Mọi đề xuất đổi metric, ngưỡng hay mức tin cậy sau khi thấy số đều là bẫy."
+    }
+  },
+  {
+    "id": "D4.4-018",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "multi",
+    "topic": "Comparing two model tiers fairly",
+    "difficulty": 3,
+    "q_en": "A freight forwarder wants to decide whether its shipment-exception explanations can move from the largest model tier to the mid tier to cut cost. Outputs are free text graded by an LLM judge. The draft plan is below; the budget allows roughly 1,600 generation calls plus judging.\n```\nconfigs     largest tier (current) vs mid tier (candidate)\neval set    the 200 exceptions used to tune the current prompt\ntrials      1 per item for each config\njudge       largest tier (same model as the current config)\nanalysis    compare overall accuracy\n```\nWhich TWO changes to the plan are most needed? (Choose TWO.)",
+    "q_vi": "Một công ty giao nhận vận tải muốn quyết định có thể chuyển phần giải thích sự cố lô hàng từ bậc model lớn nhất xuống bậc giữa để giảm chi phí hay không. Output là văn bản tự do, chấm bằng LLM judge. Bản kế hoạch nháp như artifact phía trên; ngân sách cho phép khoảng 1.600 lời gọi sinh câu trả lời cộng phần chấm. HAI thay đổi nào cần nhất cho kế hoạch? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Grade with a calibrated judge on a different model from both candidates, so neither config is judged by itself.",
+        "vi": "Chấm bằng một judge đã hiệu chỉnh, chạy trên model khác với cả hai ứng viên, để không cấu hình nào bị chính nó chấm."
+      },
+      {
+        "en": "Run both configs on the same held-out items not used in tuning, with several trials per item chosen from a pilot.",
+        "vi": "Chạy cả hai cấu hình trên cùng các mục held-out chưa dùng lúc chỉnh, với số trial mỗi mục chọn từ lần chạy thử."
+      },
+      {
+        "en": "Give the mid tier extra trials and the largest tier one trial, since only the candidate's variance is unknown.",
+        "vi": "Cho bậc giữa thêm trial còn bậc lớn nhất một trial, vì chỉ phương sai của ứng viên là chưa biết."
+      },
+      {
+        "en": "Run each config on a different half of the items to cover more exception types within the same budget.",
+        "vi": "Chạy mỗi cấu hình trên một nửa số mục khác nhau để bao quát nhiều loại sự cố hơn với cùng ngân sách."
+      },
+      {
+        "en": "Keep the plan but decide by the overall accuracy gap, since the cheaper tier only needs to be close.",
+        "vi": "Giữ kế hoạch nhưng quyết định theo chênh lệch tỉ lệ đúng tổng, vì bậc rẻ hơn chỉ cần gần ngang."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "different model from both candidates",
+      "held-out items"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Judge trùng model với một ứng viên gây self-preference; bộ eval là bộ đã chỉnh và chỉ 1 trial làm phép so vô nghĩa.",
+      "why_correct_vi": "Judge chạy chính model của cấu hình hiện tại sẽ chấm dễ cho output của nó, nghiêng phép so về phía bậc lớn nhất; cần judge khác model, đã hiệu chỉnh. Bộ 200 mục đã dùng để chỉnh prompt hiện tại nên thiên vị bản hiện tại; cần bộ held-out, chạy cùng mục cho cả hai (so theo cặp) với số trial chọn từ chạy thử để tách hiệu ứng cấu hình khỏi nhiễu.",
+      "why_wrong_vi": "C: cả hai cấu hình đều có run-to-run variance; số trial không cân làm phép so lệch. D: chia mục khác nhau bỏ mất lợi ích so theo cặp và trộn hiệu ứng với độ khó. E: giữ kế hoạch thì mọi lỗi thiết kế còn nguyên; 'gần ngang' cũng phải được định nghĩa thành mức chênh và luật trước.",
+      "concept_vi": "Phép so diễn giải được cần: bộ held-out, cùng mục cho hai cấu hình, đủ trial, và judge trung lập đã hiệu chỉnh.",
+      "tip_vi": "Khi so hai model, kiểm xem judge có trùng với một trong hai không — lỗi thiết kế thí nghiệm hay bị bỏ qua."
+    }
+  },
+  {
+    "id": "D4.4-019",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Adding questions from new clusters",
+    "difficulty": 3,
+    "q_en": "A manufacturing company is comparing two prompts for an assistant that answers technicians' questions from equipment manuals. The held-out set has 200 questions written from 25 manuals, 8 per manual, and errors cluster by manual: when the assistant misreads a manual's structure, several of its questions fail together. Clustered SE is still too high, and the budget allows about 100 more labeled questions. Where should the new questions come from?",
+    "q_vi": "Một công ty sản xuất so hai prompt cho trợ lý trả lời câu hỏi của kỹ thuật viên dựa trên sổ tay thiết bị. Bộ held-out có 200 câu viết từ 25 cuốn sổ tay, mỗi cuốn 8 câu, và lỗi đi theo cụm sổ tay: khi trợ lý đọc sai cấu trúc một cuốn, nhiều câu của cuốn đó cùng sai. Sai số theo cụm vẫn quá cao, và ngân sách cho phép thêm khoảng 100 câu có nhãn. Câu mới nên lấy từ đâu?",
+    "options": [
+      {
+        "en": "From the same 25 manuals, 4 more per manual, so each manual is covered more thoroughly.",
+        "vi": "Từ cùng 25 cuốn sổ tay, mỗi cuốn thêm 4 câu, để mỗi cuốn được bao phủ kỹ hơn."
+      },
+      {
+        "en": "From the manuals with the most failures so far, since they carry most of the signal.",
+        "vi": "Từ những cuốn sổ tay có nhiều lỗi nhất cho tới nay, vì chúng mang phần lớn tín hiệu."
+      },
+      {
+        "en": "From paraphrases of the existing 200 questions, which keeps labeling cost low.",
+        "vi": "Từ các bản diễn đạt lại của 200 câu hiện có, để giữ chi phí gán nhãn thấp."
+      },
+      {
+        "en": "From manuals not yet in the set, a few questions each, since new clusters add more independent information.",
+        "vi": "Từ những cuốn sổ tay chưa có trong bộ, mỗi cuốn vài câu, vì cụm mới thêm nhiều thông tin độc lập hơn."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "manuals not yet in the set",
+      "new clusters"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Câu cùng cụm đúng sai cùng nhau; thêm câu từ sổ tay mới giảm sai số theo cụm hiệu quả hơn nhiều.",
+      "why_correct_vi": "Với cluster SE, đơn vị thông tin là cụm (sổ tay), không phải từng câu. Thêm câu vào cụm cũ chủ yếu lặp lại thông tin đã có; thêm cụm mới mới giảm đáng kể nhiễu do chọn mẫu và cho ước lượng tổng quát hơn.",
+      "why_wrong_vi": "A: thêm vào cụm cũ cho ít thông tin độc lập. B: chọn theo kết quả cũ làm lệch mẫu, phép so không còn đại diện. C: câu diễn đạt lại gần như trùng câu cũ, không thêm thông tin độc lập và có thể không còn là held-out thật sự.",
+      "concept_vi": "Khi dữ liệu có cụm, tăng power bằng cách thêm cụm mới chứ không dồn thêm câu vào cụm cũ.",
+      "tip_vi": "Hỏi 'đơn vị thật sự được rút vào bộ là gì?' — tăng số đơn vị đó."
+    }
+  },
+  {
+    "id": "D4.4-020",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Confounded judge between arms",
+    "difficulty": 2,
+    "q_en": "A real-estate portal compares two prompts for listing-description quality. The analyst's notes are below.\n```\narm A (current prompt)   generated Mar 04, judged Mar 05  judge rubric v4\narm B (new prompt)       generated May 12, judged May 13  judge rubric v5\nresult                   B +3.1 pts over A (paired, 5 trials, clustered SE 0.9)\n```\nThe statistics look solid, and leadership is ready to approve prompt B. What is the main flaw in this comparison?",
+    "q_vi": "Một cổng thông tin bất động sản so hai prompt về chất lượng mô tả tin đăng. Ghi chú của analyst như artifact phía trên. Phần thống kê trông chắc chắn, và ban lãnh đạo sắp duyệt prompt B. Lỗi chính của phép so này là gì?",
+    "options": [
+      {
+        "en": "Five trials per item is too few; the comparison needs at least ten trials to separate the effect from noise.",
+        "vi": "Năm trial mỗi câu là quá ít; phép so cần ít nhất mười trial để tách hiệu ứng khỏi nhiễu."
+      },
+      {
+        "en": "The clustered SE should have been replaced by a per-item SE, since the two arms were paired by item.",
+        "vi": "SE theo cụm lẽ ra phải được thay bằng SE theo từng câu, vì hai nhánh được ghép cặp theo câu."
+      },
+      {
+        "en": "The arms were judged with different rubric versions; both must be rescored in one run with the same judge.",
+        "vi": "Hai nhánh được chấm bằng các phiên bản rubric khác nhau; cả hai phải được chấm lại trong cùng một lượt với cùng một judge."
+      },
+      {
+        "en": "The new prompt should have been generated first so that both arms would share the newer rubric version.",
+        "vi": "Prompt mới lẽ ra phải được sinh trước để cả hai nhánh dùng chung phiên bản rubric mới hơn."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "different rubric versions",
+      "same judge"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Hiệu ứng prompt bị trộn với việc đổi rubric (và thời điểm); phải chấm hai nhánh trong cùng điều kiện.",
+      "why_correct_vi": "Thí nghiệm chỉ được thay đổi một yếu tố là cấu hình. Ở đây rubric v4 so với v5 cũng đổi, nên +3,1 điểm có thể đến từ judge chứ không từ prompt. Thống kê đẹp không cứu được thiết kế bị nhiễu; cần chấm output của cả hai nhánh cùng một lần, cùng model ID và cùng rubric.",
+      "why_wrong_vi": "A: số trial không phải vấn đề chính; SE 0,9 đã khá nhỏ. B: so theo cặp vẫn cần tính sai số theo cụm khi dữ liệu có cụm; bỏ đi là sai. D: thứ tự sinh output không giải quyết việc hai nhánh được chấm bằng thước đo khác nhau.",
+      "concept_vi": "Phép so cấu hình chỉ diễn giải được khi mọi thứ khác giữ nguyên: cùng bộ câu, cùng judge, cùng rubric, cùng thời điểm chấm.",
+      "tip_vi": "Trước khi đọc số liệu thống kê, kiểm hai nhánh có khác nhau ở thứ gì ngoài cấu hình đang so không."
+    }
+  },
+  {
+    "id": "D4.4-021",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Recognizing run-to-run variance",
+    "difficulty": 1,
+    "q_en": "A charity's donor-FAQ assistant was evaluated twice on the same 180 questions with the same prompt, model, judge and rubric, one hour apart. The first run scored 88.3% and the second 86.1%. No code, data or configuration changed between the runs. What best explains the 2.2-point difference?",
+    "q_vi": "Trợ lý trả lời câu hỏi thường gặp của nhà tài trợ cho một tổ chức từ thiện được đánh giá hai lần trên cùng 180 câu với cùng prompt, model, judge và rubric, cách nhau một giờ. Lần đầu đạt 88,3%, lần sau 86,1%. Không có thay đổi nào về code, dữ liệu hay cấu hình giữa hai lần. Điều gì giải thích tốt nhất khoảng chênh 2,2 điểm?",
+    "options": [
+      {
+        "en": "Question-sampling noise, because 180 questions are only a small sample of possible donor questions.",
+        "vi": "Nhiễu do chọn câu hỏi, vì 180 câu chỉ là một mẫu nhỏ của mọi câu nhà tài trợ có thể hỏi."
+      },
+      {
+        "en": "Run-to-run variance, because the model's outputs can differ between runs on the same question.",
+        "vi": "Biến động giữa các lần chạy, vì output của model có thể khác nhau giữa các lần chạy trên cùng một câu."
+      },
+      {
+        "en": "Judge drift, because the judge's scoring changed between the first and second run.",
+        "vi": "Judge drift, vì cách chấm của judge đã thay đổi giữa lần chạy đầu và lần sau."
+      },
+      {
+        "en": "A configuration effect, because the second run must have used a different model snapshot.",
+        "vi": "Hiệu ứng cấu hình, vì lần chạy thứ hai hẳn đã dùng một model snapshot khác."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Run-to-run variance"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Cùng câu, cùng cấu hình mà điểm khác: đó là run-to-run variance.",
+      "why_correct_vi": "Hai lần chạy dùng đúng cùng 180 câu, nên không có nhiễu do chọn câu giữa hai lần. Không có gì thay đổi về cấu hình hay judge. Phần còn lại là output của model khác nhau giữa các lần chạy, đúng định nghĩa run-to-run variance; đây là lý do cần nhiều trial mỗi case.",
+      "why_wrong_vi": "A: nhiễu chọn câu ảnh hưởng tới việc điểm có khái quát được không, nhưng không giải thích khác biệt giữa hai lần chạy trên cùng bộ câu. C: judge drift là thay đổi theo thời gian do model hoặc rubric của judge đổi; ở đây không có gì đổi trong một giờ. D: đề nói rõ không có thay đổi cấu hình; đoán có snapshot khác là không có căn cứ.",
+      "concept_vi": "Run-to-run variance: cùng câu, cùng cấu hình, mỗi lần chạy có thể ra kết quả khác; giảm bằng nhiều trial mỗi case.",
+      "tip_vi": "Xác định cái gì giữ nguyên giữa hai lần đo; nguồn nhiễu còn lại chính là đáp án."
+    }
+  }
+]

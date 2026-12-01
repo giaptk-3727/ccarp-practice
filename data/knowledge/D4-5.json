@@ -1,0 +1,48 @@
+{
+  "objective": "D4.5",
+  "title_vi": "Khoanh nguyên nhân gốc từ log và trace",
+  "summary_vi": "Mục tiêu này cho bạn log hoặc trace của một hệ thống Claude đang trả lời sai, rồi hỏi nguyên nhân gốc thuộc loại nào trong năm loại (prompt failure, retrieval failure, hallucination, tool or subagent error, model mismatch) và cách sửa nhắm đúng lớp đó. Đề hay đưa bảng so cấu hình, kết quả replay, dòng trace có tool_result hay stop_reason, rồi cài các đáp án sửa ở lớp chỉ đang chịu hậu quả.",
+  "key_points_vi": [
+    "Cùng một triệu chứng 'trả lời sai, giọng chắc chắn' có thể đến từ năm lớp khác nhau; mỗi lớp để lại dấu vết riêng trong trace: tài liệu truy xuất, prompt thực gửi, kết quả tool hay subagent, output thô, và so cùng input trên model khác.",
+    "Bắt đầu từ thay đổi gần nhất: đặt cấu hình hiện tại cạnh last known good, replay đúng các request lỗi trên cấu hình cũ. Chỗ khác nhau giữa hai cấu hình là nghi phạm số một. Chạy lại một lần thấy đúng thì chưa chứng minh gì vì agent không tất định.",
+    "Đi theo trace từng lớp và dừng ở lớp đầu tiên dữ liệu đã sai. Lớp sau thường chỉ chịu hậu quả: câu trả lời khớp đúng chunk cũ là lỗi truy xuất, không phải bịa; danh sách rỗng do 504 bị bọc lại là lỗi tool, không phải lỗi suy luận.",
+    "Cách sửa theo loại: retrieval → sửa index, metadata ngày hiệu lực, bộ lọc hay cách tìm; prompt → khôi phục chỉ dẫn và thêm ca vào regression; tool/subagent → is_error có thông điệp cụ thể, tách 'không có' với 'không tra được', trạng thái complete/partial/failed; hallucination → lấy nguyên văn, kiểm bằng code, rút claim, thêm vào eval; model mismatch → định tuyến loại việc khó sang model mạnh hơn.",
+    "Chỉ kết luận model mismatch khi prompt đã được chỉnh cho model đang dùng, dữ liệu và tool đều đúng, lỗi tập trung ở việc nhiều bước, và model mạnh hơn với cùng input làm đúng. Timeout mạng hay chi phí vượt không nói gì về năng lực model.",
+    "Đếm tần suất trên mẫu đối chiếu với nguồn trước khi quyết định đây là ca lẻ hay lỗi kiến trúc. Ca phát hiện qua eval thì đọc transcript trước để loại trừ grader chấm nhầm. Output cụt thì đọc stop_reason: max_tokens là chạm trần output, model_context_window_exceeded là đầy context window.",
+    "Muốn khoanh được thì phải ghi đủ trace theo từng request: version prompt và model ID của từng agent, đoạn truy xuất, từng tool call với kết quả thô và cờ lỗi, output subagent và output thô của model."
+  ],
+  "choose_table": [
+    {"situation_vi": "Lỗi xuất hiện ngay sau một lần đổi prompt, model, index hay tool", "choose_vi": "So với last known good và replay request lỗi trên cấu hình cũ trước khi sửa gì"},
+    {"situation_vi": "Câu trả lời khớp đúng một đoạn truy xuất đã cũ, hoặc đoạn đúng có trong kho nhưng không được lấy", "choose_vi": "Retrieval failure: gắn ngày hiệu lực, lọc trước khi xếp hạng, sửa cách tìm; không sửa prompt"},
+    {"situation_vi": "Chỉ prompt đổi, replay bản cũ đúng toàn bộ, bản mới sai toàn bộ", "choose_vi": "Prompt failure: khôi phục chỉ dẫn bị mất, thêm ca vào bộ regression"},
+    {"situation_vi": "Tool lỗi, hết giờ hay dữ liệu cũ nhưng được đưa lên như kết quả hợp lệ; subagent dừng giữa chừng mà báo xong", "choose_vi": "Tool or subagent error: is_error có hướng dẫn, tách rỗng với lỗi, trạng thái rõ ràng, áp TTL/mốc thời gian"},
+    {"situation_vi": "Output có chi tiết không có trong tài liệu hay kết quả tool nào", "choose_vi": "Hallucination: lấy nguyên văn, kiểm bằng code, rút claim không nguồn, thêm ca vào eval; tài liệu dài thì trích dẫn trước rồi mới trả lời"},
+    {"situation_vi": "Sai dồn ở việc nhiều bước, vẫn sai sau khi chỉnh prompt cho model đang dùng, model mạnh hơn làm đúng", "choose_vi": "Model mismatch: định tuyến riêng loại việc khó sang model mạnh hơn, giữ model rẻ cho phần còn lại"},
+    {"situation_vi": "Vừa đổi sang model nhỏ nhưng prompt vẫn viết cho model cũ", "choose_vi": "Chỉnh prompt cho model mới và đo lại trước khi kết luận năng lực"},
+    {"situation_vi": "Một báo lỗi gây ồn, chưa biết ca lẻ hay lặp lại", "choose_vi": "Lấy trace ca đó, rồi lấy mẫu vài trăm câu đối chiếu với nguồn để đo tần suất"}
+  ],
+  "traps_vi": [
+    "Thêm câu dặn vào prompt ('dùng bản mới nhất', 'kiểm lại kết quả rỗng') khi lỗi nằm ở truy xuất hay tool: model chỉ thấy đúng những gì được đưa vào, lời dặn không tạo ra dữ liệu.",
+    "Đổi sang model lớn hơn cho mọi lỗi 'trả lời sai': model mạnh hơn nhận cùng chunk cũ, cùng danh sách rỗng, cùng lời giao việc mơ hồ vẫn sai.",
+    "Tăng timeout hay retry cho lỗi tool bị nuốt: chỉ làm lỗi thưa đi, cơ chế đưa lỗi lên vẫn sai.",
+    "Verifier đối chiếu câu trả lời với nguồn sẽ cho qua khi chính nguồn hoặc kết quả tool đã sai; nó chỉ bắt được hallucination.",
+    "Dựa vào độ tin cậy model tự báo, hoặc chỉnh temperature, để giảm bịa: đều không phải bằng chứng hay cơ chế đáng tin, temperature còn là cách cũ."
+  ],
+  "examples": [
+    {
+      "title_vi": "Hướng dẫn bảo dưỡng máy bay: bịa hay truy xuất?",
+      "scenario_vi": "Trợ lý cho kỹ thuật viên bảo dưỡng của một hãng bay trả lời mô-men xiết bu-lông theo sổ tay bảo dưỡng. Một kỹ thuật viên phát hiện con số trả về khác với bản sửa đổi mới nhất của sổ tay. Trace:\n```\n[retrieval] rank1 doc=AMM_rev41#32-11 -> context\n[retrieval] rank3 doc=AMM_rev43#32-11 -> dropped (k=2)\n[model] \"Torque to 85 in-lb\" (rev41 says 85, rev43 says 95)\n```",
+      "analysis_vi": "Ràng buộc cứng là con số phải đúng với bản sửa đổi đang hiệu lực, vì sai mô-men là rủi ro an toàn bay. Đi theo trace: câu trả lời khớp chính xác bản rev41 đã được đưa vào context, nên model không bịa; lớp đầu tiên sai là truy xuất, khi bản rev43 bị xếp hạng thấp và bị bỏ. Cách sửa là gắn số bản sửa đổi và ngày hiệu lực vào từng chunk, chỉ cho bản đang hiệu lực đi vào bước xếp hạng. Loại phương án thêm verifier so với nguồn vì nó sẽ cho qua (85 có trong chunk), và loại phương án dặn 'dùng bản mới nhất' vì model không thấy rev43."
+    },
+    {
+      "title_vi": "Cổng quản lý toà nhà: 'không có yêu cầu sửa chữa nào'",
+      "scenario_vi": "Trợ lý của một công ty quản lý chung cư trả lời cư dân về tình trạng yêu cầu sửa chữa. Trong một giờ hệ thống bảo trì bảo dưỡng, nhiều cư dân được báo 'căn hộ không có yêu cầu nào đang mở' dù họ vừa gửi. Trace cho thấy API bảo trì trả 503, hàm bọc trả về danh sách rỗng không cờ lỗi, và model diễn đạt đúng theo danh sách rỗng đó.",
+      "analysis_vi": "Model suy luận đúng trên dữ liệu nó nhận, nên không phải hallucination hay model mismatch. Lớp đầu tiên sai là hàm bọc tool, nơi lỗi 503 bị trình bày như kết quả hợp lệ: đây là tool error. Sửa bằng cách trả tool_result có is_error kèm thông điệp cụ thể ('hệ thống bảo trì đang bảo dưỡng, thử lại sau'), và tách hẳn trường hợp 'tra được nhưng không có' với 'không tra được'. Tăng timeout hay retry không sửa được vì khi API trả lỗi, hàm bọc vẫn trả rỗng; dặn model nghi ngờ danh sách rỗng cũng vô ích vì hai trường hợp trông giống hệt nhau."
+    },
+    {
+      "title_vi": "Ngân hàng thực phẩm: model nhỏ hụt ở ca nhiều bước",
+      "scenario_vi": "Một tổ chức ngân hàng thực phẩm dùng agent tính khẩu phần phân bổ cho các điểm phát. Để tiết kiệm, agent được chuyển sang bậc nhỏ nhất. Ca đơn giản vẫn sai khoảng 2%, nhưng ca có nhiều ràng buộc chồng nhau (dị ứng, hạn dùng, tồn kho từng kho) tăng từ 3% lên 19%. Sau khi chỉnh prompt cho bậc nhỏ, ca phức tạp còn 15%; bậc trung với cùng prompt mới sai 3%. Ca phức tạp chiếm 8% tổng số.",
+      "analysis_vi": "Trước hết loại trừ prompt: prompt đã được chỉnh cho model đang dùng mà lỗi vẫn cao. Dữ liệu và tool giữ nguyên, lỗi dồn vào loại việc nhiều bước, và model mạnh hơn với cùng input làm đúng: đủ bằng chứng model mismatch. Ràng buộc là ngân sách hạn hẹp của tổ chức phi lợi nhuận, nên cách sửa là định tuyến 8% ca phức tạp sang bậc trung, giữ bậc nhỏ cho phần còn lại. Quay lại toàn bộ bậc trung sửa được lỗi nhưng bỏ phí khoản tiết kiệm; tiếp tục chỉnh prompt là đánh cược khi đã có bằng chứng giới hạn nằm ở model."
+    }
+  ]
+}

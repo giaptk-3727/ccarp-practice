@@ -1,0 +1,48 @@
+{
+  "objective": "D2.3",
+  "title_vi": "Chọn kỹ thuật prompt theo kiểu lỗi",
+  "summary_vi": "Mục tiêu này hỏi: cho một việc có độ khó nêu rõ và một kiểu lỗi đã đo được, kỹ thuật nào (zero-shot, few-shot, suy luận viết trong prompt hay thinking có sẵn, structured output) sửa đúng lỗi đó mà không trả token thừa. Đề thường đưa bảng lỗi từ bộ kiểm, log parser, usage hay kết quả A/B rồi bắt chọn kỹ thuật, hoặc bắt chỉ ra đề xuất 'thêm mọi thứ' là sai.",
+  "key_points_vi": [
+    "Đọc kiểu lỗi trước khi chọn kỹ thuật: lỗi hình dạng (JSON vỡ, tên trường trôi), lỗi cách hiểu (đúng kiểu nhưng sai giá trị ở ca khó), lỗi nhiều bước (sai khi số bước tăng), lỗi thiếu thông tin (nhầm giữa nhóm tên gần nhau). Mỗi kiểu có một cách sửa riêng.",
+    "Phân loại tập đóng: bắt đầu bằng zero-shot có mô tả ngắn cho từng nhóm và nhãn dự phòng cho ca không khớp; đo lại rồi mới thêm vài ví dụ cho đúng cặp còn nhầm.",
+    "Structured outputs (JSON schema, constrained decoding) bảo đảm hình dạng khi response kết thúc bình thường; code vẫn xử lý stop_reason refusal và max_tokens. Schema không bảo đảm giá trị đúng.",
+    "Few-shot neo cách hiểu ca khó, giọng văn và định dạng khó tả bằng lời: 3-5 ví dụ sát việc thật, đa dạng, bọc trong thẻ example để không lẫn với chỉ dẫn. Ví dụ dùng được cùng thinking và định hình cách model suy luận.",
+    "Model đã có adaptive thinking: chỉnh độ sâu bằng effort, chỉ nâng cho loại việc khó (chọn bằng tín hiệu xác định trong code), thêm câu tự kiểm, tăng max_tokens vì thinking tính chung vào giới hạn và tính tiền như token đầu ra.",
+    "Chain-of-thought viết trong prompt là cách dự phòng khi thinking tắt; khi đó đặt đáp án cuối trong thẻ answer. Viết nó chồng lên thinking là trả tiền suy luận hai lần; quy trình nhiều bước cứng do người viết thường kém hơn chỉ dẫn chung.",
+    "Hai lỗi không nằm ở kỹ thuật: câu hỏi dẫn dắt (sửa bằng so sánh công bằng theo tiêu chí nêu rõ) và đổi version model mà không chạy lại eval (chạy lại bộ kiểm, thử lại các mức effort)."
+  ],
+  "choose_table": [
+    {"situation_vi": "Phân loại vào tập nhóm cố định, nhầm giữa nhóm tên gần nhau hoặc tự đặt nhóm mới", "choose_vi": "Zero-shot thêm mô tả từng nhóm + nhãn dự phòng; đo lại rồi chỉ thêm ví dụ cho cặp còn nhầm"},
+    {"situation_vi": "Parser phía sau báo lỗi: câu dẫn trước JSON, thiếu dấu đóng, tên trường lúc này lúc khác", "choose_vi": "Structured outputs với JSON schema; xử lý refusal và max_tokens trong code"},
+    {"situation_vi": "JSON luôn hợp lệ nhưng giá trị sai ở vài ca khó tả bằng lời", "choose_vi": "3-5 ví dụ few-shot sát việc thật, đa dạng, bọc trong thẻ example"},
+    {"situation_vi": "Sai ở việc nhiều bước trên model đã có adaptive thinking", "choose_vi": "Nâng effort chỉ cho loại việc khó, thêm câu tự kiểm, tăng max_tokens"},
+    {"situation_vi": "Thinking phải tắt (độ trễ, chi phí) mà một phần việc cần suy luận", "choose_vi": "Chain-of-thought viết trong prompt cho phần đó, đáp án cuối trong thẻ answer"},
+    {"situation_vi": "Giọng văn, phong cách không đúng dù đã có hướng dẫn", "choose_vi": "Vài ví dụ mẫu đã duyệt, đa dạng, tách khỏi chỉ dẫn"},
+    {"situation_vi": "Câu trả lời lệch về một phía vì câu hỏi đã chọn sẵn đáp án", "choose_vi": "Đổi thành so sánh công bằng theo tiêu chí nêu rõ, nêu mạnh/yếu của mỗi bên trước khi kết luận"},
+    {"situation_vi": "Chất lượng tụt sau khi đổi version model, prompt và effort giữ nguyên", "choose_vi": "Chạy lại bộ eval và thử lại các mức effort trên version mới"}
+  ],
+  "traps_vi": [
+    "'Thêm think step by step cho mọi request' trên model đã có thinking: trả tiền suy luận hai lần, áp cả cho việc đang đúng.",
+    "'Có schema nên giá trị sẽ đúng': schema chỉ neo hình dạng và kiểu, không neo nghĩa.",
+    "'Thêm thật nhiều ví dụ cho mọi nhóm': ví dụ bị gửi lại ở mọi request, chi phí nhân theo khối lượng gọi, mà lỗi thiếu mô tả chưa chắc sửa được.",
+    "Dặn bằng chữ in hoa hay retry khi parse lỗi: chỉ làm lỗi thưa đi, không sửa cơ chế; model mới còn dễ làm theo quá tay.",
+    "Temperature, prefill, budget_tokens xuất hiện như cách sửa: đó là cách cũ, nay dùng structured outputs và effort."
+  ],
+  "examples": [
+    {
+      "title_vi": "Phân loại phiếu khám thú y: mô tả trước, ví dụ sau",
+      "scenario_vi": "Một chuỗi phòng khám thú y phân phiếu đặt lịch vào 15 loại dịch vụ (tiêm phòng, triệt sản, nha khoa, cấp cứu...). Prompt chỉ có tên dịch vụ. Bộ kiểm 400 phiếu sai 11%, phần lớn nhầm giữa 'khám tổng quát' và 'tái khám sau mổ', và có phiếu được xếp vào loại 'khác - lông da' tự đặt. Kỹ sư đề xuất thêm 8 ví dụ cho mỗi loại và câu 'suy nghĩ từng bước'.",
+      "analysis_vi": "Đây là phân loại tập đóng, lỗi do thiếu thông tin về ranh giới nhóm và thiếu quy tắc cho phiếu lạc nhóm, không phải do thiếu suy luận. Sửa đầu tiên: giữ zero-shot, thêm một hai dòng mô tả cho mỗi loại (tái khám sau mổ là thú đã phẫu thuật tại phòng khám trong 30 ngày...) và nhãn can_nguoi_xem cho phiếu không khớp. Đo lại; nếu còn nhầm ở một hai cặp thì chỉ thêm hai ví dụ cho mỗi cặp. 120 ví dụ gửi kèm mọi phiếu tốn token gấp nhiều lần phần mô tả, còn suy luận từng bước chỉ kéo dài đầu ra cho một việc chọn nhãn đơn giản."
+    },
+    {
+      "title_vi": "Trích phiếu bảo dưỡng máy bay: hai lỗi, hai kỹ thuật",
+      "scenario_vi": "Một xưởng bảo dưỡng máy bay trích dữ liệu từ phiếu công việc để nạp vào hệ thống theo dõi linh kiện.\n```\nloi                                         so phieu / 500\nparser loi: co cau dan truoc JSON                 9\nten truong 'part_no' luc thanh 'part_number'      6\ngio bay ghi 'FH 12,450' tra ve 12 thay vi 12450   14\n```",
+      "analysis_vi": "Hai dòng đầu là lỗi hình dạng: bật structured outputs với JSON schema, khi response kết thúc bình thường thì luôn đúng tên trường và hợp lệ; code chỉ cần xử lý refusal và output bị cắt do max_tokens. Dòng thứ ba là lỗi cách hiểu: kiểu số đã đúng nhưng giá trị sai vì cách ghi số có dấu phẩy. Schema không chặn được, nên thêm ba bốn ví dụ phiếu thật có các kiểu ghi giờ bay khác nhau, bọc trong thẻ example. Chỉ dặn 'trả về JSON chuẩn' bằng chữ in hoa hay retry khi lỗi đều chỉ làm lỗi thưa đi."
+    },
+    {
+      "title_vi": "Dự toán khối lượng xây dựng: effort cho đúng loại hồ sơ",
+      "scenario_vi": "Một công ty xây dựng dùng model bậc trung có adaptive thinking ở effort low để tính khối lượng bê tông từ bản bóc tách. Công trình một khối nhà gần như không sai; công trình nhiều block có tầng hầm chung sai 8 trên 50 vì cộng trùng phần sàn hầm. Hệ thống quản lý dự án biết số block của mỗi công trình. Một đồng nghiệp muốn thêm quy trình 20 bước và yêu cầu viết suy luận trong thẻ thinking cho mọi hồ sơ.",
+      "analysis_vi": "Lỗi xuất hiện đúng ở chỗ số bước tính tăng, nên suy luận sâu hơn giúp được; nhưng model đã có thinking nên chỉnh bằng effort, không viết thêm chain-of-thought (trả tiền hai lần, quy trình cứng thường kém hơn). Code đọc số block để chỉ nâng effort cho công trình nhiều block, thêm câu tự kiểm 'tổng diện tích sàn hầm chỉ tính một lần' và một ví dụ đã giải, đồng thời tăng max_tokens vì thinking tính chung vào giới hạn. Công trình một khối giữ effort low để không trả thêm cho phần đang đúng."
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "id": "D2.4-001",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Dynamic text before breakpoint",
+    "difficulty": 1,
+    "q_en": "A retail bank's agent-assist tool sends a 9,000-token tools-plus-system prefix with a cache breakpoint at the end of the system prompt. The system prompt begins with 'Session started: {timestamp} | Agent ID: {agent_id}'. Usage from three consecutive requests, about 10 seconds apart:\n```\nreq  input_tokens  cache_creation_input_tokens  cache_read_input_tokens\n1       6,200              9,000                          0\n2       5,800              9,000                          0\n3       7,100              9,000                          0\n```\nWhat is the most effective fix?",
+    "q_vi": "Công cụ hỗ trợ nhân viên tổng đài của một ngân hàng bán lẻ gửi prefix gồm tool và system dài 9.000 token, có cache breakpoint ở cuối system prompt. System prompt mở đầu bằng 'Session started: {timestamp} | Agent ID: {agent_id}'. Usage của ba request liền nhau, cách nhau khoảng 10 giây, như artifact phía trên. Cách sửa hiệu quả nhất là gì?",
+    "options": [
+      {"en": "Switch to the 1-hour cache TTL so that the cached prefix survives between requests from the same agent.", "vi": "Chuyển sang cache TTL 1 giờ để prefix đã cache còn sống giữa các request của cùng một nhân viên."},
+      {"en": "Move the timestamp and agent ID out of the system prompt into the user message after the breakpoint.", "vi": "Dời timestamp và agent ID ra khỏi system prompt, đưa vào message của người dùng nằm sau breakpoint."},
+      {"en": "Remove cache_control entirely, since caching adds a write premium and this prefix is too dynamic to reuse.", "vi": "Bỏ hẳn cache_control, vì cache có phụ phí ghi và prefix này quá động để dùng lại."},
+      {"en": "Summarize the system prompt to shorten the prefix, so that each cache write costs fewer tokens.", "vi": "Tóm tắt system prompt cho prefix ngắn lại, để mỗi lần ghi cache tốn ít token hơn."}
+    ],
+    "answer": [1],
+    "keywords": ["after the breakpoint"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Timestamp và agent ID đứng trước breakpoint làm prefix đổi ở mọi request; dời chúng ra sau thì cache được đọc lại.",
+      "why_correct_vi": "Request nào cũng ghi 9.000 token mà không đọc được token nào: dấu hiệu prefix đang đổi. Cache chỉ trúng khi prefix khớp y nguyên tới breakpoint, nên dòng timestamp ở đầu system prompt phá cache ở mọi request. Dời phần động ra sau breakpoint, prefix 9.000 token thành ổn định và được đọc lại với giá rẻ.",
+      "why_wrong_vi": "A: các request chỉ cách nhau 10 giây, cache không hết hạn; vấn đề là prefix đổi, TTL dài hơn chỉ làm mỗi lần ghi đắt hơn. C: bỏ cache dừng việc trả phụ phí ghi nhưng bỏ luôn khoản tiết kiệm lớn mà prefix ổn định sẽ mang lại. D: ngắn đi vẫn ghi mới ở mọi request, và có thể mất chỉ dẫn cần cho việc.",
+      "concept_vi": "cache_creation_input_tokens ở mọi request với cache_read_input_tokens bằng 0 nghĩa là prefix đang đổi; tìm phần động (ngày giờ, ID) và dời ra sau breakpoint.",
+      "tip_vi": "Request dày mà cache không bao giờ đọc được → nghi phần động trong prefix, không phải TTL."
+    }
+  },
+  {
+    "id": "D2.4-002",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Unstable tool order",
+    "difficulty": 2,
+    "q_en": "A logistics platform builds each request's tool list from the features a customer has enabled. Every customer has the same 18 tools enabled, and requests are served by many worker processes. The code assembles the list from a set:\n```python\nenabled = set(tenant.enabled_tools)          # e.g. {'track', 'rebook', ...}\ntools = [TOOL_DEFS[name] for name in enabled]\nresp = client.messages.create(model=M, tools=tools, system=SYSTEM, ...)\n```\nThe cache hit rate is near zero even though the system prompt is static and ends with a breakpoint. What is the cause and fix?",
+    "q_vi": "Một nền tảng logistics dựng danh sách tool của mỗi request từ các tính năng khách hàng đã bật. Khách nào cũng bật cùng 18 tool, và request được nhiều worker process phục vụ. Code ghép danh sách từ một set như artifact phía trên. Tỷ lệ trúng cache gần bằng 0 dù system prompt cố định và kết thúc bằng một breakpoint. Nguyên nhân và cách sửa là gì?",
+    "options": [
+      {"en": "System prompts are cached separately from tools, so add a breakpoint inside each tool definition to cache them independently.", "vi": "System prompt được cache tách khỏi tool, nên thêm breakpoint trong từng định nghĩa tool để cache chúng riêng."},
+      {"en": "The tool definitions are too short to cache, so merge them into the system prompt as plain text descriptions.", "vi": "Định nghĩa tool quá ngắn để cache, nên gộp chúng vào system prompt dưới dạng mô tả văn bản."},
+      {"en": "Cache entries expire after five minutes, so switch to the 1-hour TTL so that workers can share the cached prefix.", "vi": "Bản cache hết hạn sau năm phút, nên chuyển sang TTL 1 giờ để các worker dùng chung prefix đã cache."},
+      {"en": "Tool order varies across worker processes and changes the prefix, so build the tool list in a fixed, sorted order.", "vi": "Thứ tự tool thay đổi giữa các worker process làm prefix đổi, nên dựng danh sách tool theo thứ tự cố định, đã sắp xếp."}
+    ],
+    "answer": [3],
+    "keywords": ["fixed, sorted order"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Tool đứng đầu prefix; thứ tự lặp qua set khác nhau giữa các process nên prefix đổi và mất cache cả ba tầng.",
+      "why_correct_vi": "Prefix được ghép theo thứ tự tools, rồi system, rồi messages. Lặp qua một set chuỗi không bảo đảm cùng thứ tự giữa các process, nên cùng 18 tool có thể xuất hiện theo thứ tự khác nhau, làm prefix khác từ ngay tầng đầu. Mọi thay đổi ở tầng tools làm mất cache cả tools, system và messages. Sắp xếp danh sách cố định là đủ.",
+      "why_wrong_vi": "A: tầng tools nằm trong cùng prefix với system; thêm breakpoint không giúp khi chính phần tools đổi thứ tự. B: tool vẫn phải khai báo để model gọi được, và gộp vào system không giải quyết thứ tự bất ổn. C: vấn đề là prefix khác nhau, không phải hết hạn; TTL dài hơn chỉ làm mỗi lần ghi đắt hơn.",
+      "concept_vi": "Danh sách tool phải giữ y nguyên giữa các request, kể cả thứ tự; đổi tên, mô tả, tham số hay thứ tự tool làm mất cache toàn bộ prefix.",
+      "tip_vi": "Hit rate gần 0 với system prompt tĩnh → kiểm phần đứng trước nó, tức tool list."
+    }
+  },
+  {
+    "id": "D2.4-003",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Trim dynamic retrieval",
+    "difficulty": 3,
+    "q_en": "A software vendor's support assistant runs on a mid-tier model (input $3/MTok, output $15/MTok) at 120,000 requests a month; the budget is $7,000. Caching of the tools and system prompt already works. Monthly cost by component:\n```\ncomponent                         tokens/req  monthly cost\ntools + system (cached reads)        11,000        ~$400\nretrieved KB articles (8 x 3,000)    24,000       $8,640\nconversation history                  5,000       $1,800\nuser question                           200          $72\noutput                                  700       $1,260\ntotal                                             ~$12,170\n```\nOn 400 labeled questions, correct answers cite at most two articles, and only a short passage from each. Eval shows the smallest tier falls below the quality floor. What should the team do?",
+    "q_vi": "Trợ lý hỗ trợ khách hàng của một hãng phần mềm chạy trên model bậc trung (đầu vào 3 USD/MTok, đầu ra 15 USD/MTok) với 120.000 request mỗi tháng; ngân sách là 7.000 USD. Cache cho tool và system prompt đã chạy đúng. Chi phí hằng tháng theo từng phần như artifact phía trên. Trên 400 câu hỏi có đáp án, câu trả lời đúng chỉ trích tối đa hai bài, và mỗi bài chỉ dùng một đoạn ngắn. Eval cho thấy bậc model nhỏ nhất dưới ngưỡng chất lượng. Đội nên làm gì?",
+    "options": [
+      {"en": "Rerank retrieved articles, keep the top three trimmed to passages around the matched topic, and confirm accuracy on the labeled set.", "vi": "Xếp hạng lại các bài truy xuất được, giữ ba bài đầu và cắt về đoạn quanh chủ đề khớp, rồi kiểm lại độ chính xác trên bộ có nhãn."},
+      {"en": "Move to the smallest tier, which cuts every line of the bill and brings the total well under the budget.", "vi": "Chuyển sang bậc model nhỏ nhất, vốn giảm mọi dòng của hoá đơn và đưa tổng xuống dưới ngân sách."},
+      {"en": "Keep only the latest user turn in the conversation history, which removes the second-largest dynamic component.", "vi": "Chỉ giữ lượt mới nhất của người dùng trong lịch sử hội thoại, vốn là phần động lớn thứ hai."},
+      {"en": "Shorten the system prompt by half, since it is sent with every one of the 120,000 requests.", "vi": "Rút system prompt còn một nửa, vì nó được gửi kèm cả 120.000 request."}
+    ],
+    "answer": [0],
+    "keywords": ["Rerank", "confirm accuracy"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Phần tốn nhất là 24.000 token bài truy xuất, phần lớn việc không cần; cắt đúng chỗ đó đưa hoá đơn xuống dưới ngân sách.",
+      "why_correct_vi": "Bài truy xuất chiếm 8.640 USD, hơn hai phần ba hoá đơn, trong khi dữ liệu có nhãn cho thấy câu trả lời chỉ cần một hai đoạn ngắn. Giữ ba bài đầu, mỗi bài khoảng 1.000-1.300 token, bớt khoảng 20.000 token mỗi request, tức khoảng 7.200 USD mỗi tháng, đưa tổng về khoảng 5.000 USD. Kiểm lại trên bộ 400 câu để chắc không mất thông tin cần cho việc.",
+      "why_wrong_vi": "B: eval đã cho thấy bậc nhỏ nhất dưới ngưỡng chất lượng; đây là ràng buộc loại phương án. C: lịch sử chỉ 1.800 USD, cắt hết cũng không đủ xuống ngân sách, và có thể bỏ thông tin người dùng nói ở lượt trước. D: system prompt đã đọc từ cache, cả phần tool và system chỉ khoảng 400 USD; cắt một nửa tiết kiệm rất ít mà có thể mất chỉ dẫn.",
+      "concept_vi": "Sau khi cache chạy đúng, prefix đã rẻ; tiền nằm ở phần động. Cắt phần động mà việc không cần, rồi đo lại chất lượng.",
+      "tip_vi": "Nhân token với khối lượng gọi cho từng phần, nhắm phần lớn nhất, và loại phương án vi phạm ngưỡng chất lượng."
+    }
+  },
+  {
+    "id": "D2.4-004",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "History is task-relevant",
+    "difficulty": 2,
+    "q_en": "An internet provider's troubleshooting assistant was changed to keep only the last two conversation turns, saving about 5,500 input tokens per request. Customers usually give their router model and account type in the first turn. Eval before and after:\n```\nmetric                              full history   last 2 turns\nresolution accuracy (350 cases)          90%           82%\nfollow-ups asking for router model        2%           19%\ninput tokens per request              31,000        25,500\n```\nRetrieved troubleshooting guides make up 18,000 of the original 31,000 tokens, and answers rely on one or two of the six guides retrieved. What should the architect recommend?",
+    "q_vi": "Trợ lý xử lý sự cố của một nhà cung cấp internet được đổi sang chỉ giữ hai lượt hội thoại cuối, bớt khoảng 5.500 token đầu vào mỗi request. Khách thường nói đời router và loại tài khoản ngay ở lượt đầu. Eval trước và sau như artifact phía trên. Các hướng dẫn xử lý sự cố truy xuất được chiếm 18.000 trong 31.000 token ban đầu, và câu trả lời chỉ dựa vào một hai trong sáu hướng dẫn được truy xuất. Kiến trúc sư nên đề xuất gì?",
+    "options": [
+      {"en": "Keep the two-turn window and add an instruction telling the model to ask the customer for the router model whenever it is unknown.", "vi": "Giữ cửa sổ hai lượt và thêm chỉ dẫn yêu cầu model hỏi khách đời router mỗi khi chưa biết."},
+      {"en": "Keep the two-turn window and raise effort, so the model infers the router model from the remaining conversation and the guides.", "vi": "Giữ cửa sổ hai lượt và nâng effort để model tự suy ra đời router từ phần hội thoại còn lại và các hướng dẫn."},
+      {"en": "Restore the full history, which carries task-relevant facts, and reduce the retrieved guides to the most relevant ones.", "vi": "Khôi phục toàn bộ lịch sử, vốn chứa dữ kiện cần cho việc, và giảm số hướng dẫn truy xuất về những cái liên quan nhất."},
+      {"en": "Keep the two-turn window and move to a larger model tier that recovers the lost accuracy despite the much shorter context.", "vi": "Giữ cửa sổ hai lượt và chuyển sang bậc model lớn hơn để lấy lại độ chính xác đã mất dù context ngắn hơn nhiều."}
+    ],
+    "answer": [2],
+    "keywords": ["Restore the full history", "retrieved guides"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Bản cắt lịch sử bỏ đúng dữ kiện cần cho việc (đời router ở lượt đầu); cắt ở phần hướng dẫn truy xuất thừa thì không mất gì.",
+      "why_correct_vi": "Độ chính xác rơi từ 90% xuống 82% và số lần hỏi lại đời router tăng từ 2% lên 19%: bằng chứng bản cắt làm mất thông tin cần cho việc. Trong khi đó 18.000 token hướng dẫn có phần lớn không được dùng; giữ một hai hướng dẫn liên quan nhất bớt nhiều token hơn 5.500 mà không mất dữ kiện.",
+      "why_wrong_vi": "A: hỏi lại khách là thêm lượt, thêm request và làm phiền khách; lỗi vẫn ở chỗ đã bỏ đi thông tin khách đã đưa. B: model không thể suy ra dữ kiện không còn trong context, effort không thay được thông tin. D: model lớn hơn cũng không thấy đời router đã bị cắt, lại đắt hơn.",
+      "concept_vi": "Giảm token mà không mất task-relevant information: trước khi cắt một phần, kiểm việc có cần nó không; lịch sử thường chứa dữ kiện người dùng nói ở lượt đầu.",
+      "tip_vi": "Bản cắt kéo theo chất lượng giảm và hỏi lại nhiều hơn → cắt nhầm chỗ, tìm phần động khác thật sự thừa."
+    }
+  },
+  {
+    "id": "D2.4-005",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Cutting cached prefix",
+    "difficulty": 1,
+    "q_en": "A pharmacy chain's prescription-refill assistant has a 7,000-token system prompt containing dispensing and safety rules, and it is read from cache on nearly every request. To cut costs, an engineer proposes removing the 3,500-token section on controlled-substance handling. Most of the monthly bill comes from uncached patient-record data retrieved per request. Why should the architect reject this proposal?",
+    "q_vi": "Trợ lý gia hạn đơn thuốc của một chuỗi nhà thuốc có system prompt 7.000 token chứa quy tắc cấp phát và an toàn, được đọc từ cache ở gần như mọi request. Để giảm chi phí, một kỹ sư đề xuất bỏ phần 3.500 token về xử lý thuốc thuộc danh mục kiểm soát. Phần lớn hoá đơn hằng tháng đến từ dữ liệu hồ sơ bệnh nhân truy xuất theo từng request và không được cache. Vì sao kiến trúc sư nên bác đề xuất này?",
+    "options": [
+      {"en": "The cached section costs little per request, so the saving is small while task-relevant safety rules would be lost.", "vi": "Phần đã cache tốn rất ít mỗi request, nên khoản tiết kiệm nhỏ mà lại mất quy tắc an toàn cần cho việc."},
+      {"en": "Removing text from a system prompt is not allowed by the API once a cache breakpoint has been placed on or after it.", "vi": "API không cho phép bỏ nội dung khỏi system prompt một khi đã đặt cache breakpoint lên nó hoặc phía sau nó."},
+      {"en": "System prompt tokens are free when read from the cache, so shortening the prompt cannot change the bill at all.", "vi": "Token system prompt miễn phí khi đọc từ cache, nên rút ngắn prompt không thể làm hoá đơn thay đổi chút nào."},
+      {"en": "A shorter system prompt forces the model to spend more thinking tokens, which cost more than the input tokens removed.", "vi": "System prompt ngắn hơn buộc model dùng nhiều token thinking hơn, tốn hơn các token đầu vào đã bỏ."}
+    ],
+    "answer": [0],
+    "keywords": ["saving is small"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Phần prefix đã cache chỉ trả giá đọc cache, cắt đi tiết kiệm rất ít mà mất quy tắc an toàn cần cho việc.",
+      "why_correct_vi": "Token đọc từ cache có giá chỉ bằng một phần nhỏ giá đầu vào thường, nên bớt 3.500 token đã cache đổi lại số tiền rất nhỏ. Trong khi đó quy tắc thuốc kiểm soát là thông tin việc cần. Tiền thật nằm ở dữ liệu hồ sơ không cache, đó mới là chỗ nên xem xét cắt.",
+      "why_wrong_vi": "B: không có quy định nào như vậy; sửa prefix chỉ làm cache ghi lại một lần. C: token đọc từ cache vẫn tính tiền, chỉ rẻ hơn nhiều, nên nói 'miễn phí' là sai. D: không có cơ chế nào bảo đảm prompt ngắn làm model nghĩ nhiều hơn; đây là lý do bịa.",
+      "concept_vi": "Sau khi cache chạy đúng, phần prefix ổn định đã rẻ; cắt nó gần như không đáng, nhất là khi nó chứa chỉ dẫn an toàn.",
+      "tip_vi": "Trước khi cắt một phần, hỏi: phần này đang trả giá đầu vào thường hay giá đọc cache?"
+    }
+  },
+  {
+    "id": "D2.4-006",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Sparse traffic TTL",
+    "difficulty": 2,
+    "q_en": "A law firm's contract-review tool sends a 60,000-token cached prefix (playbook plus clause library) with the default 5-minute TTL. Lawyers use it sporadically; request times on a typical afternoon:\n```\n13:02  13:21  13:44  14:09  14:31  14:58  15:20  15:47\nusage on every request: cache_creation_input_tokens=60,000\n                        cache_read_input_tokens=0\n```\nThe prefix is byte-identical across requests. What change makes caching pay off?",
+    "q_vi": "Công cụ rà soát hợp đồng của một công ty luật gửi prefix đã cache dài 60.000 token (sổ tay đàm phán và thư viện điều khoản) với TTL mặc định 5 phút. Luật sư dùng thưa thớt; thời điểm các request trong một buổi chiều điển hình như artifact phía trên. Prefix giống hệt nhau từng byte giữa các request. Thay đổi nào giúp cache có lời?",
+    "options": [
+      {"en": "Move the playbook after the cache breakpoint, since content above the cache size limit is ignored by the API.", "vi": "Dời sổ tay đàm phán ra sau cache breakpoint, vì nội dung vượt giới hạn kích thước cache bị API bỏ qua."},
+      {"en": "Remove caching entirely, because no caching strategy can help a workload with gaps of about 20 minutes.", "vi": "Bỏ hẳn cache, vì không cách cache nào giúp được tải có khoảng cách khoảng 20 phút giữa các request."},
+      {"en": "Add more cache breakpoints inside the clause library so that smaller portions survive between requests.", "vi": "Thêm nhiều cache breakpoint trong thư viện điều khoản để những phần nhỏ hơn sống sót giữa các request."},
+      {"en": "Use the 1-hour TTL: its write costs more than the 5-minute write, but reads now hit across the gaps.", "vi": "Dùng TTL 1 giờ: giá ghi cao hơn ghi 5 phút, nhưng giờ các request qua khoảng trống đều đọc được cache."}
+    ],
+    "answer": [3],
+    "keywords": ["1-hour TTL"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Prefix ổn định nhưng request cách nhau 19-27 phút, quá TTL 5 phút; TTL 1 giờ giữ cache qua các khoảng trống.",
+      "why_correct_vi": "Prefix không đổi, nên lý do không đọc được cache là bản cache hết hạn trước request kế tiếp. Với TTL 1 giờ, lần ghi đầu đắt hơn (gấp 2 giá đầu vào thay vì 1,25) nhưng các request sau trong buổi chiều đều đọc cache, và mỗi lần đọc làm mới thời gian sống. Với prefix 60.000 token, phần chênh giá ghi nhỏ hơn nhiều so với khoản tiết kiệm từ đọc cache.",
+      "why_wrong_vi": "A: không có giới hạn kích thước như vậy trong tình huống; dời phần lớn nhất ra khỏi cache là mất khoản tiết kiệm chính. B: TTL 1 giờ được làm ra đúng cho phần dùng thưa; nói 'không cách nào' là sai. C: các phần nhỏ hơn vẫn hết hạn sau 5 phút như nhau; thêm breakpoint không kéo dài thời gian sống.",
+      "concept_vi": "Request dày thì TTL 5 phút đủ vì mỗi lần đọc làm mới cache; request thưa hơn 5 phút thì cân nhắc TTL 1 giờ với giá ghi cao hơn.",
+      "tip_vi": "Prefix ổn định mà vẫn chỉ thấy cache_creation → so khoảng cách giữa các request với TTL."
+    }
+  },
+  {
+    "id": "D2.4-007",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "multi",
+    "topic": "Dense traffic TTL choice",
+    "difficulty": 2,
+    "q_en": "A food-delivery company's dispatcher assistant receives about 12 requests per minute from 07:00 to 23:00 and almost none overnight. Its 15,000-token prefix is cached with the default 5-minute TTL and is read from cache on almost every daytime request. A FinOps analyst proposes moving to the 1-hour TTL 'to reduce cache writes'. Which TWO statements should guide the decision? (Choose TWO.)",
+    "q_vi": "Trợ lý điều phối của một công ty giao đồ ăn nhận khoảng 12 request mỗi phút từ 7 giờ tới 23 giờ và gần như không có request nào ban đêm. Prefix 15.000 token được cache với TTL mặc định 5 phút và được đọc từ cache ở gần như mọi request ban ngày. Một chuyên viên FinOps đề xuất chuyển sang TTL 1 giờ 'để giảm số lần ghi cache'. Hai nhận định nào nên dẫn dắt quyết định này? (Chọn HAI.)",
+    "options": [
+      {"en": "The 1-hour TTL lowers the price of each cache read, so it saves money at any request rate.", "vi": "TTL 1 giờ làm giá mỗi lần đọc cache rẻ hơn, nên tiết kiệm ở mọi nhịp gọi."},
+      {"en": "Each cache read resets the 5-minute lifetime at no extra cost, so dense daytime traffic keeps the cache warm.", "vi": "Mỗi lần đọc cache làm mới thời gian sống 5 phút mà không tốn thêm tiền, nên lưu lượng dày ban ngày giữ cache luôn còn."},
+      {"en": "The 5-minute TTL counts from the first write regardless of reads, so the prefix is rewritten every five minutes.", "vi": "TTL 5 phút tính từ lần ghi đầu bất kể có đọc hay không, nên prefix bị ghi lại mỗi năm phút."},
+      {"en": "The 1-hour TTL has a higher write price, and with rewrites occurring only after overnight gaps it would save little.", "vi": "TTL 1 giờ có giá ghi cao hơn, và khi chỉ phải ghi lại sau khoảng trống ban đêm thì nó gần như không tiết kiệm được gì."},
+      {"en": "Moving to the 1-hour TTL is required whenever traffic exceeds ten requests per minute.", "vi": "Phải chuyển sang TTL 1 giờ mỗi khi lưu lượng vượt mười request mỗi phút."}
+    ],
+    "answer": [1, 3],
+    "keywords": ["resets the 5-minute lifetime", "higher write price"],
+    "explain": {
+      "answer_vi": "Đáp án: B, D — Lưu lượng dày giữ cache 5 phút luôn còn vì mỗi lần đọc làm mới; TTL 1 giờ chỉ làm lần ghi đắt hơn mà không bớt được lần ghi nào đáng kể.",
+      "why_correct_vi": "12 request mỗi phút nghĩa là cache được đọc vài giây một lần, và mỗi lần đọc tính lại thời gian sống từ đầu miễn phí. Lần ghi lại chủ yếu xảy ra sau quãng đêm dài hơn cả một giờ, nên TTL 1 giờ cũng không tránh được. Đổi sang TTL 1 giờ chỉ làm mỗi lần ghi tốn gấp 2 giá đầu vào thay vì 1,25.",
+      "why_wrong_vi": "A: TTL ảnh hưởng giá ghi, không làm giá đọc rẻ hơn. C: sai cơ chế; thời gian sống được làm mới ở mỗi lần đọc. E: không có quy tắc như vậy; lưu lượng càng dày thì TTL 5 phút càng đủ.",
+      "concept_vi": "TTL 5 phút làm mới ở mỗi lần đọc; TTL 1 giờ đáng dùng khi khoảng cách giữa các request vượt 5 phút nhưng dưới 1 giờ.",
+      "tip_vi": "Trước khi đổi TTL, đối chiếu nhịp gọi thật với TTL và xem lần ghi lại xảy ra ở đâu."
+    }
+  },
+  {
+    "id": "D2.4-008",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Below minimum cacheable length",
+    "difficulty": 2,
+    "q_en": "A school district's FAQ bot puts cache_control on a short system prompt. The team expected caching to cut costs, but usage looks like this on every request:\n```\n\"usage\": {\"input_tokens\": 640, \"cache_creation_input_tokens\": 0,\n          \"cache_read_input_tokens\": 0, \"output_tokens\": 180}\n```\nThe API returns no error or warning, and the system prompt is identical across requests. What is the most likely explanation?",
+    "q_vi": "Bot hỏi đáp của một sở giáo dục đặt cache_control lên một system prompt ngắn. Đội mong cache giúp giảm chi phí, nhưng usage ở mọi request như artifact phía trên. API không báo lỗi hay cảnh báo nào, và system prompt giống nhau giữa các request. Giải thích nào hợp lý nhất?",
+    "options": [
+      {"en": "The cache_control marker is applied, but caching only starts after a warm-up period of several hundred requests.", "vi": "Dấu cache_control đã được áp, nhưng cache chỉ bắt đầu sau một giai đoạn khởi động vài trăm request."},
+      {"en": "The prefix is shorter than the model's minimum cacheable length, so it is silently not cached.", "vi": "Prefix ngắn hơn số token tối thiểu có thể cache của model, nên nó không được cache mà không có thông báo nào."},
+      {"en": "The prefix is changing on every request, so the API discards each cache entry before reporting usage.", "vi": "Prefix đổi ở mọi request, nên API bỏ mỗi bản cache trước khi báo usage."},
+      {"en": "Caching requires the 1-hour TTL for prompts under 1,000 tokens, and the request used the default TTL.", "vi": "Prompt dưới 1.000 token bắt buộc dùng TTL 1 giờ mới cache được, mà request dùng TTL mặc định."}
+    ],
+    "answer": [1],
+    "keywords": ["minimum cacheable length"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Cả ghi lẫn đọc cache đều bằng 0: prefix quá ngắn nên không được cache, và API không báo lỗi.",
+      "why_correct_vi": "Nếu cache hoạt động, request đầu phải có cache_creation_input_tokens lớn hơn 0 và các request sau có cache_read_input_tokens. Ở đây cả hai đều 0 ở mọi request, toàn bộ đầu vào nằm ở input_tokens. Prompt ngắn hơn số token tối thiểu của model thì không được cache dù có cache_control, và API không báo lỗi.",
+      "why_wrong_vi": "A: không có giai đoạn khởi động; cache ghi ngay ở request đầu khi đủ điều kiện. C: prefix đổi thì mỗi request phải có cache_creation lớn hơn 0, không phải bằng 0; và đề nói prompt giống hệt nhau. D: không có quy tắc TTL nào như vậy; TTL không quyết định prompt có được cache hay không.",
+      "concept_vi": "Đọc ba trường usage: creation > 0, read = 0 ở mọi request → prefix đổi; cả hai = 0 → không được cache (thường do dưới ngưỡng tối thiểu).",
+      "tip_vi": "Phân biệt hai mẫu usage 'ghi mà không đọc' và 'không ghi cũng không đọc'; chúng có nguyên nhân khác nhau."
+    }
+  },
+  {
+    "id": "D2.4-009",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Breakpoint lookback window",
+    "difficulty": 3,
+    "q_en": "A cloud-operations agent places one cache breakpoint on the last message of each request. In most turns cache reads cover the whole conversation, but after long tool-heavy turns they collapse to the static prefix:\n```\nturn  blocks added since last cache write  cache_read  cache_creation\n 4                  6                      48,200        3,100\n 5                 27                       9,500       44,900\n 6                  5                      54,400        2,600\n```\nThe tools and system prompt (9,500 tokens) never change, and turns are seconds apart. What should the team change?",
+    "q_vi": "Một agent vận hành hạ tầng cloud đặt một cache breakpoint ở message cuối của mỗi request. Ở hầu hết các lượt, cache được đọc cho toàn bộ hội thoại, nhưng sau những lượt gọi tool dày đặc thì phần đọc cache tụt về đúng phần prefix tĩnh, như artifact phía trên. Tool và system prompt (9.500 token) không bao giờ đổi, và các lượt cách nhau vài giây. Đội nên thay đổi gì?",
+    "options": [
+      {"en": "Switch to the 1-hour TTL, because the turn-5 entries expired during the long tool-calling sequence between turns.", "vi": "Chuyển sang TTL 1 giờ, vì các bản cache của lượt 5 đã hết hạn trong chuỗi gọi tool dài giữa các lượt."},
+      {"en": "Move the tool results before the system prompt so they become part of the static, always-cached prefix of the request.", "vi": "Dời kết quả tool lên trước system prompt để chúng thành một phần của prefix tĩnh luôn được cache của request."},
+      {"en": "Add a breakpoint closer to the previous cache write, since lookback misses entries 20 or more blocks back.", "vi": "Thêm một breakpoint gần chỗ đã ghi cache trước đó, vì cơ chế dò ngược bỏ sót bản cache cách từ 20 block trở lên."},
+      {"en": "Remove the breakpoint on the last message and cache only the static prefix, which is the only reusable part of the request.", "vi": "Bỏ breakpoint ở message cuối và chỉ cache phần prefix tĩnh, phần duy nhất của request dùng lại được."}
+    ],
+    "answer": [2],
+    "keywords": ["Add a breakpoint closer"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Lượt 5 thêm 27 block kể từ lần ghi cache cuối, vượt ngưỡng dò ngược 20 block, nên breakpoint cuối không tìm thấy phần đã cache.",
+      "why_correct_vi": "Lượt 4 và 6 chỉ thêm vài block nên cache được đọc gần hết hội thoại. Lượt 5 thêm 27 block, và khi hội thoại dài thêm từ 20 block trở lên kể từ lần ghi cuối, breakpoint cuối không tìm được bản cache cũ, chỉ còn khớp phần prefix tĩnh 9.500 token. Đặt thêm một breakpoint gần chỗ đã ghi giúp request tìm lại được phần hội thoại đã cache.",
+      "why_wrong_vi": "A: các lượt cách nhau vài giây, cache không hết hạn; đọc lại ở lượt 6 chứng tỏ điều đó. B: kết quả tool đổi theo từng lượt, đưa lên trước system làm prefix đổi liên tục và mất luôn cache phần tĩnh. D: bỏ cache phần hội thoại là mất khoản đọc lại hàng chục nghìn token ở đa số lượt đang chạy tốt.",
+      "concept_vi": "Breakpoint chỉ dò ngược một số block giới hạn; hội thoại dài thêm từ 20 block trở lên kể từ lần ghi cuối thì cần thêm breakpoint gần chỗ đã ghi.",
+      "tip_vi": "Cache tụt về đúng kích thước prefix tĩnh sau một lượt dài → nghĩ tới giới hạn dò ngược, không phải TTL."
+    }
+  },
+  {
+    "id": "D2.4-010",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "multi",
+    "topic": "Reading usage fields",
+    "difficulty": 2,
+    "q_en": "An insurance analytics team is building a cost dashboard from response usage fields. Their README contains these draft definitions:\n```\n(a) total input = input_tokens + cache_creation_input_tokens\n                  + cache_read_input_tokens\n(b) input_tokens already includes the tokens read from cache\n(c) cache_creation > 0 and cache_read = 0 on every request\n    => the prefix is changing between requests\n(d) token counting endpoint result = exact billed input for a request\n(e) cache_read tokens are billed at the cache write price\n```\nWhich TWO definitions are correct? (Choose TWO.)",
+    "q_vi": "Đội phân tích của một công ty bảo hiểm dựng dashboard chi phí từ các trường usage trong response. README của họ có các định nghĩa nháp như artifact phía trên. Hai định nghĩa nào đúng? (Chọn HAI.)",
+    "options": [
+      {"en": "Total input is the sum of input_tokens, cache_creation_input_tokens and cache_read_input_tokens.", "vi": "Tổng đầu vào bằng tổng của input_tokens, cache_creation_input_tokens và cache_read_input_tokens."},
+      {"en": "input_tokens already includes the tokens that were read from cache in that request.", "vi": "input_tokens đã bao gồm số token đọc từ cache trong request đó."},
+      {"en": "Cache writes on every request with zero cache reads mean the prefix is changing between requests.", "vi": "Request nào cũng ghi cache mà không đọc được token nào nghĩa là prefix đang đổi giữa các request."},
+      {"en": "The token counting endpoint returns the exact billed input token count for the request.", "vi": "Endpoint token counting trả về chính xác số token đầu vào bị tính tiền của request."},
+      {"en": "Tokens read from cache are billed at the same price as tokens written to cache.", "vi": "Token đọc từ cache tính tiền bằng giá token ghi vào cache."}
+    ],
+    "answer": [0, 2],
+    "keywords": ["sum of input_tokens", "prefix is changing"],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Ba trường usage cộng lại là toàn bộ đầu vào; mẫu 'ghi mãi mà không đọc' là dấu hiệu prefix đổi.",
+      "why_correct_vi": "input_tokens là phần không đọc từ cache và không ghi vào cache; cộng thêm phần ghi và phần đọc mới ra tổng đầu vào. Đặt ba con số cạnh nhau cho từng request là cách nhanh nhất để thấy cache có làm việc không, và ghi ở mọi request với đọc bằng 0 nghĩa là prefix đang đổi.",
+      "why_wrong_vi": "B: input_tokens không gồm token đọc từ cache; cộng nhầm sẽ đếm trùng. D: token counting trả về con số ước lượng, có thể lệch chút so với lúc gửi thật. E: đọc cache rẻ hơn rất nhiều so với giá đầu vào, còn ghi cache đắt hơn giá đầu vào.",
+      "concept_vi": "input_tokens + cache_creation_input_tokens + cache_read_input_tokens = tổng đầu vào; mỗi phần có giá riêng (thường, ghi, đọc).",
+      "tip_vi": "Dashboard chi phí phải tách ba trường usage, không gộp vào một con số đầu vào."
+    }
+  }
+]

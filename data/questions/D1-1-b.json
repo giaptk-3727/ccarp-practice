@@ -1,0 +1,430 @@
+[
+  {
+    "id": "D1.1-011",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Fully delegable low-stakes step",
+    "difficulty": 1,
+    "q_en": "A mid-sized law firm is mapping its new-client intake process before introducing Claude. The steps are: extracting party names, dates and governing-law clauses from uploaded contracts into the matter-management system, where a paralegal checks the fields before any lawyer relies on them; deciding whether a conflict of interest bars the firm from taking the client; sending the engagement letter that commits the firm; and giving the client a written legal opinion. The managing partner wants to start with the one step Claude can own outright. Which step is that?",
+    "q_vi": "Một công ty luật cỡ vừa đang vẽ lại quy trình tiếp nhận khách hàng mới trước khi đưa Claude vào. Các bước gồm: trích tên các bên, ngày tháng và điều khoản luật áp dụng từ hợp đồng được tải lên vào hệ thống quản lý vụ việc, nơi một trợ lý luật sư kiểm các trường trước khi luật sư dùng tới; quyết định có xung đột lợi ích khiến công ty không được nhận khách hay không; gửi thư cam kết dịch vụ ràng buộc công ty; và đưa cho khách ý kiến pháp lý bằng văn bản. Luật sư điều hành muốn bắt đầu với một bước Claude có thể đảm nhận trọn. Đó là bước nào?",
+    "options": [
+      {
+        "en": "Extracting contract fields into the matter-management system, since errors can be corrected before anyone relies on them.",
+        "vi": "Trích các trường hợp đồng vào hệ thống quản lý vụ việc, vì lỗi sửa được trước khi có ai dùng tới."
+      },
+      {
+        "en": "Deciding whether a conflict of interest bars the engagement, since Claude can search the client database faster than staff.",
+        "vi": "Quyết định xung đột lợi ích có ngăn việc nhận khách hay không, vì Claude tra cơ sở dữ liệu khách hàng nhanh hơn nhân viên."
+      },
+      {
+        "en": "Sending the engagement letter, since it uses a standard template that rarely changes between clients.",
+        "vi": "Gửi thư cam kết dịch vụ, vì nó dùng mẫu chuẩn hiếm khi thay đổi giữa các khách hàng."
+      },
+      {
+        "en": "Issuing the written legal opinion, since Claude can cite the relevant statutes more completely than a junior associate.",
+        "vi": "Đưa ra ý kiến pháp lý bằng văn bản, vì Claude trích dẫn luật đầy đủ hơn một luật sư mới vào nghề."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "errors can be corrected"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Trích trường dữ liệu sai thì sửa được trước khi dùng, hệ quả nhỏ và đã có bước kiểm phía sau.",
+      "why_correct_vi": "Bước trích dữ liệu tự nó chưa quyết định gì về khách, đảo ngược được và có trợ lý luật sư kiểm trước khi luật sư dùng. Cả ba tiêu chí đều cho phép giao trọn cho Claude.",
+      "why_wrong_vi": "B: kết luận xung đột lợi ích là phán đoán nghề nghiệp mà công ty luật phải chịu trách nhiệm; tốc độ tra cứu không chuyển được trách nhiệm. C: thư cam kết ràng buộc công ty, gửi rồi khó rút, dù dùng mẫu chuẩn. D: ý kiến pháp lý gửi khách là việc hệ trọng cần luật sư có giấy phép đứng tên.",
+      "concept_vi": "Giao trọn cho Claude khi bước đó sửa được trước khi ai dùng, hệ quả nhỏ và không cần ai đứng tên.",
+      "tip_vi": "'Claude làm nhanh/giỏi hơn' không phải lý do để giao trọn; hãy xét reversibility, stakes và accountability."
+    }
+  },
+  {
+    "id": "D1.1-012",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Audit log versus pre-execution gate",
+    "difficulty": 2,
+    "q_en": "An electricity retailer wants to automate its collections process for residential customers who are behind on bills. The architecture decision record below was drafted by the delivery team. Disconnecting a home's supply affects access to an essential service, takes effect within hours, and the regulator holds a named collections manager responsible for every disconnection.\n```\nADR-031 (draft) Collections automation\nDecision: Claude reviews overdue accounts, drafts the\n  disconnection notice, and schedules disconnection via\n  grid_ops.schedule_cutoff when no payment arrives in 14 days.\nOversight: collections manager reviews a weekly audit-log\n  report of all disconnections.\nRisk: low; notices are template based.\n```\nWhat is the most important flaw in this decision?",
+    "q_vi": "Một công ty bán lẻ điện muốn tự động hoá quy trình thu nợ cho khách hộ gia đình chậm trả tiền điện. Đội triển khai soạn bản ghi quyết định kiến trúc (xem artifact phía trên). Cắt điện một hộ ảnh hưởng tới việc tiếp cận dịch vụ thiết yếu, có hiệu lực trong vài giờ, và cơ quan quản lý buộc một quản lý thu nợ đứng tên chịu trách nhiệm cho mỗi lần cắt điện. Lỗi quan trọng nhất trong quyết định này là gì?",
+    "options": [
+      {
+        "en": "Claude should not draft disconnection notices at all, because any customer-facing text in collections must be written by staff members.",
+        "vi": "Claude không nên soạn thông báo cắt điện nào cả, vì mọi văn bản gửi khách trong khâu thu nợ đều phải do nhân viên viết."
+      },
+      {
+        "en": "A weekly audit log is after-the-fact for an irreversible, high-stakes action; the manager must decide each disconnection before it is scheduled.",
+        "vi": "Audit log hằng tuần là kiểm sau cho một hành động không đảo ngược và hệ trọng; quản lý phải quyết từng ca cắt điện trước khi được lên lịch."
+      },
+      {
+        "en": "The 14-day window is too short; extending it to 30 days would give customers more time to pay and make wrongful disconnections rare enough to accept.",
+        "vi": "Thời hạn 14 ngày quá ngắn; kéo lên 30 ngày sẽ cho khách thêm thời gian thanh toán và làm việc cắt điện nhầm hiếm tới mức chấp nhận được."
+      },
+      {
+        "en": "The weekly report is too frequent and should be monthly, because the manager will suffer approval fatigue from reviewing so many cases every week.",
+        "vi": "Báo cáo hằng tuần quá dày và nên chuyển sang hằng tháng, vì quản lý sẽ bị mệt mỏi do duyệt quá nhiều ca mỗi tuần."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "after-the-fact",
+      "before it is scheduled"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Cắt điện là hành động không đảo ngược và hệ trọng, cần người quyết trước; audit log chỉ đủ cho thay đổi sửa được.",
+      "why_correct_vi": "Một hộ bị cắt điện sai đã chịu hại ngay, xem báo cáo tuần sau không xoá được hậu quả. Cơ quan quản lý buộc quản lý thu nợ đứng tên, nên quyết định phải nằm ở người đó trước khi lệnh cắt được lên lịch. Claude vẫn rà tài khoản và soạn thông báo; nên gỡ quyền gọi grid_ops.schedule_cutoff khỏi Claude.",
+      "why_wrong_vi": "A: soạn thông báo theo mẫu là phần chuẩn bị, Claude làm được; vấn đề nằm ở quyết định cắt điện. C: kéo dài thời hạn chỉ giảm tần suất, không sửa cơ chế. D: đi ngược hướng, càng giảm giám sát cho việc hệ trọng.",
+      "concept_vi": "Kiểm trước hành động không đảo ngược, không kiểm sau. ADR ghi 'Risk: low' cho việc cắt dịch vụ thiết yếu là đánh giá sai stakes.",
+      "tip_vi": "Thấy 'audit log/weekly review' là lớp giám sát duy nhất cho hành động không rút lại được thì đó là lỗi."
+    }
+  },
+  {
+    "id": "D1.1-013",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Separating decision from presentation",
+    "difficulty": 3,
+    "q_en": "A hospital network uses Claude in its financial-assistance program for patients who cannot pay their bills. A billing specialist is supposed to decide each application, but the trace below shows how the current pipeline works. Specialists say the letters read well and they rarely change them. A patient advocate recently found that a denial cited an income figure from the wrong household member, and no one could say where in the process the denial had been decided.\n```\n[09:02:11] claude.run prompt=assess_and_write_letter app=FA-2291\n[09:02:19] output: letter_text (412 words, outcome=DENY)\n[09:02:20] queue.push reviewer=billing_specialist item=letter_text\n[09:04:05] reviewer.approve item=FA-2291 changes=0\n[09:04:06] mail.send to=patient\n```\nWhich redesign best addresses the problem?",
+    "q_vi": "Một mạng lưới bệnh viện dùng Claude trong chương trình hỗ trợ tài chính cho bệnh nhân không trả nổi viện phí. Theo quy định, chuyên viên thanh toán phải quyết từng hồ sơ, nhưng trace ở artifact phía trên cho thấy pipeline đang chạy thế nào. Chuyên viên nói thư viết tốt và họ hiếm khi sửa. Gần đây một người bảo vệ quyền lợi bệnh nhân phát hiện một thư từ chối dùng số thu nhập của nhầm thành viên trong hộ, và không ai chỉ ra được quyết định từ chối đã được đưa ra ở bước nào. Thiết kế lại nào giải quyết vấn đề tốt nhất?",
+    "options": [
+      {
+        "en": "Switch to the most capable model tier and add an instruction to double-check household members before writing the letter.",
+        "vi": "Chuyển sang bậc model mạnh nhất và thêm chỉ dẫn kiểm kỹ thành viên hộ gia đình trước khi viết thư."
+      },
+      {
+        "en": "Keep the single step but require the specialist to spend at least two minutes on each letter before approving it.",
+        "vi": "Giữ nguyên một bước nhưng bắt chuyên viên dành ít nhất hai phút cho mỗi thư trước khi duyệt."
+      },
+      {
+        "en": "Split the steps: Claude outputs a structured recommendation with cited evidence, the specialist decides, and the letter is drafted only after the decision is recorded.",
+        "vi": "Tách bước: Claude xuất đề xuất có cấu trúc kèm chứng cứ trích dẫn, chuyên viên quyết, và thư chỉ được soạn sau khi quyết định đã được ghi lại."
+      },
+      {
+        "en": "Send the letter automatically and route the case to the specialist only if the patient files an appeal within 30 days.",
+        "vi": "Gửi thư tự động và chỉ chuyển chuyên viên nếu bệnh nhân khiếu nại trong 30 ngày."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "structured recommendation",
+      "after the decision is recorded"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Quyết định đang bị lẫn vào bước viết thư; phải tách đề xuất có chứng cứ, quyết định của người, rồi mới soạn thư.",
+      "why_correct_vi": "Trace cho thấy Claude vừa đánh giá vừa viết thư trong một lượt, chuyên viên chỉ thấy một bức thư trau chuốt nên duyệt trong chưa tới hai phút mà không sửa gì. Từ chối hỗ trợ tài chính là quyết định bất lợi, cần người xem xét thật sự. Đưa cho chuyên viên đề xuất có cấu trúc với số liệu và nguồn trích dẫn giúp họ thấy chỗ sai như thu nhập nhầm người, và bản ghi quyết định cho biết rõ ai quyết ở đâu.",
+      "why_wrong_vi": "A: model mạnh hơn và lời dặn không sửa được việc quyết định bị giấu trong văn bản trình bày. B: ép thời gian tối thiểu chỉ tạo hình thức, chuyên viên vẫn không có chứng cứ trước mắt. D: chờ khiếu nại là kiểm sau một quyết định bất lợi đã gửi tới bệnh nhân.",
+      "concept_vi": "Tách bước quyết định khỏi bước trình bày để quyết định lộ ra, có chủ, có chứng cứ và có thể kiểm toán.",
+      "tip_vi": "Khi người duyệt chỉ nhìn thấy sản phẩm cuối được viết hay, khả năng cao là duyệt cho có."
+    }
+  },
+  {
+    "id": "D1.1-014",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "AI-use disclosure obligation",
+    "difficulty": 1,
+    "q_en": "A property management company screens rental applicants for 4,000 apartments. Claude now reads each application, checks references, and drafts an approve or decline recommendation with reasons; a qualified leasing manager reviews the evidence and makes every decision, and can change Claude's recommendation. Leasing managers spend real time on declines and frequently adjust the drafts. The compliance officer asks what else the high-risk use requirements expect from this design, given that housing access is affected. What is the additional requirement?",
+    "q_vi": "Một công ty quản lý bất động sản xét hồ sơ người thuê cho 4.000 căn hộ. Claude đọc từng hồ sơ, kiểm người tham chiếu và soạn đề xuất chấp nhận hay từ chối kèm lý do; một quản lý cho thuê đủ chuyên môn xem chứng cứ và ra mọi quyết định, có quyền đổi đề xuất của Claude. Quản lý cho thuê dành thời gian thật cho các ca từ chối và thường chỉnh lại bản nháp. Cán bộ tuân thủ hỏi yêu cầu cho việc rủi ro cao còn đòi gì thêm ở thiết kế này, vì nó ảnh hưởng tới việc tiếp cận nhà ở. Yêu cầu bổ sung là gì?",
+    "options": [
+      {
+        "en": "Publish the model name, version and full system prompt to every applicant so they can evaluate the recommendation.",
+        "vi": "Công bố tên model, phiên bản và toàn bộ system prompt cho mọi người nộp đơn để họ tự đánh giá đề xuất."
+      },
+      {
+        "en": "Nothing further is needed, because a qualified human already makes every decision and can change the outcome.",
+        "vi": "Không cần gì thêm, vì đã có người đủ chuyên môn ra mọi quyết định và có quyền đổi kết quả."
+      },
+      {
+        "en": "Let every applicant opt out of all automated processing, including reference checks and document reading.",
+        "vi": "Cho mọi người nộp đơn quyền từ chối mọi xử lý tự động, kể cả kiểm người tham chiếu và đọc tài liệu."
+      },
+      {
+        "en": "Tell applicants that AI is used in the screening process, without needing to name the vendor or model.",
+        "vi": "Báo cho người nộp đơn biết có dùng AI trong quá trình xét hồ sơ, không cần nêu tên nhà cung cấp hay model."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "AI is used in the screening process"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Ngoài người đủ chuyên môn xem xét thật sự, người bị ảnh hưởng phải được báo là có dùng AI.",
+      "why_correct_vi": "Xét thuê nhà ảnh hưởng tới việc tiếp cận nhà ở nên thuộc nhóm rủi ro cao. Thiết kế đã có người đủ chuyên môn xem xét thật sự và có quyền sửa; phần còn thiếu là công khai việc dùng AI với người nộp đơn. Việc này không đòi nêu tên Anthropic hay tên model.",
+      "why_wrong_vi": "A: vượt quá yêu cầu; không cần nêu nhà cung cấp, model hay prompt. B: bỏ sót nghĩa vụ báo có dùng AI, vốn áp dụng song song với yêu cầu người xem xét. C: quyền từ chối mọi xử lý tự động không phải là yêu cầu được nêu, và làm quá tay với các bước vô hại.",
+      "concept_vi": "Yêu cầu cho việc rủi ro cao gồm hai vế: người đủ chuyên môn xem xét thật sự và có quyền sửa, và báo cho người bị ảnh hưởng là có dùng AI.",
+      "tip_vi": "Đáp án 'không cần gì thêm vì đã có người duyệt' là bẫy quên vế công khai."
+    }
+  },
+  {
+    "id": "D1.1-015",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "multi",
+    "topic": "Correcting a pharmacovigilance assignment",
+    "difficulty": 3,
+    "q_en": "A pharmaceutical company's drug-safety team receives adverse-event reports from clinical sites and patients. The architect proposed the assignment below. A qualified safety physician is accountable for the seriousness assessment and for what is submitted to the regulator; a submitted regulatory report cannot be withdrawn, only followed up.\n```\nA Transcribe site reports into the safety DB    Claude; data entry checked later\nB Code events to standard terminology           Claude; physician samples 10%\nC Assess seriousness and submit the report      Claude end to end\nD Typo fixes in transcribed reports             Physician approves each fix first\nE Case narrative                                Claude drafts; physician signs\n```\nWhich TWO rows should change? (Choose TWO.)",
+    "q_vi": "Đội an toàn thuốc của một công ty dược nhận báo cáo biến cố bất lợi từ các điểm nghiên cứu lâm sàng và từ bệnh nhân. Kiến trúc sư đề xuất phân công như artifact phía trên. Một bác sĩ an toàn thuốc đủ chuyên môn chịu trách nhiệm đánh giá mức độ nghiêm trọng và nội dung nộp cơ quan quản lý; báo cáo đã nộp không rút lại được, chỉ có thể gửi bổ sung. Hai dòng nào cần thay đổi? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Row A, because transcription errors could mislead the physician and every entry must be approved before it is saved.",
+        "vi": "Dòng A, vì lỗi chép có thể đánh lừa bác sĩ và mọi lần nhập phải được duyệt trước khi lưu."
+      },
+      {
+        "en": "Row E, because a physician should write narratives from scratch rather than sign a draft prepared by Claude.",
+        "vi": "Dòng E, vì bác sĩ nên tự viết tường thuật từ đầu thay vì ký bản nháp do Claude soạn."
+      },
+      {
+        "en": "Row C, because seriousness assessment and submission are high-stakes and irreversible; Claude should draft and the physician decide and submit.",
+        "vi": "Dòng C, vì đánh giá mức độ nghiêm trọng và nộp báo cáo là việc hệ trọng, không đảo ngược; Claude nên soạn, bác sĩ quyết và nộp."
+      },
+      {
+        "en": "Row D, because pre-approving typo fixes gates a reversible, low-stakes step and wastes physician attention.",
+        "vi": "Dòng D, vì duyệt trước từng lần sửa lỗi chính tả là chặn một bước đảo ngược được, ít hệ trọng, phí sự chú ý của bác sĩ."
+      },
+      {
+        "en": "Row B, because terminology coding should be sampled at 100% so that no miscoded event ever reaches the database.",
+        "vi": "Dòng B, vì mã hoá thuật ngữ nên lấy mẫu 100% để không biến cố nào bị mã sai lọt vào cơ sở dữ liệu."
+      }
+    ],
+    "answer": [
+      2,
+      3
+    ],
+    "keywords": [
+      "irreversible",
+      "gates a reversible"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C, D — Dòng C giao cho Claude việc hệ trọng không đảo ngược; dòng D chặn trước một bước vô hại.",
+      "why_correct_vi": "Đánh giá mức độ nghiêm trọng và nộp báo cáo là trách nhiệm của bác sĩ an toàn thuốc, báo cáo đã nộp không rút lại được, nên Claude chỉ soạn, bác sĩ quyết và nộp. Ngược lại, sửa lỗi chính tả trong bản chép là việc sửa được, ít hệ trọng; bắt bác sĩ duyệt trước từng lần sửa làm hao sự chú ý cho đúng chỗ cần.",
+      "why_wrong_vi": "A: lỗi chép đã có bước kiểm phía sau và sửa được trước khi dùng; duyệt trước từng lần nhập là quá tay. B: Claude soạn, bác sĩ ký là đúng mô hình 'Claude soạn, người quyết'; bắt viết từ đầu chỉ mất thời gian. E: mã hoá có lấy mẫu là hợp lý; lấy mẫu 100% biến thành duyệt hết, không cần thiết với bước sửa được.",
+      "concept_vi": "Một bảng phân công có thể sai theo hai hướng: giao cho Claude việc hệ trọng không đảo ngược, và chặn người vào việc vô hại. Cần sửa cả hai.",
+      "tip_vi": "Khi đề hỏi 'dòng nào cần đổi', tìm cả lỗi thiếu giám sát lẫn lỗi giám sát thừa."
+    }
+  },
+  {
+    "id": "D1.1-016",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Accuracy does not transfer accountability",
+    "difficulty": 2,
+    "q_en": "A bank's financial-crime unit uses Claude to triage anti-money-laundering alerts. On a 2,000-alert evaluation set, Claude's triage agreed with senior analysts 97% of the time, and it works through the daily backlog in minutes. The head of operations now proposes letting Claude also close and freeze customer accounts it judges to be involved in laundering, citing the evaluation. Frozen accounts cut customers off from their salaries and bills, and regulators expect a named officer to justify each account closure. How should the architect respond?",
+    "q_vi": "Đơn vị phòng chống tội phạm tài chính của một ngân hàng dùng Claude phân loại sơ bộ cảnh báo chống rửa tiền. Trên bộ eval 2.000 cảnh báo, phân loại của Claude khớp với chuyên viên cấp cao 97% số lần, và nó xử lý tồn đọng hằng ngày trong vài phút. Giám đốc vận hành đề xuất cho Claude tự đóng và phong toả tài khoản mà nó đánh giá có liên quan tới rửa tiền, dựa vào kết quả eval. Tài khoản bị phong toả khiến khách không nhận được lương và không trả được hoá đơn, và cơ quan quản lý đòi một cán bộ đứng tên giải trình mỗi lần đóng tài khoản. Kiến trúc sư nên trả lời thế nào?",
+    "options": [
+      {
+        "en": "Keep triage and flagging with Claude, but leave closures and freezes to an analyst: adverse, hard to reverse, and needs a named owner.",
+        "vi": "Giữ phân loại và gắn cờ cho Claude, nhưng để analyst quyết định đóng và phong toả tài khoản: bất lợi, khó đảo ngược và cần một người chịu trách nhiệm."
+      },
+      {
+        "en": "Approve the proposal, because 97% agreement already exceeds typical analyst consistency and frees senior staff to focus on the complex cases.",
+        "vi": "Phê duyệt đề xuất, vì mức đồng thuận 97% đã vượt độ nhất quán thông thường của analyst và giải phóng nhân sự cấp cao cho các ca phức tạp."
+      },
+      {
+        "en": "Approve the proposal once a larger evaluation set shows Claude reaching at least 99.5% agreement with analysts on closures and freezes.",
+        "vi": "Phê duyệt đề xuất khi một bộ đánh giá lớn hơn cho thấy Claude đạt ít nhất 99,5% đồng thuận với analyst về đóng và phong toả."
+      },
+      {
+        "en": "Let Claude freeze accounts immediately and have an analyst unfreeze any account whose owner complains within a week of the freeze.",
+        "vi": "Để Claude phong toả tài khoản ngay và analyst gỡ phong toả tài khoản nào có chủ khiếu nại trong vòng một tuần sau khi bị phong toả."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "leave closures and freezes to an analyst",
+      "named owner"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Độ chính xác cao không chuyển trách nhiệm; đóng hay phong toả tài khoản là quyết định bất lợi, khó đảo ngược, cần cán bộ đứng tên.",
+      "why_correct_vi": "Phân công theo reversibility, stakes và accountability, không theo hiệu quả hay độ chính xác. Phong toả tài khoản cắt nguồn sống của khách ngay lập tức, và cơ quan quản lý đòi người đứng tên giải trình. Claude vẫn giữ phần mang lại hiệu quả: phân loại cảnh báo và gắn cờ kèm chứng cứ.",
+      "why_wrong_vi": "B: chia việc theo hiệu quả là cách chia sai; 3% sai trên khối lượng lớn vẫn là nhiều người bị hại. C: nâng ngưỡng chính xác không giải quyết câu hỏi ai chịu trách nhiệm. D: gỡ phong toả sau khiếu nại là kiểm sau; khách đã mất khả năng chi trả trong thời gian đó.",
+      "concept_vi": "Accountability không giao được cho model. Eval tốt cho phép giao thêm phần chuẩn bị, không cho phép giao quyết định bất lợi cần người đứng tên.",
+      "tip_vi": "Đáp án dựa vào 'eval đạt X%' để cho Claude tự ra quyết định hệ trọng là bẫy."
+    }
+  },
+  {
+    "id": "D1.1-017",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Escalation criteria before pilot",
+    "difficulty": 2,
+    "q_en": "An online university is preparing a one-term pilot in which Claude supports course assessment. The architect has already identified which decision points need human oversight and wrote the plan below. The academic board will not approve the pilot until the plan says what happens when cases fall outside the normal path, for example when Claude cannot retrieve the rubric for an assignment or a grade lands right on the pass/fail boundary.\n```\nPILOT PLAN - assessment assistant, term 1\nFormative feedback drafts   Claude; teacher spot-checks\nFinal grade changes         Teacher decides; Claude drafts rationale\nPlagiarism signals          Claude flags; integrity officer decides\nSampling                    10% random of formative feedback\nEscalation                  TBD\n```\nWhat should the architect define next?",
+    "q_vi": "Một trường đại học trực tuyến chuẩn bị chạy thử một học kỳ, trong đó Claude hỗ trợ chấm bài. Kiến trúc sư đã xác định những điểm quyết định cần người giám sát và viết kế hoạch như artifact phía trên. Hội đồng học thuật chưa duyệt chạy thử cho tới khi kế hoạch nói rõ chuyện gì xảy ra với các ca nằm ngoài luồng bình thường, ví dụ Claude không lấy được rubric của bài hay điểm rơi đúng ngưỡng đạt/trượt. Kiến trúc sư nên xác định gì tiếp theo?",
+    "options": [
+      {
+        "en": "A teacher training deck explaining how to read Claude's rationale drafts, how to use the spot-check screen, and whom to contact with problems.",
+        "vi": "Bộ slide đào tạo giáo viên giải thích cách đọc bản nháp lập luận của Claude, cách dùng màn hình kiểm tra mẫu và liên hệ ai khi gặp vấn đề."
+      },
+      {
+        "en": "Escalation criteria naming which cases go straight to a teacher, such as missing rubrics or borderline grades, plus risk-based sampling.",
+        "vi": "Tiêu chí chuyển người nêu rõ ca nào chuyển thẳng giáo viên, như thiếu rubric hay điểm sát ngưỡng, kèm lấy mẫu theo rủi ro."
+      },
+      {
+        "en": "A dashboard tracking average feedback turnaround per course and per week, so the board can see the pilot's impact on speed and teacher workload.",
+        "vi": "Dashboard theo dõi thời gian phản hồi trung bình theo từng khoá học và từng tuần, để hội đồng thấy tác động của đợt thử nghiệm lên tốc độ và khối lượng việc của giáo viên."
+      },
+      {
+        "en": "An instruction telling Claude to estimate the most likely rubric when retrieval fails, so that feedback is never delayed for the student.",
+        "vi": "Một chỉ dẫn bảo Claude ước đoán rubric có khả năng nhất khi truy xuất thất bại, để phản hồi không bao giờ bị chậm với sinh viên."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Escalation criteria",
+      "risk-based sampling"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Sau bảng điểm quyết định, bước tiếp theo là escalation criteria và cách lấy mẫu cho từng điểm giám sát.",
+      "why_correct_vi": "Kế hoạch đã có điểm quyết định nhưng mục Escalation còn trống, và hội đồng hỏi đúng chỗ đó. Cần nêu rõ ca nào phải chuyển người (không lấy được rubric, điểm sát ngưỡng, tín hiệu đạo văn) và lấy mẫu theo rủi ro thay vì chỉ ngẫu nhiên 10%. Đây là việc thứ hai trong thứ tự trước khi chạy thử.",
+      "why_wrong_vi": "A: đào tạo cần nhưng làm sau khi đã định tiêu chí chuyển người. C: dashboard tốc độ không trả lời câu hỏi của hội đồng và là việc sau. D: tự đoán rubric khi tra cứu thất bại là để Claude bịa căn cứ cho một bước ảnh hưởng tới điểm của sinh viên; đúng ra phải chuyển người.",
+      "concept_vi": "Thứ tự trước khi chạy thử: điểm quyết định cần người, rồi sampling strategy và escalation criteria, sau đó mới đào tạo và dashboard.",
+      "tip_vi": "Khi công cụ hay dữ liệu thiếu, lối đi đúng là chuyển người theo tiêu chí đã định, không phải để model đoán."
+    }
+  },
+  {
+    "id": "D1.1-018",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Revisiting assignments with pilot data",
+    "difficulty": 3,
+    "q_en": "A consumer lender runs a hardship program for borrowers who lose income. Claude auto-grants full payment relief when the request matches program rules, with after-the-fact sampling; partial relief and denials are drafted by Claude and decided by a hardship officer. After three months the team reviews the data below. The business wants to shorten borrower wait times, and the program owner is accountable for both fairness and losses.\n```\nmetric (3 months)                           value\nauto-grants sampled / found wrong           420 / 1 (0.2%)\ndenial drafts changed by officer            22%\nmedian wait at officer queue                3.1 days\ncommon change reason                        income doc misread\n```\nWhich change is best supported by this data?",
+    "q_vi": "Một công ty cho vay tiêu dùng có chương trình hỗ trợ khó khăn cho người vay bị mất thu nhập. Claude tự duyệt giãn nợ toàn phần khi yêu cầu khớp quy định chương trình, có lấy mẫu kiểm sau; giãn nợ một phần và từ chối thì Claude soạn, cán bộ hỗ trợ quyết. Sau ba tháng, đội xem lại số liệu ở artifact phía trên. Doanh nghiệp muốn rút ngắn thời gian chờ của người vay, và chủ chương trình chịu trách nhiệm cả về công bằng lẫn tổn thất. Thay đổi nào được số liệu ủng hộ nhất?",
+    "options": [
+      {
+        "en": "Let Claude issue denials directly to cut the 3.1-day wait, since auto-grants have proven accurate at 0.2% error and denials would follow the same rules.",
+        "vi": "Để Claude tự phát từ chối nhằm cắt thời gian chờ 3,1 ngày, vì ca tự duyệt đã chứng tỏ chính xác với 0,2% lỗi và ca từ chối cũng theo cùng quy tắc."
+      },
+      {
+        "en": "Stop sampling auto-grants entirely, because one error in 420 shows the sampling no longer finds anything useful for the loan officers.",
+        "vi": "Dừng hẳn việc lấy mẫu ca tự duyệt, vì một lỗi trong 420 ca cho thấy việc lấy mẫu không còn tìm ra điều gì hữu ích cho cán bộ tín dụng."
+      },
+      {
+        "en": "Keep officers deciding denials, fix the income-document reading that drives the 22% change rate, and lower but keep sampling of auto-grants.",
+        "vi": "Giữ cán bộ quyết các ca từ chối, sửa khâu đọc giấy tờ thu nhập gây ra 22% bị sửa, và giảm nhưng vẫn giữ lấy mẫu hồ sơ tự duyệt."
+      },
+      {
+        "en": "Remove officer review for denials of borrowers with balances below the median, since those losses are smaller for the lender if a denial is wrong.",
+        "vi": "Bỏ bước cán bộ duyệt với các ca từ chối người vay có dư nợ dưới trung vị, vì tổn thất nhỏ hơn cho bên cho vay nếu từ chối sai."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "Keep officers deciding denials",
+      "lower but keep sampling"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Số liệu cho thấy người duyệt đang bắt lỗi thật ở ca từ chối, nên giữ họ và sửa nguyên nhân; lỗi tự duyệt thấp cho phép giảm, không bỏ, lấy mẫu.",
+      "why_correct_vi": "22% bản nháp từ chối bị sửa, chủ yếu do đọc sai giấy tờ thu nhập: điểm duyệt đang có tác dụng thật và chỉ ra chỗ cần sửa ở khâu trích xuất. Sửa khâu đó sẽ giảm thời gian chờ mà không bỏ người khỏi quyết định bất lợi. Tỉ lệ sai 0,2% ở tự duyệt là căn cứ để giảm tỉ lệ lấy mẫu, nhưng vẫn cần lấy mẫu vì chi sai có lợi cho khách thì không ai khiếu nại.",
+      "why_wrong_vi": "A: dùng độ chính xác của ca có lợi để biện minh cho tự động hoá ca bất lợi, trong khi chính ca bất lợi đang có 22% bị sửa. B: bỏ hẳn lấy mẫu làm mất cách phát hiện lỗi tự duyệt. D: chia theo dư nợ là chia theo số tiền, quyết định từ chối vẫn bất lợi như nhau.",
+      "concept_vi": "Bảng phân công được xem lại bằng số liệu thật (tỉ lệ sửa, lỗi khi lấy mẫu, thời gian chờ), nhưng mỗi thay đổi vẫn phải đi qua reversibility, stakes và accountability.",
+      "tip_vi": "Tỉ lệ người duyệt sửa cao là tín hiệu điểm duyệt có giá trị và đầu vào có vấn đề, không phải lý do bỏ người."
+    }
+  },
+  {
+    "id": "D1.1-019",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "multi",
+    "topic": "Qualified person requirements",
+    "difficulty": 2,
+    "q_en": "A telehealth provider wants Claude to read patients' symptom questionnaires and propose an urgency level that determines whether a patient is told to go to an emergency department, book a same-day video visit, or manage symptoms at home. Because the outcome affects patients' health, the provider's policy follows the high-risk use requirements and places a human reviewer on every urgency proposal before the patient sees it. The operations team suggests staffing this role with the cheapest available contractors. Which TWO properties must the reviewer have? (Choose TWO.)",
+    "q_vi": "Một nhà cung cấp dịch vụ khám từ xa muốn Claude đọc bảng hỏi triệu chứng của bệnh nhân và đề xuất mức khẩn cấp, quyết định việc bệnh nhân được khuyên đến khoa cấp cứu, đặt lịch khám video trong ngày hay tự theo dõi ở nhà. Vì kết quả ảnh hưởng tới sức khoẻ bệnh nhân, chính sách của công ty theo yêu cầu cho việc rủi ro cao và đặt một người xem xét mọi đề xuất mức khẩn cấp trước khi bệnh nhân nhận được. Đội vận hành gợi ý dùng nhân sự thời vụ rẻ nhất cho vai trò này. Người xem xét phải có HAI đặc điểm nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Training or experience to assess triage outcomes in this field, and a license where the law requires one.",
+        "vi": "Có đào tạo hoặc kinh nghiệm để đánh giá kết quả phân loại trong lĩnh vực này, và có giấy phép nếu luật đòi."
+      },
+      {
+        "en": "Being the same person who wrote and maintains the system prompt, so they understand how Claude reasons.",
+        "vi": "Là chính người viết và duy trì system prompt, để hiểu cách Claude suy luận."
+      },
+      {
+        "en": "Authority to change the urgency proposal before it reaches the patient, while remaining responsible for its correctness.",
+        "vi": "Có quyền đổi đề xuất mức khẩn cấp trước khi tới tay bệnh nhân, đồng thời vẫn chịu trách nhiệm về tính đúng đắn của nó."
+      },
+      {
+        "en": "Reviewing only a random 5% sample of proposals, so the review stays fast enough for same-day visits.",
+        "vi": "Chỉ xem một mẫu ngẫu nhiên 5% đề xuất để việc xem xét đủ nhanh cho khám trong ngày."
+      },
+      {
+        "en": "Knowing the model's name and version, so they can judge whether the model tier is trustworthy enough.",
+        "vi": "Biết tên và phiên bản model để đánh giá bậc model có đủ tin cậy không."
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "keywords": [
+      "Training or experience",
+      "Authority to change"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Người xem xét phải đủ chuyên môn (giấy phép nếu luật đòi) và có quyền sửa kết quả trước khi tới tay bệnh nhân, đồng thời chịu trách nhiệm.",
+      "why_correct_vi": "Với việc rủi ro cao như phân loại khẩn cấp y tế, người xem xét phải là qualified person: có đào tạo hay kinh nghiệm trong lĩnh vực, có giấy phép nếu luật yêu cầu. Họ phải có quyền đổi kết quả trước khi tới người bị ảnh hưởng và vẫn chịu trách nhiệm về kết quả. Thuê nhân sự rẻ nhất không có chuyên môn biến điểm duyệt thành hình thức.",
+      "why_wrong_vi": "B: viết prompt là việc kỹ thuật, không phải chuyên môn lâm sàng cần cho việc đánh giá. D: chính sách đặt người trên mọi đề xuất trước khi tới bệnh nhân; lấy mẫu 5% bỏ trống 95% ca hệ trọng. E: biết tên model không giúp đánh giá một ca phân loại cụ thể và không phải yêu cầu.",
+      "concept_vi": "Qualified person = chuyên môn phù hợp (kèm giấy phép nếu luật đòi) + xem xét thật sự + quyền sửa trước khi thi hành + vẫn chịu trách nhiệm.",
+      "tip_vi": "Đừng nhầm 'hiểu AI' với 'đủ chuyên môn để đánh giá kết quả trong lĩnh vực đó'."
+    }
+  },
+  {
+    "id": "D1.1-020",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Choosing a collaboration mode",
+    "difficulty": 1,
+    "q_en": "A school district uses Claude to give writing feedback on student essays. Teachers want Claude to also notice essays that might indicate a student is at risk, such as mentions of self-harm or abuse at home. A missed signal could leave a child without help, while a wrong conclusion could trigger a family investigation and harm the student and family. School counselors are trained and legally responsible for welfare follow-ups. Which collaboration mode fits this step?",
+    "q_vi": "Một khu học chánh dùng Claude nhận xét bài luận của học sinh. Giáo viên muốn Claude để ý thêm những bài có thể cho thấy học sinh đang gặp nguy, như nhắc tới tự hại hay bạo hành ở nhà. Bỏ sót tín hiệu có thể khiến một em không được giúp, còn kết luận sai có thể kéo theo điều tra gia đình và gây hại cho học sinh lẫn gia đình. Cố vấn học đường được đào tạo và chịu trách nhiệm pháp lý cho việc theo dõi phúc lợi. Kiểu phối hợp nào phù hợp cho bước này?",
+    "options": [
+      {
+        "en": "Claude decides whether the student is at risk and notifies child protective services directly to avoid any delay.",
+        "vi": "Claude quyết học sinh có gặp nguy hay không và báo thẳng cơ quan bảo vệ trẻ em để tránh chậm trễ."
+      },
+      {
+        "en": "Claude ignores welfare signals entirely, because any involvement in welfare matters is too risky for an AI system.",
+        "vi": "Claude bỏ qua hoàn toàn tín hiệu về phúc lợi, vì mọi sự tham gia vào việc này đều quá rủi ro với hệ thống AI."
+      },
+      {
+        "en": "Claude decides and contacts parents only when the essay contains explicit keywords, and counselors handle ambiguous cases.",
+        "vi": "Claude tự quyết và liên hệ phụ huynh khi bài có từ khoá rõ ràng, cố vấn xử lý các ca mơ hồ."
+      },
+      {
+        "en": "Claude flags concerning essays with the relevant passages, and a counselor investigates and decides on any follow-up.",
+        "vi": "Claude gắn cờ bài đáng lo kèm đoạn liên quan, cố vấn điều tra và quyết định việc theo dõi tiếp theo."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "flags concerning essays",
+      "counselor investigates"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Claude gắn cờ, cố vấn điều tra và quyết định.",
+      "why_correct_vi": "Gắn cờ giúp không bỏ sót tín hiệu trong khối lượng lớn bài luận, và gắn nhầm chỉ tốn thêm thời gian của cố vấn. Kết luận một học sinh gặp nguy và hành động tiếp theo thì hệ trọng, khó đảo ngược và thuộc trách nhiệm pháp lý của cố vấn.",
+      "why_wrong_vi": "A: để Claude kết luận và báo cơ quan là hành động không đảo ngược, sai chỗ trách nhiệm. B: làm quá tay theo hướng ngược lại, bỏ mất giá trị phát hiện sớm. C: dùng từ khoá để Claude tự hành động vẫn là để Claude kết luận một việc hệ trọng.",
+      "concept_vi": "Ba kiểu làm cùng: Claude soạn, người quyết; Claude làm, người kiểm lấy mẫu; Claude gắn cờ, người điều tra.",
+      "tip_vi": "Khi bước có hệ quả nặng nếu kết luận sai, chọn kiểu 'Claude gắn cờ, người điều tra'."
+    }
+  }
+]

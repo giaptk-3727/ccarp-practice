@@ -1,0 +1,179 @@
+[
+  {
+    "id": "D5.3-016",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Silent empty result failure",
+    "difficulty": 2,
+    "q_en": "A hospital pharmacy runs a Claude agent overnight that drafts restock orders for each ward from dispensing data. During a review of a ward that received no restock for two nights, the architect finds the tool output below. The dispensing system had been slow both nights. The register currently lists this ward incident under 'model hallucination'.\n```\ntool: get_dispensing(ward=W7, days=7)\n  -> upstream timeout after 20s; handler returned: {\"items\": []}\nagent: \"No dispensing recorded for W7 this week; no restock needed.\"\n```\nHow should this risk be classified and fixed?",
+    "q_vi": "Khoa dược của một bệnh viện chạy agent Claude ban đêm để soạn đơn bổ sung thuốc cho từng khoa từ dữ liệu cấp phát. Khi xem lại một khoa không được bổ sung thuốc hai đêm liền, kiến trúc sư thấy output của tool như trên (xem artifact phía trên). Cả hai đêm, hệ thống cấp phát đều chậm. Sổ rủi ro hiện xếp sự cố này vào mục 'model bịa thông tin'. Nên phân loại và sửa rủi ro này thế nào?",
+    "options": [
+      {"en": "A general failure mode: the tool should return an explicit error on timeout, not an empty list the agent reads as zero usage.", "vi": "Một kiểu hỏng phần mềm thông thường: tool phải trả lỗi rõ ràng khi timeout (explicit error on timeout), không phải danh sách rỗng mà agent đọc thành không có lượng dùng nào."},
+      {"en": "An LLM hallucination: add a groundedness check that compares the agent's sentence with the empty tool result and flags unsupported numbers.", "vi": "Một ảo giác (hallucination) của LLM: thêm bước kiểm groundedness so câu của agent với kết quả tool rỗng và gắn cờ các con số không có căn cứ."},
+      {"en": "A dependency risk: replace the dispensing system with a cached copy of last month's data, refreshed once each night.", "vi": "Rủi ro phụ thuộc: thay hệ thống cấp phát bằng bản sao đệm của dữ liệu tháng trước, làm mới mỗi đêm một lần."},
+      {"en": "A quota risk: the timeout means requests were too large, so trim the number of days requested in each single tool call.", "vi": "Rủi ro quota: timeout nghĩa là request quá lớn, nên cắt bớt số ngày yêu cầu trong mỗi lần gọi tool."}
+    ],
+    "answer": [0],
+    "keywords": ["explicit error on timeout"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Lỗi nằm ở handler biến timeout thành danh sách rỗng; đây là lỗi phần mềm chung, sửa bằng trả lỗi rõ ràng.",
+      "why_correct_vi": "Agent đọc đúng những gì tool trả về: một danh sách rỗng. Nó không bịa gì cả. Nguyên nhân là handler nuốt timeout và trả kết quả trông như hợp lệ. Cho tool trả lỗi rõ ràng thì agent (và người trực) biết dữ liệu không lấy được, thay vì kết luận khoa không dùng thuốc.",
+      "why_wrong_vi": "B: kiểm groundedness sẽ thấy câu khớp với dữ liệu rỗng, nên không bắt được lỗi; phân loại sai dẫn tới control sai. C: thay bằng dữ liệu cũ tạo đơn sai theo kiểu khác. D: timeout ở đây là hệ thống cấp phát chậm, không phải request Claude quá lớn.",
+      "concept_vi": "Phân loại đúng nhóm rủi ro quyết định chọn đúng control. Lỗi phần mềm chung (timeout, TLS, cấu hình) khác với kiểu hỏng riêng của LLM.",
+      "tip_vi": "Trước khi đổ cho model, xem tool trả về gì; nếu model chỉ diễn giải đúng một kết quả sai thì lỗi nằm ở tool."
+    }
+  },
+  {
+    "id": "D5.3-017",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Model deprecation likelihood",
+    "difficulty": 1,
+    "q_en": "A streaming media company is reviewing risks for a Claude agent that tags new video uploads with content descriptors. Several engineers insist that the model being retired is the single biggest risk and want to delay launch until a model with a later retirement date is available. The model in use has a published retirement date more than a year away. How should this risk be scored and handled?",
+    "q_vi": "Một công ty truyền thông phát trực tuyến đang review rủi ro cho agent Claude gắn nhãn mô tả nội dung cho video mới tải lên. Vài kỹ sư khẳng định model bị retire là rủi ro lớn nhất và muốn hoãn ra mắt tới khi có model có ngày retire muộn hơn. Model đang dùng có ngày retire đã công bố, còn hơn một năm nữa. Rủi ro này nên chấm và xử lý thế nào?",
+    "options": [
+      {"en": "Score it highest and delay launch, since retirement would stop the agent entirely and every customer would notice immediately.", "vi": "Chấm cao nhất và hoãn ra mắt, vì retire sẽ dừng hẳn agent và mọi khách hàng sẽ thấy ngay."},
+      {"en": "Score it as an attack-surface risk and restrict which tools the model can call, so that a retired model cannot misuse them.", "vi": "Chấm nó là rủi ro bề mặt tấn công và giới hạn tool mà model được gọi, để model đã retire không thể lạm dụng chúng."},
+      {"en": "Score its likelihood low, as retirements are announced ahead, and log it with an owner who tracks the deprecations page.", "vi": "Chấm khả năng xảy ra thấp (likelihood low), vì retire được báo trước, và ghi vào sổ kèm người phụ trách theo dõi trang deprecations (tracks the deprecations page)."},
+      {"en": "Remove it from the register, since a published retirement date means there is no uncertainty left to track or score.", "vi": "Xoá khỏi sổ rủi ro, vì ngày retire đã công bố nghĩa là không còn bất định nào cần theo dõi hay chấm điểm."}
+    ],
+    "answer": [2],
+    "keywords": ["likelihood low", "tracks the deprecations page"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Retire model có lịch công bố và thông báo trước, nên khả năng thấp; ghi vào sổ, có người theo dõi.",
+      "why_correct_vi": "Model đang dùng còn hơn một năm mới tới ngày retire, và Anthropic báo trước một khoảng thời gian trước khi retire model công khai, nên đội có thời gian chuyển đổi. Khả năng gây sự cố bất ngờ thấp. Rủi ro vẫn nằm trong sổ, với một người theo dõi trang deprecation để lên kế hoạch chuyển kịp.",
+      "why_wrong_vi": "A: xếp theo mức lo lắng, không theo khả năng × tác động; hoãn ra mắt là cái giá không cân xứng. B: retire model là rủi ro phụ thuộc, không liên quan tới quyền tool. D: rủi ro thấp vẫn phải có người theo dõi, không xoá.",
+      "concept_vi": "Model cũng là một phụ thuộc. Việc retire có lịch và thông báo trước nên thường có khả năng thấp; control là theo dõi lịch deprecation và có kế hoạch chuyển.",
+      "tip_vi": "Đáp án 'hoãn mọi thứ vì model có thể bị retire' là bẫy xếp hạng theo nỗi lo quen thuộc."
+    }
+  },
+  {
+    "id": "D5.3-018",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "multi",
+    "topic": "Meaning of risk scores",
+    "difficulty": 2,
+    "q_en": "At a manufacturing company, the quality director challenges the risk matrix for a Claude agent that drafts supplier corrective-action requests. She says the 1-5 likelihood and impact scores are 'made-up numbers' and that the team should instead rank risks by how many incidents each has caused in other plants. The architect must explain what the scoring does and does not provide. Which TWO statements are accurate? (Choose TWO.)",
+    "q_vi": "Tại một công ty sản xuất, giám đốc chất lượng phản bác ma trận rủi ro của agent Claude soạn yêu cầu hành động khắc phục gửi nhà cung cấp. Bà cho rằng điểm khả năng và tác động 1-5 là 'số bịa ra', và đội nên xếp rủi ro theo số sự cố mỗi rủi ro đã gây ra ở các nhà máy khác. Kiến trúc sư phải giải thích việc chấm điểm mang lại gì và không mang lại gì. Hai phát biểu nào đúng? (Chọn HAI.)",
+    "options": [
+      {"en": "The scores are the reviewers' estimates, not measurements, and should be presented that way.", "vi": "Điểm số là ước lượng của người review, không phải số đo được, và nên được trình bày đúng như vậy."},
+      {"en": "The scores are objective once two reviewers agree, so they can be reported as measured probabilities.", "vi": "Điểm số trở thành khách quan khi hai người review đồng ý, nên có thể báo cáo như xác suất đo được."},
+      {"en": "Their value is that they force the team to state why each risk is rated as it is and let very different risks be compared on one scale.", "vi": "Giá trị của chúng là buộc đội nói rõ lý do chấm từng rủi ro và cho phép so các rủi ro rất khác nhau trên cùng một thang."},
+      {"en": "Ranking by past incident counts elsewhere is better, because risks that have never occurred cannot be ranked.", "vi": "Xếp theo số sự cố đã xảy ra ở nơi khác tốt hơn, vì rủi ro chưa từng xảy ra thì không xếp được."},
+      {"en": "Once scored, the ranking is fixed for the life of the deployment and does not need revisiting.", "vi": "Đã chấm rồi thì thứ hạng cố định suốt vòng đời deployment, không cần xem lại."}
+    ],
+    "answer": [0, 2],
+    "keywords": ["estimates, not measurements", "compared on one scale"],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Điểm là ước lượng; giá trị nằm ở việc buộc nêu lý do và so sánh trên cùng thang.",
+      "why_correct_vi": "Thừa nhận điểm là ước lượng giúp tránh khẳng định quá mức. Dù vậy ma trận vẫn có ích: mỗi điểm phải kèm lý do có thể phản biện, và rủi ro tấn công, cạn quota, phụ thuộc được so trên cùng một thang khả năng × tác động.",
+      "why_wrong_vi": "B: hai người đồng ý không biến ước lượng thành xác suất đo được. D: chỉ xếp theo sự cố quá khứ sẽ bỏ sót rủi ro mới của deployment này (như quyền tool mới), dù chưa xảy ra ở đâu. E: deployment thay đổi (tool mới, nguồn dữ liệu mới) thì phải chấm lại.",
+      "concept_vi": "Chấm khả năng × tác động là công cụ phán đoán có cấu trúc, không phải phép đo; điểm mạnh của nó là minh bạch lý do và so sánh được.",
+      "tip_vi": "Đáp án biến điểm ước lượng thành 'xác suất đo được' hay 'cố định mãi' là khẳng định quá mức."
+    }
+  },
+  {
+    "id": "D5.3-019",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Ranking MCP server exposure",
+    "difficulty": 3,
+    "q_en": "A marketing agency connects its campaign agent to the MCP servers listed below. The agent drafts ad copy, reads client briefs from a shared drive and writes final assets back to it. The agency can harden only one server this sprint and wants the one with the greatest exposure.\n```\nserver          | source                    | version  | reads external content | write access\nbrand-assets    | in-house                  | pinned   | no                     | drive/assets\nanalytics       | vendor, signed release    | pinned   | no                     | none\nweb-scraper     | community repo            | latest   | yes, any public URL    | entire shared drive\nimage-resize    | community repo            | pinned   | no                     | /tmp only\n```\nWhich server should be hardened first?",
+    "q_vi": "Một agency marketing kết nối agent chiến dịch với các MCP server như trên (xem artifact phía trên). Agent soạn nội dung quảng cáo, đọc brief của khách từ ổ đĩa chung và ghi tài sản hoàn chỉnh trở lại đó. Sprint này agency chỉ kịp gia cố một server và muốn chọn server có mức phơi nhiễm lớn nhất. Server nào nên được gia cố trước?",
+    "options": [
+      {"en": "image-resize, because community code is the main risk and it runs on every image the team processes.", "vi": "image-resize, vì mã cộng đồng là rủi ro chính và nó chạy trên mọi ảnh đội xử lý."},
+      {"en": "web-scraper, as unpinned community code that ingests any public URL and can write to the entire shared drive.", "vi": "web-scraper, vì là mã cộng đồng không pin (unpinned community code), đọc được mọi URL công khai và ghi được vào toàn bộ ổ chung (entire shared drive)."},
+      {"en": "brand-assets, because it is the only server with write access to client deliverables and brand files.", "vi": "brand-assets, vì đây là server duy nhất có quyền ghi vào sản phẩm bàn giao cho khách và file thương hiệu."},
+      {"en": "analytics, because vendor servers carry the highest supply-chain risk of any source in the register.", "vi": "analytics, vì server của nhà cung cấp mang rủi ro chuỗi cung ứng cao nhất trong mọi nguồn của sổ rủi ro."}
+    ],
+    "answer": [1],
+    "keywords": ["unpinned community code", "entire shared drive"],
+    "explain": {
+      "answer_vi": "Đáp án: B — web-scraper cộng dồn ba yếu tố: không pin, đọc nội dung bên ngoài, quyền ghi rộng.",
+      "why_correct_vi": "web-scraper có khả năng cao (package 'latest' có thể đổi bất kỳ lúc nào, và nội dung web là kênh prompt injection) và tác động cao (ghi được toàn bộ ổ đĩa chung chứa brief của khách). Server lấy nội dung từ bên ngoài mang thêm rủi ro injection ngoài rủi ro chuỗi cung ứng. Tích phơi nhiễm của nó vượt xa các server còn lại.",
+      "why_wrong_vi": "A: image-resize là mã cộng đồng nhưng đã pin, không đọc nội dung ngoài và chỉ ghi /tmp, tác động thấp. C: brand-assets do đội tự viết, đã pin, không đọc nội dung ngoài; quyền ghi hẹp. D: analytics là bản phát hành có ký, đã pin, không có quyền ghi.",
+      "concept_vi": "Phơi nhiễm của một MCP server phụ thuộc nguồn gốc, việc pin version, việc nạp nội dung bên ngoài và phạm vi quyền của nó.",
+      "tip_vi": "Đọc bảng theo từng cột rủi ro; server nào 'xấu' ở nhiều cột cùng lúc thường đứng đầu."
+    }
+  },
+  {
+    "id": "D5.3-020",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Workspace isolation limits",
+    "difficulty": 2,
+    "q_en": "A hotel group moves its overnight revenue-management agent into a new workspace with its own spend and rate limits, separate from the guest-messaging assistant's workspace. Both workspaces remain in the same API organization. The project lead now proposes closing the quota-exhaustion risk entirely and dropping the per-run max_turns and max_budget_usd settings as redundant. What is the correct response?",
+    "q_vi": "Một tập đoàn khách sạn chuyển agent quản lý doanh thu chạy ban đêm sang một workspace mới có spend limit và rate limit riêng, tách khỏi workspace của trợ lý nhắn tin cho khách. Cả hai workspace vẫn nằm trong cùng một tổ chức API. Trưởng dự án giờ đề xuất đóng hẳn rủi ro cạn quota và bỏ các thiết lập max_turns, max_budget_usd của từng lần chạy vì cho là thừa. Phản hồi đúng là gì?",
+    "options": [
+      {"en": "Agree, because separate workspaces fully isolate both systems from each other's usage, so neither can affect the other.", "vi": "Đồng ý, vì các workspace riêng cô lập hoàn toàn hai hệ thống khỏi mức dùng của nhau, nên hệ thống này không ảnh hưởng hệ thống kia."},
+      {"en": "Agree, but move both systems back to one workspace so that a single limit can be monitored and alerted on in one place.", "vi": "Đồng ý, nhưng đưa cả hai hệ thống về một workspace để giám sát và cảnh báo một limit duy nhất ở một chỗ."},
+      {"en": "Disagree, and ask the provider to exempt the guest assistant from organization limits so that its traffic is never throttled by them.", "vi": "Không đồng ý, và nhờ nhà cung cấp miễn trợ lý khách khỏi limit của tổ chức để lưu lượng của nó không bao giờ bị giảm tốc vì chúng."},
+      {"en": "Disagree: workspaces split shares, but organization limits still apply to both, and per-run caps still stop a runaway loop.", "vi": "Không đồng ý: workspace chia phần, nhưng limit của tổ chức vẫn áp lên cả hai (organization limits still apply), và mức trần từng lần chạy (per-run caps) vẫn chặn được một vòng lặp chạy mãi."}
+    ],
+    "answer": [3],
+    "keywords": ["organization limits still apply", "per-run caps"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Tách workspace giảm rủi ro nhưng không đóng hẳn; limit tổ chức vẫn chung, và mức trần từng lần chạy vẫn cần.",
+      "why_correct_vi": "Workspace riêng có limit riêng nên agent không lấy được phần của trợ lý khách. Nhưng limit của tổ chức luôn áp cho mọi workspace, và nếu không có max_turns, max_budget_usd thì một vòng lặp vẫn đốt hết limit của workspace agent, làm các khách sạn còn lại không có báo cáo. Rủi ro giảm, có phần còn lại cần ghi.",
+      "why_wrong_vi": "A: 'cô lập hoàn toàn' là khẳng định quá mức, bỏ qua limit của tổ chức. B: gộp lại một workspace quay về đúng tình trạng rủi ro ban đầu. C: không có cơ chế miễn limit tổ chức như vậy; đây là đẩy rủi ro sang người khác thay vì kiểm soát.",
+      "concept_vi": "Giảm thiểu cạn quota nhiều lớp: mức trần từng lần chạy (max_turns, max_budget_usd) → limit workspace riêng → limit tổ chức áp chung.",
+      "tip_vi": "Đáp án nói một control 'đóng hẳn' rủi ro và cho bỏ control khác thường là bẫy; hãy hỏi phần còn lại là gì."
+    }
+  },
+  {
+    "id": "D5.3-021",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Correcting a risk ADR",
+    "difficulty": 3,
+    "q_en": "A payments fintech drafts the ADR excerpt below for a Claude agent that reads merchant dispute emails, looks up transactions, and can issue refunds up to the disputed amount through a refunds tool. You are reviewing it before sign-off.\n```\nADR-042 Risk assessment (draft)\nTop risk: Anthropic API outage during business hours.\nMitigation: active-active deployment across two cloud surfaces.\nOther risks considered low: merchant emails (internal use only),\n  refund tool (amount already capped at disputed value).\nResidual risk: none expected after failover is in place.\n```\nWhich revision should you require?",
+    "q_vi": "Một công ty fintech thanh toán soạn đoạn ADR như trên (xem artifact phía trên) cho agent Claude đọc email khiếu nại của merchant, tra giao dịch và có thể hoàn tiền tối đa bằng số tiền bị khiếu nại qua tool hoàn tiền. Bạn review trước khi ký duyệt. Nên yêu cầu sửa gì?",
+    "options": [
+      {"en": "Rank injected merchant-email instructions as the top risk, add tool-level controls on refunds, and state a residual risk with an owner.", "vi": "Xếp các chỉ dẫn bị chèn trong email người bán là rủi ro hàng đầu (top risk), thêm kiểm soát ở cấp tool (tool-level controls) cho hoàn tiền, và nêu rủi ro còn lại kèm người chịu trách nhiệm (residual risk with an owner)."},
+      {"en": "Keep the outage as the top risk but add a third cloud surface and a quarterly failover test so that residual risk truly reaches zero.", "vi": "Giữ sự cố ngừng dịch vụ là rủi ro hàng đầu nhưng thêm bề mặt cloud thứ ba và bài test failover hằng quý để rủi ro còn lại thật sự về 0."},
+      {"en": "Remove the refund tool from the ADR, since a cap at the disputed value makes it a solved problem and no longer a risk.", "vi": "Bỏ tool hoàn tiền khỏi ADR, vì mức trần bằng giá trị tranh chấp khiến nó thành vấn đề đã giải quyết và không còn là rủi ro."},
+      {"en": "Replace the risk section with a statement that the model provider is responsible for the availability and safety of the agent in production.", "vi": "Thay mục rủi ro bằng một câu rằng nhà cung cấp model chịu trách nhiệm về tính sẵn sàng và an toàn của agent trên production."}
+    ],
+    "answer": [0],
+    "keywords": ["top risk", "tool-level controls", "residual risk with an owner"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Email merchant là nội dung bên ngoài đi vào agent có quyền hoàn tiền; đó mới là rủi ro đứng đầu, và ADR phải ghi rủi ro còn lại.",
+      "why_correct_vi": "ADR gọi email merchant là 'internal use only' trong khi chúng do bên ngoài viết; agent đọc chúng và có quyền chuyển tiền, nên khả năng và tác động đều cao. Giới hạn bằng số tiền khiếu nại không chặn được việc hoàn tiền cho khiếu nại giả. Cần control ở tầng tool (đối chiếu giao dịch, gate cho khoản hoàn) và ghi rủi ro còn lại kèm người chấp nhận thay vì 'none expected'.",
+      "why_wrong_vi": "B: vẫn xếp theo nỗi lo quen thuộc, và 'rủi ro về 0' là khẳng định quá mức. C: mức trần không ngăn khiếu nại giả được hoàn đúng bằng mức trần. D: đẩy trách nhiệm sang nhà cung cấp không xử lý rủi ro do thiết kế quyền của chính deployment.",
+      "concept_vi": "Rủi ro lớn nhất thường nằm ở chỗ nội dung người ngoài gặp quyền gây hại của agent. Tài liệu rủi ro phải ghi phần còn lại và người chấp nhận, không viết 'không còn rủi ro'.",
+      "tip_vi": "Thấy ADR ghi 'residual risk: none' hay coi nội dung của khách/merchant là 'nội bộ' thì đó là chỗ cần sửa."
+    }
+  },
+  {
+    "id": "D5.3-022",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "multi",
+    "topic": "Narrowing shell permissions",
+    "difficulty": 2,
+    "q_en": "A software company runs headless Claude Code in its build infrastructure to triage failing builds. The job reads bug reports filed by external customers and build logs, then proposes fixes on a branch. The current configuration allows every Bash command so the agent never gets stuck. The risk review ranked broad shell access combined with customer-written text as the top attack-surface risk. Which TWO changes reduce this attack surface? (Choose TWO.)",
+    "q_vi": "Một công ty phần mềm chạy Claude Code headless trong hạ tầng build để phân loại các build lỗi. Job đọc báo lỗi do khách hàng bên ngoài gửi và log build, rồi đề xuất bản sửa trên một nhánh. Cấu hình hiện tại cho phép mọi lệnh Bash để agent không bao giờ bị kẹt. Review rủi ro xếp quyền shell rộng cộng với văn bản do khách viết là rủi ro bề mặt tấn công đứng đầu. Hai thay đổi nào thu hẹp bề mặt tấn công này? (Chọn HAI.)",
+    "options": [
+      {"en": "Add a system prompt line warning the agent that bug reports may contain malicious commands.", "vi": "Thêm một dòng trong system prompt cảnh báo agent rằng báo lỗi có thể chứa lệnh độc hại."},
+      {"en": "Switch to a more capable model tier that is less likely to follow injected text.", "vi": "Chuyển sang bậc model mạnh hơn, ít khả năng làm theo văn bản bị cài vào."},
+      {"en": "Replace the blanket Bash allowance with narrow patterns for only the build and test commands the job needs.", "vi": "Thay quyền Bash toàn bộ bằng các pattern hẹp chỉ cho đúng lệnh build và test mà job cần."},
+      {"en": "Log every shell command to a file that the team reviews at the end of each week.", "vi": "Ghi mọi lệnh shell vào một file để đội xem lại vào cuối mỗi tuần."},
+      {"en": "Add deny rules for sensitive commands such as network transfers and credential file reads.", "vi": "Thêm deny rule cho các lệnh nhạy cảm như truyền dữ liệu qua mạng và đọc file chứa thông tin xác thực."}
+    ],
+    "answer": [2, 4],
+    "keywords": ["narrow patterns", "deny rules"],
+    "explain": {
+      "answer_vi": "Đáp án: C, E — Allow pattern hẹp và deny rule cho lệnh nhạy cảm thu hẹp quyền ở tầng cấu hình.",
+      "why_correct_vi": "Bề mặt tấn công rộng vì quyền rộng: một chỉ dẫn lọt vào qua báo lỗi có thể chạy bất kỳ lệnh nào. Chỉ cho phép đúng lệnh build và test bằng pattern hẹp giới hạn những gì có thể chạy; deny rule chặn hẳn lệnh nhạy cảm như gửi dữ liệu ra mạng hay đọc file credential, kể cả khi một allow rule vô tình khớp.",
+      "why_wrong_vi": "A: cảnh báo trong prompt vẫn dựa vào hành vi model, không giới hạn quyền. B: model mạnh hơn có thể khó bị lừa hơn nhưng quyền vẫn rộng như cũ. D: log xem cuối tuần là phát hiện sau, không thu hẹp được gì trước khi lệnh chạy.",
+      "concept_vi": "Quyền càng rộng thì bề mặt tấn công càng rộng; thu hẹp bằng allow pattern hẹp và deny rule ở tầng cấu hình, không bằng lời dặn.",
+      "tip_vi": "Câu hỏi 'thu hẹp bề mặt tấn công' thì chọn thay đổi về quyền; log, cảnh báo, đổi model đều không thu hẹp."
+    }
+  }
+]

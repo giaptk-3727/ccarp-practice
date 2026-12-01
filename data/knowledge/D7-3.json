@@ -1,0 +1,48 @@
+{
+ "objective": "D7.3",
+ "title_vi": "Trách nhiệm với code do AI viết",
+ "summary_vi": "Mục tiêu này hỏi: đọc quy trình review và trách nhiệm của một đội đang dùng AI để viết code, tìm chỗ không còn người nào hiểu, kiểm và quyết định đưa thay đổi ra dùng, rồi chọn kiểm soát trả quyền sở hữu về người. Đề thường đưa workflow CI, chính sách review, mẫu PR, cấu hình MCP hay subagent, telemetry duyệt quyền, và hỏi kiểm soát nào cần thêm hay thực hành nào phải đổi.",
+ "key_points_vi": [
+  "Người đưa thay đổi ra dùng chịu trách nhiệm cho tác động của nó; 'AI viết' không giải thích hay bào chữa được gì (Diligence trong khung AI Fluency). Năm câu hỏi trước khi đưa ra: Understanding, Testing, Access, Responsibility, Feedback loop.",
+  "Claude phân tích và đề xuất, người quyết định merge: Claude soát PR và đăng finding thành comment, người review duyệt theo branch protection. Tự merge khi test xanh là bỏ người quyết định.",
+  "Claude Code Review (gói Team, Enterprise) đăng finding theo mức nghiêm trọng kèm tóm tắt và check run, nhưng không bao giờ approve hay chặn PR; không có finding không có nghĩa là code đúng. REVIEW.md chỉ được đọc ở nhánh gốc, nên PR không tự nới được luật soát nó.",
+  "Không miễn review theo số dòng: bỏ review là bỏ cơ chế kiểm output của AI, và số dòng là thước đo rủi ro kém. Giảm tải bằng comment của Claude và bằng chứng test, phân người duyệt theo vùng rủi ro.",
+  "Mỗi PR do Claude mở có người đứng tên (người giao việc) đã đọc thay đổi, ghi lệnh đã chạy và output thật thay vì 'all tests pass'.",
+  "Chỗ agent chạm dữ liệu thật: ba lớp chồng nhau là credential chỉ đọc mặc định, subagent chỉ có tool đọc (khai báo tools/disallowedTools, vì permissionMode của subagent có thể bị bỏ qua), server ghi riêng dưới ask rule. Đặt ask chỉ ở chỗ ghi để tránh rubber-stamp; không tắt audit log.",
+  "Output khác của AI (tài liệu, release notes) phải dựa trên code thật và đi qua review như mọi PR. Trước pilot: xác định chỗ AI thêm giá trị và chỗ người giữ quyền, cấu hình project scope; tài liệu, chữ ký và chỉnh sửa theo kết quả để sau."
+ ],
+ "choose_table": [
+  {"situation_vi": "PR của Claude tự merge khi CI xanh, required review bị tắt", "choose_vi": "Bỏ tự merge, bật lại branch protection bắt buộc người duyệt; Claude vẫn mở PR"},
+  {"situation_vi": "Chính sách cho PR nhỏ của AI khỏi review", "choose_vi": "Review mọi PR; giảm tải bằng comment của Claude và bằng chứng test của người đứng tên"},
+  {"situation_vi": "Đề xuất 'Code Review không finding thì khỏi người duyệt'", "choose_vi": "Bác bỏ: Code Review không approve hay chặn, không finding không phải bằng chứng an toàn"},
+  {"situation_vi": "PR do bot mở không ai đứng tên, mô tả chỉ ghi 'tests pass'", "choose_vi": "Người giao việc đứng tên, ghi lệnh đã chạy và output thật"},
+  {"situation_vi": "MCP server dùng tài khoản có quyền ghi, subagent nào cũng gọi được", "choose_vi": "Credential chỉ đọc mặc định, tools của subagent chỉ đọc, server ghi riêng dưới ask rule"},
+  {"situation_vi": "Hàng trăm lần hỏi quyền mỗi ngày, duyệt trong vài giây", "choose_vi": "Bỏ hỏi cho việc đọc an toàn (credential chỉ đọc), chỉ giữ ask ở tool ghi"},
+  {"situation_vi": "Tài liệu do AI viết theo trí nhớ, đăng thẳng", "choose_vi": "Cho agent đọc code repo, đưa tài liệu qua review như mọi PR"},
+  {"situation_vi": "Thay đổi ở vùng nghiệp vụ khó được người không chuyên duyệt", "choose_vi": "Code owner của module duyệt qua branch protection, người đứng tên ghi trường hợp biên đã test"}
+ ],
+ "traps_vi": [
+  "Cấm hẳn PR do AI viết hay bỏ GitHub Actions: làm quá tay, mất năng suất mà không sửa đúng chỗ thiếu người quyết định.",
+  "Đổi ngưỡng số dòng (50 → 20 hay 200): vẫn giữ một nhóm thay đổi không ai duyệt.",
+  "Dùng kết quả của AI làm điều kiện merge (không finding, điểm tin cậy, Claude thứ hai approve): công cụ vẫn là người quyết định.",
+  "Lời dặn trong prompt hay CLAUDE.md để chặn ghi dữ liệu, hoặc permissionMode: plan cho subagent: không cưỡng chế; dùng credential, tools và permission rule.",
+  "Gom mọi yêu cầu vào bot chat để có log, hay tắt audit log để bớt cảnh báo: thêm ma sát hoặc xoá dấu vết mà không thêm người chịu trách nhiệm."
+ ],
+ "examples": [
+  {
+   "title_vi": "Phần mềm phòng thí nghiệm sinh học: tự merge và quyền ghi kết quả mẫu",
+   "scenario_vi": "Một công ty làm hệ thống quản lý mẫu xét nghiệm (LIMS) cho phép Claude mở PR qua @claude và tự merge khi test xanh. MCP server nối database kết quả mẫu dùng tài khoản đọc ghi, và subagent soát dữ liệu không khai báo tools. Một bản sửa 15 dòng đổi đơn vị nồng độ đã được merge tự động.",
+   "analysis_vi": "Ràng buộc là kết quả xét nghiệm sai có thể gây hại thật và khó đảo ngược. Chỗ hở thứ nhất: không ai quyết định merge, nên bỏ tự merge, bật branch protection bắt buộc người duyệt, người giao việc đứng tên PR kèm output test thật. Chỗ hở thứ hai: agent chạm dữ liệu thật với quyền ghi, nên tách server chỉ đọc làm mặc định, khai báo tools chỉ đọc cho subagent, đặt server ghi riêng dưới ask rule, giữ audit log. Viết thêm lời dặn 'không sửa kết quả' trong CLAUDE.md hay giảm ngưỡng tự merge xuống 10 dòng đều không đóng được chỗ hở."
+  },
+  {
+   "title_vi": "Chuỗi nhà sách: đề xuất 'Code Review sạch thì khỏi duyệt'",
+   "scenario_vi": "Đội phát triển của một chuỗi nhà sách bật Claude Code Review. Do thiếu người review, trưởng nhóm đề xuất:\n```\nNếu Claude Code Review: 0 finding  -> cho merge không cần người duyệt\nNếu có finding                      -> 1 người duyệt\n```\nĐồng thời một lập trình viên định sửa REVIEW.md ngay trong PR của mình để bớt các luật soát khó.",
+   "analysis_vi": "Code Review đăng finding và check run nhưng không bao giờ approve hay chặn PR; không có finding không có nghĩa là code đúng, nên đề xuất này biến công cụ thành người quyết định merge, phải bác bỏ. Giảm tải bằng cách để comment của Claude chỉ chỗ cần đọc kỹ và người đứng tên ghi sẵn bằng chứng test, nhưng người duyệt vẫn bắt buộc. Việc sửa REVIEW.md trong PR không nới được luật soát chính PR đó, vì Code Review chỉ đọc file này ở nhánh gốc; thay đổi REVIEW.md đi qua review như mọi PR, không cần chặn tất cả."
+  },
+  {
+   "title_vi": "Cục thống kê: chuẩn bị pilot workflow có AI",
+   "scenario_vi": "Một cơ quan thống kê muốn pilot với đội xử lý số liệu điều tra: subagent soát script làm sạch dữ liệu, MCP server chỉ đọc cho kho số liệu thô, server ghi riêng để sửa bản ghi nhập sai. Lãnh đạo đề nghị trước pilot viết tài liệu ranh giới quyền, lấy chữ ký các vụ trưởng, và chuyển mọi yêu cầu nhờ Claude sang một bot chat chung để lưu log.",
+   "analysis_vi": "Câu hỏi là việc gì phải xong trước pilot. Cần làm trước: xác định bước nào AI thêm giá trị (soát script, viết nháp) và bước nào người giữ quyền (merge, ghi vào kho số liệu, công bố), rồi cấu hình sẵn ở project scope trong repo pilot: MCP server, permission rule (ask cho server ghi), subagent và CLAUDE.md. Tài liệu ranh giới quyền cho người khác đọc, chữ ký và chỉnh quy trình theo kết quả để sau pilot. Bot chat chung thêm ma sát, kéo lập trình viên ra khỏi IDE, mà trách nhiệm đã đến từ người đứng tên và người duyệt PR."
+  }
+ ]
+}

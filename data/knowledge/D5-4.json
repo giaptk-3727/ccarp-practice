@@ -1,0 +1,43 @@
+{
+  "objective": "D5.4",
+  "title_vi": "Điểm duyệt của người trong workflow agent",
+  "summary_vi": "Mục tiêu này hỏi: trong một workflow agent có hành động không đảo ngược hay rủi ro cao, điểm duyệt của người phải nằm ở đâu, được thực thi bằng cơ chế gì, và làm sao để gate dừng đúng chỗ mà không làm nghẽn các đường rủi ro chấp nhận được. Đề thường đưa bảng các bước, số liệu duyệt, cấu hình permission/hook của Agent SDK hay Claude Code, hoặc trace, rồi hỏi đặt gate ở đâu, vì sao gate không kích hoạt, hay xử lý quá hạn thế nào.",
+  "key_points_vi": [
+    "Xếp từng bước theo ba câu: có tác dụng phụ không, sai thì đảo ngược được không, ai chịu tác động. Không tác dụng phụ → chạy thẳng; tác dụng phụ nhỏ/sửa được → ràng buộc bằng code + audit log; không đảo ngược hay tác động lớn → gate trước khi chạy.",
+    "Gate phải nằm giữa output của model và hành động. Review log sau khi chạy không chặn được tiền đã chuyển hay tin đã gửi. Duyệt kế hoạch cũng không đủ vì lúc chạy agent có thể đổi tham số.",
+    "Xét rủi ro theo hành động thực tế (tool + tham số), không theo tên tool: cùng một tool có thể vừa có thao tác rủi ro thấp vừa có thao tác cần gate; hook trước tool xem tham số để phân luồng.",
+    "Gate do code quyết định (hook, deny/ask rule, permission mode), không do độ tin cậy model tự báo. Điểm tin cậy chỉ dùng để chuyển thêm việc cho người. Delegation dựa trên loại rủi ro, không chỉ dựa trên số tiền: gian lận lặp lại thường đi bằng khoản nhỏ.",
+    "Gate tốt chỉ dừng đúng một yêu cầu, có tiêu chí kiểm rõ, có gói duyệt soạn sẵn, code kiểm trước phần tất định, có thời hạn và đường chuyển cấp; quá hạn thì chuyển cấp, không bao giờ tự duyệt.",
+    "Agent SDK: chuỗi kiểm quyền là hook → deny rule → ask rule → permission mode → allow rule → canUseTool. Ở dontAsk, thứ cần hỏi người bị từ chối và canUseTool không bao giờ được gọi. Hook PreToolUse trả defer thì lượt kết thúc (tool_deferred), app resume session khi có quyết định và phải truyền lại permission mode. Defer chỉ có tác dụng ở chế độ không tương tác và khi lượt có đúng một tool call.",
+    "Phần không có gate vẫn cần người: escalation theo tiêu chí nhất quán (điểm dưới ngưỡng, nhóm tác động cao, cờ mơ hồ, người dùng xin gặp người) và lấy mẫu theo rủi ro; kết quả xem lại thành labeled data cho bộ eval."
+  ],
+  "choose_table": [
+    {"situation_vi": "Gate ở mọi tool call, chờ hàng giờ, người duyệt bấm đồng ý trong vài giây", "choose_vi": "Thu gate về hành động không đảo ngược, có tiêu chí; bước đọc và bước sửa được thì chạy thẳng hoặc ràng buộc bằng code"},
+    {"situation_vi": "Đề xuất bỏ gate cho khoản dưới một ngưỡng tiền, dữ liệu có chuỗi khoản nhỏ lặp lại", "choose_vi": "Giữ gate theo loại rủi ro; làm mỗi lần duyệt nhanh hơn bằng gói duyệt và kiểm bằng code"},
+    {"situation_vi": "Agent backend, duyệt có thể mất hàng giờ, không ai ngồi trước màn hình", "choose_vi": "Hook PreToolUse trả defer, hàng chờ duyệt, resume session và truyền lại dontAsk"},
+    {"situation_vi": "Có người trực sẵn, chờ dưới một phút, muốn hiện hộp thoại", "choose_vi": "canUseTool ở mode default; đảm bảo không có allow rule hay bypassPermissions duyệt trước"},
+    {"situation_vi": "Một tool phải luôn hỏi người bất kể session ở permission mode nào", "choose_vi": "Hook PreToolUse trả ask cộng ask rule trong settings"},
+    {"situation_vi": "Pipeline CI khoá chặt, không có ai để duyệt", "choose_vi": "dontAsk: thứ không có allow rule bị từ chối thay vì treo chờ"},
+    {"situation_vi": "Gate quá hạn mà chưa ai xử lý", "choose_vi": "Chuyển cấp theo thời hạn; giữ yêu cầu dừng, im lặng không phải là đồng ý"},
+    {"situation_vi": "Câu hỏi 'trước khi chạy thử nên làm gì'", "choose_vi": "Xác định điểm cần người theo tác động và khả năng đảo ngược, rồi đặt gate, sampling, escalation; đào tạo và dashboard làm sau"}
+  ],
+  "traps_vi": [
+    "Bỏ hết gate và dựa vào audit log: chỉ đủ cho thay đổi đảo ngược được, không chặn được hành động không đảo ngược.",
+    "Gate theo độ tin cậy model tự báo hay theo ngưỡng số tiền: một đằng dựa vào lời tự báo của model, một đằng đo sai loại rủi ro.",
+    "Chỉ duyệt kế hoạch: mọi yêu cầu vẫn phải chờ, mà lúc chạy agent vẫn có thể đổi người nhận hay số tiền.",
+    "Đặt kiểm tra trong canUseTool trong khi có allow rule hay bypassPermissions: lời gọi được duyệt ở bước trước và kiểm tra bị bỏ qua mà không báo gì; ở dontAsk callback cũng không bao giờ chạy.",
+    "Quá hạn thì tự duyệt cho khách khỏi chờ: biến gate thành hình thức đúng ở hành động khó đảo ngược nhất."
+  ],
+  "examples": [
+    {
+      "title_vi": "Quỹ từ thiện hoàn tiền quyên góp: gate theo hành động, không theo kênh",
+      "scenario_vi": "Một quỹ từ thiện cho agent Claude xử lý yêu cầu của nhà hảo tâm: tra lịch sử quyên góp, gửi lại biên nhận, đổi email nhận bản tin, và hoàn tiền khoản quyên góp nhầm. Bản thử đầu bắt điều phối viên duyệt mọi bước, nhà hảo tâm chờ trung bình hai ngày chỉ để nhận lại biên nhận.\n```\nbước                 | tác dụng phụ | đảo ngược\ntra lịch sử          | không        | -\ngửi lại biên nhận    | có           | không, nhưng gửi tới email trên hồ sơ\nđổi email bản tin    | có           | có, audit log\nhoàn tiền            | có           | không\n```",
+      "analysis_vi": "Ràng buộc quyết định là hoàn tiền không lấy lại được, nên đó là chỗ duy nhất cần gate trước khi chạy, kèm tiêu chí: khoản quyên góp có thật, chưa được hoàn, trong thời hạn chính sách. Phần 'chưa được hoàn' để code kiểm trước. Gửi lại biên nhận không thu hồi được nhưng code cố định người nhận là email trên hồ sơ, nên chạy thẳng. Đổi email bản tin sửa được và có audit log, có thể gửi thêm thông báo tới email cũ. Bỏ hết gate thì tiền hoàn sai không lấy lại; giữ gate mọi bước thì gây nghẽn và duyệt hình thức. Gate hoàn tiền chỉ dừng yêu cầu đó, biên nhận vẫn gửi ngay."
+    },
+    {
+      "title_vi": "Cơ quan quản lý bãi đỗ xe: defer cho phạt nguội, dontAsk làm lưới an toàn",
+      "scenario_vi": "Một cơ quan quản lý đỗ xe đô thị chạy agent trên Agent SDK trong backend, đọc ảnh camera và khiếu nại của người dân, rồi đề xuất huỷ hay giữ biên bản phạt. Huỷ biên bản thì không khôi phục được và ảnh hưởng thu ngân sách, nên cán bộ phải duyệt; việc duyệt có thể mất nửa ngày. Bản đầu dùng canUseTool chặn tiến trình cho tới khi cán bộ bấm, và mỗi lần deploy lại làm mất các yêu cầu đang chờ.",
+      "analysis_vi": "Thời gian chờ dài và không có người ngồi trước màn hình, nên canUseTool là lựa chọn sai. Thiết kế đúng: mode dontAsk, allowed_tools chỉ gồm tool đọc và tool nhắn kết quả cho đúng người khiếu nại; hook PreToolUse cho tool huỷ biên bản trả defer, lượt kết thúc với lời gọi đang chờ, app đưa vào hàng duyệt kèm gói ảnh và lý do, rồi resume session khi cán bộ quyết định và truyền lại dontAsk. Nếu model gọi nhiều tool trong một lượt khiến defer bị bỏ qua, tool huỷ không có allow rule nên dontAsk từ chối: gate hỏng theo hướng an toàn. Gate có thời hạn và chuyển cấp khi quá hạn, không bao giờ tự huỷ biên bản."
+    }
+  ]
+}

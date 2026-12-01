@@ -1,0 +1,179 @@
+[
+  {
+    "id": "D3.8-016",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "multi",
+    "topic": "Recognizing a ramp limit",
+    "difficulty": 2,
+    "q_en": "A sports-streaming company's highlights-captioning service began receiving 429 errors at the start of a major match. The on-call engineer must decide whether they are facing an ordinary rate limit, a ramp limit, or a spend cap before choosing a control. An excerpt from the incident channel:\n```\n19:58  baseline ~40 req/min\n20:00  kickoff, captioning queue flushes 2,600 requests in ~90 s\n20:00  429 rate_limit_error  details.error_code=ramp_limit_exceeded  retry-after: 9\n20:01  ITPM usage 27% of org limit, RPM usage 33% of org limit\n```\nWhich two observations identify this as a ramp limit? (Choose TWO.)",
+    "q_vi": "Dịch vụ gắn phụ đề cho video highlight của một công ty phát trực tuyến thể thao bắt đầu nhận lỗi 429 lúc mở màn một trận đấu lớn. Kỹ sư trực phải xác định đây là rate limit thông thường, ramp limit hay spend cap trước khi chọn control. Trích đoạn kênh sự cố ở trên (xem artifact phía trên). Hai quan sát nào xác định đây là ramp limit? (Chọn HAI.)",
+    "options": [
+      {"en": "The error details carry error_code ramp_limit_exceeded.", "vi": "Phần details của lỗi có error_code ramp_limit_exceeded."},
+      {"en": "Usage is far below the organization's rate limits right after a sudden jump from a low baseline.", "vi": "Mức dùng còn thấp xa rate limit của tổ chức, ngay sau một cú tăng đột ngột từ mức nền thấp."},
+      {"en": "The response includes a retry-after header.", "vi": "Response có header retry-after."},
+      {"en": "The status code is 429 rather than 529.", "vi": "Mã trạng thái là 429 chứ không phải 529."},
+      {"en": "The error type is rate_limit_error.", "vi": "Loại lỗi là rate_limit_error."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["ramp_limit_exceeded", "sudden jump"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — error_code ramp_limit_exceeded và mức dùng thấp xa rate limit sau cú tăng đột ngột là hai dấu hiệu riêng của ramp limit.",
+      "why_correct_vi": "Ba loại 429 đều có type rate_limit_error, nên phải đọc error.details.error_code để phân biệt; ở đây là ramp_limit_exceeded. Bối cảnh cũng khớp: từ khoảng 40 request/phút nhảy lên hàng nghìn trong 90 giây, trong khi ITPM và RPM mới ở 27-33%, tức trần đang chạm là tốc độ tăng chứ không phải mức dùng.",
+      "why_wrong_vi": "C: rate limit thông thường cũng có retry-after, nên header này không phân biệt được. D: 429 chung cho cả ba loại; so với 529 chỉ loại được quá tải. E: cả rate limit, ramp limit và spend cap đều có type rate_limit_error.",
+      "concept_vi": "Phân biệt 429 qua error_code: không có hoặc rate limit thường, ramp_limit_exceeded, enforced_spend_limit_reached; kết hợp với mức dùng so với rate limit.",
+      "tip_vi": "Đáp án đúng phải là dấu hiệu chỉ ramp limit mới có, không phải dấu hiệu chung của mọi 429."
+    }
+  },
+  {
+    "id": "D3.8-017",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Moving non-urgent load to batches",
+    "difficulty": 2,
+    "q_en": "A grocery chain runs two workloads on the same model: a customer-facing substitution assistant used all day, and a nightly job that rewrites about 180,000 product descriptions starting at 23:00. The rewritten descriptions only need to be live when stores open at 08:00. Since the nightly job started, late-evening shoppers see errors, and traces show 429 ramp_limit_exceeded on both workloads during the job's first minutes. Which control best fits?",
+    "q_vi": "Một chuỗi siêu thị chạy hai khối việc trên cùng một model: trợ lý gợi ý hàng thay thế cho khách dùng cả ngày, và một job ban đêm viết lại khoảng 180.000 mô tả sản phẩm bắt đầu lúc 23:00. Mô tả mới chỉ cần lên trang khi cửa hàng mở lúc 08:00. Từ khi có job ban đêm, khách mua sắm buổi tối muộn gặp lỗi, và trace cho thấy 429 ramp_limit_exceeded trên cả hai khối việc trong những phút đầu của job. Control nào phù hợp nhất?",
+    "options": [
+      {"en": "Give the nightly job its own retry wrapper with more attempts so it finishes despite the 429s.", "vi": "Cho job ban đêm một wrapper retry riêng với nhiều lần thử hơn để nó chạy xong bất chấp lỗi 429."},
+      {"en": "Switch the substitution assistant to a smaller model tier so it no longer competes with the job.", "vi": "Chuyển trợ lý gợi ý hàng thay thế sang bậc model nhỏ hơn để nó không còn tranh với job."},
+      {"en": "Submit the description rewrites through the Message Batches API, which is not subject to ramp limits, and collect results before opening.", "vi": "Gửi việc viết lại mô tả qua Message Batches API, vốn không chịu ramp limit, và lấy kết quả trước giờ mở cửa."},
+      {"en": "Enable server-side fallbacks on the nightly job so ramp-limited requests go to another model.", "vi": "Bật server-side fallbacks cho job ban đêm để request bị ramp limit chuyển sang model khác."}
+    ],
+    "answer": [2],
+    "keywords": ["Message Batches API", "not subject to ramp limits"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Job không gấp, có 9 giờ trước hạn: chuyển sang Batches API, không chịu ramp limit và không chen vào lưu lượng của khách.",
+      "why_correct_vi": "Cú dồn tải của job làm tổ chức tăng quá nhanh trên model đó, nên cả khách đang mua cũng nhận 429. Việc viết lại mô tả chỉ cần xong trước 08:00; Batches API có hạn mức riêng, không chịu ramp limit, phần lớn batch xong trong 1 giờ và chỉ hết hạn sau 24 giờ. Đánh đổi là không có kết quả tức thì, mà job này không cần.",
+      "why_wrong_vi": "A: retry nhiều hơn thêm request đúng lúc đang tăng quá nhanh, làm khách bị ảnh hưởng nặng hơn. B: đổi model của trợ lý là đổi chất lượng dịch vụ để né một vấn đề do job gây ra. D: fallbacks dành cho refusal, không xử lý 429.",
+      "concept_vi": "Việc không gấp, chịu được kết quả sau thì đưa sang Message Batches API để tách khỏi lưu lượng đồng bộ.",
+      "tip_vi": "Thấy job hàng loạt có hạn chót xa: nghĩ tới Batches API trước khi nghĩ tới retry."
+    }
+  },
+  {
+    "id": "D3.8-018",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Capping retries in the tool loop",
+    "difficulty": 2,
+    "q_en": "A manufacturing company's quality agent calls a read-only fetch_sensor_history tool. After a historian database migration, the tool always returns an authorization error. A trace shows the agent loop running until the request-level timeout:\n```\nturn 4  tool_use fetch_sensor_history(line=3) -> tool_result is_error=true \"403 historian\"\nturn 5  tool_use fetch_sensor_history(line=3) -> tool_result is_error=true \"403 historian\"\n...\nturn 37 tool_use fetch_sensor_history(line=3) -> tool_result is_error=true \"403 historian\"\nterminated: request deadline exceeded (180 s), 34 tool calls, ~96k tokens\n```\nWhich control addresses this failure pattern?",
+    "q_vi": "Agent kiểm soát chất lượng của một công ty sản xuất gọi tool chỉ đọc fetch_sensor_history. Sau khi di chuyển cơ sở dữ liệu historian, tool luôn trả lỗi phân quyền. Trace cho thấy vòng lặp agent chạy cho tới khi chạm timeout của request (xem artifact phía trên). Control nào xử lý đúng mẫu lỗi này?",
+    "options": [
+      {"en": "Cap repeated calls to a failing tool in the agent loop and escalate with a clear error once the cap is reached.", "vi": "Đặt trần số lần gọi lại một tool đang lỗi trong vòng lặp agent và báo lên với lỗi rõ ràng khi chạm trần."},
+      {"en": "Add an idempotency key to fetch_sensor_history so repeated calls return the cached error without re-running the query.", "vi": "Thêm idempotency key cho fetch_sensor_history để các lần gọi lặp trả lại lỗi đã lưu mà không chạy lại truy vấn."},
+      {"en": "Increase the request deadline to 600 seconds so that the agent has more time to recover on its own.", "vi": "Tăng hạn chót của request lên 600 giây để agent có thêm thời gian tự phục hồi."},
+      {"en": "Enable fallback routing so that the agent switches to another model after repeated tool errors.", "vi": "Bật định tuyến dự phòng để agent chuyển sang model khác sau khi tool lỗi nhiều lần."}
+    ],
+    "answer": [0],
+    "keywords": ["Cap repeated calls"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Tool lỗi vĩnh viễn kéo agent vào vòng lặp; cần trần số lần thử lại trong vòng lặp tool và đường báo lỗi.",
+      "why_correct_vi": "Mỗi tool_result is_error: true cho phép Claude gọi lại tool bằng một tool_use mới; với lỗi 403 không tự hết, vòng lặp chỉ dừng khi chạm deadline, tốn 34 lời gọi và gần 100.000 token. Đặt trần số lần gọi lại một tool lỗi rồi dừng và báo lên với lỗi rõ ràng biến một vòng lặp tốn kém thành một lỗi được phát hiện sớm.",
+      "why_wrong_vi": "B: tool chỉ đọc, không có tác dụng lặp; idempotency không chặn được vòng lặp. C: deadline dài hơn chỉ đốt thêm token cho một lỗi không tự hết. D: fallback routing cho refusal không liên quan tới lỗi của tool.",
+      "concept_vi": "Vòng lặp tool cũng cần trần số lần thử lại, để một tool lỗi mãi không kéo agent vào vòng lặp không dứt.",
+      "tip_vi": "Lỗi lặp y hệt nhiều lượt liên tiếp là dấu hiệu thiếu trần retry trong vòng lặp agent."
+    }
+  },
+  {
+    "id": "D3.8-019",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Prioritizing reliability fixes",
+    "difficulty": 3,
+    "q_en": "A peer-to-peer lending platform's collections agent had a bad night. The post-incident summary lists three patterns, and the team can ship only one fix before the next business day.\n```\nP1  529 overloaded_error 01:10-01:40; nested retries -> ~9 requests per failing call;\n    affected chats got a 'try again later' message\nP2  record_payment_plan timed out at 10 s; retries created 37 duplicate payment plans,\n    each scheduling automatic debits from borrowers' bank accounts\nP3  14 refusals (HTTP 200, stop_reason refusal) not visible on dashboard\n```\nWhich fix should ship first?",
+    "q_vi": "Agent thu hồi nợ của một nền tảng cho vay ngang hàng vừa trải qua một đêm tệ. Bản tổng kết sau sự cố liệt kê ba mẫu lỗi, và đội chỉ kịp đưa ra một bản sửa trước ngày làm việc tiếp theo (xem artifact phía trên). Bản sửa nào nên ra trước?",
+    "options": [
+      {"en": "Remove the nested retry layer so that overloaded calls send fewer requests to the API.", "vi": "Bỏ lớp retry chồng để các lời gọi bị quá tải gửi ít request hơn tới API."},
+      {"en": "Add an idempotency key to record_payment_plan so retries return the existing plan instead of creating a new one.", "vi": "Thêm idempotency key cho record_payment_plan để retry trả lại kế hoạch đã có thay vì tạo mới."},
+      {"en": "Add refusal fallback and a refusal metric to the dashboard for the operations team.", "vi": "Thêm fallback cho refusal và chỉ số refusal lên dashboard cho đội vận hành."},
+      {"en": "Raise the record_payment_plan timeout to 30 seconds to cut the number of retries.", "vi": "Nâng timeout của record_payment_plan lên 30 giây để giảm số lần thử lại."}
+    ],
+    "answer": [1],
+    "keywords": ["idempotency key to record_payment_plan"],
+    "explain": {
+      "answer_vi": "Đáp án: B — P2 tạo tác dụng lặp thật trên tiền của người vay và sẽ lặp lại ở lần retry tiếp theo; idempotency phải ra trước.",
+      "why_correct_vi": "Ba mẫu đều cần sửa, nhưng chỉ P2 gây tác dụng lặp có hậu quả thật: kế hoạch trả nợ trùng sẽ tự trừ tiền tài khoản người vay. Lỗi này xảy ra âm thầm vì lần thử cuối thành công. P1 làm chậm dịch vụ và P3 ảnh hưởng một số ít cuộc chat, cả hai không tạo hành động trùng trên tiền của khách.",
+      "why_wrong_vi": "A: sửa đúng P1 nhưng P1 chỉ gây chậm và lỗi tạm thời, không tạo tác dụng lặp. C: P3 cần làm, nhưng ít cấp bách hơn việc trừ tiền trùng. D: tăng timeout chỉ làm lỗi thưa hơn, không sửa cơ chế gây trùng.",
+      "concept_vi": "Ưu tiên control chặn tác dụng lặp trên hành động có hậu quả thật (tiền, tin gửi đi) trước các vấn đề về độ trễ hay khả năng quan sát.",
+      "tip_vi": "Khi phải xếp thứ tự, hỏi 'mẫu nào gây hại không đảo ngược cho người thật?'"
+    }
+  },
+  {
+    "id": "D3.8-020",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Traceable API errors",
+    "difficulty": 1,
+    "q_en": "An HR-software vendor's résumé-parsing integration has intermittent 500 api_error responses that persist even after the SDK's retries. They want to open a support case with Anthropic, but their logs look like this:\n```\n2026-11-14T09:12:33Z ERROR claude call failed: Internal server error\n2026-11-14T09:12:41Z ERROR claude call failed: Internal server error\n```\nWhat should the team add to their error logging first?",
+    "q_vi": "Tích hợp phân tích CV của một nhà cung cấp phần mềm nhân sự thỉnh thoảng gặp 500 api_error, vẫn còn sau khi SDK đã thử lại. Họ muốn mở yêu cầu hỗ trợ với Anthropic, nhưng log của họ trông như ở trên (xem artifact phía trên). Đội nên thêm gì vào log lỗi trước tiên?",
+    "options": [
+      {"en": "The full prompt and response body of every failing call, stored in the logs for later review.", "vi": "Toàn bộ prompt và nội dung response của mọi lời gọi lỗi, lưu trong log để xem lại sau."},
+      {"en": "The model's self-reported confidence score for each parsed résumé, logged next to the request.", "vi": "Điểm tin cậy do model tự báo cho từng CV được phân tích, ghi kèm theo request."},
+      {"en": "A counter of the total number of retries per day, aggregated across all calls and customers.", "vi": "Một bộ đếm tổng số lần thử lại mỗi ngày, gộp mọi lời gọi và mọi khách hàng."},
+      {"en": "The request ID from each response, plus the error type and message.", "vi": "Request ID của mỗi response, kèm loại lỗi và thông báo lỗi."}
+    ],
+    "answer": [3],
+    "keywords": ["request ID"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Ghi request-id (header hay request_id trong JSON lỗi) cùng error.type và error.message để có thể đối chiếu với phía Anthropic.",
+      "why_correct_vi": "Mỗi response có header request-id, và lỗi JSON có error.type, error.message cùng request_id. Ghi các trường này vào log là điều kiện để gửi kèm khi nhờ hỗ trợ và để phân loại lỗi đúng. Log hiện tại không cho biết loại lỗi hay request nào.",
+      "why_wrong_vi": "A: ghi toàn bộ prompt có CV là dữ liệu cá nhân, tăng rủi ro mà không giúp định danh request. B: độ tin cậy tự báo không liên quan tới lỗi 500. C: bộ đếm gộp không chỉ ra request cụ thể nào để điều tra.",
+      "concept_vi": "Lỗi API luôn là JSON có error.type, error.message và request_id; ghi lại request ID là bước nền cho chẩn đoán và hỗ trợ.",
+      "tip_vi": "Câu hỏi 'trước tiên' về log lỗi thường chọn định danh request, không chọn ghi tất cả."
+    }
+  },
+  {
+    "id": "D3.8-021",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "multi",
+    "topic": "Degrade path after exhausted retries",
+    "difficulty": 3,
+    "q_en": "A pharmacy chain's assistant handles two flows: order-status questions (read-only) and prescription-refill submissions (which create a dispensing order). It already has a single SDK retry layer with backoff and idempotency keys on the refill tool. During a broad overload, some calls still exhaust their retries and customers see a generic error page. Leadership asks for a degrade path for when retries are exhausted, without risking duplicate refills. Which two measures fit? (Choose TWO.)",
+    "q_vi": "Trợ lý của một chuỗi nhà thuốc xử lý hai luồng: hỏi tình trạng đơn hàng (chỉ đọc) và gửi yêu cầu mua lại thuốc theo đơn (tạo lệnh cấp phát). Hệ thống đã có một lớp retry duy nhất của SDK với backoff và idempotency key trên tool mua lại thuốc. Trong một đợt quá tải diện rộng, vẫn có lời gọi thử hết số lần và khách thấy trang lỗi chung chung. Ban lãnh đạo yêu cầu một đường dự phòng cho lúc retry đã hết, mà không gây rủi ro cấp thuốc trùng. Hai biện pháp nào phù hợp? (Chọn HAI.)",
+    "options": [
+      {"en": "For order-status questions, reply with a holding message and queue the conversation to resume when capacity returns.", "vi": "Với câu hỏi tình trạng đơn, trả tin nhắn chờ và đưa cuộc hội thoại vào hàng đợi để tiếp tục khi có lại năng lực xử lý."},
+      {"en": "For refill submissions, create a work item for a pharmacist to complete, carrying the same idempotency key.", "vi": "Với yêu cầu mua lại thuốc, tạo một đầu việc cho dược sĩ hoàn tất, mang theo cùng idempotency key."},
+      {"en": "Turn on server-side fallbacks so overloaded requests are rerouted to another model.", "vi": "Bật server-side fallbacks để request bị quá tải được chuyển sang model khác."},
+      {"en": "Purchase Priority Tier capacity to eliminate overload errors at peak.", "vi": "Mua năng lực Priority Tier để loại bỏ lỗi quá tải lúc cao điểm."},
+      {"en": "Retry indefinitely with exponential backoff until each call succeeds.", "vi": "Thử lại vô hạn với exponential backoff cho tới khi mỗi lời gọi thành công."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["holding message", "work item for a pharmacist"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Đường dự phòng theo từng luồng: luồng đọc thì tin chờ và hàng đợi, luồng có tác dụng phụ thì chuyển cho người kèm cùng key.",
+      "why_correct_vi": "Khi retry đã hết mà API vẫn quá tải, cần một đường khác thay vì trang lỗi. Câu hỏi chỉ đọc có thể chờ, nên tin nhắn chờ cộng hàng đợi là đủ. Yêu cầu mua lại thuốc có tác dụng thật, nên giao cho dược sĩ hoàn tất, và mang cùng idempotency key để nếu lần gọi trước thật ra đã tạo lệnh thì không cấp trùng.",
+      "why_wrong_vi": "C: fallbacks chỉ áp cho request bị từ chối, không xử lý 529. D: Priority Tier nay là tính năng legacy, không còn bán mới. E: retry vô hạn làm quá tải nặng thêm và khách chờ không có điểm dừng.",
+      "concept_vi": "Fallback routing không chỉ là đổi model: khi đường chính không phục vụ được, đưa request sang đường khác phù hợp với loại việc (hàng đợi, người xử lý).",
+      "tip_vi": "Với luồng có tác dụng phụ, mọi đường dự phòng vẫn phải đi qua cùng idempotency key."
+    }
+  },
+  {
+    "id": "D3.8-022",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Ignoring retry-after",
+    "difficulty": 2,
+    "q_en": "A legal e-discovery vendor calls the Messages API from a custom Go client rather than an official SDK. Their retry logic waits a fixed 200 ms after any 429. During large review jobs the trace looks like this:\n```\n10:41:02.100 429 rate_limit_error  retry-after: 18\n10:41:02.300 retry 1 -> 429  retry-after: 18\n10:41:02.500 retry 2 -> 429  retry-after: 17\n10:41:02.700 retry 3 -> 429  retry-after: 17\n... (retries 4-10 all 429; call marked failed at 10:41:04.100)\n```\nWhich change fixes the mechanism?",
+    "q_vi": "Một nhà cung cấp dịch vụ e-discovery pháp lý gọi Messages API từ một client Go tự viết thay vì SDK chính thức. Logic retry của họ chờ cố định 200 ms sau mọi lỗi 429. Trong các job rà soát lớn, trace trông như ở trên (xem artifact phía trên). Thay đổi nào sửa đúng cơ chế?",
+    "options": [
+      {"en": "Increase the number of retries from 10 to 30 so that the call eventually succeeds on one of the later attempts.", "vi": "Tăng số lần thử lại từ 10 lên 30 để lời gọi cuối cùng cũng thành công ở một trong các lần thử sau."},
+      {"en": "Switch every 429 to a different model tier so that the request avoids the limit that was hit.", "vi": "Chuyển mọi lỗi 429 sang bậc model khác để request tránh được giới hạn đã bị chạm."},
+      {"en": "Wait at least the retry-after value before retrying, with exponential backoff and a bounded attempt count.", "vi": "Chờ ít nhất số giây trong retry-after trước khi thử lại, có exponential backoff và giới hạn số lần thử."},
+      {"en": "Mark all 429s as permanent failures and stop retrying them, then alert the on-call team.", "vi": "Coi mọi lỗi 429 là lỗi vĩnh viễn, ngừng thử lại chúng rồi báo cho đội trực."}
+    ],
+    "answer": [2],
+    "keywords": ["retry-after value", "exponential backoff"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Client thử lại sau 200 ms trong khi API bảo chờ 18 giây; phải tôn trọng retry-after và dùng backoff có giới hạn.",
+      "why_correct_vi": "Header retry-after cho biết bao lâu nữa thì thử lại có ích; thử lại sau 200 ms chỉ đốt 10 lần thử trong 2 giây rồi đánh dấu thất bại. Client tự viết phải làm điều SDK chính thức làm sẵn: chờ ít nhất retry-after, giãn cách tăng dần, giới hạn số lần.",
+      "why_wrong_vi": "A: thêm lần thử với cùng khoảng chờ 200 ms vẫn rơi vào cửa sổ bị giới hạn, chỉ thêm tải. B: không có căn cứ rằng đổi model là cách xử lý 429, và có thể làm thay đổi chất lượng. D: 429 có retry-after là lỗi tạm thời; bỏ hẳn retry là làm quá tay.",
+      "concept_vi": "Retry đúng: chỉ cho lỗi tạm thời, chờ theo retry-after, exponential backoff, giới hạn số lần, chỉ một lớp.",
+      "tip_vi": "Khoảng cách giữa các lần thử nhỏ hơn retry-after là dấu hiệu client đang tự tạo thêm 429."
+    }
+  }
+]

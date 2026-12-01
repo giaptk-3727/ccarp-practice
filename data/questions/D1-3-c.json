@@ -1,0 +1,260 @@
+[
+  {
+    "id": "D1.3-021",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "multi",
+    "topic": "Agent risk-profile practices",
+    "difficulty": 2,
+    "q_en": "An insurer's special investigations unit will pilot an agent that explores claim histories, provider networks and payment patterns to surface possible fraud rings. Investigators cannot say in advance which records will matter, so the team chose the agentic pattern over a workflow. The CISO accepts the choice but points out that agents cost more, can compound errors across steps, and will be pointed at production claim data. Which TWO practices fit the agentic pattern's risk profile? (Choose TWO.)",
+    "q_vi": "Đơn vị điều tra đặc biệt của một công ty bảo hiểm sẽ chạy thử một agent khám phá lịch sử bồi thường, mạng lưới cơ sở y tế và các mẫu thanh toán để phát hiện đường dây gian lận. Người điều tra không thể nói trước hồ sơ nào sẽ quan trọng, nên đội chọn mẫu agent thay vì workflow. Giám đốc an ninh thông tin chấp nhận lựa chọn nhưng lưu ý agent tốn hơn, có thể dồn lỗi qua các bước, và sẽ được trỏ vào dữ liệu bồi thường thật. Hai thực hành nào hợp với mức rủi ro của mẫu agent? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Test the agent extensively in a sandboxed environment before it touches production systems.",
+        "vi": "Thử agent kỹ trong môi trường cách ly (sandbox) trước khi cho chạm vào hệ thống thật."
+      },
+      {
+        "en": "Set guardrails that keep the agent's actions inside the permitted scope, such as read-only tool access.",
+        "vi": "Đặt guardrail giữ hành động của agent trong phạm vi cho phép, ví dụ tool chỉ có quyền đọc."
+      },
+      {
+        "en": "Give the agent every available tool so that it never gets stuck for lack of a capability.",
+        "vi": "Cấp cho agent mọi tool sẵn có để nó không bao giờ bị kẹt vì thiếu khả năng."
+      },
+      {
+        "en": "Let the agent stop when its self-reported confidence exceeds 0.9 rather than on a defined condition.",
+        "vi": "Cho agent dừng khi độ tin cậy tự báo vượt 0,9 thay vì theo một điều kiện xác định."
+      },
+      {
+        "en": "Set temperature to zero so that the agent's multi-step behavior becomes fully deterministic.",
+        "vi": "Đặt temperature về 0 để hành vi nhiều bước của agent hoàn toàn xác định."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "sandboxed environment",
+      "guardrails"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Agent tự quyết nhiều nên phải thử kỹ trong sandbox và đặt guardrail giới hạn phạm vi hành động.",
+      "why_correct_vi": "Vì agent tự chọn bước và tool, lỗi ở một bước có thể dồn sang các bước sau. Thử nghiệm kỹ trong sandbox cho thấy hành vi thật trước khi chạm dữ liệu sản xuất, còn guardrail (như tool chỉ đọc) bảo đảm dù agent đi sai hướng cũng không làm được gì ngoài phạm vi. Hai thực hành này giữ mức rủi ro thấp mà không bỏ sự linh hoạt cần cho việc điều tra mở.",
+      "why_wrong_vi": "C: cấp mọi tool là mở rộng quyền ngược với mức rủi ro; giới hạn tool theo rủi ro mới đúng. D: độ tin cậy model tự báo không phải điều kiện dừng đáng tin. E: chỉnh temperature cho ổn định là cách cũ, không áp dụng cho model mới và cũng không làm vòng lặp agent xác định.",
+      "concept_vi": "Agent tốn hơn và có thể dồn lỗi; bù lại bằng thử nghiệm trong sandbox, guardrail và tool hẹp theo mức rủi ro, người giữ quyết định hệ trọng.",
+      "tip_vi": "Đáp án nhắc temperature hay confidence tự báo thường là distractor trong đề v1.1."
+    }
+  },
+  {
+    "id": "D1.3-022",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Skill vs retrieval corpus",
+    "difficulty": 2,
+    "q_en": "A heavy-equipment manufacturer has 60,000 pages of service manuals across 300 machine models, updated monthly. Its field-support agent must look up torque values, part numbers and fault-code tables for whichever machine a technician is working on. Having heard that Skills load progressively, a team lead proposes packing all the manuals into one organization-wide Skill so that every agent 'has the manuals built in'. What should the architect recommend?",
+    "q_vi": "Một nhà sản xuất máy công trình có 60.000 trang sổ tay bảo dưỡng cho 300 mẫu máy, cập nhật hằng tháng. Agent hỗ trợ hiện trường phải tra mô-men siết, mã phụ tùng và bảng mã lỗi cho máy mà kỹ thuật viên đang sửa. Nghe nói Skill được nạp dần, một trưởng nhóm đề xuất gói toàn bộ sổ tay vào một Skill cấp cho cả tổ chức để agent nào cũng 'có sẵn sổ tay'. Kiến trúc sư nên khuyến nghị gì?",
+    "options": [
+      {
+        "en": "Keep the manuals in a retrieval index; a Skill suits instructions, templates and scripts Claude must follow, not a large lookup corpus.",
+        "vi": "Giữ sổ tay trong chỉ mục truy xuất; Skill hợp với chỉ dẫn, mẫu và script mà Claude phải làm theo, không hợp làm kho tra cứu lớn."
+      },
+      {
+        "en": "Pack the manuals into one Skill, since progressive disclosure means the whole corpus loads only when needed by a task and so costs nothing otherwise.",
+        "vi": "Gói sổ tay vào một Skill, vì nạp dần nghĩa là cả kho chỉ được nạp khi một việc cần tới nên không tốn gì khi không dùng."
+      },
+      {
+        "en": "Split the manuals into 300 Skills, one per machine model, so that each stays small enough to load quickly when it is used and can be reviewed alone.",
+        "vi": "Tách sổ tay thành 300 Skill, mỗi Skill một dòng máy, để mỗi cái đủ nhỏ để nạp nhanh khi được dùng và có thể được duyệt riêng."
+      },
+      {
+        "en": "Paste the manuals into the system prompt so the agent always has every page available without needing any retrieval step.",
+        "vi": "Dán sổ tay vào system prompt để agent luôn có sẵn mọi trang mà không cần bước truy xuất nào."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "retrieval index"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Sổ tay là tài liệu tra cứu lớn, thay đổi thường xuyên; chỗ của nó là index truy xuất, không phải Skill.",
+      "why_correct_vi": "Skills-based hợp với chỉ dẫn, mẫu hay script mà Claude phải làm theo, cần dùng chung và duyệt. Còn 60.000 trang giá trị mô-men, mã phụ tùng là dữ liệu để tra từng chỗ nhỏ. Index truy xuất (có lọc theo mẫu máy) trả đúng đoạn cần, cập nhật hằng tháng không phải phát hành lại Skill. Một Skill về quy trình chẩn đoán vẫn có thể đứng cạnh, gọi tới index đó.",
+      "why_wrong_vi": "B: nạp dần giúp không nạp Skill khi không dùng, nhưng khi dùng thì vẫn phải tìm đúng trang trong kho khổng lồ; đó là việc của truy xuất. C: 300 Skill vẫn là dùng Skill làm kho tra cứu, và mỗi lần cập nhật phải duyệt lại hàng trăm Skill. D: không vừa context và rất tốn, lại phải sửa prompt mỗi tháng.",
+      "concept_vi": "Phân biệt chỉ dẫn để làm theo (Skill) với tài liệu để tra cứu (retrieval/RAG). Hai thứ ghép được: Skill mô tả cách làm, index cung cấp dữ liệu.",
+      "tip_vi": "Câu hỏi chọn mẫu Skills có điều kiện 'không phải tài liệu để tra cứu'; đề hay gài bằng kho tài liệu lớn."
+    }
+  },
+  {
+    "id": "D1.3-023",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Identify the agentic loop",
+    "difficulty": 1,
+    "q_en": "An engineer at a freight-forwarding startup shows the core of a new booking assistant during design review:\n```python\nmessages = [task]\nwhile True:\n    resp = claude(messages, tools=TOOLS)\n    if resp.stop_reason != \"tool_use\":\n        break\n    messages += run_tools(resp)\n```\nThe product owner asks which architectural pattern this is and who decides the path the task takes. What is the correct answer?",
+    "q_vi": "Một kỹ sư ở startup giao nhận hàng hoá trình bày lõi của trợ lý đặt chỗ mới trong buổi rà thiết kế, như artifact phía trên. Chủ sản phẩm hỏi đây là mẫu kiến trúc nào và ai quyết đường đi của tác vụ. Câu trả lời đúng là gì?",
+    "options": [
+      {
+        "en": "Prompt chaining: code decides each step in a fixed order, and the model only fills in the content.",
+        "vi": "Prompt chaining: code quyết từng bước theo thứ tự cố định, model chỉ điền nội dung."
+      },
+      {
+        "en": "Agentic: the model decides the next step and which tool to call, looping until it stops calling tools.",
+        "vi": "Agentic: model quyết bước tiếp theo và tool cần gọi, lặp cho tới khi không gọi tool nữa."
+      },
+      {
+        "en": "Routing: code classifies the task once and sends it to a single specialized prompt.",
+        "vi": "Routing: code phân loại tác vụ một lần rồi gửi tới một prompt chuyên biệt."
+      },
+      {
+        "en": "Sectioning: the task is split into known parts that run in parallel and are then merged.",
+        "vi": "Sectioning: tác vụ được chia thành các phần đã biết, chạy song song rồi gộp lại."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Agentic"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Vòng lặp gọi tool tới khi model ngừng gọi: model quyết đường đi, đó là mẫu agent.",
+      "why_correct_vi": "Code không viết sẵn bước nào: mỗi vòng, model xem kết quả trước rồi tự quyết gọi tool nào tiếp, và vòng lặp chỉ dừng khi model không yêu cầu tool nữa. Đó đúng định nghĩa agentic. Ranh giới của code ở đây nằm ở danh sách TOOLS: model chỉ làm được những gì tool cho phép.",
+      "why_wrong_vi": "A: không có thứ tự bước cố định nào trong code. C: không có bước phân loại hay prompt chuyên biệt. D: không có chia việc song song hay bước gộp.",
+      "concept_vi": "Workflow: code quyết đường đi. Agent: model quyết bước tiếp theo và tool trong vòng lặp. Với agent, ranh giới quyền nằm ở bộ tool và guardrail.",
+      "tip_vi": "Nhìn code: có vòng while dừng theo stop_reason của model là agent; có các lời gọi viết tuần tự là workflow."
+    }
+  },
+  {
+    "id": "D1.3-024",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Orchestrator-workers boundary in code",
+    "difficulty": 3,
+    "q_en": "An environmental consultancy reviews contaminated-site assessment reports. Each report raises a different mix of issues (groundwater, soil, asbestos, permits). Its pipeline is:\n```python\nplan = claude(PLANNER_PROMPT, report)            # returns list of subtasks\nresults = parallel_map(lambda t: claude(WORKER_PROMPT, t),\n                       plan.subtasks[:8])\nsummary = claude(SYNTH_PROMPT, results)\nvalidate(summary, schema=FINDINGS_SCHEMA)      # rejects if invalid\n```\nA client's auditor asks the consultancy to state the delegation boundary this design establishes. Which statement is correct?",
+    "q_vi": "Một công ty tư vấn môi trường rà các báo cáo đánh giá khu đất ô nhiễm. Mỗi báo cáo nêu một tổ hợp vấn đề khác nhau (nước ngầm, đất, amiăng, giấy phép). Pipeline như artifact phía trên. Kiểm toán viên của khách hàng yêu cầu công ty nêu rõ ranh giới giao việc mà thiết kế này đặt ra. Nhận định nào đúng?",
+    "options": [
+      {
+        "en": "The model decides everything, including how many workers may run and whether validation happens at all.",
+        "vi": "Model quyết mọi thứ, kể cả được chạy bao nhiêu worker và có kiểm hợp lệ hay không."
+      },
+      {
+        "en": "Code decides the subtasks for each report in advance; the model only writes the content of each worker call.",
+        "vi": "Code quyết sẵn các việc con cho mỗi báo cáo; model chỉ viết nội dung trong từng lượt gọi worker."
+      },
+      {
+        "en": "The model decides the subtasks at runtime; code fixes the frame, caps workers at eight and validates the synthesis.",
+        "vi": "Model quyết các việc con lúc chạy; code giữ khung, giới hạn tối đa tám worker và kiểm hợp lệ bản tổng hợp."
+      },
+      {
+        "en": "This is a fixed prompt chain, so no part of the decomposition is ever decided by the model.",
+        "vi": "Đây là chuỗi prompt cố định, nên không phần nào của việc chia nhỏ do model quyết."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "caps workers at eight"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Orchestrator-workers: model chia việc lúc chạy trong một khung do code dựng, code giới hạn số worker và kiểm schema.",
+      "why_correct_vi": "PLANNER_PROMPT trả về danh sách việc con khác nhau cho từng báo cáo, nên phần chia việc do model quyết lúc chạy. Nhưng code giữ khung: thứ tự lập kế hoạch - làm song song - tổng hợp, cắt tối đa 8 việc con, và validate theo FINDINGS_SCHEMA trước khi chấp nhận. Đó là lý do kiểu này nằm giữa workflow và agent.",
+      "why_wrong_vi": "A: số worker bị code cắt ở 8 và bước validate do code luôn chạy. B: việc con không định sẵn; chúng đến từ đầu ra của lượt gọi planner. D: bỏ qua lượt gọi planner, chính là chỗ model quyết cách chia.",
+      "concept_vi": "Orchestrator-workers vẫn thuộc nhóm workflow vì code dựng khung, nhưng LLM trung tâm chia việc lúc chạy. Ranh giới cần nêu: model chia và làm, code giới hạn và kiểm.",
+      "tip_vi": "Đọc từng dòng code và hỏi 'giá trị này do model hay code đặt?'; slice [:8] và validate là phần của code."
+    }
+  },
+  {
+    "id": "D1.3-025",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Workspace-wide API Skills",
+    "difficulty": 2,
+    "q_en": "A strategy consultancy runs several client engagements from one Claude API workspace, with a separate API key per engagement team. The team serving Client A uploads a Skill to that workspace containing Client A's confidential pricing models and negotiation playbook. The engagement contract requires that no other team can use Client A material. A colleague points out that Skills on the API are shared across the workspace. Which approach meets the contractual constraint?",
+    "q_vi": "Một công ty tư vấn chiến lược vận hành nhiều hợp đồng khách hàng trong cùng một workspace Claude API, mỗi đội dự án một API key riêng. Đội phục vụ Khách hàng A tải lên workspace đó một Skill chứa mô hình định giá bảo mật và cẩm nang đàm phán của Khách hàng A. Hợp đồng yêu cầu không đội nào khác được dùng tài liệu của Khách hàng A. Một đồng nghiệp nhắc rằng Skill trên API được dùng chung cho cả workspace. Cách nào đáp ứng ràng buộc hợp đồng?",
+    "options": [
+      {
+        "en": "Mark the Skill as private in its description so that other teams' agents ignore it when it does not match their tasks.",
+        "vi": "Ghi trong mô tả rằng Skill là riêng tư để agent của đội khác bỏ qua khi không khớp với việc của họ."
+      },
+      {
+        "en": "Rely on progressive disclosure, since other teams will only ever see the Skill's name and description.",
+        "vi": "Dựa vào progressive disclosure, vì đội khác chỉ thấy tên và mô tả của Skill."
+      },
+      {
+        "en": "Add a line to SKILL.md telling Claude to refuse to use it unless the request explicitly mentions Client A.",
+        "vi": "Thêm một dòng vào SKILL.md dặn Claude từ chối dùng Skill trừ khi yêu cầu nhắc rõ Khách hàng A."
+      },
+      {
+        "en": "Keep the confidential material out of the shared workspace, for example in a separate workspace for Client A's team.",
+        "vi": "Không để tài liệu bảo mật trong workspace dùng chung, ví dụ đặt trong một workspace riêng cho đội Khách hàng A."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "separate workspace"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Skill trên API dùng chung cho cả workspace, nên ranh giới cách ly phải là workspace, không phải lời mô tả.",
+      "why_correct_vi": "Ràng buộc là hợp đồng: không đội nào khác được dùng tài liệu của Khách hàng A. Vì Skill tải lên API có hiệu lực cho cả workspace, mọi API key trong workspace đó đều có thể dùng nó. Tách sang workspace riêng (hoặc không đưa tài liệu bảo mật vào Skill dùng chung) đặt ranh giới bằng cấu hình hệ thống thay vì trông vào hành vi của model.",
+      "why_wrong_vi": "A: mô tả chỉ giúp model quyết khi nào dùng, không ngăn được việc truy cập. B: khi việc của đội khác khớp mô tả, Skill vẫn được nạp; nạp dần không phải kiểm soát truy cập. C: lời dặn trong Skill có thể bị lách chỉ bằng cách nhắc tên Khách hàng A.",
+      "concept_vi": "Khi chọn Skills-based phải tính phạm vi chia sẻ: Skill trên API dùng chung cho cả workspace. Yêu cầu cách ly giải quyết bằng ranh giới workspace, không bằng câu chữ.",
+      "tip_vi": "Ràng buộc 'không ai khác được dùng' luôn cần cơ chế hệ thống; đáp án dựa vào mô tả hay lời dặn là bẫy."
+    }
+  },
+  {
+    "id": "D1.3-026",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "multi",
+    "topic": "Misplaced boundary in workflow",
+    "difficulty": 3,
+    "q_en": "A property insurer's architect reviews this pipeline definition for household claims:\n```yaml\npipeline: property_claims_v2\nsteps:\n  - extract_fields     # model\n  - fraud_screen       # model; may set skip_next: true if \"clearly low risk\"\n  - draft_decision     # model; approve or deny\n  - schema_validate    # code\n  - post_to_core       # code; writes approvals AND denials directly\norder: fixed in code\nhuman_review: none\n```\nThe team calls it a workflow because the step order is fixed. Which TWO elements place the delegation boundary wrongly? (Choose TWO.)",
+    "q_vi": "Kiến trúc sư của một công ty bảo hiểm tài sản rà định nghĩa pipeline cho hồ sơ bồi thường nhà ở như artifact phía trên. Đội gọi đây là workflow vì thứ tự các bước được cố định. Hai thành phần nào đặt ranh giới giao việc sai? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "fraud_screen lets the model skip a later step, but in a workflow which steps run is decided by code.",
+        "vi": "fraud_screen cho model bỏ qua một bước sau, trong khi ở workflow việc chạy bước nào là do code quyết."
+      },
+      {
+        "en": "Denials are posted with no human decision, although denying a claim is a high-stakes call people should retain.",
+        "vi": "Quyết định từ chối được ghi thẳng mà không có người quyết, dù từ chối bồi thường là quyết định hệ trọng mà người phải giữ."
+      },
+      {
+        "en": "The step order is fixed in code, which removes flexibility the model needs to process claims well.",
+        "vi": "Thứ tự bước được cố định trong code, làm mất sự linh hoạt mà model cần để xử lý hồ sơ tốt."
+      },
+      {
+        "en": "Schema validation is done by code instead of asking the model to confirm that its own output is valid.",
+        "vi": "Kiểm schema do code làm thay vì nhờ model tự xác nhận đầu ra của nó hợp lệ."
+      },
+      {
+        "en": "Field extraction is done by the model rather than by hand-written parsing rules for every claim form.",
+        "vi": "Việc trích trường do model làm thay vì quy tắc phân tích viết tay cho mọi mẫu đơn."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "which steps run is decided by code",
+      "human decision"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Model không nên quyết bỏ bước trong workflow, và quyết định từ chối bồi thường phải có người.",
+      "why_correct_vi": "Trong workflow, code quyết có những bước nào, thứ tự và khi nào dừng; model chỉ làm nội dung trong từng bước. Cờ skip_next do model đặt dựa trên 'clearly low risk' trao cho model quyền quyết đường đi, đúng ở bước sàng lọc gian lận. Còn ghi thẳng quyết định từ chối vào hệ thống lõi mà không có người duyệt là để model quyết một việc bất lợi, hệ trọng với khách hàng.",
+      "why_wrong_vi": "C: cố định thứ tự chính là điểm mạnh của workflow cho việc có bước biết trước. D: kiểm schema bằng code là đúng; nhờ model tự xác nhận mới là sai. E: trích trường từ mẫu đơn đa dạng là việc hợp với model; đó là nội dung trong một bước.",
+      "concept_vi": "Ranh giới của workflow: code quyết bước, thứ tự, điểm dừng và các bước kiểm; model quyết nội dung từng bước; người giữ quyết định hệ trọng.",
+      "tip_vi": "Tìm trong cấu hình chỗ model được đặt cờ điều khiển luồng (skip, stop, route) và chỗ hành động hệ trọng không có người duyệt."
+    }
+  }
+]

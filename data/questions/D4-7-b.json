@@ -1,0 +1,438 @@
+[
+  {
+    "id": "D4.7-011",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Staged cut-over before deadline",
+    "difficulty": 2,
+    "q_en": "A game studio's player-support assistant handles about 120,000 conversations a week. Its re-tuned configuration on the successor model now passes the eval set. The migration board shows:\n```\ntoday ............... 2026-11-02\nold model retires ... 2026-12-01\neval (500 convs) .... 92% (floor 89%), p95 2.4 s (target <= 3 s)\nproposal ............ switch 100% of traffic on 2026-11-28 after the\n                      holiday event, to avoid touching prod during it\n```\nThe event runs 2026-11-20 to 2026-11-26. Which rollout plan best manages drift within the timeline?",
+    "q_vi": "Trợ lý hỗ trợ người chơi của một studio game xử lý khoảng 120.000 hội thoại mỗi tuần. Cấu hình đã re-tune trên model kế nhiệm giờ đã qua bộ eval. Bảng migration như artifact phía trên. Sự kiện lễ diễn ra từ 20/11 tới 26/11/2026. Kế hoạch triển khai nào quản lý drift tốt nhất trong thời hạn?",
+    "options": [
+      {
+        "en": "Send about 10% of conversations to the new configuration now, review sampled transcripts for a few days, then move all traffic before the event.",
+        "vi": "Cho khoảng 10% hội thoại chạy cấu hình mới ngay, đọc mẫu transcript trong vài ngày, rồi chuyển toàn bộ trước sự kiện."
+      },
+      {
+        "en": "Keep the proposal: switch all traffic on 2026-11-28, since the eval already passed and the event must not be disturbed.",
+        "vi": "Giữ đề xuất: chuyển toàn bộ ngày 28/11, vì eval đã qua và không được làm xáo trộn sự kiện."
+      },
+      {
+        "en": "Switch all traffic now in one step, because a passing eval means no further checks on live traffic are needed.",
+        "vi": "Chuyển toàn bộ ngay một lần, vì eval đã qua nghĩa là không cần kiểm thêm trên traffic thật."
+      },
+      {
+        "en": "Defer the assistant until after the new year, when support volume is lower and a calmer cut-over is possible.",
+        "vi": "Defer trợ lý tới sau năm mới, khi lượng hỗ trợ thấp hơn và có thể chuyển bình tĩnh hơn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "10% of conversations",
+      "before the event"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Chuyển một phần nhỏ trước, đọc transcript, rồi chuyển toàn bộ trước sự kiện, để còn dự phòng trước hạn retire.",
+      "why_correct_vi": "Hạn cứng là 01/12, và sự kiện chiếm 20–26/11. Đề xuất chuyển ngày 28/11 chỉ chừa ba ngày, nếu có vấn đề trên traffic thật thì không còn thời gian sửa. Canary khoảng 10% ngay bây giờ cho phép phát hiện drift mà eval bỏ sót trên quy mô nhỏ, và chuyển xong trước sự kiện vẫn tôn trọng yêu cầu không đụng production trong lúc đó.",
+      "why_wrong_vi": "B: dồn việc chuyển sát hạn retire, không còn dự phòng. C: eval là mẫu 500 hội thoại; chuyển toàn bộ một lần bỏ mất bước kiểm trên traffic thật với rủi ro thấp. D: model cũ retire 01/12 nên không thể defer qua năm mới.",
+      "concept_vi": "Đạt sàn trên eval là điều kiện để bắt đầu chuyển, không phải để chuyển ồ ạt: cho một phần traffic đi trước, đọc transcript, rồi chuyển hết với khoảng dự phòng trước hạn.",
+      "tip_vi": "Kế hoạch nào đặt ngày chuyển sát ngày retire là bẫy, kể cả khi có lý do nghe hợp lý."
+    }
+  },
+  {
+    "id": "D4.7-012",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Choosing effort from a sweep",
+    "difficulty": 3,
+    "q_en": "An HR software vendor is re-tuning its policy Q&A assistant for a successor model. The product SLA requires p95 latency of at most 3.0 s; the quality floor is 90% on the rubric. After rewriting the prompt, the team ran an effort sweep on its 300-question eval set:\n```\nconfig (new prompt)   rubric   p95 latency   output tok/turn\neffort low            87%      1.9 s         240\neffort medium         93%      2.7 s         390\neffort high           94%      4.6 s         820\nold model (baseline)  91%      2.5 s         300\n```\nWhich configuration should be shipped?",
+    "q_vi": "Một nhà cung cấp phần mềm nhân sự đang re-tune trợ lý hỏi đáp chính sách cho model kế nhiệm. SLA sản phẩm yêu cầu p95 độ trễ tối đa 3,0 giây; sàn chất lượng là 90% theo rubric. Sau khi viết lại prompt, đội chạy effort sweep trên bộ eval 300 câu hỏi (xem artifact phía trên). Nên đưa cấu hình nào lên production?",
+    "options": [
+      {
+        "en": "Effort high, because it has the best rubric score and quality should outrank latency for HR policy answers.",
+        "vi": "Effort high, vì điểm rubric cao nhất và với câu trả lời về chính sách nhân sự thì chất lượng quan trọng hơn độ trễ."
+      },
+      {
+        "en": "Effort low, because it is fastest and cheapest, and the 3-point shortfall can be recovered later with prompt tweaks.",
+        "vi": "Effort low, vì nhanh và rẻ nhất, còn 3 điểm thiếu có thể bù sau bằng chỉnh prompt."
+      },
+      {
+        "en": "Effort medium, because it is the lowest level that clears the 90% floor while staying within the 3.0 s p95 SLA.",
+        "vi": "Effort medium, vì là mức thấp nhất vượt sàn 90% mà vẫn trong SLA p95 3,0 giây."
+      },
+      {
+        "en": "Effort high with max_tokens reduced to 300 so the output length and latency match the old model.",
+        "vi": "Effort high nhưng giảm max_tokens xuống 300 để độ dài output và độ trễ giống model cũ."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "lowest level that clears the 90% floor",
+      "within the 3.0 s p95 SLA"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Medium là mức duy nhất thoả cả sàn chất lượng lẫn SLA độ trễ; high vi phạm SLA, low dưới sàn.",
+      "why_correct_vi": "Có hai ràng buộc cứng: rubric ≥ 90% và p95 ≤ 3,0 giây. Low (87%) trượt sàn, high (4,6 giây) phá SLA dù chỉ hơn medium 1 điểm. Medium đạt 93% và 2,7 giây, cũng là mức vừa đủ mà effort sweep nhằm tìm ra.",
+      "why_wrong_vi": "A: SLA p95 là cam kết với khách, không thể đổi lấy 1 điểm rubric. B: ship dưới sàn với lời hứa sửa sau là chấp nhận chất lượng không đạt. D: max_tokens phải đủ chỗ cho cả phần suy nghĩ; cắt còn 300 có thể làm câu trả lời bị cụt, và cấu hình này chưa hề được đo.",
+      "concept_vi": "Effort sweep: chạy cùng bộ eval ở nhiều mức effort rồi chọn mức thấp nhất thoả mọi ràng buộc (chất lượng, độ trễ, chi phí).",
+      "tip_vi": "Đừng chọn theo cột đẹp nhất; lọc theo ràng buộc cứng trước rồi mới so điểm."
+    }
+  },
+  {
+    "id": "D4.7-013",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "multi",
+    "topic": "When defer is valid",
+    "difficulty": 2,
+    "q_en": "An agritech company's architecture review board is writing a migration policy for its eight Claude components after several model deprecations last year. A draft section lists conditions under which a component may be marked 'defer' instead of migrated in the current cycle. The board wants the policy to prevent outages on retirement dates while not forcing low-value migrations that reduce quality. Which TWO statements should the policy include? (Choose TWO.)",
+    "q_vi": "Hội đồng kiến trúc của một công ty công nghệ nông nghiệp đang viết chính sách migration cho tám thành phần Claude, sau nhiều lần model bị deprecate năm ngoái. Một mục trong bản nháp liệt kê điều kiện để một thành phần được đánh dấu 'defer' thay vì chuyển trong đợt hiện tại. Hội đồng muốn chính sách ngăn sự cố vào ngày retire mà không ép những lần chuyển ít giá trị làm giảm chất lượng. Chính sách nên có HAI phát biểu nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Defer is allowed only when the component's current model is not deprecated or its retirement date leaves enough time for a later migration.",
+        "vi": "Chỉ được defer khi model đang dùng của thành phần chưa bị deprecate, hoặc ngày retire còn đủ xa cho một lần chuyển sau."
+      },
+      {
+        "en": "A deferred component stays on a fixed model ID and has a dated plan to re-run its regression against the candidate.",
+        "vi": "Thành phần được defer phải giữ một model ID cố định và có kế hoạch kèm ngày để chạy lại regression trên bản ứng viên."
+      },
+      {
+        "en": "A component on a deprecated model may be deferred past retirement if it switches to that model's undated alias.",
+        "vi": "Thành phần trên model deprecated có thể defer qua ngày retire nếu chuyển sang alias không kèm ngày của model đó."
+      },
+      {
+        "en": "Any component whose candidate score is below the old model's score is deferred until the candidate is better on every metric.",
+        "vi": "Thành phần nào có điểm ứng viên thấp hơn model cũ thì defer cho tới khi ứng viên tốt hơn ở mọi metric."
+      },
+      {
+        "en": "Components without an eval set are deferred by default, since regression cannot be measured for them.",
+        "vi": "Thành phần chưa có bộ eval thì mặc định defer, vì không đo được regression."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "not deprecated",
+      "fixed model ID",
+      "dated plan"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Defer chỉ hợp lệ khi thời hạn cho phép, và phải giữ ID cố định kèm ngày hẹn chạy lại regression.",
+      "why_correct_vi": "Mục tiêu 'không sự cố vào ngày retire' loại mọi kiểu defer qua hạn, nên điều kiện thời hạn phải nằm trong chính sách (A). Mục tiêu 'không ép chuyển ít giá trị' được đáp ứng khi defer có kiểm soát: ID cố định để model không tự đổi và có ngày chạy lại để không bị bỏ quên (B).",
+      "why_wrong_vi": "C: alias của model cũ retire cùng ngày, nên vẫn sự cố. D: chờ 'tốt hơn ở mọi metric' có thể kéo qua ngày retire; quyết định phải theo sàn và hạn. E: thiếu eval là rủi ro phải xử lý (dựng eval), không phải lý do hoãn; thành phần đó vẫn retire đúng hạn.",
+      "concept_vi": "Bốn cách xử lý pin, re-tune, re-baseline, defer; defer là cách duy nhất phụ thuộc trực tiếp vào lịch deprecation.",
+      "tip_vi": "Đáp án defer mà không nhắc tới ngày retire hay ngày hẹn đo lại thường là bẫy."
+    }
+  },
+  {
+    "id": "D4.7-014",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Early regression scheduling",
+    "difficulty": 3,
+    "q_en": "A telecom operator learns that the model behind three customer-care components will retire on the Claude API in 61 days. The program manager circulates this plan:\n```\nday 0-35   finish Q4 feature roadmap (all engineers)\nday 36-45  build eval sets for the 3 components\nday 46-50  run regression on successor, ID swap only\nday 51-58  fix issues, cut over all components\nday 61     retirement\n```\nTwo of the components already have eval sets with agreed floors; the third has none. Which change most improves the chance of migrating safely within the timeline?",
+    "q_vi": "Một nhà mạng viễn thông biết model đứng sau ba thành phần chăm sóc khách hàng sẽ retire trên Claude API sau 61 ngày. Quản lý chương trình gửi kế hoạch như artifact phía trên. Hai thành phần đã có bộ eval với sàn đã thống nhất; thành phần thứ ba chưa có. Thay đổi nào tăng nhiều nhất khả năng chuyển an toàn trong thời hạn?",
+    "options": [
+      {
+        "en": "Keep the plan but cut over all three components at once on day 51 so the remaining days serve as buffer.",
+        "vi": "Giữ kế hoạch nhưng chuyển cả ba thành phần cùng lúc ngày 51 để những ngày còn lại làm dự phòng."
+      },
+      {
+        "en": "Run the ID-swap regression this week on the two components with eval sets, and build the third eval set now, so results drive per-component fixes early.",
+        "vi": "Chạy regression chỉ đổi ID ngay tuần này cho hai thành phần đã có eval, và dựng bộ eval thứ ba ngay, để kết quả sớm định hướng cách sửa từng thành phần."
+      },
+      {
+        "en": "Skip the regression and migrate on day 46, relying on production monitoring to catch any drift after cut-over.",
+        "vi": "Bỏ regression và chuyển ngày 46, dựa vào giám sát production để bắt drift sau khi chuyển."
+      },
+      {
+        "en": "Ask for an extension of the retirement date so the roadmap work and migration do not compete for engineers.",
+        "vi": "Xin gia hạn ngày retire để việc roadmap và migration không tranh nhau kỹ sư."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "regression this week",
+      "build the third eval set now"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Chạy regression sớm để biết kiểu kết quả của từng thành phần (lỗi API, drift, đạt) khi còn đủ thời gian sửa.",
+      "why_correct_vi": "Kế hoạch gốc chỉ biết kết quả vào ngày 50, còn 8 ngày để sửa; nếu một thành phần cần re-tune và canary thì không kịp. Hai bộ eval có sẵn cho phép chạy regression ngay với chi phí nhỏ; dựng bộ eval thứ ba song song loại bỏ điểm mù lớn nhất. Đổi lại roadmap Q4 mất một ít công, đánh đổi chấp nhận được trước một hạn cứng.",
+      "why_wrong_vi": "A: dồn ba thành phần vào một ngày vẫn chỉ có kết quả regression vào ngày 50, không giải quyết việc phát hiện muộn. C: không có regression thì drift được phát hiện bởi khách hàng, sau khi đã chuyển. D: ngày retire do nhà cung cấp đặt; không thể dựa vào gia hạn để lập kế hoạch.",
+      "concept_vi": "Có eval sẵn thì chạy regression sớm ngay sau thông báo; kết quả phân loại từng thành phần quyết định cách xử lý và thời gian cần.",
+      "tip_vi": "Với câu hỏi về thời hạn, chọn phương án đưa thông tin quyết định (regression) lên sớm nhất."
+    }
+  },
+  {
+    "id": "D4.7-015",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Thinking budget parameter removed",
+    "difficulty": 2,
+    "q_en": "A pharmaceutical company's literature-screening agent used extended thinking on the old model. On the successor model, every request fails. The relevant code is:\n```\nresp = client.messages.create(\n    model=\"<successor-model-id>\",\n    max_tokens=4000,\n    thinking={\"type\": \"enabled\", \"budget_tokens\": 6000},\n    messages=msgs,\n)\n# -> HTTP 400 invalid_request_error\n```\nThe screening rubric depends on careful reasoning over study designs, and the old model retires in six weeks. Which change is correct?",
+    "q_vi": "Agent sàng lọc tài liệu khoa học của một công ty dược dùng extended thinking trên model cũ. Trên model kế nhiệm, mọi request đều lỗi (xem artifact phía trên). Rubric sàng lọc phụ thuộc vào việc suy luận cẩn thận về thiết kế nghiên cứu, và model cũ retire sau sáu tuần. Thay đổi nào là đúng?",
+    "options": [
+      {
+        "en": "Keep budget_tokens but lower it below max_tokens, since the error comes from the budget exceeding the output limit.",
+        "vi": "Giữ budget_tokens nhưng hạ xuống dưới max_tokens, vì lỗi do budget vượt giới hạn output."
+      },
+      {
+        "en": "Remove thinking entirely and add 'think step by step' to the prompt to keep the reasoning behavior intact.",
+        "vi": "Bỏ hẳn thinking và thêm 'hãy suy nghĩ từng bước' vào prompt để giữ nguyên hành vi suy luận."
+      },
+      {
+        "en": "Defer the agent on the old model, because the successor cannot support reasoning-heavy screening of this kind.",
+        "vi": "Defer agent trên model cũ, vì model kế nhiệm không hỗ trợ việc sàng lọc nặng về suy luận kiểu này."
+      },
+      {
+        "en": "Replace the thinking budget with an effort level, size max_tokens to leave room for thinking, and re-run the eval.",
+        "vi": "Thay thinking budget bằng một mức effort, đặt max_tokens đủ chỗ cho phần suy nghĩ, rồi chạy lại eval."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "Replace the thinking budget with an effort level",
+      "room for thinking"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Model mới trả 400 với thinking budget kiểu budget_tokens; điều chỉnh độ sâu suy luận bằng effort và để max_tokens đủ chỗ cho thinking.",
+      "why_correct_vi": "Đây là thay đổi API: cấu hình thinking enabled kèm budget_tokens không còn được nhận. Model mới có adaptive thinking và chỉnh mức công sức bằng effort, nên cách giữ chất lượng suy luận là chọn effort phù hợp (có thể sweep) rồi đo lại trên rubric. max_tokens giờ phải chứa cả phần suy nghĩ.",
+      "why_wrong_vi": "A: hạ budget vẫn dùng tham số đã bị bỏ, request vẫn lỗi 400. B: chain-of-thought trong prompt là cách dự phòng khi thinking tắt, không phải cách thay thế tốt khi model có adaptive thinking. C: model cũ retire sau sáu tuần nên không defer được, và lý do 'không hỗ trợ suy luận' là sai.",
+      "concept_vi": "budget_tokens → effort; prefill → structured outputs; temperature/top_p/top_k → bỏ. Đây là các lỗi 400 điển hình khi chỉ đổi model ID.",
+      "tip_vi": "Phương án nào còn giữ budget_tokens hay temperature cho model mới thì loại."
+    }
+  },
+  {
+    "id": "D4.7-016",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Regression suite pass threshold",
+    "difficulty": 1,
+    "q_en": "An industrial-equipment manufacturer keeps two eval sets for its maintenance-manual assistant: a quality set of hard troubleshooting questions with a floor of 80%, and a regression set of 150 routine tasks the assistant has always handled correctly. While preparing a model migration, a new engineer configures the regression set to pass at 80% 'to match the quality floor'. What pass expectation should the regression set have?",
+    "q_vi": "Một nhà sản xuất thiết bị công nghiệp có hai bộ eval cho trợ lý tra cứu sổ tay bảo trì: một bộ chất lượng gồm các câu hỏi xử lý sự cố khó với sàn 80%, và một bộ regression gồm 150 việc thường ngày mà trợ lý luôn làm đúng. Khi chuẩn bị chuyển model, một kỹ sư mới đặt bộ regression qua ở mức 80% 'cho khớp với sàn chất lượng'. Bộ regression nên có kỳ vọng tỉ lệ đạt thế nào?",
+    "options": [
+      {
+        "en": "Close to 100%, because it holds tasks the system already does well, so any drop signals that something broke.",
+        "vi": "Gần 100%, vì nó gồm những việc hệ thống đã làm tốt, nên tụt chút nào cũng là dấu hiệu có thứ vừa hỏng."
+      },
+      {
+        "en": "80%, so both sets use one threshold and the migration report stays easy to read and to explain to stakeholders.",
+        "vi": "80%, để hai bộ dùng chung một ngưỡng và báo cáo migration dễ đọc, dễ giải thích với các bên liên quan."
+      },
+      {
+        "en": "Whatever the old model scored minus a tolerance of 10 points, to allow for normal behavioral drift between models.",
+        "vi": "Điểm của model cũ trừ đi 10 điểm dung sai, để chừa chỗ cho drift hành vi bình thường giữa các model."
+      },
+      {
+        "en": "No fixed threshold; the team should judge each run by reading a sample of transcripts for every release.",
+        "vi": "Không cần ngưỡng cố định; đội tự đánh giá mỗi lần chạy bằng cách đọc một mẫu transcript cho từng đợt phát hành."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Close to 100%",
+      "something broke"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Bộ regression chứa việc vốn đã làm tốt nên phải đạt gần 100%; tụt là có thứ hỏng.",
+      "why_correct_vi": "Bộ chất lượng đo năng lực trên việc khó nên chỉ cần qua sàn riêng. Bộ regression thì khác: mục đích là bắt những gì đang chạy đúng bị hỏng sau thay đổi, như đổi model. Đặt 80% sẽ cho phép 30 việc thường ngày hỏng mà vẫn 'đạt'.",
+      "why_wrong_vi": "B: một ngưỡng chung làm bộ regression mất tác dụng. C: dung sai 10 điểm che đúng loại drift mà migration cần phát hiện. D: đọc transcript bổ trợ, nhưng không có ngưỡng thì không có tiêu chí khách quan để chặn.",
+      "concept_vi": "Bộ eval chất lượng: qua sàn riêng. Bộ regression: gần 100%. Sau migration, điểm trên model mới thành mốc mới cho cả hai.",
+      "tip_vi": "Đừng gộp ngưỡng của bộ chất lượng và bộ regression; hai bộ trả lời hai câu hỏi khác nhau."
+    }
+  },
+  {
+    "id": "D4.7-017",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Shared alias variable in ADR",
+    "difficulty": 2,
+    "q_en": "A construction firm runs five Claude components (bid analysis, safety-report triage, RFI drafting, schedule summaries, and a nightly document-classification job). The model they use has been deprecated. An architect submits this ADR excerpt:\n```\nDecision: set CLAUDE_MODEL=<successor undated alias> in the shared\n          env file read by all five components; deploy once.\nRationale: one variable, one change, future upgrades are automatic.\nValidation: smoke test that each component returns HTTP 200.\n```\nThe CTO wants each component's behavior change controlled and owned. What is the main flaw in the decision?",
+    "q_vi": "Một công ty xây dựng chạy năm thành phần Claude (phân tích hồ sơ thầu, phân loại báo cáo an toàn, soạn RFI, tóm tắt tiến độ, và một job phân loại tài liệu chạy hằng đêm). Model họ dùng đã bị deprecate. Một kiến trúc sư nộp đoạn ADR như artifact phía trên. CTO muốn thay đổi hành vi của từng thành phần được kiểm soát và có người chịu trách nhiệm. Lỗi chính của quyết định là gì?",
+    "options": [
+      {
+        "en": "It deploys too late in the timeline; the variable should have been changed to the successor immediately after the notice arrived.",
+        "vi": "Nó triển khai quá muộn trong thời hạn; biến lẽ ra phải được đổi sang model kế nhiệm ngay khi thông báo đến."
+      },
+      {
+        "en": "It uses an environment file instead of a secrets manager to store the model name, so the setting is not access-controlled.",
+        "vi": "Nó dùng file env thay vì secrets manager để lưu tên model, nên thiết lập này không được kiểm soát truy cập."
+      },
+      {
+        "en": "It switches every component through one shared alias; each should pin a fixed model ID with an owner and pass its own regression.",
+        "vi": "Nó chuyển mọi thành phần qua một alias dùng chung; mỗi thành phần nên pin model ID cố định, có người chịu trách nhiệm và qua regression riêng."
+      },
+      {
+        "en": "It validates with a smoke test; the components should instead be compared on cost per request only, since cost is what drives the budget.",
+        "vi": "Nó kiểm bằng smoke test; lẽ ra chỉ cần so chi phí mỗi request giữa các thành phần, vì chính chi phí quyết định ngân sách."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "pin a fixed model ID with an owner",
+      "its own regression"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Một alias dùng chung khiến model đổi ngoài tầm kiểm soát và mọi thành phần buộc chuyển cùng lúc; mỗi thành phần phải pin ID, có chủ và qua regression riêng.",
+      "why_correct_vi": "Mỗi thành phần có thể ra một kiểu kết quả regression khác (đạt, lỗi API, drift), nên cần quyết định riêng. Biến dùng chung trỏ alias vừa ép năm thành phần đi cùng nhau, vừa để model tự đổi trong tương lai ('nâng cấp tự động'), trái với yêu cầu kiểm soát của CTO. Smoke test HTTP 200 không đo được drift; job đêm không có chủ cũng dễ bị bỏ sót.",
+      "why_wrong_vi": "A: thời điểm không phải vấn đề chính; đổi ngay mà không regression còn tệ hơn. B: tên model không phải secret, chỗ lưu không làm thay đổi rủi ro drift. D: chi phí là một trong các số cần re-baseline, nhưng không thay được việc đo chất lượng của từng thành phần.",
+      "concept_vi": "Migration quyết theo từng thành phần: audit, regression riêng, cách xử lý riêng, pin ID cố định và ghi người chịu trách nhiệm trong cấu hình.",
+      "tip_vi": "'Một biến, một lần đổi, nâng cấp tự động' là tín hiệu đỏ trong câu hỏi về model migration."
+    }
+  },
+  {
+    "id": "D4.7-018",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "multi",
+    "topic": "Per-component migration decisions",
+    "difficulty": 3,
+    "q_en": "An insurance broker has 30 days until its deprecated model retires on the Claude API. The ID-swap regression on the successor gives:\n```\ncomponent      current model   eval floor  current  successor (ID swap)\nquote-explain  deprecated      92%         94%      95%\npolicy-qa      deprecated      88%         90%      83%, p95 1.8s -> 4.1s\nlead-scoring   active, retires not before +6 months  80%  83%  80%\ndoc-intake     deprecated      97%         98%      all requests HTTP 400 (temperature)\n```\nEngineering capacity covers about two components' worth of rework in the next two weeks. Which TWO decisions are correct? (Choose TWO.)",
+    "q_vi": "Một công ty môi giới bảo hiểm còn 30 ngày trước khi model deprecated của họ retire trên Claude API. Regression chỉ đổi ID trên model kế nhiệm cho kết quả như artifact phía trên. Năng lực kỹ thuật trong hai tuần tới chỉ đủ làm lại khoảng hai thành phần. HAI quyết định nào đúng? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "quote-explain: migrate now and pin the successor's fixed model ID, since it already exceeds its floor.",
+        "vi": "quote-explain: chuyển ngay và pin model ID cố định của model kế nhiệm, vì đã vượt sàn."
+      },
+      {
+        "en": "policy-qa: defer it on the current model, since the successor is below the floor and capacity is limited.",
+        "vi": "policy-qa: defer trên model hiện tại, vì model kế nhiệm dưới sàn và năng lực có hạn."
+      },
+      {
+        "en": "lead-scoring: migrate now alongside the others, so that every component ends the cycle on one model.",
+        "vi": "lead-scoring: chuyển ngay cùng các thành phần khác, để mọi thành phần kết thúc đợt này trên cùng một model."
+      },
+      {
+        "en": "doc-intake: re-tune the prompt to compensate for the missing temperature setting, then re-run the eval.",
+        "vi": "doc-intake: re-tune prompt để bù cho việc không còn temperature, rồi chạy lại eval."
+      },
+      {
+        "en": "policy-qa: re-tune the prompt and set effort explicitly, re-running the eval until it meets the floor before the deadline.",
+        "vi": "policy-qa: re-tune prompt và đặt effort rõ ràng, chạy lại eval tới khi đạt sàn trước hạn."
+      }
+    ],
+    "answer": [
+      0,
+      4
+    ],
+    "keywords": [
+      "pin the successor's fixed model ID",
+      "set effort explicitly"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, E — quote-explain đã đạt, chuyển và pin ngay; policy-qa là drift dưới sàn trên model sắp retire, phải re-tune và đặt effort.",
+      "why_correct_vi": "Ba thành phần deprecated bắt buộc chuyển trong 30 ngày; lead-scoring còn hạn xa nên là ứng viên defer, nhường công cho thành phần gấp. quote-explain vượt sàn nên chỉ cần chuyển và pin (A). policy-qa không lỗi nhưng tụt điểm và chậm hơn gấp đôi, dấu hiệu drift do effort mặc định và thinking, nên re-tune prompt, đặt effort và đo lại (E). Hai việc làm lại trong hai tuần là policy-qa và sửa cách gọi của doc-intake.",
+      "why_wrong_vi": "B: policy-qa chạy trên model deprecated, defer qua ngày retire là sự cố chắc chắn. C: lead-scoring vừa chạm sàn, thấp hơn 3 điểm, hạn còn xa; chuyển ngay tốn công và giảm chất lượng. D: lỗi 400 do temperature là thay đổi API, phải bỏ tham số ở code chứ không 'bù' bằng prompt.",
+      "concept_vi": "Mỗi kiểu kết quả regression một cách xử lý: đạt → chuyển và pin; lỗi 400 → sửa cách gọi; dưới sàn → re-tune; hạn còn xa → defer có kế hoạch; xong hết → re-baseline.",
+      "tip_vi": "Với bảng nhiều thành phần, ghi cột 'hạn' trước, rồi mới đọc cột kết quả."
+    }
+  },
+  {
+    "id": "D4.7-019",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "single",
+    "topic": "Deadline versus unfinished re-tune",
+    "difficulty": 3,
+    "q_en": "A property-management company's lease-abstraction service runs on a model that retires in three weeks. After two rounds of prompt re-tuning and an effort sweep, its best successor configuration scores 93% against a 95% floor; the remaining misses are concentrated in rent-escalation clauses. The team estimates another five weeks to close the gap. Leases abstracted incorrectly feed rent invoices, which accountants already spot-check monthly. Leadership asks how to proceed. Which option is best?",
+    "q_vi": "Dịch vụ trích tóm tắt hợp đồng thuê của một công ty quản lý bất động sản chạy trên model sẽ retire sau ba tuần. Sau hai vòng re-tune prompt và một lần effort sweep, cấu hình tốt nhất trên model kế nhiệm đạt 93% so với sàn 95%; các lỗi còn lại tập trung ở điều khoản tăng giá thuê. Đội ước tính cần thêm năm tuần để lấp khoảng trống. Hợp đồng trích sai sẽ đi vào hoá đơn tiền thuê, vốn đã được kế toán kiểm mẫu hằng tháng. Ban lãnh đạo hỏi nên làm gì. Phương án nào tốt nhất?",
+    "options": [
+      {
+        "en": "Keep the service on the old model until the five weeks of re-tuning are finished, then migrate in one step.",
+        "vi": "Giữ dịch vụ trên model cũ cho tới khi xong năm tuần re-tune, rồi chuyển một lần."
+      },
+      {
+        "en": "Migrate before retirement to the best configuration, route rent-escalation clauses to human review until the floor is met, and keep re-tuning.",
+        "vi": "Chuyển trước ngày retire sang cấu hình tốt nhất, chuyển các điều khoản tăng giá thuê cho người duyệt tới khi đạt sàn, và tiếp tục re-tune."
+      },
+      {
+        "en": "Lower the floor to 93% permanently, because the deadline makes the original floor unreachable.",
+        "vi": "Hạ sàn xuống 93% vĩnh viễn, vì thời hạn khiến sàn ban đầu không thể đạt được."
+      },
+      {
+        "en": "Migrate before retirement to the best configuration and rely on the monthly invoice spot-checks to catch errors.",
+        "vi": "Chuyển trước ngày retire sang cấu hình tốt nhất và dựa vào việc kiểm mẫu hoá đơn hằng tháng để bắt lỗi."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Migrate before retirement",
+      "human review until the floor is met"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Ngày retire là ràng buộc cứng; chuyển kịp hạn, khoanh vùng điểm yếu bằng người duyệt tạm thời, và tiếp tục re-tune.",
+      "why_correct_vi": "Không thể chờ năm tuần vì model cũ hết sau ba tuần. Lỗi tập trung ở một loại điều khoản, nên có thể đặt người duyệt đúng chỗ đó thay vì duyệt mọi thứ, giữ chất lượng đầu ra đạt yêu cầu trong lúc re-tune tiếp. Đánh đổi là thêm công duyệt tạm thời, được nêu rõ.",
+      "why_wrong_vi": "A: defer qua ngày retire nghĩa là dịch vụ ngừng hoạt động. C: hạ sàn vĩnh viễn là đổi tiêu chí nghiệp vụ cho vừa model, không phải quản lý drift. D: kiểm mẫu hằng tháng chỉ bắt được một phần lỗi và bắt sau khi hoá đơn sai đã phát hành; đây là kiểm sau chứ không phải kiểm soát khoảng trống chất lượng đã biết.",
+      "concept_vi": "Khi hạn retire tới trước khi re-tune xong, chuyển với cấu hình tốt nhất kèm biện pháp tạm thời nhắm đúng điểm yếu, rồi tiếp tục tới sàn; không defer qua hạn.",
+      "tip_vi": "Phương án 'mọi thứ đều đạt, không mất gì' không tồn tại ở đây; chọn phương án nêu rõ đánh đổi."
+    }
+  },
+  {
+    "id": "D4.7-020",
+    "domain": 4,
+    "objective": "D4.7",
+    "type": "multi",
+    "topic": "Finding every caller",
+    "difficulty": 1,
+    "q_en": "A nonprofit that runs donor-communication and grant-reporting tools has received a deprecation notice for the Claude model it uses on the Claude API, with retirement in about two months. Several volunteers and a former contractor built integrations over the past two years, some in repositories the current staff do not maintain. Before writing a migration plan, the technology lead wants to know every place the deprecated model is still called. Which TWO actions should come first? (Choose TWO.)",
+    "q_vi": "Một tổ chức phi lợi nhuận vận hành các công cụ liên lạc với nhà tài trợ và báo cáo tài trợ vừa nhận thông báo deprecate model Claude họ dùng trên Claude API, retire sau khoảng hai tháng. Nhiều tình nguyện viên và một nhà thầu cũ đã dựng tích hợp trong hai năm qua, có cái nằm trong repository mà nhân viên hiện tại không quản lý. Trước khi viết kế hoạch migration, trưởng nhóm công nghệ muốn biết mọi chỗ còn gọi model bị deprecate. HAI việc nào nên làm trước? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Export usage from the Claude Console broken down by API key and model to see which keys still call the deprecated model.",
+        "vi": "Export dữ liệu usage từ Claude Console theo từng API key và model để thấy key nào còn gọi model bị deprecate."
+      },
+      {
+        "en": "Map each of those API keys to a component and record a named owner in its configuration.",
+        "vi": "Gắn từng API key đó với một thành phần và ghi tên người chịu trách nhiệm vào cấu hình của nó."
+      },
+      {
+        "en": "Search the main code repository for the model name and treat the results as the complete list.",
+        "vi": "Tìm tên model trong repository chính và coi kết quả là danh sách đầy đủ."
+      },
+      {
+        "en": "Ask current staff to list the integrations they remember and plan the migration from that list.",
+        "vi": "Nhờ nhân viên hiện tại liệt kê các tích hợp họ nhớ và lập kế hoạch từ danh sách đó."
+      },
+      {
+        "en": "Wait until the retirement date and fix whichever integrations start returning errors.",
+        "vi": "Chờ tới ngày retire rồi sửa những tích hợp nào bắt đầu báo lỗi."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "by API key and model",
+      "named owner"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Audit usage thật theo API key và model, rồi gắn mỗi key với thành phần và người chịu trách nhiệm.",
+      "why_correct_vi": "Tích hợp nằm rải rác và có cái không ai còn nhớ, nên chỉ dữ liệu usage thật mới cho danh sách đầy đủ, kể cả job gọi qua alias. Gắn key với thành phần và người chịu trách nhiệm biến danh sách thành kế hoạch làm được, và tránh để job mồ côi lại bị bỏ quên ở lần migration sau.",
+      "why_wrong_vi": "C: chỉ tìm trong repository chính bỏ sót code ở repo khác và job do người cũ viết. D: dựa vào trí nhớ đúng là cách để sót job không ai nhớ. E: chờ lỗi ở ngày retire là phát hiện sau khi dịch vụ đã hỏng.",
+      "concept_vi": "Audit usage là bước đầu của mọi migration: lấy số liệu thật theo key và model, không dựa vào trí nhớ hay một repository.",
+      "tip_vi": "Câu hỏi 'trước khi lên kế hoạch' thường có đáp án là thu thập đủ dữ liệu thật về phạm vi."
+    }
+  }
+]

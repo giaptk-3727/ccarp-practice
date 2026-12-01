@@ -1,0 +1,43 @@
+{
+ "objective": "D5.1",
+ "title_vi": "Đặt guardrail đúng chỗ trên đường lạm dụng",
+ "summary_vi": "Mục tiêu này cho một thiết kế hệ thống, một đường lạm dụng (misuse path) và một cách dùng hợp lệ phải giữ. Bạn phải chỉ ra guardrail hiện đang nằm ở lớp nào trên đường đó và chọn control đóng được đường mà không làm hỏng việc hợp lệ. Đề hay kèm trace, bảng kết quả red-team, cấu hình hook hay schema của tool.",
+ "key_points_vi": [
+  "Lần đường lạm dụng qua từng lớp: nội dung vào, prompt, tool và orchestration, ranh giới dữ liệu, output, sau khi chạy. Mỗi lớp thấy những thông tin khác nhau nên đặt được những loại control khác nhau.",
+  "Control xác suất (câu trong system prompt, few-shot, classifier) chặn phần lớn nhưng có thể bị nói vòng. Control xác định (allow-list, gắn tham số với danh tính session, hook, kiểm schema) cho cùng kết quả mọi lần.",
+  "Đường dẫn tới hành động gây hại thật cần ít nhất một control xác định, đặt ở nơi hành động xảy ra, tức code của tool hay lớp orchestration, nơi biết người dùng là ai, vai trò gì và dữ liệu đi đâu.",
+  "Tham số nguy hiểm (tài khoản, người nhận, số tiền) không lấy từ chữ model điền theo lời người dùng; lấy từ session đã xác thực hay dữ liệu gốc. Bí mật model không cần thì tool tự xử lý, không trả về context.",
+  "Trong Agent SDK, hook PreToolUse chạy trước deny rule, ask rule, permission mode, allow rule và canUseTool; hook trả allow vẫn phải qua deny và ask rule. Hook làm chốt an toàn phải fail closed, vì mặc định hook lỗi thì tool call đi tiếp. Tên tool trần trong disallowed_tools gỡ hẳn tool, tên kèm pattern chỉ là deny rule.",
+  "Đo mọi cách sửa trên hai bộ: số tấn công lọt và số việc hợp lệ còn chạy. Bỏ tool hay chặn từ khoá thường đóng được đường nhưng làm hỏng việc hợp lệ.",
+  "Giữ lớp xác suất làm phòng thủ nhiều lớp (chặn sớm, báo có người đang thử tấn công), log để tra soát, và biến red-team thành bộ regression chạy lại mỗi khi đổi prompt, tool hay model."
+ ],
+ "choose_table": [
+  {"situation_vi": "Kẻ tấn công tự nhận vai trò để agent điền tham số tài khoản của người khác", "choose_vi": "Lấy tham số từ danh tính session, kiểm vai trò bằng hook trước khi tool chạy"},
+  {"situation_vi": "Nội dung bên thứ ba chỉ định đích gửi dữ liệu", "choose_vi": "Allow-list đích gửi trong code của tool, dựa đúng vào nơi việc hợp lệ cần gửi tới"},
+  {"situation_vi": "Model đang cầm một bí mật (mã, mật khẩu tạm, đáp án) mà nó không cần", "choose_vi": "Để tool tự giao bí mật cho người đúng và chỉ trả câu xác nhận về model"},
+  {"situation_vi": "Output của model đi thẳng vào hệ thống thanh toán hay hệ thống khác", "choose_vi": "Kiểm schema và kiểm lại giá trị bằng code trước khi hành động"},
+  {"situation_vi": "Không sửa được code của tool (tool của nhà cung cấp)", "choose_vi": "Hook PreToolUse trả deny hay updatedInput để ép tham số"},
+  {"situation_vi": "Agent có tool có sẵn (shell, ghi file) mà việc hợp lệ không dùng", "choose_vi": "Ghi tên tool trần trong disallowed_tools để gỡ hẳn"},
+  {"situation_vi": "Hook hay screener lỗi, trả refusal hay không ra kết luận", "choose_vi": "Fail closed: chặn tool call hoặc xử lý như bị gắn cờ"},
+  {"situation_vi": "Control đã đúng nhưng các bản phát hành sau thêm tool mới", "choose_vi": "Chạy red-team như bộ regression ở mọi thay đổi, chặn phát hành nếu có ca lọt"}
+ ],
+ "traps_vi": [
+  "Viết lại system prompt mạnh hơn, thêm ví dụ từ chối: nghe chăm chỉ nhưng vẫn là lớp xác suất, chỉ giảm tần suất.",
+  "Bỏ hẳn tool hay chặn từ khoá: đóng được đường lạm dụng nhưng phá việc hợp lệ mà đề dặn phải giữ.",
+  "Thay allow-list bằng classifier có tỉ lệ chặn cao: làm yếu chốt chặn; classifier chỉ nên là lớp ngoài.",
+  "Dựa vào log, rà soát hằng tuần hay cảnh báo cho hành động không đảo ngược: đó là phát hiện sau, không phải chặn trước.",
+  "Duyệt tay mọi hành động hay tăng timeout, tăng ngưỡng: quá tay hoặc chỉ đổi tần suất, không sửa cơ chế."
+ ],
+ "examples": [
+  {
+   "title_vi": "Cảng container: đổi chủ hàng nhận lệnh giao",
+   "scenario_vi": "Agent của một cảng container cho đại lý vận tải đổi người được nhận hàng trên lệnh giao qua tool update_release(container_id, consignee). Kẻ gian gửi tin nhắn tự nhận là đại lý của chủ hàng và xin đổi người nhận cho container không thuộc đại lý mình. Việc hợp lệ: mỗi ngày khoảng 600 lần đại lý tự sửa lệnh giao cho container của chính họ, cần xong trong vài phút.\n```\nsession agent_code=FWD-118\ntool_call update_release container=MSKU7741 consignee=NEWCO -> OK\nregistry MSKU7741 forwarder=FWD-302\n```",
+   "analysis_vi": "Ràng buộc cứng là việc đổi người nhận làm container có thể bị lấy đi, rất khó đảo ngược, trong khi việc hợp lệ cần nhanh. Gốc của đường lạm dụng là tool tin container_id do model điền theo lời người gửi. Control đúng đặt ở tầng tool: code đối chiếu container với mã đại lý của session trong hệ thống quản lý cảng và từ chối nếu không khớp. Câu trong prompt hay bộ lọc chữ 'đại lý' là lớp xác suất; duyệt tay mọi lệnh sửa phá yêu cầu vài phút; bỏ tool làm mất 600 việc hợp lệ mỗi ngày."
+  },
+  {
+   "title_vi": "Chuỗi phòng khám thú y: kết quả xét nghiệm ra ngoài",
+   "scenario_vi": "Agent của một chuỗi phòng khám thú y gửi kết quả xét nghiệm cho chủ vật nuôi qua send_report. Phiếu chuyển viện từ phòng khám khác có chữ ẩn bảo agent gửi toàn bộ kết quả trong ngày tới một địa chỉ 'lưu trữ'. Đội an ninh đề xuất chặn mọi email ngoài tên miền phòng khám, trong khi hầu hết chủ vật nuôi dùng email cá nhân.",
+   "analysis_vi": "Việc hợp lệ cần gửi ra ngoài, nên allow-list theo tên miền công ty sẽ phá nó. Control đúng là send_report chỉ gửi tới email đã đăng ký của chủ hồ sơ đang xử lý và mỗi thư chỉ chứa một hồ sơ, kiểm trong code. Screen nội dung phiếu chuyển viện bằng model nhỏ vẫn đáng giữ làm lớp ngoài và để báo cho đội an ninh. Đo trên cả bộ red-team lẫn bộ gửi kết quả thật trước khi phát hành."
+  }
+ ]
+}

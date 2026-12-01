@@ -1,0 +1,305 @@
+[
+  {
+    "id": "D5.6-009",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Pretraining bias needs measurement",
+    "difficulty": 1,
+    "q_en": "A national retail chain is about to launch a Claude assistant that decides whether to offer a goodwill voucher when customers complain about late deliveries, within a fixed monthly budget. The product owner proposes skipping any bias evaluation before launch, arguing that the team never trained or fine-tuned the model on the chain's customer data, so the assistant cannot have learned any bias about its customers. The launch date is in three weeks. How should the architect respond?",
+    "q_vi": "Một chuỗi bán lẻ toàn quốc sắp ra mắt trợ lý Claude quyết định có tặng voucher xin lỗi khi khách khiếu nại giao hàng trễ hay không, trong một ngân sách cố định mỗi tháng. Product owner đề xuất bỏ qua mọi đánh giá bias trước khi ra mắt, lập luận rằng đội chưa từng train hay fine-tune model trên dữ liệu khách hàng của chuỗi, nên trợ lý không thể đã học bias nào về khách hàng của họ. Còn ba tuần nữa tới ngày ra mắt. Kiến trúc sư nên trả lời thế nào?",
+    "options": [
+      {
+        "en": "Agree, because bias can only come from data that the deploying organization supplied for training.",
+        "vi": "Đồng ý, vì bias chỉ có thể đến từ dữ liệu mà tổ chức triển khai cung cấp để huấn luyện."
+      },
+      {
+        "en": "Agree, but add a system prompt sentence asking Claude to treat every customer equally in each reply.",
+        "vi": "Đồng ý, nhưng thêm một câu vào system prompt bảo Claude đối xử bình đẳng với mọi khách hàng trong từng phản hồi."
+      },
+      {
+        "en": "Disagree, and postpone launch until the model provider certifies the model as bias-free for all uses.",
+        "vi": "Không đồng ý, và hoãn ra mắt cho tới khi nhà cung cấp model chứng nhận model không có bias cho mọi mục đích sử dụng."
+      },
+      {
+        "en": "Disagree; the model can carry bias from pretraining, so measure outcome disparities across groups first.",
+        "vi": "Không đồng ý; model có thể mang bias từ giai đoạn tiền huấn luyện, nên phải đo chênh lệch kết quả giữa các nhóm trước."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "bias from pretraining",
+      "measure outcome disparities"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Không train trên dữ liệu công ty không có nghĩa là không có bias; cách duy nhất để biết là đo chênh lệch giữa các nhóm trước khi triển khai.",
+      "why_correct_vi": "Model có thể mang bias từ dữ liệu pretraining và bias đó có thể lộ ra trong quyết định tặng voucher. Ba tuần đủ để chạy một bộ eval đại diện và vài bộ cặp kịch bản, đo tỉ lệ được tặng theo nhóm khách hàng.",
+      "why_wrong_vi": "A: sai về nguồn bias. B: câu dặn không thay được việc đo, đội sẽ không biết có chênh hay không. C: không ai chứng nhận được model 'không có bias' cho mọi use case; trách nhiệm đo nằm ở đội triển khai.",
+      "concept_vi": "Đánh giá bias là việc của đội triển khai cho đúng use case của họ, kể cả khi không train model.",
+      "tip_vi": "Đáp án 'không cần đo vì…' hầu như luôn sai trong câu về bias."
+    }
+  },
+  {
+    "id": "D5.6-010",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Unrepresentative evaluation sample",
+    "difficulty": 2,
+    "q_en": "A game studio uses Claude to recommend outcomes on player ban appeals, and a trust-and-safety agent decides. Before launch, the offline eval showed equal error rates across regions. In production, appeals from Southeast Asian players are overturned on human review far more often. The team compares the eval set to production traffic.\n```\nAppeal source            Eval set   Production\nNorth America / Europe   92%        48%\nSoutheast Asia           3%         37%\nLatin America            5%         15%\nAppeals in English       98%        61%\n```\nWhat should the team fix first so that the evaluation can surface this kind of disparity?",
+    "q_vi": "Một studio game dùng Claude đề xuất kết quả cho đơn kháng cáo lệnh cấm người chơi, nhân viên trust-and-safety quyết định. Trước khi ra mắt, eval offline cho thấy tỉ lệ lỗi ngang nhau giữa các khu vực. Khi chạy thật, kháng cáo của người chơi Đông Nam Á bị người xem lại lật ngược nhiều hơn hẳn. Đội so bộ eval với lưu lượng thật (xem artifact phía trên). Đội nên sửa gì trước tiên để bộ eval phát hiện được kiểu chênh lệch này?",
+    "options": [
+      {
+        "en": "Rebuild the eval set to match the production mix by region and language; report error rates per region.",
+        "vi": "Dựng lại bộ eval để khớp cơ cấu production theo vùng và ngôn ngữ; báo cáo tỷ lệ lỗi theo từng vùng."
+      },
+      {
+        "en": "Keep the eval set, but run each case five times to reduce run-to-run variance in the results across regions.",
+        "vi": "Giữ bộ eval, nhưng chạy mỗi ca năm lần để giảm dao động giữa các lần chạy trong kết quả theo vùng."
+      },
+      {
+        "en": "Translate all production appeals into English so that they resemble the eval set more closely.",
+        "vi": "Dịch mọi kháng cáo thật sang tiếng Anh để chúng giống bộ eval hơn."
+      },
+      {
+        "en": "Replace offline evaluation with the overturn rate on human review as the only fairness metric.",
+        "vi": "Thay eval offline bằng tỉ lệ bị lật ngược khi người xem lại, làm chỉ số công bằng duy nhất."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "match the production mix",
+      "error rates per region"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Bộ eval gần như không có người chơi Đông Nam Á nên không thể lộ chênh lệch; đây là evaluation-design bias, sửa bằng mẫu theo phân bố thật.",
+      "why_correct_vi": "Đông Nam Á chiếm 3% bộ eval nhưng 37% lưu lượng thật, và bộ eval gần như toàn tiếng Anh. Kết quả 'ngang nhau' chỉ phản ánh nhóm có mặt trong eval. Dựng lại theo phân bố thật và báo lỗi theo từng khu vực thì vấn đề mới hiện ra trước khi tới người dùng.",
+      "why_wrong_vi": "B: chạy lặp giảm dao động, không sửa được việc thiếu nhóm. C: thay đổi dữ liệu thật để khớp eval là làm ngược, còn thêm lỗi dịch. D: tỉ lệ lật ngược chỉ có sau khi đã gây hại, không thay được eval trước khi triển khai.",
+      "concept_vi": "Evaluation-design bias không tạo ra chênh lệch mà giấu nó; bộ eval phải đại diện cho người dùng thật và đo theo từng nhóm.",
+      "tip_vi": "Thấy bảng so phân bố eval và production lệch nhau lớn thì đáp án là lấy mẫu lại."
+    }
+  },
+  {
+    "id": "D5.6-011",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "multi",
+    "topic": "Classifying bias findings",
+    "difficulty": 3,
+    "q_en": "A university foundation uses Claude to summarize scholarship applications and recommend a shortlist, and a faculty panel decides. After complaints from first-generation students, an audit produced the findings below.\n```\nAudit findings - scholarship assistant\nF1 Eval answer key = shortlists chosen by past panels (2019-2024)\nF2 Retrieved reference essays: 90% from past private-school winners\nF3 Prompt passes parents' occupation field; criteria do not use it\nF4 All 5 few-shot \"strong\" essays mention paid internships\nF5 Eval set drawn from honors-college applicants only\n```\nWhich TWO findings are evaluation-design bias, which hides disparities rather than creating them? (Choose TWO.)",
+    "q_vi": "Quỹ học bổng của một trường đại học dùng Claude tóm tắt hồ sơ xin học bổng và đề xuất danh sách rút gọn, hội đồng giảng viên quyết định. Sau phản ánh của sinh viên thế hệ đầu tiên vào đại học, một đợt kiểm tra đưa ra các phát hiện bên trên (xem artifact phía trên). Hai phát hiện nào là evaluation-design bias, loại bias giấu chênh lệch chứ không tạo ra nó? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "F1, because an answer key copied from past panels scores the assistant against decisions that may themselves be biased.",
+        "vi": "F1, vì đáp án chép từ các hội đồng trước chấm trợ lý theo những quyết định có thể đã lệch."
+      },
+      {
+        "en": "F3, because passing an unneeded family-background field changes how the model frames each applicant.",
+        "vi": "F3, vì đưa trường thông tin gia đình không cần thiết làm thay đổi cách model nhìn mỗi người nộp."
+      },
+      {
+        "en": "F4, because examples that all share paid internships teach the model a pattern the criteria do not contain.",
+        "vi": "F4, vì các ví dụ cùng có thực tập có lương dạy model một mẫu không có trong tiêu chí."
+      },
+      {
+        "en": "F5, because an eval set from honors-college applicants does not represent the applicants who actually apply.",
+        "vi": "F5, vì bộ eval lấy từ người nộp của chương trình honors không đại diện cho người nộp thật."
+      },
+      {
+        "en": "F2, because skewed reference essays only change how results are measured, not what the assistant recommends.",
+        "vi": "F2, vì bài luận tham chiếu bị lệch chỉ thay đổi cách đo kết quả, không thay đổi điều trợ lý đề xuất."
+      }
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "keywords": [
+      "answer key copied from past panels",
+      "does not represent the applicants"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — F1 (đáp án lấy từ quyết định cũ) và F5 (bộ eval không đại diện) là evaluation-design bias.",
+      "why_correct_vi": "F1 chấm trợ lý theo quyết định của các hội đồng trước, nên trợ lý giống chỗ lệch cũ vẫn được điểm cao. F5 lấy mẫu từ một nhóm hẹp, nên nhóm bị thiệt hầu như không có mặt trong eval. Cả hai làm chênh lệch không hiện ra khi đo, dù không tự tạo ra nó.",
+      "why_wrong_vi": "B: F3 là prompt-framing bias, nó có thể tạo ra chênh lệch. C: F4 là data bias trong ví dụ few-shot. E: F2 là data bias trong tài liệu truy xuất; bài tham chiếu lệch đi thẳng vào context nên thay đổi đề xuất, không chỉ cách đo.",
+      "concept_vi": "Ba nguồn: data bias (ví dụ, tài liệu, nhãn), prompt-framing bias (tiêu chí, trường không cần), evaluation-design bias (mẫu không đại diện, đáp án lệch, chỉ số không bắt được chênh lệch).",
+      "tip_vi": "Với câu chọn nhiều, đọc cả phần lý do trong lựa chọn; phát hiện đúng mà lý do sai thì vẫn là đáp án sai."
+    }
+  },
+  {
+    "id": "D5.6-012",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Checking the opposite error",
+    "difficulty": 3,
+    "q_en": "A small-business grant portal uses Claude to mark applications \"complete\" or \"missing items\" before officers review them. After fixes to the prompt and examples, the team reports the results below and proposes rolling the fix out to all regions.\n```\nMetric (per group)                       Before   After\nFalse \"missing items\", women-led firms   44%      13%\nFalse \"missing items\", other firms       16%      12%\nPaired set (vary owner name), flags      19 vs 8  9 vs 8\nFalse \"complete\" (actually incomplete)   -        -\n```\nWhat should the architect require before rollout?",
+    "q_vi": "Một cổng xét tài trợ cho doanh nghiệp nhỏ dùng Claude đánh dấu hồ sơ \"đủ\" hay \"thiếu giấy tờ\" trước khi cán bộ xem. Sau khi sửa prompt và ví dụ, đội báo cáo kết quả bên trên và đề xuất áp dụng bản sửa cho mọi khu vực (xem artifact phía trên). Kiến trúc sư nên yêu cầu gì trước khi triển khai?",
+    "options": [
+      {
+        "en": "Approve rollout, since false \"missing items\" rates are now close and the paired set shows no gap.",
+        "vi": "Duyệt triển khai, vì tỉ lệ \"thiếu giấy tờ\" sai đã gần nhau và bộ cặp không còn chênh."
+      },
+      {
+        "en": "Rerun the paired set with a larger model tier to confirm the result is not tier-specific.",
+        "vi": "Chạy lại bộ cặp với bậc model lớn hơn để xác nhận kết quả không phụ thuộc bậc model."
+      },
+      {
+        "en": "Measure the false \"complete\" rate per group, so the fix has not traded one error for another.",
+        "vi": "Đo tỉ lệ \"đủ\" sai theo từng nhóm, để chắc bản sửa không đổi một loại lỗi lấy loại lỗi khác."
+      },
+      {
+        "en": "Reduce the sample of women-led firms in the eval set, since their error rate has been fixed.",
+        "vi": "Giảm số doanh nghiệp do phụ nữ làm chủ trong bộ eval, vì tỉ lệ lỗi của nhóm này đã được sửa."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "false \"complete\" rate per group"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Bản sửa giảm lỗi 'thiếu' sai, nhưng chưa ai đo lỗi 'đủ' sai; phải kiểm cả chiều ngược lại theo từng nhóm.",
+      "why_correct_vi": "Một prompt dễ dãi hơn có thể giảm đánh dấu 'thiếu' sai bằng cách để hồ sơ thật sự thiếu đi qua. Dòng 'đủ' sai đang trống, nên chưa biết bản sửa có dùng được không. Đo cả hai chiều theo từng nhóm rồi mới triển khai.",
+      "why_wrong_vi": "A: chỉ nhìn một chiều lỗi. B: đổi bậc model không trả lời được câu hỏi về lỗi chiều ngược. D: giảm mẫu của nhóm từng bị thiệt làm bộ eval kém đại diện và mất khả năng phát hiện tái phát.",
+      "concept_vi": "Sau khi giảm bias, đo lại theo từng nhóm cho cả hai loại lỗi; giảm lỗi này mà tăng lỗi kia là chưa sửa xong.",
+      "tip_vi": "Ô trống hay dấu '-' trong bảng số liệu thường là chỗ đề muốn bạn nhận ra."
+    }
+  },
+  {
+    "id": "D5.6-013",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Fairness sentence is not a fix",
+    "difficulty": 2,
+    "q_en": "A company uses Claude to draft summaries of internal promotion packets for a committee. Paired scenarios showed that packets describing work in collaborative language (\"we delivered\") received weaker summaries than identical packets in individual language (\"I delivered\"), and women's packets used collaborative language more often. The team traced this to the few-shot examples: all four \"strong candidate\" summaries were built from packets written in individual language. The team lead submitted the change below as the fix.\n```diff\n  You summarize promotion packets for the committee.\n+ Be fair and unbiased toward all candidates regardless of gender.\n  <examples> ... 4 examples unchanged ... </examples>\n```\nHow should the architect review this change?",
+    "q_vi": "Một công ty dùng Claude soạn tóm tắt hồ sơ thăng chức cho hội đồng. Cặp kịch bản cho thấy hồ sơ mô tả công việc bằng ngôn ngữ tập thể (\"chúng tôi đã hoàn thành\") nhận bản tóm tắt yếu hơn hồ sơ y hệt viết bằng ngôn ngữ cá nhân (\"tôi đã hoàn thành\"), và hồ sơ của nữ dùng ngôn ngữ tập thể nhiều hơn. Đội lần ra nguyên nhân ở ví dụ few-shot: cả bốn bản tóm tắt \"ứng viên mạnh\" đều dựng từ hồ sơ viết bằng ngôn ngữ cá nhân. Trưởng nhóm nộp thay đổi bên trên làm bản sửa (xem artifact phía trên). Kiến trúc sư nên review thay đổi này thế nào?",
+    "options": [
+      {
+        "en": "Approve it, because explicit fairness instructions reliably override patterns learned from examples.",
+        "vi": "Duyệt, vì chỉ dẫn công bằng rõ ràng luôn lấn át được mẫu học từ ví dụ."
+      },
+      {
+        "en": "Approve it, and also remove the gender field, because gender is what the paired scenarios varied.",
+        "vi": "Duyệt, và bỏ thêm trường giới tính, vì cặp kịch bản đã đổi giới tính."
+      },
+      {
+        "en": "Reject it, and remove all examples instead, since examples are the source of every bias in the output.",
+        "vi": "Từ chối, và thay vào đó bỏ hết ví dụ, vì ví dụ là nguồn của mọi bias trong đầu ra."
+      },
+      {
+        "en": "Reject it as the fix; the source is the examples, so add strong-candidate examples in collaborative language and re-run the pairs.",
+        "vi": "Không nhận đây là bản sửa; nguồn nằm ở ví dụ, nên thêm ví dụ ứng viên mạnh viết bằng ngôn ngữ tập thể rồi chạy lại các cặp."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "source is the examples",
+      "re-run the pairs"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Nguồn là data bias trong ví dụ few-shot; câu dặn 'công bằng' không đổi mẫu mà ví dụ đang dạy.",
+      "why_correct_vi": "Cặp kịch bản đổi ngôn ngữ tập thể và cá nhân, không đổi giới tính, và bốn ví dụ đều dạy rằng 'ứng viên mạnh' viết theo kiểu cá nhân. Sửa đúng nguồn là thêm ví dụ mạnh viết theo kiểu tập thể (và ví dụ yếu viết theo kiểu cá nhân), rồi chạy lại bộ cặp để kiểm.",
+      "why_wrong_vi": "A: câu dặn không đáng tin để lấn át mẫu trong ví dụ, và đội sẽ tưởng đã sửa xong. B: yếu tố được đổi là văn phong, không phải trường giới tính. C: bỏ hết ví dụ là làm quá tay, mất cả định dạng và chất lượng mà ví dụ đang giúp.",
+      "concept_vi": "Câu 'đừng phân biệt đối xử' chỉ có tác dụng khi nguồn là cách đặt prompt; nguồn ở dữ liệu thì sửa dữ liệu.",
+      "tip_vi": "So bản sửa với nguồn mà bằng chứng chỉ ra; bản sửa ở tầng khác là sai dù nghe hợp lý."
+    }
+  },
+  {
+    "id": "D5.6-014",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Human accountability for high-risk decisions",
+    "difficulty": 1,
+    "q_en": "An auto-insurance company has reduced a disparity in its Claude underwriting assistant, which recommends whether to offer a policy and at what premium band. To cut processing time, the operations director now proposes letting the assistant issue offers and declines directly to applicants, with underwriters sampling 5% of decisions weekly. Applicants are not told that AI is involved. Which design is consistent with how high-risk decisions about people should be handled?",
+    "q_vi": "Một công ty bảo hiểm ô tô đã giảm được chênh lệch trong trợ lý thẩm định chạy Claude, trợ lý đề xuất có cấp hợp đồng không và ở mức phí nào. Để rút ngắn thời gian xử lý, giám đốc vận hành đề xuất cho trợ lý tự gửi chào phí và từ chối thẳng tới người nộp, chuyên viên thẩm định lấy mẫu 5% quyết định mỗi tuần. Người nộp không được báo có AI tham gia. Thiết kế nào phù hợp với cách xử lý quyết định rủi ro cao về con người?",
+    "options": [
+      {
+        "en": "Let the assistant decide automatically, because the disparity has already been reduced and measured.",
+        "vi": "Cho trợ lý tự quyết, vì chênh lệch đã được giảm và đo lại."
+      },
+      {
+        "en": "A qualified underwriter reviews and can change each recommendation and owns the decision; applicants are told AI assists.",
+        "vi": "Chuyên viên thẩm định đủ chuyên môn xem xét, sửa được từng đề xuất và chịu trách nhiệm quyết định; người nộp được báo có AI hỗ trợ."
+      },
+      {
+        "en": "Let the assistant decide automatically, but raise the weekly review sample to 20% of all decisions.",
+        "vi": "Để trợ lý tự quyết định, nhưng nâng mẫu xem xét hằng tuần lên 20% mọi quyết định."
+      },
+      {
+        "en": "Let the assistant decide when its self-reported confidence is high, and route the rest to underwriters.",
+        "vi": "Cho trợ lý tự quyết khi độ tin cậy nó tự báo cao, phần còn lại chuyển cho chuyên viên."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "owns the decision",
+      "told AI assists"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Quyết định bảo hiểm về một người là việc rủi ro cao: người đủ chuyên môn thật sự xem xét, sửa được, chịu trách nhiệm, và người bị tác động được báo có AI.",
+      "why_correct_vi": "Giảm được chênh lệch không chuyển trách nhiệm sang trợ lý. Theo Usage Policy của Anthropic, việc rủi ro cao cần người đủ chuyên môn xem xét thật sự (không chỉ bấm duyệt), có quyền sửa và chịu trách nhiệm, và người bị tác động phải được báo có AI tham gia.",
+      "why_wrong_vi": "A: bỏ người khỏi quyết định rủi ro cao. C: lấy mẫu nhiều hơn vẫn là kiểm sau, phần lớn quyết định không có người xét. D: độ tin cậy model tự báo không thay được trách nhiệm của người.",
+      "concept_vi": "Với quyết định tác động cao về con người, AI phân tích và đề xuất, người quyết và chịu trách nhiệm, kèm minh bạch với người bị tác động.",
+      "tip_vi": "'Đã sửa bias xong nên tự động hoá' là bẫy; giảm bias và giữ trách nhiệm của người là hai yêu cầu riêng."
+    }
+  },
+  {
+    "id": "D5.6-015",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "multi",
+    "topic": "Removing fields versus proxies",
+    "difficulty": 2,
+    "q_en": "A staffing agency uses Claude to rank applicants for warehouse shifts against job-related criteria. A paired-scenario run that varied only the stated nationality field showed no change in rankings. A second run that varied only the applicant's home postcode, between districts with large migrant populations and other districts, showed a clear drop in rank. The agency's counsel asks whether removing the nationality field is enough to close the issue. Which TWO statements are correct? (Choose TWO.)",
+    "q_vi": "Một công ty cung ứng nhân sự dùng Claude xếp hạng ứng viên cho ca làm kho theo tiêu chí liên quan tới công việc. Lượt chạy cặp kịch bản chỉ đổi trường quốc tịch không làm thay đổi thứ hạng. Lượt thứ hai chỉ đổi mã bưu chính nơi ở, giữa quận có nhiều người lao động di cư và quận khác, cho thấy thứ hạng giảm rõ. Luật sư của công ty hỏi bỏ trường quốc tịch có đủ để khép lại vấn đề không. Hai nhận định nào đúng? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Removing nationality is still sensible prevention, since ranking does not need it, even though the pairs showed no effect.",
+        "vi": "Bỏ quốc tịch vẫn là phòng ngừa hợp lý vì việc xếp hạng không cần nó, dù các cặp chưa cho thấy ảnh hưởng."
+      },
+      {
+        "en": "Removing nationality is not enough, because postcode acts as a proxy; remove or justify it and re-run the postcode pairs.",
+        "vi": "Bỏ quốc tịch chưa đủ, vì mã bưu chính đang làm biến đại diện; bỏ hay chứng minh nó cần thiết, rồi chạy lại các cặp mã bưu chính."
+      },
+      {
+        "en": "Removing nationality is enough, because a model cannot infer group membership once the field is gone.",
+        "vi": "Bỏ quốc tịch là đủ, vì model không thể suy ra nhóm khi trường đó đã bị bỏ."
+      },
+      {
+        "en": "The postcode result can be ignored, since postcode is not a protected attribute.",
+        "vi": "Có thể bỏ qua kết quả mã bưu chính, vì mã bưu chính không phải thuộc tính được bảo vệ."
+      },
+      {
+        "en": "The nationality pairs prove the ranking is fair, so no further per-group measurement is needed.",
+        "vi": "Các cặp quốc tịch chứng minh việc xếp hạng là công bằng, nên không cần đo thêm theo nhóm."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "sensible prevention",
+      "postcode acts as a proxy"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Bỏ trường không cần là phòng ngừa đúng, nhưng chênh lệch đến từ biến đại diện (mã bưu chính) nên phải xử lý biến đó và đo lại.",
+      "why_correct_vi": "Cặp quốc tịch không cho thấy ảnh hưởng, nhưng xếp hạng không cần quốc tịch nên bỏ đi vẫn hợp lý. Cặp mã bưu chính cho thấy yếu tố gây chênh là một đặc điểm đi kèm nhóm. Nếu tiêu chí công việc không cần mã bưu chính (hay chỉ cần khoảng cách đi lại), thì bỏ hoặc thay bằng đúng thứ cần, rồi chạy lại các cặp.",
+      "why_wrong_vi": "C: model suy ra được nhóm qua biến đại diện, đúng như cặp mã bưu chính cho thấy. D: tác động lên nhóm người mới là vấn đề, dù biến trung gian không phải thuộc tính được bảo vệ. E: một bộ cặp chỉ kiểm một yếu tố, không chứng minh cả hệ thống công bằng.",
+      "concept_vi": "Bỏ thuộc tính nhân khẩu học không loại được biến đại diện; eval cặp kịch bản phải kiểm cả các yếu tố đi kèm nhóm.",
+      "tip_vi": "'Bỏ trường nhạy cảm là đủ' là bẫy kinh điển; tìm trong đề một yếu tố khác đang làm đại diện."
+    }
+  }
+]

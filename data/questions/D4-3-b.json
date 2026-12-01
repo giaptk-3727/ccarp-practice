@@ -1,0 +1,312 @@
+[
+  {
+    "id": "D4.3-008",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Judge drift vs traffic drift",
+    "difficulty": 2,
+    "q_en": "An energy utility runs Claude as a billing-question assistant. Its eval pipeline has two monitors that use the same pinned judge model and rubric v3: a nightly judge score on a 300-conversation sample of live traffic, and a monthly rescoring of a frozen anchor set. After a new time-of-use tariff launched, the dashboard looked like this:\n```\nmonitor                  May    Jun    Jul\nnightly live sample      4.3    4.2    3.6\nanchor set (frozen)      4.1    4.1    4.1\njudge model ID / rubric  same   same   same\n```\nWhat is the most accurate reading?",
+    "q_vi": "Một công ty điện lực chạy Claude làm trợ lý trả lời thắc mắc hoá đơn. Pipeline eval có hai bộ theo dõi dùng cùng một judge đã cố định model và rubric v3: điểm judge hằng đêm trên mẫu 300 hội thoại thật, và chấm lại hằng tháng một bộ neo cố định. Sau khi biểu giá theo khung giờ mới ra mắt, dashboard như artifact phía trên. Cách đọc nào chính xác nhất?",
+    "options": [
+      {
+        "en": "The judge has drifted, so the team should re-pin the judge model and re-version the rubric before trusting July.",
+        "vi": "Judge đã trôi, nên đội cần cố định lại model của judge và đánh lại version rubric trước khi tin số tháng 7."
+      },
+      {
+        "en": "The anchor set is too small to detect changes, so the July drop in live scores cannot be interpreted yet.",
+        "vi": "Bộ neo quá nhỏ để phát hiện thay đổi, nên chưa thể diễn giải mức giảm điểm traffic thật tháng 7."
+      },
+      {
+        "en": "The judge has developed verbosity bias toward the shorter answers the tariff questions tend to produce.",
+        "vi": "Judge đã sinh ra verbosity bias, thiên về các câu trả lời ngắn mà câu hỏi biểu giá thường tạo ra."
+      },
+      {
+        "en": "The judge is stable, so the drop reflects real quality loss on new input types such as tariff questions.",
+        "vi": "Judge ổn định, nên mức giảm phản ánh chất lượng thật đi xuống trên loại đầu vào mới như câu hỏi về biểu giá."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "judge is stable",
+      "real quality loss"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Bộ neo phẳng nên judge không trôi; điểm traffic thật giảm là do đầu vào mới làm output kém đi.",
+      "why_correct_vi": "Bộ neo giữ output cố định để kiểm chính judge: điểm không đổi và model ID, rubric không đổi nghĩa là judge ổn định. Mẫu traffic hằng đêm đo hệ thống; nó giảm đúng lúc có loại câu hỏi mới, nên đây là drift của traffic thật, cần điều tra hệ thống trả lời.",
+      "why_wrong_vi": "A: không có dấu hiệu judge drift — bộ neo phẳng, cấu hình không đổi. B: không có dữ liệu nào cho thấy bộ neo thiếu độ nhạy; nó làm đúng việc của nó. C: verbosity bias là judge thưởng cho câu dài, không khớp với mô tả, và nếu judge đổi thì bộ neo cũng phải dịch.",
+      "concept_vi": "Hai bộ theo dõi trả lời hai câu hỏi khác nhau: bộ neo cố định cho biết judge có đổi không; mẫu traffic thật cho biết hệ thống có kém đi không.",
+      "tip_vi": "Đọc bộ neo trước: phẳng thì loại mọi đáp án đổ lỗi cho judge."
+    }
+  },
+  {
+    "id": "D4.3-009",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Comparing scores across rubric versions",
+    "difficulty": 2,
+    "q_en": "A media company's quarterly review contains the excerpt below about its article-headline generator.\n```\nQ1: prompt P7 scored 3.7 (judge rubric v2)\nQ3: prompt P9 scored 4.2 (judge rubric v3, adds 'curiosity hook' criterion)\nConclusion: P9 improves headline quality by +0.5; recommend rollout.\nJudge model ID: pinned, unchanged since Q1\n```\nThe editor-in-chief asks whether the +0.5 conclusion can be trusted. What should the architect recommend?",
+    "q_vi": "Báo cáo quý của một công ty truyền thông có đoạn trích như artifact phía trên về bộ sinh tiêu đề bài báo. Tổng biên tập hỏi kết luận +0,5 có tin được không. Kiến trúc sư nên khuyến nghị gì?",
+    "options": [
+      {
+        "en": "Trust the result, because the judge model ID was pinned for the whole period and only the prompt changed.",
+        "vi": "Tin kết quả, vì model ID của judge được cố định suốt giai đoạn và chỉ có prompt thay đổi."
+      },
+      {
+        "en": "Trust the result partially, discounting P9's score gain by the share of rubric weight that the new criterion carries.",
+        "vi": "Tin kết quả một phần, trừ mức tăng điểm của P9 theo tỉ trọng rubric mà tiêu chí mới chiếm."
+      },
+      {
+        "en": "Rescore both P7 and P9 outputs with the same judge and the same rubric version before drawing any conclusion.",
+        "vi": "Chấm lại output của cả P7 và P9 bằng cùng judge và cùng version rubric trước khi kết luận."
+      },
+      {
+        "en": "Repeat the Q3 run of P9 three more times with the same judge and report the average as the confirmed improvement.",
+        "vi": "Chạy lại lượt Q3 của P9 thêm ba lần với cùng judge và báo cáo giá trị trung bình là mức cải thiện đã được xác nhận."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "same rubric version"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Hai điểm chấm theo hai version rubric khác nhau không so thẳng được; phải chấm lại cả hai bằng cùng một judge và rubric.",
+      "why_correct_vi": "Rubric v3 thêm tiêu chí mới, nên thang đo đã khác. Mức +0,5 có thể chỉ do judge chấm theo cách khác chứ không do P9 tốt hơn. Chấm lại output của P7 và P9 trong cùng một lần, cùng model ID và cùng rubric mới cho phép so có nghĩa.",
+      "why_wrong_vi": "A: cố định model ID là cần nhưng chưa đủ; rubric đổi cũng làm judge đổi. B: không có cách quy đổi tuyến tính đáng tin giữa hai rubric; trừ theo trọng số là đoán. D: chạy lại P9 nhiều lần chỉ giảm nhiễu của P9, vẫn không cho phép so với điểm P7 chấm bằng rubric cũ.",
+      "concept_vi": "Mỗi lần đổi rubric hay model của judge là một thay đổi riêng; điểm trước và sau thay đổi không cùng thang đo.",
+      "tip_vi": "Thấy hai con số chấm bằng hai version judge/rubric, đáp án đúng gần như luôn là chấm lại cả hai bên trong cùng điều kiện."
+    }
+  },
+  {
+    "id": "D4.3-010",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "multi",
+    "topic": "Rubric design for consistent grading",
+    "difficulty": 2,
+    "q_en": "An edtech platform uses Claude to give feedback on student lab reports, and an LLM judge grades that feedback against a rubric with four criteria: factual accuracy, actionable next step, encouraging tone, and a 120-word cap. Today one judge call returns a single holistic score from 1 to 10. Teachers' grades and the judge's grades agree poorly, and when the judge lacks the lab instructions it still assigns a confident score. The team wants judge grades that track teachers' grades more closely. Which THREE changes should they make? (Choose THREE.)",
+    "q_vi": "Một nền tảng edtech dùng Claude nhận xét báo cáo thí nghiệm của học sinh, và một LLM judge chấm phần nhận xét đó theo rubric bốn tiêu chí: đúng kiến thức, có bước tiếp theo làm được, giọng khích lệ, và tối đa 120 từ. Hiện mỗi lần gọi judge trả về một điểm tổng hợp từ 1 tới 10. Điểm của giáo viên và của judge khớp kém, và khi judge không có hướng dẫn thí nghiệm nó vẫn cho điểm rất tự tin. Đội muốn điểm judge bám sát điểm giáo viên hơn. Nên làm BA thay đổi nào? (Chọn BA.)",
+    "options": [
+      {
+        "en": "Score each criterion in its own judge call with a clear definition, so each score maps to one criterion.",
+        "vi": "Chấm mỗi tiêu chí trong một lần gọi judge riêng với định nghĩa rõ ràng, để mỗi điểm ứng với đúng một tiêu chí."
+      },
+      {
+        "en": "Let the judge reason before scoring and allow it to answer Unknown when it lacks the information to judge.",
+        "vi": "Cho judge suy luận trước khi chấm và cho phép trả lời Unknown khi không đủ thông tin để chấm."
+      },
+      {
+        "en": "Enforce the 120-word cap with a deterministic code check instead of asking the judge to assess it.",
+        "vi": "Kiểm giới hạn 120 từ bằng code tất định thay vì nhờ judge đánh giá."
+      },
+      {
+        "en": "Set the judge's temperature to zero so that its holistic score is identical on every run.",
+        "vi": "Đặt temperature của judge về 0 để điểm tổng hợp giống hệt nhau ở mọi lần chạy."
+      },
+      {
+        "en": "Widen the holistic scale from 1-10 to 1-100 so the judge can express finer distinctions.",
+        "vi": "Mở rộng thang điểm tổng hợp từ 1-10 lên 1-100 để judge thể hiện khác biệt tinh hơn."
+      }
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "keywords": [
+      "own judge call",
+      "Unknown",
+      "deterministic code check"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B, C — Tách tiêu chí, cho suy luận và lối thoát Unknown, đưa luật đếm được sang code.",
+      "why_correct_vi": "Một điểm tổng hợp trộn bốn tiêu chí nên không biết judge lệch người ở đâu; chấm riêng từng tiêu chí với định nghĩa rõ là điều kiện để judge ổn định và so được với giáo viên theo tiêu chí. Cho judge suy luận trước và được trả Unknown tránh việc bị ép đoán khi thiếu hướng dẫn thí nghiệm. Giới hạn 120 từ là luật cứng, code kiểm chắc hơn judge.",
+      "why_wrong_vi": "D: chỉnh temperature cho ổn định là cách cũ, đã bị bỏ trên model mới; và điểm giống nhau giữa các lần chạy không làm nó khớp với giáo viên hơn. E: thang điểm mịn hơn không thêm thông tin khi tiêu chí mơ hồ, chỉ thêm nhiễu.",
+      "concept_vi": "Rubric chi tiết, rõ ràng, chấm từng tiêu chí, có lối thoát 'không đủ thông tin', và luật cứng để code kiểm là nền tảng để judge chấm nhất quán với người.",
+      "tip_vi": "Đáp án nhắc temperature để 'ổn định' là bẫy cách làm cũ; luôn loại."
+    }
+  },
+  {
+    "id": "D4.3-011",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Handling inconsistent swapped verdicts",
+    "difficulty": 3,
+    "q_en": "A travel-booking company compares two prompts for its itinerary-change assistant with a pairwise judge. After adding order swapping, the run produced the output below. The release rule requires the candidate to win at least 55% of all pairs.\n```\npairs judged twice (A/B then B/A):   500\ncandidate won both runs:             240\nbaseline won both runs:              150\nverdict flipped with order:          110\n```\nThe product manager proposes resolving each flipped pair by keeping the verdict from the first run, which listed the candidate first. How should the flipped pairs be handled?",
+    "q_vi": "Một công ty đặt vé du lịch so hai prompt cho trợ lý đổi lịch trình bằng một judge so cặp. Sau khi thêm bước đảo thứ tự, lần chạy cho kết quả như artifact phía trên. Luật phát hành yêu cầu ứng viên thắng ít nhất 55% tổng số cặp. Product manager đề xuất giải quyết mỗi cặp bị đổi kết quả bằng cách giữ kết quả của lần chạy đầu, lần mà ứng viên đứng trước. Nên xử lý các cặp bị đổi kết quả thế nào?",
+    "options": [
+      {
+        "en": "Count flipped pairs as ties, so the candidate wins 48% of pairs and does not meet the 55% rule.",
+        "vi": "Tính các cặp bị đổi kết quả là hoà, khi đó ứng viên thắng 48% số cặp và không đạt luật 55%."
+      },
+      {
+        "en": "Keep the first-run verdict as proposed, since that run reflects the order used in production.",
+        "vi": "Giữ kết quả lần đầu như đề xuất, vì lần đó phản ánh thứ tự dùng trong production."
+      },
+      {
+        "en": "Drop flipped pairs from the denominator, so the candidate wins 62% of decided pairs and passes.",
+        "vi": "Bỏ các cặp bị đổi khỏi mẫu số, khi đó ứng viên thắng 62% số cặp có kết quả và qua cổng."
+      },
+      {
+        "en": "Judge flipped pairs a third time in the original order and use that verdict as the tiebreaker.",
+        "vi": "Chấm các cặp bị đổi lần thứ ba theo thứ tự ban đầu và dùng kết quả đó để phân định."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "as ties"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Cặp đổi kết quả khi đảo thứ tự tính hoà; ứng viên chỉ thắng 240/500 = 48%, không qua cổng.",
+      "why_correct_vi": "Một bản chỉ thắng khi cả hai lần judge đều chọn nó. 110 cặp đổi kết quả chính là nơi judge bị vị trí chi phối, nên tính hoà. Luật đã chốt tính trên tổng số cặp: 240/500 = 48% < 55%, nên ứng viên không được phát hành.",
+      "why_wrong_vi": "B: giữ kết quả lần đầu, khi ứng viên đứng trước, đưa position bias quay lại đúng chỗ đã cố loại. C: 240/390 ≈ 62% là đổi mẫu số sau khi thấy số, trái với luật đã chốt và làm cổng dễ hơn. D: chấm lần ba theo thứ tự ban đầu vẫn để vị trí quyết định kết quả.",
+      "concept_vi": "Chấm hai chiều: hai lần cùng chọn một bản thì bản đó thắng; trái nhau thì hoà. Luật quyết định áp dụng đúng như đã chốt.",
+      "tip_vi": "Tính nhanh bằng số trong artifact; mọi cách 'phân định' dùng thứ tự gốc đều tái tạo position bias."
+    }
+  },
+  {
+    "id": "D4.3-012",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Slicing disagreements to name bias",
+    "difficulty": 2,
+    "q_en": "A retail bank's dispute-resolution assistant is evaluated by an LLM judge that compares a new prompt's reply with the current prompt's reply. A recent audit found the judge agrees with dispute-team labels on only 63% of 400 labeled pairs, versus 85% agreement between two dispute specialists. Nobody yet knows why. The team lead wants to switch the judge to a bigger model immediately. What should the architect do first?",
+    "q_vi": "Trợ lý xử lý khiếu nại giao dịch của một ngân hàng bán lẻ được đánh giá bằng LLM judge so câu trả lời của prompt mới với prompt đang chạy. Một đợt kiểm tra gần đây cho thấy judge chỉ khớp với nhãn của đội khiếu nại ở 63% trong 400 cặp có nhãn, trong khi hai chuyên viên khiếu nại khớp nhau 85%. Chưa ai biết vì sao. Trưởng nhóm muốn chuyển judge sang model lớn hơn ngay. Kiến trúc sư nên làm gì trước tiên?",
+    "options": [
+      {
+        "en": "Switch to the bigger judge model as proposed, then re-measure agreement on the same 400 pairs.",
+        "vi": "Chuyển sang judge model lớn hơn như đề xuất, rồi đo lại mức khớp trên cùng 400 cặp."
+      },
+      {
+        "en": "Slice the labeled pairs by presentation order, reply length, authoring model and scoring date to see which pattern explains the gap.",
+        "vi": "Cắt các cặp có nhãn theo thứ tự trình bày, độ dài câu trả lời, model viết câu trả lời và thời điểm chấm để xem dấu hiệu nào giải thích độ lệch."
+      },
+      {
+        "en": "Hire more dispute specialists so that every pair the judge scores is also labeled by a human.",
+        "vi": "Tuyển thêm chuyên viên khiếu nại để mọi cặp judge chấm đều có thêm nhãn của người."
+      },
+      {
+        "en": "Lower the agreement target to 63%, because judges are known to be noisier than human specialists.",
+        "vi": "Hạ mục tiêu mức khớp xuống 63%, vì judge vốn nhiễu hơn chuyên viên là người."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "presentation order",
+      "authoring model",
+      "scoring date"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Chưa biết nguyên nhân thì cắt dữ liệu chấm theo các chiều để gọi tên bias trước khi sửa.",
+      "why_correct_vi": "Judge khớp 63%, cách xa trần 85%, nên lỗi nằm ở judge. Mỗi kiểu bias có dấu hiệu riêng: thứ tự (position), độ dài (verbosity), model viết câu (self-preference), thời điểm chấm (drift). Cắt dữ liệu theo các chiều đó cho biết nên sửa gì, thay vì đoán.",
+      "why_wrong_vi": "A: model lớn hơn không nhắm vào kiểu bias cụ thể nào, và nếu bias là self-preference thì có khi còn tệ hơn. C: người chấm chậm và đắt, dùng để hiệu chỉnh chứ không thay judge; cũng không giải thích được judge sai ở đâu. D: hạ mục tiêu là chấp nhận judge lệch thay vì sửa; trần thực tế là 85%.",
+      "concept_vi": "Quy trình: đo mức khớp với người → đọc dữ liệu chấm để gọi tên bias → sửa đúng chỗ → đo lại.",
+      "tip_vi": "Câu hỏi 'làm gì trước' khi chưa rõ nguyên nhân: chọn bước chẩn đoán, không chọn bước sửa đại."
+    }
+  },
+  {
+    "id": "D4.3-013",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "multi",
+    "topic": "Code checks versus judge criteria",
+    "difficulty": 3,
+    "q_en": "A telecom operator's outage-notification agent sends SMS updates to affected customers. The eval config below asks one LLM judge to verify everything. Human reviewers find that the judge passes about 9% of messages that exceed 160 characters or omit the incident ID, while its tone ratings mostly match theirs.\n```yaml\njudge_rubric:\n  - message is at most 160 characters\n  - includes incident ID in format INC-######\n  - states estimated restoration time if known\n  - calm, non-technical tone\nmode: single call, overall pass/fail\n```\nWhich TWO changes should the team make? (Choose TWO.)",
+    "q_vi": "Agent gửi thông báo sự cố của một nhà mạng gửi SMS cập nhật cho khách hàng bị ảnh hưởng. Cấu hình eval như artifact phía trên giao cho một LLM judge kiểm tra mọi thứ. Người duyệt thấy judge cho qua khoảng 9% tin nhắn vượt 160 ký tự hoặc thiếu mã sự cố, trong khi đánh giá giọng văn của judge phần lớn khớp với họ. Đội nên làm HAI thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Move the 160-character limit and the INC-###### format check into deterministic code checks.",
+        "vi": "Chuyển giới hạn 160 ký tự và kiểm định dạng INC-###### sang kiểm tra bằng code tất định."
+      },
+      {
+        "en": "Keep the judge for the subjective criteria, scoring tone and restoration-time wording in separate calls.",
+        "vi": "Giữ judge cho các tiêu chí chủ quan, chấm giọng văn và cách nêu thời gian khôi phục trong các lần gọi riêng."
+      },
+      {
+        "en": "Add a sentence to the judge prompt stressing that length and ID errors are critical failures.",
+        "vi": "Thêm một câu vào prompt của judge nhấn mạnh rằng lỗi độ dài và mã sự cố là lỗi nghiêm trọng."
+      },
+      {
+        "en": "Replace the judge entirely with regular-expression checks, including for the tone criterion.",
+        "vi": "Thay hẳn judge bằng kiểm tra regular expression, kể cả cho tiêu chí giọng văn."
+      },
+      {
+        "en": "Run the same single-call judge three times and fail a message if any run says fail.",
+        "vi": "Chạy cùng judge một lần gọi đó ba lần và đánh trượt tin nhắn nếu có lần nào báo trượt."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "deterministic code checks",
+      "separate calls"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Luật cứng đếm được để code kiểm; judge giữ cho phần chủ quan, mỗi tiêu chí một lần gọi.",
+      "why_correct_vi": "Độ dài 160 ký tự và định dạng mã sự cố là luật phải đúng mọi lần, code kiểm nhanh và chắc hơn judge. Giọng văn và cách diễn đạt thời gian khôi phục cần phán đoán, nên giữ judge, nhưng chấm từng tiêu chí riêng thay vì một pass/fail chung để biết lệch ở đâu.",
+      "why_wrong_vi": "C: câu dặn không biến judge thành bộ đếm ký tự chắc chắn; code thắng lời dặn. D: làm quá tay — regex không chấm được giọng văn, mà judge đang làm tốt phần này. E: chạy nhiều lần chỉ giảm nhiễu, vẫn để judge làm việc mà code làm chắc hơn, lại tăng chi phí.",
+      "concept_vi": "Phân công kiểm tra: code cho luật tất định (độ dài, định dạng, trường bắt buộc), LLM judge cho tiêu chí cần phán đoán.",
+      "tip_vi": "Tiêu chí nào đếm hoặc khớp mẫu được thì đáp án đúng gần như luôn là đưa sang code."
+    }
+  },
+  {
+    "id": "D4.3-014",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "multi",
+    "topic": "Controls preventing judge drift",
+    "difficulty": 2,
+    "q_en": "A pharmaceutical company's medical-information team discovered that its LLM judge's scores rose over four months while the outputs being graded were unchanged. The post-incident review found two causes: the judge config referenced a shared alias that the platform team repointed to a newer model, and a reviewer had added an unreviewed criterion to the rubric file. Which TWO controls would have prevented or promptly exposed this problem? (Choose TWO.)",
+    "q_vi": "Đội thông tin y khoa của một công ty dược phát hiện điểm của LLM judge tăng dần trong bốn tháng trong khi output được chấm không đổi. Bản rà soát sau sự cố tìm ra hai nguyên nhân: cấu hình judge trỏ tới một alias dùng chung mà đội nền tảng đã chuyển sang model mới hơn, và một người duyệt đã thêm một tiêu chí chưa được xem xét vào file rubric. HAI biện pháp kiểm soát nào đã có thể ngăn hoặc phát hiện kịp vấn đề này? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Reference the judge by an explicit model ID instead of a shared alias that other teams can change.",
+        "vi": "Ghi thẳng model ID của judge thay vì alias dùng chung mà đội khác có thể đổi."
+      },
+      {
+        "en": "Version the rubric, treat each rubric or judge-model change as its own change, and rescore a frozen anchor set before using it.",
+        "vi": "Đánh version cho rubric, coi mỗi lần đổi rubric hay model của judge là một thay đổi riêng, và chấm lại bộ neo cố định trước khi dùng."
+      },
+      {
+        "en": "Double the nightly sample of live traffic so that score trends become statistically significant sooner.",
+        "vi": "Tăng gấp đôi mẫu traffic thật hằng đêm để xu hướng điểm sớm có ý nghĩa thống kê."
+      },
+      {
+        "en": "Add a dashboard of the judge's average daily score with an alert when the score drops sharply.",
+        "vi": "Thêm dashboard điểm trung bình hằng ngày của judge với cảnh báo khi điểm giảm mạnh."
+      },
+      {
+        "en": "Ask the judge to report its own model name in each response and log it with the score.",
+        "vi": "Yêu cầu judge tự báo tên model của nó trong mỗi câu trả lời và ghi log cùng điểm."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "explicit model ID",
+      "frozen anchor set"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Model ID cố định chặn nguyên nhân thứ nhất; rubric có version kèm chấm lại bộ neo chặn và phát hiện nguyên nhân thứ hai.",
+      "why_correct_vi": "Model ID là một bản chụp cố định; ghi thẳng ID thì weights của judge chỉ đổi khi chính đội đổi cấu hình. Rubric có version và quy định chấm lại bộ neo mỗi khi judge đổi biến mọi thay đổi thành sự kiện có kiểm soát; bộ neo giữ output cố định nên lộ ngay việc điểm trôi.",
+      "why_wrong_vi": "C: mẫu traffic thật đo drift của hệ thống, không tách được judge đổi hay output đổi. D: điểm đang tăng chứ không giảm, và dashboard trung bình không phân biệt nguyên nhân. E: model tự báo tên không đáng tin và chẳng chặn được việc alias bị đổi.",
+      "concept_vi": "Chống judge drift = cố định model ID + rubric có version + bộ neo chấm lại định kỳ và sau mỗi thay đổi.",
+      "tip_vi": "Phân biệt bộ neo (output cố định, kiểm judge) với mẫu traffic thật (kiểm hệ thống) — đề hay dùng cái này làm bẫy cho cái kia."
+    }
+  }
+]

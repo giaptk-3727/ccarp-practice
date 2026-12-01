@@ -1,0 +1,72 @@
+{
+  "objective": "D3.4",
+  "title_vi": "Lỗ hổng gắn đo và giám sát",
+  "summary_vi": "Mục tiêu này hỏi: trong một kiến trúc agent chạy ở quy mô lớn, một lỗi đã trôi qua không ai thấy — dữ liệu nào hệ thống không ghi, không gửi đi hay không ghép được, và chiến lược giám sát nào lẽ ra đã làm lỗi lộ ra. Đề thường đưa danh mục đang đo, biến môi trường OpenTelemetry, log nhiều service, bảng tỉ lệ theo nhóm, header traceparent hay trạng thái destination rồi hỏi lỗ hổng là gì, sửa gì, làm gì trước.",
+  "key_points_vi": [
+    "Hệ thống agent hay hỏng lặng lẽ: request thành công, đầu ra đúng schema, nội dung sai. Lỗi HTTP, độ trễ, token không bắt được; cần tín hiệu chất lượng như tỉ lệ người sửa hay điểm eval.",
+    "Tín hiệu chất lượng phải chia lát cắt (nhóm việc, model, version, tenant). Con số tổng hợp pha loãng suy giảm tập trung ở một nhóm nhỏ; chi phí cũng vậy — tách workspace theo service và nhóm usage theo workspace, model.",
+    "Ba lỗ hổng gắn đo điển hình: không ghi model/version ở từng lượt; correlation ID không đi qua lời gọi agent, hàng đợi và tool (sửa bằng trace context W3C traceparent, gắn mã việc làm thuộc tính span); telemetry bật mà không tới collector.",
+    "Agent SDK: CLAUDE_CODE_ENABLE_TELEMETRY=1 chỉ là công tắc tổng, phải chọn exporter (otlp) cho từng tín hiệu; trace cần thêm CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1 và OTEL_TRACES_EXPORTER; exporter console không dùng được qua SDK; gọi query() trong span đang mở để SDK truyền TRACEPARENT.",
+    "Claude API: destination trong Console xuất span; API đọc header traceparent và chỉ xuất span khi cờ sampled bật; destination bị tắt nếu gửi hỏng liên tục 24 giờ và span bị bỏ không được gửi lại. Export lỗi thường lặng lẽ, nên kiểm ở phía collector.",
+    "Hai lớp giám sát: trước production là bộ regression eval cố định (có ca khó, adversarial), chấm theo version, chạy trước khi promote và định kỳ để bắt drift; sau production là metric chất lượng chia lát cắt, tạm tăng mẫu duyệt sau thay đổi. Phát hiện mới ở production → đọc transcript → thêm ca vào eval.",
+    "Thứ tự: định metric, lát cắt, SLO, error budget trước; dashboard, ngưỡng cảnh báo, runbook sau. Mặc định telemetry chỉ ghi cấu trúc; chỉ bật ghi nội dung khi pipeline được duyệt; hệ nhiều tenant gắn enduser.id, tenant.id."
+  ],
+  "choose_table": [
+    {
+      "situation_vi": "Dashboard xanh, đầu ra đúng định dạng nhưng sai nội dung",
+      "choose_vi": "Thêm tín hiệu chất lượng (tỉ lệ người sửa, eval) chia theo model/version/nhóm việc"
+    },
+    {
+      "situation_vi": "Tỉ lệ tổng chỉ tăng nhẹ nhưng một nhóm nhỏ tăng mạnh",
+      "choose_vi": "Chia metric và cảnh báo theo lát cắt, không chỉ siết ngưỡng tổng"
+    },
+    {
+      "situation_vi": "Không biết đầu ra nào do model nào, không so được trước/sau thay đổi",
+      "choose_vi": "Ghi model và version ở từng lượt; đặt service.name riêng và service.version"
+    },
+    {
+      "situation_vi": "Log mỗi service tự sinh ID, không dựng lại được một việc",
+      "choose_vi": "Truyền traceparent qua hàng đợi/lời gọi, gắn mã việc làm thuộc tính span"
+    },
+    {
+      "situation_vi": "Collector không nhận gì dù đã bật telemetry",
+      "choose_vi": "Chọn exporter otlp cho từng tín hiệu, kiểm dữ liệu ở phía collector"
+    },
+    {
+      "situation_vi": "Đổi model/prompt bằng một dòng cấu hình rồi lỗi tới khách",
+      "choose_vi": "Regression eval cố định, chấm theo version, chạy trước khi promote"
+    },
+    {
+      "situation_vi": "Cần trace đầy đủ ở production nhưng không được lưu nội dung",
+      "choose_vi": "Giữ telemetry mặc định (chỉ cấu trúc), destination API ở Metadata only"
+    },
+    {
+      "situation_vi": "Câu hỏi \"làm gì trước khi gắn đo\"",
+      "choose_vi": "Định metric, lát cắt, SLO và error budget; dashboard, runbook làm sau"
+    }
+  ],
+  "traps_vi": [
+    "Siết ngưỡng lỗi HTTP, thêm cảnh báo p99 hay cảnh báo token cho một lỗi nội dung — các tín hiệu này không nhích.",
+    "Dùng công cụ xem từng session (session viewer, đọc vài transcript) làm lớp phát hiện chính — lỗi nội dung chỉ hiện khi tổng hợp nhiều ca theo lát cắt.",
+    "Coi việc che dữ liệu nhạy cảm trong log hay metric theo span là lỗ hổng — đó là thực hành đúng được cài làm mồi.",
+    "Thay bộ eval bằng mẫu ngẫu nhiên mới mỗi lần — mất khả năng so sánh giữa các version.",
+    "Bật ghi nội dung rồi \"che sau\" khi pipeline chưa được duyệt, hoặc chọn exporter console khi chạy qua Agent SDK."
+  ],
+  "examples": [
+    {
+      "title_vi": "Agent tư vấn phân bón: lỗi tập trung ở một loại cây",
+      "scenario_vi": "Một hợp tác xã nông nghiệp dùng agent gợi ý liều phân bón cho xã viên; cán bộ khuyến nông duyệt mẫu 10% và sửa liều sai. Sau khi đổi model của subagent tính liều, báo cáo tháng chỉ có một con số:\n```\ntỉ lệ sửa liều (tổng)   1,5% → 2,1%   ngưỡng cảnh báo 3%\nlog từng lượt: có đầu vào, đầu ra; không có model\n```\nBa tháng sau mới phát hiện cây sầu riêng (8% yêu cầu) bị gợi ý dư đạm.",
+      "analysis_vi": "Lỗi là nội dung sai, nên chỉ tín hiệu chất lượng mới bắt được, và ở đây đã có sẵn: lần sửa của cán bộ khuyến nông. Lỗ hổng là tín hiệu đó không chia lát cắt (theo loại cây, model, version) nên bị pha loãng dưới ngưỡng, và log không có model nên không tách được trước/sau lần đổi. Cách sửa: ghi model và version ở từng lượt, vẽ tỉ lệ sửa theo loại cây và model, tạm tăng mẫu duyệt ở các cây có rủi ro cao sau mỗi lần đổi. Lẽ ra một bộ eval cố định có ca sầu riêng, chạy trước khi đổi model, đã chặn được từ đầu."
+    },
+    {
+      "title_vi": "Đường ống telemetry của dịch vụ đặt chỗ xe khách",
+      "scenario_vi": "Một hãng xe khách có agent đặt chỗ chạy trên Agent SDK tự host, nhận việc từ orchestrator qua hàng đợi. Cấu hình:\n```\nCLAUDE_CODE_ENABLE_TELEMETRY=1\nOTEL_METRICS_EXPORTER=console\n# orchestrator không gửi traceparent kèm message\n```\nKhi một khách bị giữ hai ghế, đội không tìm được dữ liệu nào của agent trên collector và không nối được việc đặt chỗ với yêu cầu ban đầu.",
+      "analysis_vi": "Có hai lỗ hổng chồng lên nhau. Thứ nhất, exporter console không dùng được qua SDK và không gửi gì tới collector, nên phải đổi sang otlp cho metric và log, bật thêm trace (biến beta và OTEL_TRACES_EXPORTER) nếu cần span, rồi đặt cảnh báo ở collector khi dữ liệu của service vắng mặt vì export lỗi thường lặng lẽ. Thứ hai, correlation đứt ở hàng đợi: orchestrator phải gửi traceparent kèm message và gắn mã đặt chỗ làm thuộc tính span, còn agent gọi query() bên trong span đang mở. Ghi thêm log hay đặt lại tên service không sửa được hai chỗ đứt này."
+    },
+    {
+      "title_vi": "Làm gì trước khi gắn đo cho agent chấm bài thi",
+      "scenario_vi": "Một sở giáo dục chuẩn bị đưa agent chấm sơ bộ bài tự luận cho 200 trường. Đội kỹ thuật muốn mua ngay công cụ tracing, dựng dashboard và viết runbook trước kỳ thi.",
+      "analysis_vi": "Việc đầu tiên là định nghĩa: metric chất lượng (tỉ lệ giáo viên chấm lại lệch điểm), lát cắt (môn, khối, trường, model, version), SLO và error budget (ví dụ tỉ lệ lệch điểm không quá một mức ở mọi môn). Dashboard, ngưỡng cảnh báo và runbook đều dựa vào các định nghĩa này nên làm sau. Song song, dựng bộ eval cố định có bài khó và bài cố ý gây nhầm để chạy trước mỗi lần đổi model; khi lên production chỉ ghi cấu trúc nếu pipeline chưa được duyệt để lưu bài làm của học sinh."
+    }
+  ]
+}

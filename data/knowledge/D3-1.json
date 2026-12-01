@@ -1,0 +1,48 @@
+{
+  "objective": "D3.1",
+  "title_vi": "Cấu hình tool theo quyền tối thiểu",
+  "summary_vi": "Mục tiêu này hỏi: cho cấu hình tool của một agent hay subagent, tool nào bỏ, tool nào thu hẹp, tool nào thay bằng cách truy cập gọn hơn, theo nguyên tắc quyền tối thiểu và tác động tối thiểu. Đề thường đưa danh sách tool, telemetry dùng tool, cấu hình Agent SDK (allowedTools, disallowedTools, permission mode) hay file subagent rồi hỏi lỗ hổng nằm đâu và sửa thế nào.",
+  "key_points_vi": [
+    "Bắt đầu từ việc được giao, không từ danh sách tool. Mỗi tool xếp vào bốn nhóm: cần cho việc (giữ), dùng thường xuyên giúp bớt chuyển tay (giữ, có thể thu hẹp), thỉnh thoảng có ích cho việc khác (bỏ), để dành cho tương lai (bỏ).",
+    "Tool cho agent làm bước quy trình giao cho người (chi tiền, gửi ra ngoài, điều khiển thiết bị) hay quản trị hệ thống không liên quan thì bỏ ngay, kể cả khi chưa từng gây sự cố.",
+    "Trong Agent SDK, thứ tự xét là hook → deny rule → ask rule → permission mode → allow rule → canUseTool. allowedTools chỉ tự duyệt trước, không ẩn tool; bypassPermissions duyệt cả tool ngoài danh sách. Deny rule (disallowedTools) chặn kể cả khi hook trả allow hay mode là bypassPermissions.",
+    "Deny thắng allow, nên deny glob cả server chỉ dùng được khi agent không cần tool nào của server đó; cần một phần thì tách server con (ví dụ chỉ đọc). Allow rule nên liệt kê đúng tên thay vì glob để tool mới thêm vào server không tự được duyệt.",
+    "Subagent không khai báo tools thì hưởng mọi tool của session chính, và luôn thừa hưởng permission mode. Khai báo tools làm allowlist, disallowedTools làm denylist (bỏ trước rồi tools chọn trong phần còn lại). Agent chạy không người trông dùng dontAsk.",
+    "Tool cần nhưng trả khối dữ liệu lớn: cho tool tự tổng hợp hay lọc ở phía server, hoặc dùng programmatic tool calling để lọc trong code khi phải gọi nhiều lần rồi gộp.",
+    "Tool search (defer_loading) giảm token định nghĩa và giữ độ chính xác chọn tool khi agent thật sự cần danh mục lớn; tool hoãn nạp vẫn gọi được nên nó không thay được việc bỏ quyền. Độ chính xác chọn tool giảm khi vượt khoảng 30-50 tool; tool chồng chéo thì gộp, đặt tiền tố theo dịch vụ."
+  ],
+  "choose_table": [
+    {"situation_vi": "Tool cho agent làm việc quy trình giao cho người, hay quản trị hệ thống không liên quan", "choose_vi": "Bỏ hẳn, không cân nhắc lịch sử dùng hay điểm eval"},
+    {"situation_vi": "Tool không phục vụ việc được giao, hay 'để dành sau này dùng'", "choose_vi": "Bỏ; giữ lại chỉ tool cần cho việc và tool dùng thường xuyên giúp bớt chuyển tay"},
+    {"situation_vi": "MCP server cần cho việc nhưng có cả thao tác ghi, xoá không cần", "choose_vi": "Thu hẹp: server con chỉ có đúng thao tác cần, allow theo tên, deny phần còn lại"},
+    {"situation_vi": "allowedTools đi cùng bypassPermissions, agent vẫn gọi được tool ngoài danh sách", "choose_vi": "Bỏ bypassPermissions, dùng dontAsk (không người trông) hay default, chặn bằng disallowedTools"},
+    {"situation_vi": "File subagent không có dòng tools", "choose_vi": "Khai báo tools làm allowlist, thêm disallowedTools cho thao tác nguy hiểm"},
+    {"situation_vi": "Tool cần nhưng trả cả khối dữ liệu, agent chỉ dùng vài con số", "choose_vi": "Tool tự tổng hợp phía server; gọi nhiều lần rồi gộp thì programmatic tool calling"},
+    {"situation_vi": "Mọi tool đều cần nhưng định nghĩa quá nhiều token, chọn nhầm tool", "choose_vi": "Tool search với defer_loading, đặt tiền tố tên theo dịch vụ, kiểm bằng eval"},
+    {"situation_vi": "Hai tool trả cùng dữ liệu, eval cho thấy chọn nhầm giữa chúng", "choose_vi": "Gộp thành một tool tên rõ ràng, rồi chạy lại eval"}
+  ],
+  "traps_vi": [
+    "Tool search 'loại bỏ rủi ro' của tool ghi: sai, tool hoãn nạp vẫn gọi được; nó chỉ giảm token định nghĩa.",
+    "'Tool không có trong allowedTools thì không gọi được': sai, allowedTools chỉ tự duyệt trước; ở bypassPermissions mọi tool đều được duyệt.",
+    "'Chưa có sự cố, eval cao, cứ giữ tool': lịch sử sạch không trả lời câu hỏi tool có thuộc vai trò của agent không.",
+    "Bỏ mọi tool không bắt buộc, hay cấm mọi tool ghi: làm quá tay; tool dùng thường xuyên giúp bớt chuyển tay và tool ghi bản nháp vào hàng chờ duyệt là quyền vừa đủ.",
+    "Dặn trong system prompt, lọc đầu ra, hay hook ghi log sau khi gọi: không chặn được lệnh gọi; thứ chặn chắc là cấu hình tool và deny rule."
+  ],
+  "examples": [
+    {
+      "title_vi": "Agent đặt chỗ của bảo tàng và tool hoàn tiền",
+      "scenario_vi": "Một bảo tàng dựng agent trả lời khách về giờ mở cửa, triển lãm và giữ chỗ tour có hướng dẫn. Agent có bốn tool: tra_trien_lam, giu_cho_tour, hoan_tien_ve (hoàn tiền thẳng vào thẻ) và xuat_danh_sach_hoi_vien. Quy trình quy định nhân viên quầy duyệt mọi lần hoàn tiền. Agent chạy bằng Agent SDK ở mode bypassPermissions, allowedTools chỉ gồm hai tool đầu.\n```\nallowedTools: [tra_trien_lam, giu_cho_tour]\npermissionMode: bypassPermissions\n```",
+      "analysis_vi": "Ràng buộc quyết định là hoàn tiền thuộc về nhân viên, và tiền đã hoàn thì khó lấy lại. hoan_tien_ve cho agent đi vòng bước duyệt nên bỏ hẳn; xuat_danh_sach_hoi_vien không phục vụ việc trả lời hay giữ chỗ nên cũng bỏ. Danh sách allowedTools không cứu được gì vì bypassPermissions duyệt cả tool ngoài danh sách; đổi sang dontAsk và thêm deny rule cho tool hoàn tiền phòng khi ai đó nối lại. Phương án 'dặn agent chỉ hoàn tiền khi nhân viên đồng ý' bị loại vì lời dặn không chặn được lệnh gọi."
+    },
+    {
+      "title_vi": "Câu lạc bộ thể thao: tool lịch sử thi đấu quá lớn",
+      "scenario_vi": "Agent phân tích của một câu lạc bộ bóng rổ soạn báo cáo trước trận: với mỗi cầu thủ đối phương, cần tỷ lệ ném ba điểm và số lỗi trung bình trong 10 trận gần nhất. Tool lich_su_thi_dau(cau_thu) trả mọi pha bóng trong ba mùa, khoảng 40.000 token mỗi lần, và agent gọi nó cho 12 cầu thủ. Đội dữ liệu có thể sửa tool trong tuần này.",
+      "analysis_vi": "Tool là cần, vấn đề là nó trả khối dữ liệu lớn trong khi agent chỉ dùng hai con số. Vì đội dữ liệu sửa được tool, cách gọn nhất là viết lại thành tool tổng hợp sẵn (tóm tắt 10 trận gần nhất), chỉ trả vài trăm token. Nếu không sửa được endpoint, programmatic tool calling cho Claude gọi 12 lần từ code và gộp số liệu trong container trước khi đưa vào context. Tool search bị loại vì nó hoãn nạp định nghĩa chứ không làm kết quả nhỏ đi; tăng context window chỉ chứa thêm dữ liệu thừa."
+    },
+    {
+      "title_vi": "Cảng container: subagent kiểm hải quan thừa quyền",
+      "scenario_vi": "Một cảng container dùng Claude Code với session chính có MCP server tos (hệ thống điều hành bến) gồm cả thao tác xếp lại vị trí container và giải phóng hàng. Đội thêm subagent kiem_hai_quan chỉ để đọc tờ khai và đối chiếu mã HS. File subagent không có dòng tools. Ai đó đề xuất bật tool search cho server tos để 'giảm rủi ro'.",
+      "analysis_vi": "Thiếu dòng tools nên subagent hưởng mọi tool của session chính, kể cả giải phóng hàng, một hành động không đảo ngược. Cách sửa là khai báo tools chỉ gồm tool đọc tờ khai và tra mã HS, và đưa thao tác giải phóng hàng vào disallowedTools của subagent. Tool search bị loại vì tool hoãn nạp vẫn gọi được, nó chỉ giảm token. Bỏ hẳn subagent cũng không cần, vì việc đối chiếu vẫn có ích khi quyền đã đúng."
+    }
+  ]
+}

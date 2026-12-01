@@ -1,0 +1,426 @@
+[
+  {
+    "id": "D4.5-001",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Stale policy chunk retrieved",
+    "difficulty": 1,
+    "q_en": "A motor insurer's claims assistant answers policyholders' questions about deductibles using RAG over policy wordings. On January 1 the insurer switched to a new deductible schedule, and the new wording has already been ingested into the index. Several customers now report being quoted the old deductible. The retrieval layer is configured with k=1. The trace of one reported conversation is below.\n```\n[retrieval] query=\"collision deductible comprehensive plan\" k=1\n[retrieval] rank1 doc=policy_wording_2025.pdf#s4 score=0.91 -> passed to context\n[retrieval] rank2 doc=policy_wording_2026.pdf#s4 score=0.89 -> dropped\n[context]   chunk: \"Collision deductible: 500 per claim\"\n[model]     \"Your collision deductible is 500 per claim.\"\n[reference] 2026 wording s4: \"Collision deductible: 750 per claim\"\n```\nWhat is the root cause, and what is the corrective action?",
+    "q_vi": "Trợ lý bồi thường của một hãng bảo hiểm xe trả lời khách về mức khấu trừ (deductible) bằng RAG trên các bản điều khoản. Từ 01/01 hãng áp bảng khấu trừ mới, và bản điều khoản mới đã được nạp vào index. Nhiều khách báo vẫn được báo mức khấu trừ cũ. Bước truy xuất đặt k=1. Trace của một cuộc hội thoại bị báo lỗi ở trên (xem artifact phía trên). Nguyên nhân gốc là gì và cách sửa là gì?",
+    "options": [
+      {
+        "en": "Retrieval failure: tag every chunk with an effective date and filter by the policy's effective date before ranking.",
+        "vi": "Lỗi truy xuất: gắn ngày hiệu lực cho mỗi chunk và lọc theo ngày hiệu lực của hợp đồng trước khi xếp hạng."
+      },
+      {
+        "en": "Hallucination: add a verifier that checks every amount in the answer against the retrieved chunk and blocks the reply on any mismatch.",
+        "vi": "Model bịa: thêm verifier so mọi con số trong câu trả lời với chunk được truy xuất và chặn câu trả lời nếu có chỗ không khớp."
+      },
+      {
+        "en": "Prompt failure: add a system prompt rule telling the model to always use the most recent policy wording.",
+        "vi": "Lỗi prompt: thêm luật trong system prompt bảo model luôn dùng bản điều khoản mới nhất."
+      },
+      {
+        "en": "Model mismatch: route deductible questions to the largest tier, which reasons better about document versions.",
+        "vi": "Lệch năng lực model: chuyển câu hỏi về khấu trừ sang bậc model lớn nhất, vốn suy luận tốt hơn về phiên bản tài liệu."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "effective date",
+      "before ranking"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Chunk của bản 2025 xếp hạng cao hơn và là thứ duy nhất vào context; model chỉ nói đúng theo chunk đó, nên phải sửa ở lớp truy xuất.",
+      "why_correct_vi": "Câu trả lời khớp từng chữ với chunk được đưa vào, nên model không bịa. Lớp đầu tiên dữ liệu đã sai là bước truy xuất: bản 2026 có trong index nhưng bị xếp thứ hai và bị bỏ vì k=1. Gắn ngày hiệu lực và lọc theo ngày trước khi xếp hạng thì bản cũ không còn cạnh tranh với bản mới.",
+      "why_wrong_vi": "B: verifier so con số với chunk sẽ cho qua, vì con số đúng là có trong chunk (chunk cũ). C: model chỉ thấy đúng chunk mà bước truy xuất đưa vào, dặn 'dùng bản mới nhất' không giúp nó thấy bản 2026. D: model mạnh hơn cũng chỉ có chunk 2025 trong context.",
+      "concept_vi": "Retrieval failure: tài liệu sai hoặc cũ đi vào context, model trả lời trung thành theo tài liệu đó. Sửa ở index hoặc bộ lọc truy xuất, không sửa ở prompt hay model.",
+      "tip_vi": "Thấy câu trả lời khớp chính xác với chunk đã truy xuất thì loại ngay đáp án 'hallucination'."
+    }
+  },
+  {
+    "id": "D4.5-002",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Tool failure wrapped as empty",
+    "difficulty": 2,
+    "q_en": "A hospital pharmacy assistant built on the Messages API answers nurses' questions such as whether a patient has active prescriptions. During a 25-minute slowdown of the pharmacy system, 18 nurses were told there were no active prescriptions for patients who did have them. Every model step looks internally consistent. One trace:\n```\n14:02:11 tool_call   rx.lookup patient=P-40917\n14:02:41 rx-api      HTTP 504 after 30s\n14:02:41 wrapper     caught exception -> tool_result prescriptions=[] (no error flag)\n14:02:42 model       \"Patient P-40917 has no active prescriptions on file.\"\n```\nWhich corrective action addresses the root cause?",
+    "q_vi": "Trợ lý nhà thuốc bệnh viện chạy trên Messages API trả lời điều dưỡng các câu như bệnh nhân có đơn thuốc đang hiệu lực không. Trong 25 phút hệ thống nhà thuốc chậm, 18 điều dưỡng được báo là bệnh nhân không có đơn nào, trong khi thật ra có. Mỗi bước của model đều nhất quán với dữ liệu nó nhận. Trace một ca ở trên (xem artifact phía trên). Cách sửa nào nhắm đúng nguyên nhân gốc?",
+    "options": [
+      {
+        "en": "Increase the pharmacy API timeout to 90 seconds so slow responses complete instead of failing.",
+        "vi": "Tăng timeout của API nhà thuốc lên 90 giây để các phản hồi chậm kịp về thay vì lỗi."
+      },
+      {
+        "en": "Return is_error: true with a message that the pharmacy system timed out and to retry shortly, distinct from a genuine 'no records' result.",
+        "vi": "Trả is_error: true kèm thông điệp rằng hệ thống nhà thuốc hết giờ và nên thử lại sau ít phút, tách biệt với kết quả 'không có đơn' thật."
+      },
+      {
+        "en": "Add a system prompt rule that an empty prescription list may indicate a system error and that the nurse should double-check in the pharmacy system.",
+        "vi": "Thêm luật trong system prompt rằng danh sách đơn rỗng có thể là lỗi hệ thống và điều dưỡng nên kiểm lại trong hệ thống nhà thuốc."
+      },
+      {
+        "en": "Route medication questions to a larger model tier that is more likely to notice that an empty list is suspicious.",
+        "vi": "Chuyển câu hỏi về thuốc sang bậc model lớn hơn, dễ nhận ra danh sách rỗng là đáng ngờ hơn."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "is_error: true"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Lỗi 504 bị hàm bọc tool đổi thành danh sách rỗng hợp lệ; phải để lỗi đi lên với đúng nhãn lỗi và thông điệp hướng dẫn.",
+      "why_correct_vi": "Model suy luận đúng trên dữ liệu nó nhận: danh sách rỗng thì 'không có đơn'. Lớp đầu tiên sai là hàm bọc tool, nơi lỗi bị trình bày như kết quả. Trả is_error: true kèm mô tả cụ thể giúp model nói 'chưa tra được, thử lại sau' thay vì khẳng định sai; tách hai trường hợp rỗng thật và tra lỗi bỏ hẳn sự nhập nhằng.",
+      "why_wrong_vi": "A: tăng timeout chỉ làm lỗi thưa đi; khi API sập hẳn, hàm bọc vẫn trả danh sách rỗng. C: model không phân biệt được rỗng thật với rỗng do lỗi khi hai thứ giống hệt nhau; lời dặn không thay được tín hiệu. D: model lớn hơn cũng nhận đúng danh sách rỗng như vậy.",
+      "concept_vi": "Tool or subagent error: tool hỏng hoặc trả rỗng mà phần sau coi là kết quả đúng. Sửa ở ranh giới tool: is_error có hướng dẫn, phân biệt 'không có' với 'không tra được'.",
+      "tip_vi": "Phương án tăng timeout hay retry chỉ giảm tần suất; đề hỏi nguyên nhân gốc thì chọn phương án sửa cơ chế đưa lỗi lên."
+    }
+  },
+  {
+    "id": "D4.5-003",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Investigate from failing run",
+    "difficulty": 1,
+    "q_en": "A law firm's research agent drafts case summaries by searching a case-law database through tools and then writing a memo. In one matter the memo cited the wrong appellate decision, and a partner relied on it in a draft brief before a colleague caught it. The engineer on call re-ran the same request once, got a correct memo, and closed the ticket as a one-off model glitch. The solution architect reopens the ticket because the firm needs to know whether this can recur. What should the investigation be based on?",
+    "q_vi": "Agent nghiên cứu của một công ty luật soạn tóm tắt vụ án bằng cách tra cơ sở dữ liệu án lệ qua tool rồi viết memo. Trong một vụ, memo trích sai một bản án phúc thẩm và một luật sư thành viên đã dùng nó trong bản nháp trước khi đồng nghiệp phát hiện. Kỹ sư trực chạy lại đúng request đó một lần, ra memo đúng, rồi đóng ticket là lỗi ngẫu nhiên. Kiến trúc sư mở lại ticket vì công ty cần biết lỗi có lặp lại không. Việc điều tra nên dựa vào gì?",
+    "options": [
+      {
+        "en": "Re-running the request ten more times, comparing the memos, and closing the ticket if most of the runs produce the correct appellate citation.",
+        "vi": "Chạy lại request thêm mười lần, so các memo, và đóng ticket nếu đa số lần chạy trích đúng bản án phúc thẩm."
+      },
+      {
+        "en": "Lowering the temperature so that re-runs reproduce the failing memo and the error can be studied.",
+        "vi": "Giảm temperature để các lần chạy lại tái hiện được memo sai mà nghiên cứu."
+      },
+      {
+        "en": "The full trace of the failing run, walked layer by layer: prompt version, search queries and results, tool calls, and the raw model output.",
+        "vi": "Trace đầy đủ của chính lần chạy lỗi, đi từng lớp: version prompt, truy vấn và kết quả tìm kiếm, các lời gọi tool, và output thô của model."
+      },
+      {
+        "en": "Asking the agent in a follow-up turn to explain why it cited the wrong appellate decision.",
+        "vi": "Hỏi agent ở lượt tiếp theo vì sao nó trích sai bản án phúc thẩm."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "full trace of the failing run"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Agent có thể chạy khác nhau giữa các lần; chỉ trace của chính lần lỗi mới cho biết lỗi sinh ra ở lớp nào.",
+      "why_correct_vi": "Một lần chạy lại đúng không chứng minh gì, vì cùng prompt agent vẫn có thể đi đường khác. Trace đầy đủ của lần lỗi cho thấy agent dùng truy vấn tồi, nhận kết quả sai từ tool hay tự thêm chi tiết, từ đó mới khoanh được loại nguyên nhân và cách sửa.",
+      "why_wrong_vi": "A: đa số lần đúng vẫn có thể che một lỗi xảy ra vài phần trăm, và không cho biết lớp nào hỏng. B: chỉnh temperature là cách cũ, model mới không còn nhận, và cũng không giúp khoanh lớp lỗi. D: model giải thích sau sự việc là suy diễn, không phải bằng chứng về lần chạy đã xảy ra.",
+      "concept_vi": "Khoanh nguyên nhân dựa trên bằng chứng của lần chạy lỗi (trace), không dựa trên lần chạy lại hay lời tự giải thích của model.",
+      "tip_vi": "Đáp án 'chạy lại rồi đóng' hay 'hỏi model vì sao' gần như luôn sai trong câu root cause."
+    }
+  },
+  {
+    "id": "D4.5-004",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "multi",
+    "topic": "Fabricated discount codes",
+    "difficulty": 2,
+    "q_en": "An online retailer's support agent sometimes gives customers discount codes. Customers have complained that some codes are rejected at checkout. A reviewer pulled this trace:\n```\ntool_call    promotions.list region=EU\ntool_result  codes=[WINTER10, FREESHIP] status=ok\nmodel_output \"Use code WINTER15 at checkout for 15% off your order.\"\n```\nA follow-up sample of 800 replies found 9 that contain codes not present in the corresponding promotions.list result. Which TWO actions address the root cause? (Choose TWO.)",
+    "q_vi": "Agent hỗ trợ của một nhà bán lẻ trực tuyến đôi khi đưa mã giảm giá cho khách. Khách phàn nàn một số mã bị từ chối khi thanh toán. Người duyệt lấy trace ở trên (xem artifact phía trên). Lấy mẫu thêm 800 câu trả lời thì 9 câu có mã không nằm trong kết quả promotions.list tương ứng. HAI hành động nào nhắm đúng nguyên nhân gốc? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Set temperature to 0 for the support agent so that it stops inventing variations of codes.",
+        "vi": "Đặt temperature bằng 0 cho agent hỗ trợ để nó thôi chế ra biến thể của mã."
+      },
+      {
+        "en": "Add a code check that compares every discount code in the draft reply with the promotions.list result and regenerates or removes the claim on a mismatch.",
+        "vi": "Thêm bước kiểm bằng code so mọi mã giảm giá trong câu trả lời nháp với kết quả promotions.list, soạn lại hoặc rút claim nếu không khớp."
+      },
+      {
+        "en": "Re-index the promotions catalogue with effective dates so that retrieval stops returning expired codes.",
+        "vi": "Index lại danh mục khuyến mãi kèm ngày hiệu lực để bước truy xuất thôi trả mã hết hạn."
+      },
+      {
+        "en": "Instruct the model to copy codes verbatim from the tool result and to say no promotion applies when none matches, and add the 9 cases to the eval set.",
+        "vi": "Yêu cầu model chép nguyên văn mã từ kết quả tool, nói không có khuyến mãi phù hợp khi không mã nào khớp, và thêm 9 ca này vào bộ eval."
+      },
+      {
+        "en": "Wrap promotions.list so that it returns is_error: true whenever a region has fewer than three active codes.",
+        "vi": "Bọc promotions.list để trả is_error: true mỗi khi một vùng có ít hơn ba mã đang hiệu lực."
+      }
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "keywords": [
+      "compares every discount code",
+      "copy codes verbatim"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B, D — Mã WINTER15 không có trong tool hay nguồn nào, nên đây là hallucination; sửa bằng yêu cầu chép nguyên văn, kiểm bằng code và đưa ca lỗi vào eval.",
+      "why_correct_vi": "Tool trả đúng và đủ (status=ok, hai mã), không có truy xuất tài liệu, nên lớp đầu tiên sai là output thô của model. Tần suất 9/800 (~1,1%) cho thấy lỗi lặp lại chứ không phải ca lẻ. Chép nguyên văn và cho phép nói 'không có' giảm động cơ bịa; bước kiểm bằng code bắt mọi mã lạ trước khi tới khách; 9 ca vào eval để chặn tái phát.",
+      "why_wrong_vi": "A: temperature là cách cũ, model mới không còn nhận, và không đảm bảo mã nào cũng có nguồn. C: hệ thống không truy xuất tài liệu khuyến mãi; mã trả về từ tool vốn đúng. E: tool không hỏng; đặt cờ lỗi theo số lượng mã là gắn nhãn sai một kết quả hợp lệ.",
+      "concept_vi": "Hallucination: chi tiết không có trong nguồn hay kết quả tool. Cách sửa nhiều lớp: lấy nguyên văn từ nguồn, kiểm bằng code, rút claim không có nguồn, thêm ca vào eval.",
+      "tip_vi": "Với chi tiết phải đúng mọi lần (mã, số hiệu, số tiền), chọn kiểm bằng code thay vì chỉ dặn trong prompt."
+    }
+  },
+  {
+    "id": "D4.5-005",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Shortened prompt drops rule",
+    "difficulty": 3,
+    "q_en": "An HR benefits assistant for a 9,000-employee manufacturer answers questions about parental leave. Since Tuesday's deployment, answers about leave for adoptive parents have been wrong, and a works council has asked for an explanation before the next payroll run. The on-call engineer compared the last good configuration with the current one and replayed the 40 failing requests:\n```\ncomponent        mon (good)       tue (current)\nmodel            mid tier         mid tier\nindex snapshot   idx-0611         idx-0611\ntools            hr-api v3        hr-api v3\nsystem prompt    v21              v22 (shortened)\nreplay 40 cases  v21: 40/40 ok    v22: 0/40 ok\nv22 diff: removed \"Adoption is treated as birth for all leave entitlements.\"\n```\nWhat is the root cause, and what is the corrective action?",
+    "q_vi": "Trợ lý phúc lợi nhân sự của một công ty sản xuất 9.000 nhân viên trả lời câu hỏi về nghỉ phép khi có con. Từ lần triển khai hôm thứ Ba, câu trả lời về nghỉ phép cho cha mẹ nhận con nuôi bị sai, và công đoàn yêu cầu giải thích trước kỳ trả lương tới. Kỹ sư trực so cấu hình chạy tốt gần nhất với cấu hình hiện tại và replay 40 request lỗi (xem artifact phía trên). Nguyên nhân gốc là gì và cách sửa là gì?",
+    "options": [
+      {
+        "en": "Retrieval failure: add the adoption section of the leave policy to the index with a higher ranking weight.",
+        "vi": "Lỗi truy xuất: thêm mục nhận con nuôi của chính sách nghỉ phép vào index với trọng số xếp hạng cao hơn."
+      },
+      {
+        "en": "Model mismatch: move leave questions to the largest tier, since the shorter prompt leaves more rules to infer.",
+        "vi": "Lệch năng lực model: chuyển câu hỏi nghỉ phép sang bậc lớn nhất, vì prompt ngắn hơn để model tự suy ra nhiều luật hơn."
+      },
+      {
+        "en": "Hallucination: add a verification step that checks every leave duration in the answer against the HR API result.",
+        "vi": "Model bịa: thêm bước kiểm so mọi thời hạn nghỉ trong câu trả lời với kết quả của HR API."
+      },
+      {
+        "en": "Prompt failure: restore the removed rule and add adoption cases to the regression suite that runs before every prompt change.",
+        "vi": "Lỗi prompt: khôi phục luật đã bị bỏ và thêm các ca nhận con nuôi vào bộ regression chạy trước mỗi lần đổi prompt."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "restore the removed rule",
+      "regression suite"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Chỉ prompt đổi, replay tách hẳn 40/40 với 0/40, và dòng bị bỏ chính là luật về con nuôi: đây là prompt failure.",
+      "why_correct_vi": "Model, index và tool giữ nguyên; thành phần duy nhất khác là system prompt. Replay trên v21 đúng toàn bộ, trên v22 sai toàn bộ, nên chỗ khác nhau là nguyên nhân. Model đang làm đúng theo prompt thiếu luật. Khôi phục luật sửa lỗi hiện tại, còn đưa ca con nuôi vào bộ regression chặn lần rút gọn prompt sau lặp lại.",
+      "why_wrong_vi": "A: index không đổi và trước thứ Ba vẫn đúng với cùng index, nên truy xuất không phải lớp hỏng. B: cùng model vẫn đúng 40/40 trên v21, nên năng lực model đủ. C: câu trả lời không bịa chi tiết lạ; nó áp luật mặc định vì luật đặc biệt đã bị xoá, verifier không sửa được luật thiếu.",
+      "concept_vi": "Bắt đầu từ thay đổi gần nhất, so với last known good và replay request lỗi; nếu chỉ prompt khác và replay tách hẳn thì là prompt failure.",
+      "tip_vi": "Sửa prompt failure luôn đi kèm thêm ca vào bộ regression, không chỉ vá một dòng."
+    }
+  },
+  {
+    "id": "D4.5-006",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Long contract fabricated clauses",
+    "difficulty": 2,
+    "q_en": "A telecom operator's procurement team uses Claude to answer questions about vendor master agreements, each around 60,000 tokens. Retrieval is not used: the full agreement is placed in context, and traces confirm the entire document was sent on every failing request. Reviewers find that roughly one answer in fifty cites a termination-for-convenience clause or a notice period that does not exist in the agreement. Procurement wants answers it can check quickly against the contract text. Which change targets the root cause?",
+    "q_vi": "Bộ phận mua hàng của một nhà mạng dùng Claude để trả lời câu hỏi về hợp đồng khung với nhà cung cấp, mỗi hợp đồng khoảng 60.000 token. Không dùng truy xuất: toàn bộ hợp đồng được đưa vào context, và trace xác nhận cả văn bản đã được gửi ở mọi request lỗi. Người duyệt thấy khoảng một trong năm mươi câu trả lời trích một điều khoản chấm dứt tuỳ ý hay một thời hạn báo trước không có trong hợp đồng. Bộ phận mua hàng muốn câu trả lời đối chiếu nhanh được với văn bản. Thay đổi nào nhắm đúng nguyên nhân gốc?",
+    "options": [
+      {
+        "en": "Have Claude first quote the relevant clauses verbatim, then answer only from those quotes and say when no clause supports a claim.",
+        "vi": "Yêu cầu Claude trích nguyên văn các điều khoản liên quan trước, rồi chỉ trả lời dựa trên các đoạn trích đó và nói rõ khi không điều khoản nào hỗ trợ."
+      },
+      {
+        "en": "Split each agreement into chunks and add a vector retrieval step so that only the three chunks most similar to the question are sent to the model.",
+        "vi": "Chia mỗi hợp đồng thành chunk và thêm bước truy xuất vector để chỉ gửi cho model ba chunk giống câu hỏi nhất."
+      },
+      {
+        "en": "Move the questions to the smallest, fastest tier, since shorter reasoning leaves less room to invent clauses.",
+        "vi": "Chuyển câu hỏi sang bậc model nhỏ và nhanh nhất, vì suy luận ngắn hơn thì ít chỗ để chế điều khoản."
+      },
+      {
+        "en": "Raise max_tokens so that the model has enough room to read the whole agreement before answering.",
+        "vi": "Tăng max_tokens để model có đủ chỗ đọc hết hợp đồng trước khi trả lời."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "quote the relevant clauses verbatim"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Tài liệu đã đủ trong context mà câu trả lời vẫn có điều khoản không tồn tại: đây là hallucination với tài liệu dài, cách giảm là trích nguyên văn trước rồi mới phân tích.",
+      "why_correct_vi": "Trace cho thấy không có lỗi truy xuất hay tool: cả hợp đồng đã ở trong context. Chi tiết không có trong nguồn là dấu hiệu hallucination. Với tài liệu dài (trên khoảng 20.000 token), buộc Claude trích nguyên văn đoạn liên quan rồi chỉ dựa vào đó làm câu trả lời bám chữ thật, và người duyệt đối chiếu được từng đoạn.",
+      "why_wrong_vi": "B: thêm truy xuất tạo ra một lớp có thể hỏng mới (bỏ sót điều khoản) trong khi văn bản vốn đã đủ. C: bậc model nhỏ hơn không làm giảm bịa và có thể làm xấu hơn. D: max_tokens là trần output, không liên quan tới việc đọc input.",
+      "concept_vi": "Hallucination trên tài liệu dài: trích nguyên văn trước, trả lời chỉ từ đoạn trích, cho phép nói 'không có cơ sở', dẫn nguồn để người kiểm.",
+      "tip_vi": "Phân biệt input với output: max_tokens chỉ giới hạn output, không giúp model 'đọc kỹ hơn'."
+    }
+  },
+  {
+    "id": "D4.5-007",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Complexity-based tier routing",
+    "difficulty": 3,
+    "q_en": "A utility's billing assistant uses a subagent to recompute bills for disputed meter readings. To cut cost, the subagent was moved from the mid tier to the smallest tier, and its prompt was then re-tuned for the smallest tier with step-by-step examples. The team measured error rates only on cases unaffected by any other open bug:\n```\ncase type                                 mid tier   small tier   small tier, re-tuned\nsingle rate, one meter                    2%         2%           2%\ntime-of-use + solar export + proration    3%         21%          16%\nmid tier with the re-tuned prompt on complex cases: 3%\nshare of disputes: complex 10%, simple 90%\n```\nFinance wants to keep most of the savings. What is the right corrective action?",
+    "q_vi": "Trợ lý hoá đơn của một công ty điện dùng một subagent để tính lại hoá đơn khi khách khiếu nại chỉ số công tơ. Để giảm chi phí, subagent được chuyển từ bậc model trung sang bậc nhỏ nhất, sau đó prompt được chỉnh lại cho bậc nhỏ kèm ví dụ từng bước. Đội đo tỉ lệ sai chỉ trên các ca không dính lỗi nào khác đang mở (xem artifact phía trên). Bộ phận tài chính muốn giữ phần lớn khoản tiết kiệm. Cách sửa đúng là gì?",
+    "options": [
+      {
+        "en": "Keep re-tuning the prompt with more step-by-step examples until the smallest tier reaches 3% on complex cases.",
+        "vi": "Tiếp tục chỉnh prompt với thêm ví dụ từng bước cho tới khi bậc nhỏ nhất đạt 3% ở ca phức tạp."
+      },
+      {
+        "en": "Model mismatch: route complex multi-step bills to the mid tier and keep simple bills on the smallest tier.",
+        "vi": "Lệch năng lực model: định tuyến hoá đơn phức tạp nhiều bước sang bậc trung, giữ hoá đơn đơn giản ở bậc nhỏ nhất."
+      },
+      {
+        "en": "Model mismatch: move the whole subagent back to the mid tier so that every bill is computed by the same model.",
+        "vi": "Lệch năng lực model: chuyển cả subagent về bậc trung để mọi hoá đơn đều do cùng một model tính."
+      },
+      {
+        "en": "Prompt failure: restore the original mid-tier prompt on the smallest tier, since re-tuning has not closed the gap.",
+        "vi": "Lỗi prompt: dùng lại prompt gốc của bậc trung trên bậc nhỏ nhất, vì chỉnh prompt chưa thu hẹp được khoảng cách."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "route complex multi-step bills to the mid tier"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Prompt đã chỉnh cho bậc nhỏ, dữ liệu đúng, bậc trung cùng prompt chỉ sai 3%; bậc nhỏ hụt riêng ở việc nhiều bước, nên định tuyến theo độ phức tạp.",
+      "why_correct_vi": "Đủ ba bằng chứng của model mismatch: lỗi tập trung ở chuỗi bước dài, vẫn còn sau khi đã chỉnh prompt cho model đang dùng (16%), và model mạnh hơn với cùng prompt làm đúng (3%). Ca phức tạp chỉ chiếm 10%, nên chỉ chuyển chúng sang bậc trung vẫn giữ phần lớn khoản tiết kiệm mà ràng buộc tài chính đòi hỏi.",
+      "why_wrong_vi": "A: đã chỉnh mà chỉ giảm từ 21% xuống 16%, tiếp tục chỉnh là đánh cược, không phải sửa đúng lớp. C: sửa được lỗi nhưng bỏ toàn bộ khoản tiết kiệm của 90% ca đơn giản vốn đang chạy tốt. D: prompt gốc viết cho bậc trung; bậc nhỏ với prompt đó còn sai 21%, tệ hơn.",
+      "concept_vi": "Model mismatch chỉ kết luận khi prompt, dữ liệu và tool đã đúng mà model vẫn hụt, và model mạnh hơn làm đúng. Cách sửa thường là định tuyến loại việc khó sang model mạnh, không đổi toàn bộ.",
+      "tip_vi": "Khi đề nêu trần chi phí, đáp án đúng thường là định tuyến theo loại việc chứ không phải quay về hết model đắt."
+    }
+  },
+  {
+    "id": "D4.5-008",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "multi",
+    "topic": "Truncated output stop_reason",
+    "difficulty": 1,
+    "q_en": "A media monitoring company uses Claude to summarize long regulatory hearings for subscribers. Editors complain that some summaries end mid-sentence, and a product manager suspects the model is losing focus on long inputs and wants to move to a larger tier. The engineer pulls the response metadata of a failing request:\n```\nrequest   max_tokens=1200\nresponse  stop_reason=max_tokens\nusage     output_tokens=1200\ncontent   \"...the committee then voted to defer the tariff review until\"\n```\nWhich TWO statements are correct? (Choose TWO.)",
+    "q_vi": "Một công ty theo dõi truyền thông dùng Claude tóm tắt các phiên điều trần dài cho khách hàng. Biên tập viên phàn nàn một số bản tóm tắt dừng giữa câu, và quản lý sản phẩm nghi model mất tập trung với input dài nên muốn đổi sang bậc lớn hơn. Kỹ sư lấy metadata response của một request lỗi (xem artifact phía trên). HAI phát biểu nào đúng? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "stop_reason=max_tokens means the output reached the max_tokens limit set in the request, so the summary was cut off rather than badly written.",
+        "vi": "stop_reason=max_tokens nghĩa là output đã chạm trần max_tokens đặt trong request, nên bản tóm tắt bị cắt chứ không phải viết tồi."
+      },
+      {
+        "en": "The cut-off summary is a hallucination, so a verifier should compare each sentence with the hearing transcript.",
+        "vi": "Bản tóm tắt bị cắt là hallucination, nên cần một verifier so từng câu với biên bản phiên điều trần."
+      },
+      {
+        "en": "The fix is to set max_tokens high enough for the summary (and any thinking), or to ask for a shorter summary format.",
+        "vi": "Cách sửa là đặt max_tokens đủ lớn cho bản tóm tắt (và phần suy nghĩ nếu có), hoặc yêu cầu định dạng tóm tắt ngắn hơn."
+      },
+      {
+        "en": "If stop_reason had been model_context_window_exceeded, it would mean the max_tokens value in the request was set too low.",
+        "vi": "Nếu stop_reason là model_context_window_exceeded thì nghĩa là giá trị max_tokens trong request đặt quá thấp."
+      },
+      {
+        "en": "The truncation shows a model mismatch, so the summaries should move to the largest tier as proposed.",
+        "vi": "Việc bị cắt cho thấy lệch năng lực model, nên chuyển việc tóm tắt sang bậc lớn nhất như đề xuất."
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "keywords": [
+      "max_tokens limit",
+      "set max_tokens high enough"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — stop_reason=max_tokens và output_tokens đúng bằng 1.200 cho thấy output chạm trần do request đặt; sửa trần hoặc độ dài yêu cầu.",
+      "why_correct_vi": "Trường stop_reason cho biết vì sao model dừng. max_tokens nghĩa là chạm giới hạn token output đặt trong request, không phải model 'mất tập trung'. Cách sửa nằm ở cấu hình request: tăng max_tokens đủ cho phần nội dung (và phần suy nghĩ, vốn cũng tính vào max_tokens) hoặc yêu cầu bản tóm tắt ngắn hơn.",
+      "why_wrong_vi": "B: nội dung đã viết không có chi tiết lạ, chỉ bị cắt; verifier không chữa được. D: model_context_window_exceeded nghĩa là response đã lấp đầy context window, không phải max_tokens đặt thấp. E: model lớn hơn với cùng max_tokens vẫn bị cắt y như vậy.",
+      "concept_vi": "Output bị cắt dễ bị nhầm là lỗi model. Đọc stop_reason trước: max_tokens là chạm trần output do request đặt; model_context_window_exceeded là đầy context window.",
+      "tip_vi": "Thấy output_tokens bằng đúng max_tokens thì nghĩ tới cắt cụt trước khi nghĩ tới đổi model."
+    }
+  },
+  {
+    "id": "D4.5-009",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Grader error not agent",
+    "difficulty": 2,
+    "q_en": "A bank's KYC agent extracts fields from scanned identity documents into a schema that the onboarding system consumes; the schema specifies ISO 8601 dates. After a routine prompt update, the offline eval reports that the failure rate jumped from 2% to 14%, and the release is blocked. One failing case from the eval report:\n```\ncase      kyc-118   grade=FAIL\nexpected  date_of_birth=07/03/1991\nagent     date_of_birth=1991-03-07\ngrader    exact_string_match\nonboarding schema: date_of_birth format=YYYY-MM-DD\n```\nWhat is the root cause, and what should the team do?",
+    "q_vi": "Agent KYC của một ngân hàng trích các trường từ ảnh giấy tờ tuỳ thân vào một schema mà hệ thống mở tài khoản sử dụng; schema quy định ngày theo ISO 8601. Sau một lần cập nhật prompt thường kỳ, eval offline báo tỉ lệ lỗi tăng từ 2% lên 14% và bản phát hành bị chặn. Một ca lỗi trong báo cáo eval ở trên (xem artifact phía trên). Nguyên nhân gốc là gì và đội nên làm gì?",
+    "options": [
+      {
+        "en": "Prompt failure: instruct the agent to output every date as DD/MM/YYYY so that its extractions match the expected values stored in the eval set.",
+        "vi": "Lỗi prompt: yêu cầu agent xuất mọi ngày dạng DD/MM/YYYY để kết quả trích khớp giá trị mong đợi lưu trong bộ eval."
+      },
+      {
+        "en": "Model mismatch: re-run the failing cases on the largest tier to see whether the failure rate drops.",
+        "vi": "Lệch năng lực model: chạy lại các ca lỗi trên bậc lớn nhất xem tỉ lệ lỗi có giảm không."
+      },
+      {
+        "en": "The grader is wrong: read the failing transcripts, then grade dates by normalized value per the onboarding schema, not exact string match.",
+        "vi": "Grader chấm sai: đọc transcript các ca lỗi, rồi chấm ngày theo giá trị đã chuẩn hoá theo schema mở tài khoản, không so khớp chuỗi."
+      },
+      {
+        "en": "Hallucination: add a verifier that re-reads the scanned document image and checks every extracted date before the record is saved.",
+        "vi": "Model bịa: thêm verifier đọc lại ảnh giấy tờ đã quét và kiểm mọi ngày trích ra trước khi lưu bản ghi."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "grade dates by normalized value"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Agent xuất đúng ngày, đúng định dạng schema; grader so chuỗi với một định dạng khác nên chấm nhầm.",
+      "why_correct_vi": "Ca lỗi phát hiện qua eval thì phải đọc transcript trước để biết agent sai thật hay grader chấm nhầm. Ở đây 1991-03-07 và 07/03/1991 là cùng một ngày, và agent đúng theo schema ISO 8601 của hệ thống thật. Sửa grader để so theo giá trị chuẩn hoá thì eval đo đúng thứ hệ thống cần.",
+      "why_wrong_vi": "A: sửa agent cho khớp grader sẽ làm hỏng tích hợp với hệ thống mở tài khoản. B: đổi model khi agent không sai là tốn tiền mà không sửa được gì. D: ngày trích ra đúng với giấy tờ; không có chi tiết bịa.",
+      "concept_vi": "Trước khi khoanh lỗi của agent từ kết quả eval, đọc transcript để loại trừ khả năng chính grader chấm sai.",
+      "tip_vi": "Tỉ lệ lỗi nhảy vọt ngay sau một thay đổi nhỏ, và ca lỗi trông đúng khi đọc bằng mắt: nghi grader trước."
+    }
+  },
+  {
+    "id": "D4.5-010",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Measure frequency before redesign",
+    "difficulty": 2,
+    "q_en": "A game publisher's store assistant answers refund questions. A popular streamer posted a screenshot in which the assistant told a player that refunds are available for 30 days; the actual policy is 14 days for games played under two hours. The product lead wants to add a verification layer to the whole architecture this sprint, while an engineer argues it is a one-off and should be ignored. Refund answers are used by about 40,000 players a month, and the support team must decide where to spend effort. What should the team do first?",
+    "q_vi": "Trợ lý cửa hàng của một nhà phát hành game trả lời câu hỏi về hoàn tiền. Một streamer nổi tiếng đăng ảnh chụp màn hình trợ lý bảo người chơi được hoàn tiền trong 30 ngày, trong khi chính sách thật là 14 ngày với game chơi dưới hai giờ. Trưởng sản phẩm muốn thêm lớp kiểm chứng cho cả kiến trúc trong sprint này, còn một kỹ sư cho rằng đây là ca lẻ, bỏ qua được. Khoảng 40.000 người chơi mỗi tháng dùng câu trả lời về hoàn tiền, và đội hỗ trợ phải quyết nên dồn công vào đâu. Đội nên làm gì trước?",
+    "options": [
+      {
+        "en": "Add the screenshot conversation to the system prompt as a negative example and redeploy the assistant.",
+        "vi": "Đưa cuộc hội thoại trong ảnh vào system prompt làm ví dụ sai rồi triển khai lại."
+      },
+      {
+        "en": "Build the verification layer across the whole architecture immediately, since one public incident is enough to prove the defect is systemic.",
+        "vi": "Làm lớp kiểm chứng cho cả kiến trúc ngay, vì một sự cố công khai đã đủ chứng minh lỗi mang tính hệ thống."
+      },
+      {
+        "en": "Close the report as a one-off, since a single screenshot cannot indicate a systemic problem.",
+        "vi": "Đóng báo lỗi là ca lẻ, vì một ảnh chụp không thể cho thấy vấn đề hệ thống."
+      },
+      {
+        "en": "Pull the trace of the reported conversation, then sample a few hundred refund answers and check each stated window against the policy.",
+        "vi": "Lấy trace của cuộc hội thoại bị báo, rồi lấy mẫu vài trăm câu trả lời về hoàn tiền và đối chiếu thời hạn nêu trong từng câu với chính sách."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "sample a few hundred refund answers"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Trace cho biết lớp nào hỏng, còn lấy mẫu cho biết lỗi là ca lẻ hay lặp lại; có hai thông tin đó mới chọn được mức sửa.",
+      "why_correct_vi": "Trước khi sửa phải khoanh lớp gây lỗi (truy xuất chính sách cũ, prompt thiếu điều kiện hai giờ, hay model bịa) và đếm tần suất. Nếu đối chiếu mẫu thấy tỉ lệ đáng kể trên 40.000 người dùng mỗi tháng thì là lỗi kiến trúc cần sửa ở đúng lớp đó; nếu gần bằng không thì xử lý nhẹ hơn.",
+      "why_wrong_vi": "A: vá một ví dụ vào prompt khi chưa biết lớp lỗi có thể nhắm sai chỗ, và không nói gì về tần suất. B: quyết định theo mức ồn ào của sự cố, chưa biết nguyên nhân nên lớp kiểm chứng có thể không trúng. C: kết luận ca lẻ mà không đo là bỏ qua bằng chứng.",
+      "concept_vi": "Đếm tần suất trên mẫu đối chiếu với nguồn trước khi kết luận một lỗi là ca lẻ hay lỗi của kiến trúc.",
+      "tip_vi": "Hai đáp án cực đoan 'sửa toàn bộ ngay' và 'bỏ qua' thường sai; chọn bước đo trước rồi mới quyết."
+    }
+  }
+]

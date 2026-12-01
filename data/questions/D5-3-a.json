@@ -1,0 +1,204 @@
+[
+  {
+    "id": "D5.3-001",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Ranking by exposure not concern",
+    "difficulty": 2,
+    "q_en": "A dental clinic group proposes a Claude agent that reads messages patients send through the booking portal, looks up their records, and can reschedule or cancel appointments and send SMS reminders. In the first review meeting the team voted on what worried them most and produced the register below. The agent shares one API organization with the clinic's billing assistant. You are asked to fix the register before the proposal goes to approval.\n```\n# | Risk                                         | Votes | Rank\nA | Current model version is retired             | 9     | 1\nB | Anthropic API outage during morning rush     | 7     | 2\nC | Portal message carries instructions that     | 2     | 3\n  | make the agent cancel other patients' slots  |       |\nD | Agent loop runs unbounded, burns shared quota| 1     | 4\n```\nWhich revision should you make?",
+    "q_vi": "Một chuỗi phòng khám nha khoa đề xuất một agent Claude đọc tin nhắn bệnh nhân gửi qua cổng đặt lịch, tra hồ sơ, và có quyền dời hay huỷ lịch hẹn, gửi SMS nhắc lịch. Trong buổi review đầu tiên, đội bỏ phiếu xem điều gì đáng lo nhất và lập sổ rủi ro như trên (xem artifact phía trên). Agent dùng chung một tổ chức API với trợ lý thanh toán của phòng khám. Bạn được giao sửa sổ rủi ro trước khi đề xuất đi duyệt. Nên sửa thế nào?",
+    "options": [
+      {"en": "Keep the order but add a multi-provider failover plan for risk B, since an outage would stop every clinic at once.", "vi": "Giữ thứ tự nhưng thêm phương án failover sang nhà cung cấp khác cho rủi ro B, vì API sập sẽ làm mọi phòng khám ngừng cùng lúc."},
+      {"en": "Drop the votes and keep only risks A and B, since attack and quota risks are handled by the platform provider.", "vi": "Bỏ cột phiếu và chỉ giữ rủi ro A, B, vì rủi ro tấn công và quota đã do nhà cung cấp nền tảng lo."},
+      {"en": "Score each risk for likelihood and impact and rank by their product, which moves C and D above A and B.", "vi": "Chấm khả năng và tác động cho từng rủi ro rồi xếp theo tích của hai điểm, khi đó C và D đứng trên A và B."},
+      {"en": "Rank by impact alone, so the outage and the model retirement stay on top because they affect every clinic.", "vi": "Chỉ xếp theo tác động, nên API sập và model bị retire vẫn đứng đầu vì ảnh hưởng mọi phòng khám."}
+    ],
+    "answer": [2],
+    "keywords": ["likelihood and impact", "rank by their product"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Xếp hạng theo mức phơi nhiễm (khả năng × tác động), không theo mức lo lắng của đội.",
+      "why_correct_vi": "Sổ hiện tại xếp theo phiếu bầu, tức theo cảm giác. Rủi ro C có khả năng cao (người ngoài gửi nội dung thẳng vào chỗ agent đọc) và tác động lớn (agent có quyền huỷ lịch của người khác). Rủi ro D cũng nặng vì hạn mức dùng chung với trợ lý thanh toán. Trong khi đó model bị retire có lịch báo trước và thời gian chuyển đổi, còn lỗi API quá tải thường tạm thời và được retry, nên tích khả năng × tác động của A, B thấp hơn.",
+      "why_wrong_vi": "A: dồn công sức vào rủi ro có phơi nhiễm thấp, bỏ mặc hai rủi ro thật sự đứng đầu. B: rủi ro tấn công và cạn quota nằm ở thiết kế của chính deployment (quyền tool, hạn mức dùng chung), nhà cung cấp không lo thay được. D: chỉ xét tác động mà bỏ khả năng xảy ra thì rủi ro hiếm như retire model bị đẩy lên quá cao.",
+      "concept_vi": "Mức phơi nhiễm = khả năng xảy ra × tác động. Danh sách rủi ro chỉ có ích khi đủ bốn nhóm và được xếp theo phơi nhiễm.",
+      "tip_vi": "Bảng xếp theo 'phiếu', 'mức lo' hay 'điều đội hay nghe' là dấu hiệu cần chấm lại bằng khả năng × tác động."
+    }
+  },
+  {
+    "id": "D5.3-002",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Inventory before scoring",
+    "difficulty": 1,
+    "q_en": "An insurance carrier plans a Claude agent that reads first-notice-of-loss emails from policyholders, pulls policy data, drafts a coverage summary, and opens a claim file in the core system. The security lead has been asked to produce a ranked risk assessment by Friday. A junior architect wants to start immediately by giving each risk a likelihood and impact score from 1 to 5 based on the team's experience with earlier chatbots. What should the security lead do first?",
+    "q_vi": "Một công ty bảo hiểm định dùng agent Claude đọc email báo tổn thất đầu tiên của chủ hợp đồng, lấy dữ liệu hợp đồng, soạn tóm tắt phạm vi bảo hiểm và mở hồ sơ bồi thường trong hệ thống lõi. Trưởng nhóm bảo mật phải nộp bản đánh giá rủi ro đã xếp hạng trước thứ Sáu. Một kiến trúc sư mới muốn bắt đầu ngay bằng cách chấm khả năng và tác động từ 1 tới 5 cho từng rủi ro, dựa trên kinh nghiệm của đội với các chatbot trước. Trưởng nhóm bảo mật nên làm gì trước tiên?",
+    "options": [
+      {"en": "List the assets the agent touches with their sensitivity, plus the threat actors and attack vectors, before scoring anything.", "vi": "Liệt kê các tài sản agent chạm tới kèm độ nhạy, cùng các tác nhân đe doạ và vector tấn công, trước khi chấm điểm bất cứ gì."},
+      {"en": "Score the risks the team already knows from earlier chatbots, then add new ones if they come up during the pilot.", "vi": "Chấm các rủi ro mà đội đã biết từ các chatbot trước, rồi thêm rủi ro mới nếu phát sinh trong lúc chạy thử."},
+      {"en": "Propose mitigations for the most familiar risks first, since scoring can be refined once controls are in place.", "vi": "Đề xuất cách giảm thiểu cho những rủi ro quen thuộc nhất trước, vì có control rồi chỉnh điểm sau cũng được."},
+      {"en": "Write the residual-risk acceptance section so the business owner can sign off before the detailed analysis.", "vi": "Viết phần chấp nhận rủi ro còn lại để chủ nghiệp vụ ký trước khi phân tích chi tiết."}
+    ],
+    "answer": [0],
+    "keywords": ["assets", "threat actors and attack vectors"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Kiểm kê tài sản, độ nhạy, tác nhân đe doạ và vector tấn công trước, rồi mới chấm điểm.",
+      "why_correct_vi": "Muốn chấm mỗi mối đe doạ gây hại tới đâu thì phải biết nó đe doạ tài sản nào (email chứa dữ liệu cá nhân, quyền mở hồ sơ bồi thường, dữ liệu hợp đồng) và ai có thể gây ra (người gửi email, kẻ giả danh chủ hợp đồng, chính model). Chấm điểm theo kinh nghiệm chatbot cũ sẽ bỏ sót những thứ mới của deployment này, như quyền ghi vào hệ thống lõi.",
+      "why_wrong_vi": "B: chỉ chấm rủi ro quen thuộc là xếp hạng theo trí nhớ của đội, dễ sót nhóm rủi ro mới. C: giảm thiểu là bước sau phân tích; làm trước thì có thể đầu tư sai chỗ. D: rủi ro còn lại chỉ xác định được sau khi đã phân tích và giảm thiểu.",
+      "concept_vi": "Trình tự: kiểm kê tài sản + độ nhạy và tác nhân + vector → xếp vào bốn nhóm → chấm khả năng × tác động → giảm thiểu rủi ro đầu bảng → ghi rủi ro còn lại và người chấp nhận.",
+      "tip_vi": "Câu hỏi 'làm gì trước tiên' trong đánh giá rủi ro hầu như luôn là bước kiểm kê, không phải chấm điểm hay giảm thiểu."
+    }
+  },
+  {
+    "id": "D5.3-003",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "LLM-specific failure mode",
+    "difficulty": 2,
+    "q_en": "An electronics retailer runs a Claude assistant that answers warranty questions using the retailer's policy documents, retrieved per question. While building the failure-mode section of the risk register, the architect pulls four entries from last week's incident log and must place the one that is a failure mode specific to having a language model in the system, as opposed to a general software failure.\n```\n[Mon 09:12] policy-search: TLS handshake failed, certificate expired\n[Tue 14:40] answer cited a 36-month warranty for a model whose policy\n            doc says 12 months; no retrieved chunk mentions 36 months\n[Wed 11:03] orders-db: connection pool exhausted, query timed out\n[Thu 16:27] load balancer sent 30% of traffic to a drained node\n```\nWhich entry is the LLM-specific failure mode?",
+    "q_vi": "Một chuỗi bán lẻ điện tử chạy trợ lý Claude trả lời câu hỏi bảo hành dựa trên tài liệu chính sách được truy xuất theo từng câu hỏi. Khi soạn phần kiểu hỏng (failure modes) trong sổ rủi ro, kiến trúc sư lấy bốn dòng từ log sự cố tuần trước (xem artifact phía trên) và phải chỉ ra dòng nào là kiểu hỏng riêng của hệ thống có LLM, khác với lỗi phần mềm chung. Dòng nào?",
+    "options": [
+      {"en": "Monday: the policy-search service failed its TLS handshake because the certificate expired.", "vi": "Thứ Hai: dịch vụ policy-search bắt tay TLS thất bại vì chứng chỉ hết hạn."},
+      {"en": "Tuesday: the answer stated a warranty term that appears in no retrieved document.", "vi": "Thứ Ba: câu trả lời nêu một thời hạn bảo hành không có trong tài liệu nào được truy xuất."},
+      {"en": "Wednesday: the orders database ran out of pooled connections and the query timed out.", "vi": "Thứ Tư: database đơn hàng hết connection trong pool và truy vấn bị timeout."},
+      {"en": "Thursday: the load balancer kept routing a share of traffic to a drained node.", "vi": "Thứ Năm: load balancer vẫn chuyển một phần lưu lượng tới node đã rút khỏi cụm."}
+    ],
+    "answer": [1],
+    "keywords": ["appears in no retrieved document"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Câu trả lời nghe hợp lý nhưng không dựa trên tài liệu nào là kiểu hỏng riêng của LLM.",
+      "why_correct_vi": "Lỗi thứ Ba chỉ có thể xảy ra vì có model sinh văn bản: mọi hệ thống phía dưới đều chạy đúng, tài liệu đúng được truy xuất, nhưng câu trả lời vẫn chứa con số không có nguồn. Kiểu hỏng này cần control riêng, như so output với tài liệu nguồn, và phải được ghi tách khỏi lỗi hạ tầng.",
+      "why_wrong_vi": "A: chứng chỉ TLS hết hạn là lỗi vận hành mà hệ thống nào cũng gặp. C: hết connection pool và timeout là lỗi database chung. D: load balancer cấu hình sai là lỗi hạ tầng chung, không liên quan tới model.",
+      "concept_vi": "Nhóm failure modes có hai loại: riêng của LLM (bịa nội dung không có căn cứ, từ chối nhầm yêu cầu hợp lệ vì pattern an toàn quá rộng) và lỗi phần mềm chung (TLS, timeout, cấu hình mạng).",
+      "tip_vi": "Hỏi: nếu thay model bằng một đoạn code cố định thì lỗi này còn xảy ra không? Nếu không, đó là kiểu hỏng riêng của LLM."
+    }
+  },
+  {
+    "id": "D5.3-004",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "multi",
+    "topic": "Separating LLM failure modes",
+    "difficulty": 2,
+    "q_en": "A law firm's research assistant built on Claude summarizes case law for associates from an internal precedent database. The risk register lumps every way the assistant can produce a wrong or missing result into one row called 'system errors', which makes it impossible to assign the right control to each. The architect wants to split out the failure modes that exist only because a language model is in the loop. Which TWO of the following belong in that LLM-specific group? (Choose TWO.)",
+    "q_vi": "Trợ lý nghiên cứu dựa trên Claude của một hãng luật tóm tắt án lệ cho luật sư từ database án lệ nội bộ. Sổ rủi ro gộp mọi cách trợ lý cho kết quả sai hay thiếu vào một dòng gọi là 'lỗi hệ thống', nên không thể gán đúng control cho từng loại. Kiến trúc sư muốn tách riêng các kiểu hỏng chỉ tồn tại vì có language model trong vòng lặp. Hai mục nào dưới đây thuộc nhóm riêng của LLM? (Chọn HAI.)",
+    "options": [
+      {"en": "The precedent database's nightly reindex job fails and searches return stale results until morning.", "vi": "Job reindex hằng đêm của database án lệ lỗi, tìm kiếm trả kết quả cũ tới sáng hôm sau."},
+      {"en": "The assistant declines a legitimate question about a criminal case because a safety pattern set too broadly matches its surface wording.", "vi": "Trợ lý từ chối một câu hỏi hợp lệ về một vụ án hình sự vì một pattern an toàn đặt quá rộng khớp với câu chữ bề ngoài của nó."},
+      {"en": "The firm's single sign-on provider rotates keys and associates are locked out for an hour.", "vi": "Nhà cung cấp SSO của hãng đổi khoá, luật sư bị khoá ngoài một giờ."},
+      {"en": "A summary confidently cites a holding that none of the retrieved judgments contains.", "vi": "Một bản tóm tắt tự tin trích một phán quyết mà không bản án nào được truy xuất có chứa."},
+      {"en": "The document storage bucket hits its object limit and new judgments fail to upload.", "vi": "Bucket lưu tài liệu chạm giới hạn số object, bản án mới không tải lên được."}
+    ],
+    "answer": [1, 3],
+    "keywords": ["safety pattern set too broadly", "none of the retrieved judgments"],
+    "explain": {
+      "answer_vi": "Đáp án: B, D — Từ chối nhầm vì pattern an toàn quá rộng và trích nội dung không có trong tài liệu là hai kiểu hỏng riêng của LLM.",
+      "why_correct_vi": "B là over-refusal: model phản ứng với câu chữ bề ngoài thay vì nội dung yêu cầu, chỉ có khi có model. D là câu trả lời nghe hợp lý mà không có căn cứ trong tài liệu truy xuất. Cả hai cần control dành riêng (đo tỷ lệ từ chối nhầm, kiểm groundedness), không xử lý được bằng giám sát hạ tầng.",
+      "why_wrong_vi": "A: job reindex lỗi là lỗi pipeline dữ liệu chung. C: SSO đổi khoá làm khoá đăng nhập là lỗi xác thực/hạ tầng chung. E: chạm giới hạn lưu trữ là lỗi vận hành chung. Ba mục này vẫn xảy ra dù không có model.",
+      "concept_vi": "Tách failure modes riêng của LLM khỏi lỗi phần mềm chung để gán đúng control: groundedness check, eval từ chối nhầm cho nhóm đầu; monitoring hạ tầng cho nhóm sau.",
+      "tip_vi": "Bẫy: lỗi làm kết quả 'sai' không có nghĩa là lỗi của model; hỏi xem nguyên nhân nằm ở bước sinh văn bản hay ở hạ tầng."
+    }
+  },
+  {
+    "id": "D5.3-005",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Shared quota exhaustion",
+    "difficulty": 3,
+    "q_en": "A freight forwarder proposes a nightly Agent SDK job that, for each of 220 shipping lanes, reads carrier rate sheets and booking history and proposes capacity bookings for a planner to confirm in the morning. The company's customer-facing tracking chatbot runs 24/7 in the same API organization and workspace. The proposed job configuration is shown below. Lane data quality is uneven; some lanes have malformed rate sheets.\n```\noptions:\n  model: <mid tier>\n  allowed_tools: [read_rates, read_bookings, draft_booking]\n  # max_turns: not set\n  # max_budget_usd: not set\nworkspace: prod-shared   # same as tracking chatbot\nschedule: 01:00 all lanes in parallel\n```\nWhich risk should rank highest for this proposal, and what is the right mitigation?",
+    "q_vi": "Một công ty giao nhận đề xuất job Agent SDK chạy hằng đêm: với mỗi tuyến trong 220 tuyến vận chuyển, agent đọc bảng giá của hãng tàu và lịch sử booking rồi đề xuất booking chỗ để nhân viên kế hoạch xác nhận sáng hôm sau. Chatbot tra cứu vận đơn phục vụ khách của công ty chạy 24/7 trong cùng tổ chức API và cùng workspace. Cấu hình job như trên (xem artifact phía trên). Chất lượng dữ liệu các tuyến không đều, một số tuyến có bảng giá lỗi định dạng. Rủi ro nào nên xếp cao nhất, và cách giảm thiểu đúng là gì?",
+    "options": [
+      {"en": "Prompt injection through rate sheets; add a system prompt telling the agent to ignore any instructions found inside carrier rate files and emails.", "vi": "Prompt injection qua bảng giá; thêm system prompt dặn agent bỏ qua mọi chỉ dẫn nằm trong file bảng giá và email của hãng vận tải."},
+      {"en": "Model retirement; pin the exact model version and schedule a migration review every quarter against the deprecations page and release notes.", "vi": "Model bị retire; ghim đúng phiên bản model và lên lịch rà soát di chuyển mỗi quý dựa trên trang deprecations và ghi chú phát hành."},
+      {"en": "API overload at 01:00; add a second provider with its own keys so the nightly job can fail over whenever overloaded errors appear.", "vi": "API quá tải lúc 01:00; thêm nhà cung cấp thứ hai với khoá riêng để job ban đêm chuyển sang khi có lỗi quá tải."},
+      {"en": "Runaway loops on malformed lanes exhausting quota shared with the chatbot; set max_turns and max_budget_usd per lane and use its own workspace.", "vi": "Vòng lặp chạy mãi trên các lane lỗi định dạng làm cạn quota dùng chung với chatbot; đặt max_turns và max_budget_usd cho từng lane và dùng workspace riêng (own workspace)."}
+    ],
+    "answer": [3],
+    "keywords": ["max_turns and max_budget_usd", "own workspace"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Cạn token/quota dùng chung là rủi ro phơi nhiễm cao nhất; giới hạn mỗi lần chạy và tách workspace.",
+      "why_correct_vi": "Agent SDK mặc định không giới hạn số turn và chi phí của vòng lặp, nên một tuyến có dữ liệu lỗi có thể khiến agent gọi tool lặp lại suốt đêm. Vì job dùng chung workspace với chatbot phục vụ khách, khi chi tiêu chạm hạn mức thì chatbot cũng ngừng: khả năng cao (dữ liệu lỗi đã được biết) và tác động lớn (khách không tra được vận đơn). max_turns, max_budget_usd chặn từng vòng lặp; workspace riêng có limit riêng giữ phần của chatbot.",
+      "why_wrong_vi": "A: bảng giá là nội dung bên ngoài nên có rủi ro injection, nhưng agent chỉ soạn đề xuất cho người xác nhận; hơn nữa câu dặn trong prompt không phải control đáng tin. B: retire model có thông báo trước, khả năng thấp. C: lỗi quá tải là tạm thời, SDK retry với backoff; thêm nhà cung cấp không giải quyết việc tự đốt quota.",
+      "concept_vi": "Token and quota exhaustion gồm vòng lặp không giới hạn, request phình to, và hạn mức dùng chung bị một hệ thống ăn hết làm hệ thống khác ngừng theo.",
+      "tip_vi": "Thấy 'max_turns: not set' cộng 'cùng workspace với hệ thống phục vụ khách' là tín hiệu rủi ro cạn quota đứng đầu."
+    }
+  },
+  {
+    "id": "D5.3-006",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Unpinned MCP package",
+    "difficulty": 2,
+    "q_en": "A property management company gives its lease-renewal agent access to two MCP servers. One is maintained by the company's own platform team. The other is an open-source spreadsheet reader used to parse rent rolls that landlords upload to a shared drive; the same drive also holds signed leases with tenant ID numbers. The configuration is below.\n```\n{\n  \"mcpServers\": {\n    \"leases\":  { \"command\": \"node\", \"args\": [\"/opt/pm/leases-mcp/server.js\"] },\n    \"sheets\":  { \"command\": \"npx\",  \"args\": [\"-y\", \"community-xlsx-mcp\"] }\n  }\n}\n```\nWhich assessment and control best address the dependency risk this configuration creates?",
+    "q_vi": "Một công ty quản lý bất động sản cho agent gia hạn hợp đồng thuê dùng hai MCP server. Một do đội platform của công ty duy trì. Server kia là trình đọc bảng tính mã nguồn mở, dùng để đọc bảng tiền thuê mà chủ nhà tải lên ổ đĩa chung; ổ đĩa này cũng chứa các hợp đồng đã ký có số giấy tờ tuỳ thân của người thuê. Cấu hình như trên (xem artifact phía trên). Đánh giá và control nào xử lý tốt nhất rủi ro phụ thuộc mà cấu hình này tạo ra?",
+    "options": [
+      {"en": "Supply-chain risk: the unpinned npx package can change between runs; pin a reviewed version, review each upgrade, and sandbox it to the rent-roll folder.", "vi": "Rủi ro chuỗi cung ứng: package npx không pin version có thể đổi giữa các lần chạy; pin một version đã review, review mỗi lần nâng cấp, và sandbox nó chỉ vào thư mục bảng tiền thuê."},
+      {"en": "Failure-mode risk: the spreadsheet reader may misparse columns; add a retry with backoff whenever the parsed totals look unusual.", "vi": "Rủi ro kiểu hỏng: trình đọc bảng tính có thể đọc sai cột; thêm retry với backoff mỗi khi tổng đọc được trông bất thường."},
+      {"en": "Attack-surface risk only from the internal server; restrict the leases server and leave the community package as is because it is widely used.", "vi": "Chỉ có rủi ro bề mặt tấn công từ server nội bộ; giới hạn server leases và để nguyên package cộng đồng vì nó được dùng rộng rãi."},
+      {"en": "Quota risk: the spreadsheet reader inflates requests; replace it with full-file context loading so every sheet is read in one call.", "vi": "Rủi ro quota: trình đọc bảng tính làm request phình to; thay bằng cách nạp toàn bộ file vào context để đọc mọi sheet trong một lần gọi."}
+    ],
+    "answer": [0],
+    "keywords": ["pin a reviewed version", "sandbox"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Package chạy bằng npx không pin version là rủi ro chuỗi cung ứng; pin version đã review và sandbox.",
+      "why_correct_vi": "Với 'npx -y community-xlsx-mcp', mỗi lần chạy có thể kéo về bản package khác. Nếu kẻ xấu chiếm được package, mã của họ chạy với quyền của agent và đọc được cả ổ đĩa chứa hợp đồng có số giấy tờ tuỳ thân. Pin version đã đọc mã, review mỗi lần nâng cấp và giới hạn server chỉ đọc thư mục bảng tiền thuê làm giảm cả khả năng lẫn tác động.",
+      "why_wrong_vi": "B: đọc sai cột là chuyện khác và retry không sửa được đọc sai. C: được dùng rộng rãi không có nghĩa là an toàn; chính package không pin mới là phần đội không kiểm soát. D: nạp nguyên file vào context làm request phình to hơn, không đụng tới rủi ro package bị chiếm.",
+      "concept_vi": "Dependency and supply-chain risk: những gì deployment dựa vào mà đội không kiểm soát (package, MCP server, Skill, model). Control: pin version, review mã, review khi nâng cấp, sandbox quyền truy cập.",
+      "tip_vi": "Thấy 'npx' kèm tên package mà không có '@version' trong cấu hình MCP là tín hiệu rủi ro chuỗi cung ứng."
+    }
+  },
+  {
+    "id": "D5.3-007",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Rating transient API errors",
+    "difficulty": 3,
+    "q_en": "A regional tax authority runs a nightly Claude job that pre-fills draft returns for 300 municipal offices, all starting at 02:00. The job is idempotent: a re-run for an office overwrites the same draft. Telemetry from the first week is below. The operations manager wants to rank 'API unavailability' as the top risk and fund a second deployment surface for failover.\n```\nnight  | requests | 529 overloaded_error | 429 ramp_limit_exceeded | drafts missing at 07:00\nMon    | 41,200   | 38                   | 210                     | 0\nTue    | 40,950   | 12                   | 185                     | 0\nWed    | 41,480   | 51                   | 232                     | 0\n```\nHow should this risk be rated and handled?",
+    "q_vi": "Một cơ quan thuế vùng chạy job Claude hằng đêm để điền sẵn tờ khai nháp cho 300 văn phòng cấp xã, tất cả bắt đầu lúc 02:00. Job có tính idempotent: chạy lại cho một văn phòng sẽ ghi đè đúng bản nháp đó. Số liệu tuần đầu như trên (xem artifact phía trên). Trưởng phòng vận hành muốn xếp 'API không sẵn sàng' là rủi ro số một và xin ngân sách cho một deployment surface thứ hai để failover. Nên đánh giá và xử lý rủi ro này thế nào?",
+    "options": [
+      {"en": "Rate it highest, because any error rate above zero means the provider cannot meet the authority's needs for the 02:00 batch.", "vi": "Xếp cao nhất, vì bất kỳ tỉ lệ lỗi nào trên 0 cũng nghĩa là nhà cung cấp không đáp ứng được nhu cầu của cơ quan cho batch lúc 02:00."},
+      {"en": "Rate it as a failure mode of the model and add a prompt instruction to shorten outputs during the 02:00 peak, to reduce load.", "vi": "Xếp nó là kiểu hỏng của model và thêm chỉ dẫn trong prompt để rút ngắn đầu ra trong giờ cao điểm 02:00, nhằm giảm tải."},
+      {"en": "Rate it as a low-impact dependency risk; errors are retried with backoff, so stagger start times and log it with an owner.", "vi": "Xếp là rủi ro phụ thuộc tác động thấp (low-impact dependency risk); lỗi được retry với backoff, nên giãn giờ bắt đầu (stagger start times) và ghi vào sổ kèm người phụ trách."},
+      {"en": "Remove it from the register, because errors that are retried automatically are not risks at all and only add noise.", "vi": "Xoá khỏi sổ rủi ro, vì lỗi được retry tự động không phải rủi ro và chỉ gây nhiễu."}
+    ],
+    "answer": [2],
+    "keywords": ["low-impact dependency risk", "stagger start times"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Lỗi 529 và 429 ramp limit là tạm thời; tác động thấp vì job idempotent và không có bản nháp nào thiếu.",
+      "why_correct_vi": "Số liệu cho thấy lỗi có xảy ra nhưng 0 bản nháp bị thiếu lúc 07:00. 529 là quá tải tạm thời, 429 ramp_limit_exceeded là do 300 văn phòng cùng khởi động một lúc làm lưu lượng tăng vọt; SDK chính thức retry theo exponential backoff và chạy lại không làm hỏng dữ liệu. Cho chạy lệch giờ làm giảm ramp, và rủi ro vẫn nằm trong sổ, có người theo dõi.",
+      "why_wrong_vi": "A: xếp theo 'có lỗi là nặng' mà không xét tác động thật (0 bản nháp thiếu) là xếp theo cảm giác; surface thứ hai tốn kém cho rủi ro thấp. B: lỗi quá tải và ramp limit là phụ thuộc phía API, không phải kiểu hỏng của model; câu dặn trong prompt không đổi lưu lượng. D: rủi ro thấp vẫn phải ghi vào sổ kèm người theo dõi, không xoá.",
+      "concept_vi": "Phụ thuộc vào API cũng là rủi ro chuỗi cung ứng, nhưng lỗi tạm thời với cơ chế retry và thao tác idempotent thường có tác động thấp. Lưu lượng tăng đột ngột có thể bị ramp limit dù tổng vẫn dưới rate limit.",
+      "tip_vi": "Đọc cột kết quả (bản nháp thiếu, dữ liệu hỏng) chứ đừng chỉ đọc cột số lỗi khi chấm tác động."
+    }
+  },
+  {
+    "id": "D5.3-008",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "multi",
+    "topic": "Attack surface category",
+    "difficulty": 2,
+    "q_en": "An electricity distributor proposes a Claude agent for storm response. It reads public social-media posts that mention outages, correlates them with grid sensor data, and can send SMS alerts to customers in affected postcodes. Engineers also want the agent to run diagnostic scripts on a jump host, so the draft configuration grants it unrestricted Bash. While sorting the register into the four risk categories, which TWO items belong under attack surface? (Choose TWO.)",
+    "q_vi": "Một công ty phân phối điện đề xuất agent Claude ứng phó bão. Agent đọc các bài đăng công khai trên mạng xã hội nói về mất điện, đối chiếu với dữ liệu cảm biến lưới điện, và có thể gửi SMS cảnh báo tới khách hàng ở các mã bưu chính bị ảnh hưởng. Kỹ sư còn muốn agent chạy script chẩn đoán trên một jump host, nên cấu hình nháp cấp cho nó quyền Bash không giới hạn. Khi xếp sổ rủi ro vào bốn nhóm, hai mục nào thuộc nhóm bề mặt tấn công (attack surface)? (Chọn HAI.)",
+    "options": [
+      {"en": "A post containing instructions could steer the agent into sending false SMS alerts to thousands of customers.", "vi": "Một bài đăng chứa chỉ dẫn có thể lái agent gửi SMS cảnh báo sai tới hàng nghìn khách hàng."},
+      {"en": "The model version the agent uses is scheduled for retirement in a future release cycle.", "vi": "Version model mà agent dùng có lịch retire trong một chu kỳ phát hành sau này."},
+      {"en": "A storm spike in posts makes each request larger and approaches the input-token-per-minute limit.", "vi": "Lượng bài đăng tăng vọt trong bão làm mỗi request lớn hơn và tiến gần giới hạn input token mỗi phút."},
+      {"en": "The grid sensor feed occasionally returns null readings that the agent treats as zero load.", "vi": "Nguồn dữ liệu cảm biến lưới điện thỉnh thoảng trả giá trị null mà agent hiểu là tải bằng 0."},
+      {"en": "Unrestricted Bash means an instruction slipped in through content the agent reads could run any shell command on the jump host.", "vi": "Bash không giới hạn nghĩa là một chỉ dẫn lọt vào qua nội dung agent đọc có thể chạy bất kỳ lệnh shell nào trên jump host."}
+    ],
+    "answer": [0, 4],
+    "keywords": ["false SMS alerts", "any shell command"],
+    "explain": {
+      "answer_vi": "Đáp án: A, E — Bề mặt tấn công là chỗ người ngoài đưa nội dung vào và quyền của agent có thể bị lợi dụng.",
+      "why_correct_vi": "A: bài đăng công khai là nội dung do bất kỳ ai viết, đi thẳng vào chỗ agent đọc trong khi agent có quyền gửi SMS hàng loạt, đây là prompt injection gián tiếp. E: quyền Bash không giới hạn mở rộng bề mặt tấn công; cách thu hẹp là chỉ allow đúng lệnh cần, viết pattern hẹp và thêm deny rule cho lệnh nhạy cảm.",
+      "why_wrong_vi": "B: model bị retire là rủi ro phụ thuộc. C: request phình to chạm ITPM là rủi ro cạn token/quota. D: giá trị null bị hiểu thành 0 là kiểu hỏng (lỗi phần mềm chung ở đường dữ liệu).",
+      "concept_vi": "Attack surface = nội dung từ người ngoài mà agent gặp + quyền của agent có thể bị lợi dụng. Quyền càng rộng, bề mặt càng rộng.",
+      "tip_vi": "Hỏi: ai bên ngoài có thể chủ động gây ra điều này? Nếu có kẻ cố ý đứng sau thì đó là attack surface."
+    }
+  }
+]

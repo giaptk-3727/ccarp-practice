@@ -1,0 +1,433 @@
+[
+  {
+    "id": "D4.5-011",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Underspecified delegation prompt",
+    "difficulty": 3,
+    "q_en": "An asset manager's research system uses an orchestrator that delegates to subagents and then writes an investment note. An analyst asked about regulatory filings from the last 12 months for one issuer, and the note stated there were none. Two such filings exist. The trace:\n```\norchestrator -> filings_search: \"Find relevant regulatory filings for Northwind Energy.\"\nfilings_search tool_call search(company=\"Northwind Energy\") -> 37 results, 2017-2026\nfilings_search -> orchestrator: 5 most relevant filings (2018, 2019, 2019, 2021, 2022)\norchestrator final: \"No material filings in the last 12 months.\"\n(the 2 filings from 2026 are among the 37 tool results)\n```\nWhat is the root cause, and what is the corrective action?",
+    "q_vi": "Hệ thống nghiên cứu của một công ty quản lý tài sản dùng orchestrator giao việc cho các subagent rồi viết báo cáo đầu tư. Một chuyên viên hỏi về hồ sơ pháp lý của một tổ chức phát hành trong 12 tháng qua, và báo cáo nói không có hồ sơ nào. Thật ra có hai hồ sơ. Trace ở trên (xem artifact phía trên). Nguyên nhân gốc là gì và cách sửa là gì?",
+    "options": [
+      {
+        "en": "Prompt failure in the delegation: the orchestrator's task must state the date range, the output format and what a complete result is.",
+        "vi": "Lỗi prompt ở bước giao việc: nhiệm vụ orchestrator giao phải nêu khoảng thời gian, định dạng kết quả và thế nào là kết quả đầy đủ."
+      },
+      {
+        "en": "Subagent error: move filings_search to a larger tier, since it picked older filings from the results and a stronger model would judge relevance better.",
+        "vi": "Lỗi subagent: chuyển filings_search sang bậc lớn hơn, vì nó chọn hồ sơ cũ trong kết quả và model mạnh hơn sẽ đánh giá mức liên quan tốt hơn."
+      },
+      {
+        "en": "Retrieval failure: re-index the filings store with recency boosting so that older filings rank lower than filings from the last twelve months.",
+        "vi": "Lỗi truy xuất: index lại kho hồ sơ có ưu tiên độ mới để hồ sơ cũ xếp thấp hơn hồ sơ trong mười hai tháng qua."
+      },
+      {
+        "en": "Hallucination: add a citation check that every filing named in the final note exists in the tool results.",
+        "vi": "Model bịa: thêm bước kiểm trích dẫn để mọi hồ sơ nêu trong báo cáo đều có trong kết quả tool."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "date range"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Subagent làm đúng việc được giao ('relevant', không có mốc thời gian); thông tin '12 tháng qua' đã rơi mất ở prompt giao việc của orchestrator.",
+      "why_correct_vi": "Đi theo trace từng lớp: tool trả đủ 37 kết quả, gồm cả hai hồ sơ 2026, nên truy xuất không hỏng. Subagent chọn 5 hồ sơ 'liên quan nhất' đúng như được yêu cầu. Lớp đầu tiên dữ liệu sai là lời giao việc thiếu khoảng thời gian, nên sửa mô tả nhiệm vụ: mục tiêu, phạm vi thời gian, định dạng trả về và tiêu chí hoàn thành.",
+      "why_wrong_vi": "B: subagent không vi phạm chỉ dẫn nào; model lớn hơn nhận cùng lời giao việc mơ hồ vẫn có thể chọn hồ sơ cũ. C: kết quả tìm kiếm đã có hồ sơ mới; tăng ưu tiên độ mới chỉ che lỗi giao việc. D: các hồ sơ được nêu đều có thật; vấn đề là thiếu, không phải bịa.",
+      "concept_vi": "Trong hệ orchestrator-subagent, prompt giao việc cũng là một prompt: thiếu ràng buộc ở đó là prompt failure dù subagent và tool đều chạy đúng.",
+      "tip_vi": "Khi tool trả đủ dữ liệu đúng mà kết luận vẫn sai, xem lời giao việc giữa các agent trước khi đổ cho model."
+    }
+  },
+  {
+    "id": "D4.5-012",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Relevant chunk never retrieved",
+    "difficulty": 1,
+    "q_en": "A city permits office runs a citizen assistant with RAG over its permit guidance pages. Nonprofit organizations report that the assistant says no fee waiver information is available, although a waiver page was published two months ago and is in the index. The trace of a failing request shows the five retrieved chunks are all general fee tables; the waiver page never appears among them, and the model's answer is consistent with what it was given. The office wants nonprofits to get correct waiver answers. What should the team change?",
+    "q_vi": "Văn phòng cấp phép của một thành phố chạy trợ lý cho người dân bằng RAG trên các trang hướng dẫn cấp phép. Các tổ chức phi lợi nhuận báo trợ lý nói không có thông tin miễn phí, dù trang miễn phí đã đăng hai tháng trước và có trong index. Trace của một request lỗi cho thấy năm chunk được truy xuất đều là bảng phí chung, trang miễn phí không hề xuất hiện, và câu trả lời của model nhất quán với những gì nó nhận. Văn phòng muốn tổ chức phi lợi nhuận nhận câu trả lời đúng về miễn phí. Đội nên thay đổi gì?",
+    "options": [
+      {
+        "en": "Add a prompt instruction to look harder for waiver information before stating that none exists.",
+        "vi": "Thêm chỉ dẫn trong prompt bảo model tìm kỹ hơn thông tin miễn phí trước khi nói là không có."
+      },
+      {
+        "en": "Fix the retrieval step, for example with hybrid keyword search or contextualized chunks, and add waiver queries to the retrieval eval.",
+        "vi": "Sửa bước truy xuất, ví dụ thêm tìm kiếm từ khoá kết hợp hoặc chunk có ngữ cảnh, và thêm câu hỏi về miễn phí vào eval truy xuất."
+      },
+      {
+        "en": "Require a citation for every statement in the answer so that unsupported statements are removed.",
+        "vi": "Bắt buộc trích dẫn cho mọi câu trong câu trả lời để rút các câu không có nguồn."
+      },
+      {
+        "en": "Route permit questions to the largest tier so that it can infer the waiver rules from the fee tables.",
+        "vi": "Chuyển câu hỏi cấp phép sang bậc model lớn nhất để nó suy ra luật miễn phí từ bảng phí."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Fix the retrieval step"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Tài liệu đúng có trong index nhưng không bao giờ vào context; lỗi nằm ở lớp truy xuất.",
+      "why_correct_vi": "Model trả lời nhất quán với năm chunk nó nhận, và không chunk nào nói về miễn phí. Lớp đầu tiên sai là truy xuất: bỏ sót tài liệu liên quan. Sửa cách truy xuất (từ khoá kết hợp, chunk có ngữ cảnh) và đo lại bằng eval truy xuất có câu hỏi về miễn phí.",
+      "why_wrong_vi": "A: model không có tool tìm thêm; nó chỉ thấy những gì truy xuất đưa vào, dặn 'tìm kỹ hơn' không đổi được context. C: câu 'không có thông tin' không phải bịa; trích dẫn không đưa trang miễn phí vào context. D: model lớn hơn không thể suy ra một chính sách không có trong context, và nếu cố thì sẽ thành bịa.",
+      "concept_vi": "Retrieval failure gồm cả trường hợp tài liệu đúng có trong kho nhưng không được truy xuất; sửa ở lớp truy xuất và đo bằng eval truy xuất.",
+      "tip_vi": "Câu hỏi 'tài liệu có trong index nhưng trợ lý nói không có' gần như luôn là lỗi truy xuất."
+    }
+  },
+  {
+    "id": "D4.5-013",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "multi",
+    "topic": "Retrieval failure signatures",
+    "difficulty": 3,
+    "q_en": "A news organization's fact-checking assistant drafts verdicts on viral claims. Each request is fully logged:\n```\npipeline: claim -> hybrid search over report archive (k=6) -> stats API (tool) -> model drafts verdict with citations\nlogged per request: retrieved chunk ids + text, tool calls + raw results, prompt version, raw model output\n```\nThe editors collected five wrong verdicts, each with a different trace observation. Which TWO observations point to retrieval failure as the root cause? (Choose TWO.)",
+    "q_vi": "Trợ lý kiểm chứng tin của một toà soạn soạn kết luận về các tuyên bố lan truyền. Mỗi request được ghi log đầy đủ (xem artifact phía trên). Biên tập viên thu được năm kết luận sai, mỗi ca có một quan sát khác nhau trong trace. HAI quan sát nào cho thấy nguyên nhân gốc là lỗi truy xuất? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "The verdict cites a statistic that appears in none of the six retrieved chunks and in no tool result.",
+        "vi": "Kết luận dẫn một số liệu không có trong sáu chunk được truy xuất và không có trong kết quả tool nào."
+      },
+      {
+        "en": "Wrong verdicts began the day the prompt moved from v4 to v5, and replaying them on v4 produces correct verdicts.",
+        "vi": "Kết luận sai bắt đầu từ ngày prompt đổi từ v4 sang v5, và replay trên v4 thì kết luận đúng."
+      },
+      {
+        "en": "The top chunk is from the 2019 edition of a report, the 2025 revision is in the archive, and the verdict matches the 2019 figure exactly.",
+        "vi": "Chunk đứng đầu là bản 2019 của một báo cáo, bản sửa 2025 có trong kho, và kết luận khớp chính xác số liệu năm 2019."
+      },
+      {
+        "en": "The stats API returned HTTP 500, the wrapper passed an empty table, and the verdict says no official data exists.",
+        "vi": "Stats API trả HTTP 500, hàm bọc chuyển một bảng rỗng, và kết luận nói không có số liệu chính thức."
+      },
+      {
+        "en": "The passage that settles the claim is in the archive but absent from the six retrieved chunks, and the verdict says the claim cannot be verified.",
+        "vi": "Đoạn văn giải quyết được tuyên bố có trong kho nhưng không có trong sáu chunk được truy xuất, và kết luận nói không kiểm chứng được."
+      }
+    ],
+    "answer": [
+      2,
+      4
+    ],
+    "keywords": [
+      "matches the 2019 figure exactly",
+      "absent from the six retrieved chunks"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C, E — Hai ca này có tài liệu sai (bản cũ) hoặc thiếu (đoạn đúng không được lấy) đi vào context, còn model trả lời trung thành theo đó.",
+      "why_correct_vi": "C: model khớp đúng con số của chunk 2019, bản mới có trong kho nhưng xếp hạng thấp hơn: tài liệu cũ vào context. E: đoạn cần thiết có trong kho nhưng không được truy xuất, model nói không kiểm chứng được là nhất quán với context. Cả hai sửa ở lớp truy xuất (ngày hiệu lực, cách tìm kiếm), không sửa ở prompt hay model.",
+      "why_wrong_vi": "A: số liệu không có trong nguồn nào là hallucination. B: chỉ prompt đổi và replay trên bản cũ đúng là prompt failure. D: lỗi 500 bị bọc thành bảng rỗng là tool error.",
+      "concept_vi": "Retrieval failure để lại dấu vết ở lớp tài liệu truy xuất: tài liệu sai, cũ hoặc thiếu, và câu trả lời bám đúng tài liệu đó.",
+      "tip_vi": "So câu trả lời với context: khớp với tài liệu sai thì lỗi truy xuất; có chi tiết ngoài mọi nguồn thì là bịa."
+    }
+  },
+  {
+    "id": "D4.5-014",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Best-of-N consistency check",
+    "difficulty": 2,
+    "q_en": "An online travel agency's assistant describes hotel amenities when travelers compare options. For large chains a structured amenities feed is complete, but for about 30% of independent hotels the feed has only a few fields. Complaints show that some replies for these hotels mention amenities, such as a rooftop pool or airport shuttle, that the hotels do not have. The team needs a way to flag likely fabricated details even where the feed cannot confirm or deny them, without hiring reviewers for every reply. Which approach fits?",
+    "q_vi": "Trợ lý của một đại lý du lịch trực tuyến mô tả tiện ích khách sạn khi du khách so sánh lựa chọn. Với chuỗi khách sạn lớn, nguồn dữ liệu tiện ích có cấu trúc đầy đủ, nhưng với khoảng 30% khách sạn độc lập thì nguồn chỉ có vài trường. Phàn nàn cho thấy một số câu trả lời về các khách sạn này nhắc tới tiện ích như hồ bơi trên sân thượng hay xe đưa đón sân bay mà khách sạn không có. Đội cần cách gắn cờ chi tiết có khả năng bịa ngay cả khi nguồn dữ liệu không xác nhận hay bác bỏ được, mà không thuê người duyệt từng câu. Cách nào phù hợp?",
+    "options": [
+      {
+        "en": "Ask the model to append a self-reported confidence score to each amenity it mentions and automatically suppress any amenity scored below 0.8.",
+        "vi": "Yêu cầu model tự ghi điểm tin cậy cho từng tiện ích nó nêu và tự động ẩn các tiện ích dưới 0,8."
+      },
+      {
+        "en": "Lower the temperature for amenity replies so that the model invents details less often.",
+        "vi": "Giảm temperature cho câu trả lời về tiện ích để model ít chế chi tiết hơn."
+      },
+      {
+        "en": "Run the same prompt several times, flag amenities that appear in some runs but not others, and state only amenities found in the feed.",
+        "vi": "Chạy cùng prompt vài lần, gắn cờ các tiện ích lúc có lúc không giữa các lần, và chỉ nêu tiện ích có trong nguồn dữ liệu."
+      },
+      {
+        "en": "Move amenity replies to the largest tier, which has broader background knowledge about hotels.",
+        "vi": "Chuyển câu trả lời về tiện ích sang bậc model lớn nhất, vốn có kiến thức nền rộng hơn về khách sạn."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "appear in some runs but not others"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — So nhiều lần chạy (best-of-N verification): chi tiết không ổn định giữa các lần thường là bịa; kèm giới hạn chỉ nêu điều có nguồn.",
+      "why_correct_vi": "Chi tiết không có trong nguồn là hallucination. Khi nguồn thiếu nên không kiểm bằng đối chiếu được, chạy cùng prompt vài lần rồi so output là tín hiệu rẻ: chi tiết có thật trong context thường lặp lại, chi tiết bịa thường lúc có lúc không. Giới hạn câu trả lời vào tiện ích có trong nguồn thì giảm bịa ngay từ gốc.",
+      "why_wrong_vi": "A: độ tin cậy do model tự báo không phải bằng chứng và không đáng tin để chặn bịa. B: temperature là cách cũ, model mới không còn nhận. D: kiến thức nền rộng hơn không thay được dữ liệu của từng khách sạn, có thể còn khiến model đoán tự tin hơn.",
+      "concept_vi": "Best-of-N verification: chạy cùng prompt nhiều lần và so; chi tiết dao động giữa các lần nhiều khả năng là bịa.",
+      "tip_vi": "Đáp án dựa vào 'confidence do model tự báo' gần như luôn là bẫy."
+    }
+  },
+  {
+    "id": "D4.5-015",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Model snapshot silently changed",
+    "difficulty": 3,
+    "q_en": "An agritech company's crop-advisory assistant answers farmers using retrieved agronomy advisories. Since last week, answers about fungicide intervals sometimes contradict the advisory text they cite. Nobody on the team changed anything, but the deployment references a model alias rather than a dated snapshot. The engineer compared 25 failing requests with last week's traces:\n```\n                   week 1 (ok)            week 2 (failing)\nmodel              mid tier, snapshot A   mid tier, snapshot B (alias moved)\nsystem prompt      sha 7f3a               sha 7f3a\nretrieved chunks   identical for 25/25 sampled failures\nanswers            follow advisory        contradict advisory on 25/25\n```\nWhat should the team do next?",
+    "q_vi": "Trợ lý tư vấn cây trồng của một công ty nông nghiệp công nghệ trả lời nông dân dựa trên các khuyến cáo nông học được truy xuất. Từ tuần trước, câu trả lời về khoảng cách giữa các lần phun thuốc nấm đôi khi nói ngược với chính đoạn khuyến cáo được trích. Không ai trong đội thay đổi gì, nhưng hệ thống gọi model qua alias chứ không qua snapshot có ngày. Kỹ sư so 25 request lỗi với trace tuần trước (xem artifact phía trên). Đội nên làm gì tiếp?",
+    "options": [
+      {
+        "en": "Re-index the advisory documents, since answers that contradict them indicate retrieval drift.",
+        "vi": "Index lại các tài liệu khuyến cáo, vì câu trả lời nói ngược tài liệu cho thấy truy xuất bị trôi."
+      },
+      {
+        "en": "Add a prompt line telling the model to follow the advisory text strictly and never contradict it, then monitor farmer complaints for two weeks before deciding anything else.",
+        "vi": "Thêm một dòng trong prompt bảo model bám sát khuyến cáo và không bao giờ nói ngược, rồi theo dõi phàn nàn của nông dân hai tuần trước khi quyết thêm gì."
+      },
+      {
+        "en": "Raise effort to the highest level on the new snapshot so that it reads the retrieved advisories more carefully before answering farmers.",
+        "vi": "Nâng effort lên mức cao nhất trên snapshot mới để model đọc kỹ hơn các khuyến cáo được truy xuất trước khi trả lời nông dân."
+      },
+      {
+        "en": "Replay the failing requests pinned to the previous snapshot; if confirmed, pin it while the prompt is re-tuned and re-evaluated on the new one.",
+        "vi": "Replay các request lỗi với model ghim ở snapshot cũ; nếu xác nhận, ghim snapshot đó trong lúc chỉnh lại prompt và chạy lại eval trên snapshot mới."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "pinned to the previous snapshot"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Truy xuất và prompt không đổi, chỉ model đổi qua alias; replay trên snapshot cũ để xác nhận, ghim lại, rồi chỉnh và đánh giá trên snapshot mới.",
+      "why_correct_vi": "Bắt đầu từ thay đổi: thứ duy nhất khác giữa tuần tốt và tuần lỗi là snapshot model. Replay đúng các request lỗi trên snapshot cũ xác nhận giả thuyết bằng bằng chứng. Ghim snapshot cũ chặn thiệt hại ngay, còn prompt được chỉnh và eval được chạy lại trên snapshot mới trước khi chuyển, vì hành vi model đã đổi.",
+      "why_wrong_vi": "A: chunk truy xuất giống hệt ở cả 25 ca, nên truy xuất không phải lớp hỏng. B: vá prompt khi chưa xác nhận nguyên nhân và không chặn được thiệt hại trong lúc chờ. C: tăng effort là đoán mò, tốn thêm chi phí và chưa được eval kiểm.",
+      "concept_vi": "Nếu bước truy xuất không đổi mà câu trả lời nói ngược tài liệu, chạy lại trên version model trước và so system prompt với bản trước; ghim model ID thay vì dùng alias trôi.",
+      "tip_vi": "'Không ai đổi gì' mà lỗi xuất hiện đột ngột: kiểm alias model và các phụ thuộc tự cập nhật."
+    }
+  },
+  {
+    "id": "D4.5-016",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Partial subagent result as complete",
+    "difficulty": 2,
+    "q_en": "A medical device maker uses a multi-agent system to screen published literature for adverse events before a regulatory submission. A quality auditor noticed that the final report covered far fewer papers than were assigned. The trace:\n```\norchestrator -> lit_review: screen 120 abstracts for device-related adverse events\nlit_review   turn limit reached after 48 abstracts\nlit_review -> orchestrator: status=done adverse_events=2\norchestrator final: \"Literature screened: 2 adverse events reported.\"\n```\nWhat is the root cause, and what is the corrective action?",
+    "q_vi": "Một nhà sản xuất thiết bị y tế dùng hệ thống nhiều agent để sàng lọc tài liệu đã công bố tìm biến cố bất lợi trước khi nộp hồ sơ cho cơ quan quản lý. Người kiểm định chất lượng nhận thấy báo cáo cuối bao phủ ít bài báo hơn hẳn số được giao. Trace ở trên (xem artifact phía trên). Nguyên nhân gốc là gì và cách sửa là gì?",
+    "options": [
+      {
+        "en": "Subagent error: return an explicit status (complete, partial, failed) with counts processed; the orchestrator re-dispatches or reports partial coverage.",
+        "vi": "Lỗi subagent: trả trạng thái rõ ràng (complete, partial, failed) kèm số đã xử lý; orchestrator giao lại phần còn thiếu hoặc báo chỉ bao phủ một phần."
+      },
+      {
+        "en": "Hallucination: add a check that every adverse event in the final report appears in one of the screened abstracts.",
+        "vi": "Model bịa: thêm bước kiểm để mọi biến cố trong báo cáo cuối đều xuất hiện trong một bản tóm tắt đã sàng lọc."
+      },
+      {
+        "en": "Prompt failure in the orchestrator: tell it to double-check that every subagent has really finished all of its assigned work before it writes the synthesis.",
+        "vi": "Lỗi prompt ở orchestrator: dặn nó kiểm lại xem mọi subagent đã làm xong thật toàn bộ phần việc được giao chưa trước khi viết bản tổng hợp."
+      },
+      {
+        "en": "Model mismatch: move lit_review to the largest tier so that it screens more abstracts within the same turn limit.",
+        "vi": "Lệch năng lực model: chuyển lit_review sang bậc lớn nhất để nó sàng lọc được nhiều bản hơn trong cùng giới hạn lượt."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "explicit status",
+      "partial coverage"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Subagent dừng giữa chừng nhưng báo 'done', và orchestrator tổng hợp như kết quả đầy đủ: lỗi subagent bị đưa lên như kết quả đúng.",
+      "why_correct_vi": "Lớp đầu tiên sai là output của subagent: chỉ xử lý 48/120 mà vẫn báo status=done. Orchestrator suy luận đúng trên dữ liệu nó nhận. Cách sửa là để trạng thái thật đi lên có cấu trúc (complete/partial/failed, số đã xử lý), và orchestrator có luồng xử lý rõ: giao lại phần còn thiếu hoặc nói rõ phạm vi bao phủ.",
+      "why_wrong_vi": "B: hai biến cố được báo có thể có thật; vấn đề là 72 bản chưa được đọc. C: orchestrator không có tín hiệu nào để 'kiểm lại'; lời dặn không thay được trạng thái có cấu trúc. D: model lớn hơn vẫn có thể chạm giới hạn lượt, và nếu chạm thì vẫn báo 'done'.",
+      "concept_vi": "Tool or subagent error gồm cả kết quả dở dang được gắn nhãn là xong. Sửa ở ranh giới giữa các agent: trạng thái rõ ràng và luồng xử lý lỗi ở orchestrator.",
+      "tip_vi": "Thấy 'turn limit', 'timeout' rồi ngay sau đó 'status=done' là dấu hiệu lỗi bị nuốt ở ranh giới."
+    }
+  },
+  {
+    "id": "D4.5-017",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "multi",
+    "topic": "Evidence for model mismatch",
+    "difficulty": 2,
+    "q_en": "A payroll provider moved its overtime-calculation agent from the mid tier to the smallest tier to reduce cost. The error rate on payslip checks rose from 1.5% to 6%. The engineering lead wants to declare a model mismatch and partially revert, but the CFO asks for evidence before giving up the savings. Which TWO findings, taken together, support the model mismatch conclusion? (Choose TWO.)",
+    "q_vi": "Một nhà cung cấp dịch vụ tính lương chuyển agent tính giờ làm thêm từ bậc model trung sang bậc nhỏ nhất để giảm chi phí. Tỉ lệ lỗi khi kiểm phiếu lương tăng từ 1,5% lên 6%. Trưởng nhóm kỹ thuật muốn kết luận lệch năng lực model và quay lại một phần, nhưng giám đốc tài chính đòi bằng chứng trước khi bỏ khoản tiết kiệm. HAI phát hiện nào, gộp lại, ủng hộ kết luận model mismatch? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Errors are concentrated in cases with several dependent steps, such as shift differentials plus overtime plus multi-state tax, and persisted after the prompt was re-tuned for the smallest tier.",
+        "vi": "Lỗi tập trung ở ca có nhiều bước phụ thuộc nhau, như phụ cấp ca cộng giờ làm thêm cộng thuế nhiều bang, và vẫn còn sau khi prompt đã được chỉnh cho bậc nhỏ nhất."
+      },
+      {
+        "en": "The error spike coincided with a 20-minute outage of the time-tracking API that the agent calls.",
+        "vi": "Lỗi tăng vọt trùng với 20 phút sự cố của API chấm công mà agent gọi."
+      },
+      {
+        "en": "Monthly API spend for the agent came in 30% above budget during the first week after the switch.",
+        "vi": "Chi phí API hằng tháng của agent vượt ngân sách 30% trong tuần đầu sau khi chuyển."
+      },
+      {
+        "en": "Replaying the failing cases on the mid tier with the same re-tuned prompt, data and tool results produces correct payslips.",
+        "vi": "Replay các ca lỗi trên bậc trung với cùng prompt đã chỉnh, cùng dữ liệu và kết quả tool thì ra phiếu lương đúng."
+      },
+      {
+        "en": "Errors appear equally in simple and complex cases and started right after an edit to the system prompt.",
+        "vi": "Lỗi xuất hiện đều ở ca đơn giản lẫn phức tạp và bắt đầu ngay sau một lần sửa system prompt."
+      }
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "keywords": [
+      "persisted after the prompt was re-tuned",
+      "same re-tuned prompt"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Lỗi dồn ở việc nhiều bước, còn nguyên sau khi chỉnh prompt cho model đang dùng, và model mạnh hơn với cùng mọi thứ khác thì làm đúng.",
+      "why_correct_vi": "Model mismatch cần loại trừ các lớp khác: prompt đã chỉnh cho bậc nhỏ (A), dữ liệu và tool giữ nguyên (D). Khi chỉ đổi model mà kết quả đổi từ sai sang đúng, và lỗi tập trung ở chuỗi bước dài, thì năng lực model là lớp hỏng. Có bằng chứng này thì định tuyến riêng loại ca phức tạp, giữ phần tiết kiệm cho ca đơn giản.",
+      "why_wrong_vi": "B: sự cố API là lỗi hạ tầng hoặc tool, không nói gì về năng lực model. C: chi phí vượt ngân sách là chuyện khác, không phải bằng chứng năng lực. E: lỗi đều mọi loại ca và bắt đầu sau khi sửa prompt là dấu hiệu prompt failure.",
+      "concept_vi": "Bằng chứng model mismatch: lỗi ở loại việc khó, vẫn còn sau khi chỉnh prompt cho model đang dùng, và model mạnh hơn với cùng input làm đúng.",
+      "tip_vi": "Timeout mạng và chi phí là các dấu hiệu trông giống nhưng không phải model mismatch."
+    }
+  },
+  {
+    "id": "D4.5-018",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Stale cached tool value",
+    "difficulty": 2,
+    "q_en": "A retail bank's assistant quotes current mortgage rates through a rates tool. Several customers who applied based on the assistant's quote were offered a higher rate by an adviser, and the bank's conduct team wants the cause fixed. The trace of one conversation:\n```\n09:14:02 tool_call   rates.get product=fixed_5y\n09:14:02 rates-cache hit key=fixed_5y stored_at=2026-11-03T08:00Z (ttl not enforced)\n09:14:02 tool_result rate=4.19\n09:14:03 model       \"The 5-year fixed rate today is 4.19%.\"\nsource of truth on 2026-11-06: fixed_5y=4.49\n```\nWhat is the root cause, and what is the corrective action?",
+    "q_vi": "Trợ lý của một ngân hàng bán lẻ báo lãi suất vay mua nhà hiện tại thông qua một tool lãi suất. Một số khách nộp hồ sơ theo mức trợ lý báo thì được chuyên viên đưa mức cao hơn, và bộ phận tuân thủ hành vi muốn sửa tận gốc. Trace một cuộc hội thoại ở trên (xem artifact phía trên). Nguyên nhân gốc là gì và cách sửa là gì?",
+    "options": [
+      {
+        "en": "Prompt failure: tell the model to confirm that a rate is current before quoting it, and to add a disclaimer that rates can change at any time.",
+        "vi": "Lỗi prompt: dặn model xác nhận lãi suất còn hiệu lực trước khi báo, và thêm lưu ý rằng lãi suất có thể đổi bất cứ lúc nào."
+      },
+      {
+        "en": "Tool error: enforce the cache TTL in the rates tool and return the as-of timestamp, or is_error when stale, so the model can state the date or decline.",
+        "vi": "Lỗi tool: áp TTL của cache trong tool lãi suất và trả kèm mốc thời gian dữ liệu, hoặc is_error khi dữ liệu cũ, để model nêu ngày hoặc từ chối báo."
+      },
+      {
+        "en": "Hallucination: add a verifier checking that the quoted rate appears verbatim in the tool result, blocking any reply whose rate is missing there.",
+        "vi": "Model bịa: thêm verifier kiểm lãi suất được báo có nguyên văn trong kết quả tool, chặn câu trả lời nào có lãi suất không có ở đó."
+      },
+      {
+        "en": "Retrieval failure: re-index the mortgage product brochures and rate sheets with effective dates so that only current documents are retrieved.",
+        "vi": "Lỗi truy xuất: index lại tài liệu sản phẩm vay và bảng lãi suất kèm ngày hiệu lực để chỉ truy xuất tài liệu còn hiệu lực."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "enforce the cache TTL"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Tool trả giá trị cache ba ngày tuổi như dữ liệu hiện tại; model chỉ lặp lại đúng con số đó.",
+      "why_correct_vi": "Đi theo trace: lớp đầu tiên sai là kết quả tool, vì cache không áp TTL và không kèm mốc thời gian. Model không có cách nào biết 4.19 đã cũ. Sửa ở tool: áp TTL, trả mốc 'as of', và báo lỗi rõ khi dữ liệu quá hạn, để model nói đúng ngày hoặc từ chối báo lãi suất.",
+      "why_wrong_vi": "A: model không có thông tin nào để xác nhận độ mới; lời dặn không thay được dữ liệu. C: verifier sẽ cho qua vì 4.19 có đúng trong kết quả tool. D: lãi suất không đến từ tài liệu truy xuất mà từ tool.",
+      "concept_vi": "Tool trả dữ liệu sai hay cũ mà phần sau coi là đúng là tool error, kể cả khi không có thông báo lỗi nào. Sửa ở tool, không sửa ở model.",
+      "tip_vi": "Verifier đối chiếu với kết quả tool không bắt được lỗi khi chính kết quả tool đã sai."
+    }
+  },
+  {
+    "id": "D4.5-019",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "single",
+    "topic": "Retune before blaming model",
+    "difficulty": 3,
+    "q_en": "An e-commerce marketplace uses Claude to assign category and compliance tags to new product listings. To cut cost, the team switched the tagger from the mid tier to the smallest tier on Monday, reusing the system prompt that had been tuned over several months for the mid tier. Accuracy on multi-label listings dropped from 94% to 85%; single-label accuracy barely moved. The engineering manager wants to record a model mismatch in the incident report and revert today. The finance team is counting on the savings for the quarter. What should the team do before reaching a conclusion?",
+    "q_vi": "Một sàn thương mại điện tử dùng Claude gắn nhãn danh mục và nhãn tuân thủ cho sản phẩm mới đăng. Để giảm chi phí, thứ Hai đội chuyển bộ gắn nhãn từ bậc model trung sang bậc nhỏ nhất, dùng lại system prompt đã được tinh chỉnh nhiều tháng cho bậc trung. Độ chính xác ở sản phẩm nhiều nhãn giảm từ 94% xuống 85%; sản phẩm một nhãn gần như không đổi. Quản lý kỹ thuật muốn ghi model mismatch vào báo cáo sự cố và quay lại ngay hôm nay. Bộ phận tài chính đang trông vào khoản tiết kiệm cho quý này. Đội nên làm gì trước khi kết luận?",
+    "options": [
+      {
+        "en": "Conclude model mismatch now and revert, since the drop appeared immediately after the model change.",
+        "vi": "Kết luận model mismatch ngay và quay lại, vì độ chính xác giảm ngay sau khi đổi model."
+      },
+      {
+        "en": "Conclude prompt failure and keep the smallest tier, since the prompt is the only part the team can tune.",
+        "vi": "Kết luận lỗi prompt và giữ bậc nhỏ nhất, vì prompt là phần duy nhất đội chỉnh được."
+      },
+      {
+        "en": "Re-tune the prompt for the smallest tier, re-run the eval, and compare with the mid tier on the same new prompt before deciding.",
+        "vi": "Chỉnh lại prompt cho bậc nhỏ nhất, chạy lại eval, và so với bậc trung trên cùng prompt mới rồi mới quyết."
+      },
+      {
+        "en": "Keep the smallest tier and send listings whose self-reported confidence is below a threshold to human reviewers.",
+        "vi": "Giữ bậc nhỏ nhất và chuyển các sản phẩm có độ tin cậy tự báo dưới ngưỡng sang người duyệt."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "Re-tune the prompt for the smallest tier"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Prompt vẫn viết cho model cũ; phải chỉnh prompt cho model đang dùng rồi đo lại, mới tách được lỗi prompt với lỗi năng lực.",
+      "why_correct_vi": "Một prompt tinh chỉnh cho bậc trung có thể không hợp với bậc nhỏ. Nếu chưa chỉnh prompt thì chưa loại trừ được prompt failure, nên kết luận model mismatch là vội. Chỉnh prompt, chạy lại eval, và so với bậc trung trên cùng prompt mới cho ra bằng chứng: nếu bậc nhỏ vẫn hụt ở ca nhiều nhãn còn bậc trung đạt, lúc đó mới định tuyến loại ca khó.",
+      "why_wrong_vi": "A: lỗi xuất hiện sau khi đổi model chưa chứng minh model không đủ sức, vì prompt chưa được chỉnh cho model mới. B: kết luận ngược lại cũng chưa có bằng chứng. D: độ tin cậy do model tự báo không đáng tin, và chưa xác định nguyên nhân.",
+      "concept_vi": "Dấu hiệu giả của model mismatch: prompt còn viết cho model cũ. Chỉnh prompt cho model đang dùng trước, rồi mới kết luận về năng lực.",
+      "tip_vi": "Trong đề, 'reusing the prompt tuned for the previous model' là tín hiệu phải chỉnh prompt trước."
+    }
+  },
+  {
+    "id": "D4.5-020",
+    "domain": 4,
+    "objective": "D4.5",
+    "type": "multi",
+    "topic": "Trace fields for isolation",
+    "difficulty": 2,
+    "q_en": "A city's 311 service assistant uses an orchestrator, two subagents and a retrieval step over municipal service pages. Residents report wrong answers about bulk-waste pickup, but the team cannot tell why, because this is the only log line it keeps per request:\n```\n2026-11-12T10:41:07Z req=8f21 status=200 latency_ms=4120 answer_len=612 rating=thumbs_down\n```\nThe team wants to isolate future failures among prompt failure, retrieval failure, hallucination, tool or subagent error, and model mismatch. Which THREE additions to the per-request trace are needed? (Choose THREE.)",
+    "q_vi": "Trợ lý dịch vụ 311 của một thành phố dùng một orchestrator, hai subagent và một bước truy xuất trên các trang dịch vụ công. Người dân báo trả lời sai về lịch thu gom rác cồng kềnh, nhưng đội không biết vì sao, vì mỗi request chỉ ghi đúng một dòng log như trên (xem artifact phía trên). Đội muốn khoanh được các lỗi sau này vào prompt failure, retrieval failure, hallucination, tool or subagent error hay model mismatch. BA thứ nào cần thêm vào trace của mỗi request? (Chọn BA.)",
+    "options": [
+      {
+        "en": "The system prompt version and model ID used by the orchestrator and by each subagent.",
+        "vi": "Version system prompt và model ID mà orchestrator và từng subagent đã dùng."
+      },
+      {
+        "en": "The retrieved passages, with ids and text, that were placed in context for the request.",
+        "vi": "Các đoạn được truy xuất, kèm id và nội dung, đã được đưa vào context của request."
+      },
+      {
+        "en": "An hourly dashboard of average latency and thumbs-down rate per district.",
+        "vi": "Dashboard theo giờ về độ trễ trung bình và tỉ lệ thumbs-down theo từng quận."
+      },
+      {
+        "en": "Each tool call with its arguments, raw result and error flag, plus each subagent's output and the raw model output before post-processing.",
+        "vi": "Từng lời gọi tool kèm tham số, kết quả thô và cờ lỗi, cùng output của từng subagent và output thô của model trước khi xử lý hậu kỳ."
+      },
+      {
+        "en": "A daily sample of final answers emailed to the product owner for manual reading.",
+        "vi": "Mẫu câu trả lời cuối hằng ngày gửi email cho product owner đọc tay."
+      }
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "keywords": [
+      "model ID",
+      "retrieved passages",
+      "raw result and error flag"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B, D — Mỗi loại nguyên nhân để lại dấu vết ở một lớp khác: prompt và model, tài liệu truy xuất, kết quả tool hay subagent, và output thô.",
+      "why_correct_vi": "Muốn đi theo trace từng lớp thì từng lớp phải được ghi. Version prompt và model ID cho phép so với last known good và nhận ra prompt failure hay model đổi. Đoạn truy xuất cho biết có retrieval failure không. Kết quả tool thô kèm cờ lỗi, output subagent và output thô của model cho biết lỗi tool hay chi tiết bịa sinh ra ở đâu.",
+      "why_wrong_vi": "C: số liệu tổng hợp giúp phát hiện xu hướng nhưng không cho biết lớp nào hỏng ở một request cụ thể. E: đọc câu trả lời cuối chỉ thấy triệu chứng, không thấy prompt, context hay kết quả tool.",
+      "concept_vi": "Root-cause isolation cần trace đầy đủ từng request: prompt version, model ID từng agent, đoạn truy xuất, từng tool call và kết quả, output subagent, output thô.",
+      "tip_vi": "Câu hỏi về trace để khoanh nguyên nhân: chọn dữ liệu theo từng request và từng lớp, không chọn dashboard tổng hợp."
+    }
+  }
+]

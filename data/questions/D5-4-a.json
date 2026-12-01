@@ -1,0 +1,343 @@
+[
+  {
+    "id": "D5.4-001",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Placing gates by reversibility",
+    "difficulty": 2,
+    "q_en": "A residential property manager is piloting a Claude agent that handles tenant requests for 3,000 units. The architect classified each step before deciding where human approval belongs. The current pilot requires a manager to approve every step, and tenants wait most of a day for simple repair bookings.\n```\nstep                         | side effect | reversible             | affects\nread request, look up lease  | none        | n/a                    | nobody\nbook repair visit            | yes         | yes, can cancel        | one tenant\nmessage requesting tenant    | yes         | no, but fixed recipient| one tenant\nrefund security deposit      | yes         | no, money leaves       | company, one tenant\nissue lease termination      | yes         | legally hard to undo   | one household\n```\nWhere should pre-execution approval gates sit?",
+    "q_vi": "Một công ty quản lý nhà ở đang chạy thử agent Claude xử lý yêu cầu của người thuê cho 3.000 căn hộ. Kiến trúc sư đã phân loại từng bước trước khi quyết định chỗ cần người duyệt (xem artifact phía trên). Bản chạy thử hiện bắt quản lý duyệt mọi bước, và người thuê chờ gần hết một ngày chỉ để đặt lịch sửa chữa đơn giản. Gate duyệt trước khi chạy nên đặt ở đâu?",
+    "options": [
+      {
+        "en": "Only on reading the request, since a human who confirms the agent understood it can prevent every later mistake.",
+        "vi": "Chỉ ở bước đọc yêu cầu, vì người xác nhận agent hiểu đúng yêu cầu sẽ ngăn được mọi lỗi phía sau."
+      },
+      {
+        "en": "Before the deposit refund and the lease termination only; other steps run, with the message tool limited in code to the requesting tenant.",
+        "vi": "Chỉ trước bước hoàn tiền cọc và bước chấm dứt hợp đồng; các bước còn lại chạy thẳng, với tool nhắn tin bị giới hạn bằng code chỉ gửi tới người thuê đang yêu cầu."
+      },
+      {
+        "en": "On every step that has any side effect, including booking repair visits and messaging the tenant.",
+        "vi": "Ở mọi bước có tác dụng phụ, kể cả đặt lịch sửa chữa và nhắn tin cho người thuê."
+      },
+      {
+        "en": "Nowhere before execution; managers review the audit log each evening and reverse anything wrong.",
+        "vi": "Không đặt gate trước khi chạy; quản lý xem audit log mỗi tối và đảo ngược những gì sai."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "deposit refund and the lease termination",
+      "limited in code"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Gate chỉ đặt trước hai hành động không đảo ngược; phần còn lại chạy thẳng, có ràng buộc bằng code.",
+      "why_correct_vi": "Tiền cọc đã chuyển thì không lấy lại, thông báo chấm dứt hợp đồng có hệ quả pháp lý khó gỡ: cả hai cần người duyệt trước. Đặt lịch sửa chữa huỷ được, nhắn tin chỉ tới đúng người thuê đang hỏi thì code ràng buộc được đích gửi, nên không cần chờ người. Như vậy yêu cầu sửa chữa đơn giản không còn phải chờ cả ngày.",
+      "why_wrong_vi": "A: duyệt ở bước đọc vẫn bắt mọi yêu cầu chờ người, và không chặn được số tiền hay hành động thực tế lúc chạy. C: duyệt mọi bước có tác dụng phụ là làm quá tay, gây nghẽn và mệt mỏi khi duyệt. D: xem log buổi tối không chặn được tiền đã chuyển hay thông báo đã gửi.",
+      "concept_vi": "Xếp bước theo tác dụng phụ, khả năng đảo ngược và người chịu tác động; chỉ bước không đảo ngược hoặc tác động lớn mới cần gate trước khi chạy.",
+      "tip_vi": "Đáp án đúng thường đặt gate ở ít chỗ nhất có thể nhưng không bỏ chỗ không đảo ngược."
+    }
+  },
+  {
+    "id": "D5.4-002",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Gate before the action",
+    "difficulty": 1,
+    "q_en": "A clinical laboratory uses a Claude agent to release routine test results to patients' portal accounts and, for critical values, to send results directly to the ordering physician's pager. A colleague proposes that a lab scientist review a dashboard of all released results at the end of each shift, since every release is logged with full detail. Critical values cannot be recalled once paged. Why does this proposal fail for critical values?",
+    "q_vi": "Một phòng xét nghiệm dùng agent Claude trả kết quả xét nghiệm thường quy vào tài khoản cổng thông tin của bệnh nhân, và với giá trị nguy kịch thì gửi thẳng tới máy nhắn tin của bác sĩ chỉ định. Một đồng nghiệp đề xuất để chuyên viên xét nghiệm xem dashboard mọi kết quả đã trả vào cuối mỗi ca, vì lần trả nào cũng được ghi log đầy đủ. Giá trị nguy kịch đã gửi tới máy nhắn tin thì không thu hồi được. Vì sao đề xuất này không ổn với giá trị nguy kịch?",
+    "options": [
+      {
+        "en": "A reviewer only helps while they can still stop the action, so the check must sit between the model's output and the page.",
+        "vi": "Người duyệt chỉ có ích khi họ còn có thể chặn hành động, nên bước kiểm phải đặt giữa đầu ra của model và trang hiển thị, không phải sau đó."
+      },
+      {
+        "en": "End-of-shift dashboards are too long to read in one sitting, so the review should happen hourly using the same dashboard instead.",
+        "vi": "Dashboard cuối ca quá dài để đọc một lần, nên thay vào đó cần xem mỗi giờ một lần trên cùng dashboard đó."
+      },
+      {
+        "en": "Logging is unreliable for medical data, so results should be printed and filed for a clinician to review after each shift.",
+        "vi": "Log không đáng tin với dữ liệu y tế, nên kết quả cần được in ra và lưu hồ sơ để bác sĩ xem lại sau mỗi ca."
+      },
+      {
+        "en": "The scientist lacks authority over physicians, so the physician should review the dashboard after the results are shown instead.",
+        "vi": "Nhà khoa học không có thẩm quyền với bác sĩ, nên thay vào đó bác sĩ sẽ xem dashboard sau khi kết quả đã hiển thị."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "still stop the action",
+      "between the model's output and the page"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Review sau khi gửi không chặn được hành động không đảo ngược; gate phải nằm trước hành động.",
+      "why_correct_vi": "Giá trị nguy kịch đã gửi thì không thu hồi. Dashboard cuối ca chỉ cho biết điều đã xảy ra, không ngăn được một kết quả sai tới tay bác sĩ. Với hành động không đảo ngược, người duyệt phải đứng giữa output của model và hành động.",
+      "why_wrong_vi": "B: xem mỗi giờ vẫn là xem sau khi đã gửi; chỉ giảm độ trễ phát hiện. C: vấn đề không nằm ở độ tin cậy của log mà ở thời điểm kiểm. D: đổi người xem log không đổi bản chất là kiểm sau.",
+      "concept_vi": "Audit log chỉ đủ cho thay đổi đảo ngược được; hành động không đảo ngược cần gate trước khi chạy.",
+      "tip_vi": "Đáp án đổi tần suất xem log (cuối ca → mỗi giờ) là 'giảm tần suất' chứ không sửa cơ chế."
+    }
+  },
+  {
+    "id": "D5.4-003",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Same tool, different risk",
+    "difficulty": 3,
+    "q_en": "A creator-payout platform gives its support agent an update_profile tool that can change a creator's display name, contact email, or the bank account that receives monthly payouts. Support volume is high and most changes are display names and emails. A security review found that someone holding a stolen session could ask the agent to swap the payout account, after which every later payout goes to the attacker. The team wants to keep low-risk edits instant. What should the architect do?",
+    "q_vi": "Một nền tảng chi trả cho nhà sáng tạo nội dung cấp cho agent hỗ trợ tool update_profile, có thể đổi tên hiển thị, email liên hệ hay tài khoản ngân hàng nhận tiền hằng tháng của nhà sáng tạo. Lượng yêu cầu hỗ trợ lớn và phần lớn là đổi tên hiển thị hay email. Review bảo mật phát hiện ai cầm được session bị đánh cắp có thể nhờ agent đổi tài khoản nhận tiền, sau đó mọi khoản chi về sau đi thẳng tới kẻ tấn công. Đội muốn giữ các thay đổi rủi ro thấp diễn ra ngay. Kiến trúc sư nên làm gì?",
+    "options": [
+      {
+        "en": "Gate every update_profile call, since one tool should have one risk level and a human should approve each change.",
+        "vi": "Đặt gate cho mọi lời gọi update_profile, vì một tool chỉ nên có một mức rủi ro và người cần duyệt từng thay đổi."
+      },
+      {
+        "en": "Leave the tool ungated and add an instruction telling the agent to confirm identity before payout changes.",
+        "vi": "Để tool không có gate và thêm chỉ dẫn bảo agent xác minh danh tính trước khi đổi tài khoản nhận tiền."
+      },
+      {
+        "en": "Use a pre-tool hook that inspects the parameters: allow name and email edits with an audit log, route payout-account changes to human approval.",
+        "vi": "Dùng pre-tool hook kiểm tra tham số: cho phép sửa tên và email kèm audit log, chuyển thay đổi tài khoản nhận tiền sang người duyệt."
+      },
+      {
+        "en": "Remove payout-account changes from the platform entirely, so creators must email finance to change bank details instead.",
+        "vi": "Bỏ hẳn chức năng đổi tài khoản nhận tiền khỏi nền tảng, nên người sáng tạo phải gửi email cho bộ phận tài chính để đổi thông tin ngân hàng."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "inspects the parameters",
+      "payout-account changes"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Cùng một tool chứa hai mức rủi ro; hook xem tham số để gate đúng trường hợp đổi tài khoản nhận tiền.",
+      "why_correct_vi": "Đổi tên hay email sai thì sửa lại được và có audit log, nên chạy luôn. Đổi tài khoản nhận tiền thì các khoản chi về sau không lấy lại được, nên cần người duyệt. Hook trước tool là code, xét tên tool và tham số mỗi lần, nên phân luồng nhất quán mà không làm chậm phần lớn yêu cầu.",
+      "why_wrong_vi": "A: gate toàn bộ tool làm nghẽn phần lớn yêu cầu rủi ro thấp. B: chỉ dẫn trong prompt không phải cơ chế model không vượt được, và kẻ cầm session có thể vượt qua câu hỏi xác minh. D: bỏ hẳn chức năng là làm quá tay, chuyển nút thắt sang kênh thủ công.",
+      "concept_vi": "Xét rủi ro theo hành động thực tế (tool + tham số), không theo tên tool. Một tool có thể cần hai cách xử lý khác nhau.",
+      "tip_vi": "Thấy một tool làm nhiều việc với mức rủi ro khác nhau thì nghĩ tới tách theo tham số."
+    }
+  },
+  {
+    "id": "D5.4-004",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "multi",
+    "topic": "Code constraints instead of gates",
+    "difficulty": 2,
+    "q_en": "An airline's disruption agent rebooks passengers after cancellations. The team wants pre-execution approval only where it truly protects passengers or the company, and to replace approval with deterministic code constraints wherever the remaining side effect is small or correctable. Which TWO steps are good candidates to run without a human gate, relying on code constraints and logging instead? (Choose TWO.)",
+    "q_vi": "Agent xử lý gián đoạn của một hãng hàng không đổi chuyến cho hành khách khi chuyến bị huỷ. Đội muốn chỉ đặt bước duyệt trước khi chạy ở nơi thật sự bảo vệ hành khách hay công ty, còn nơi nào tác dụng phụ nhỏ hay sửa được thì thay bằng ràng buộc tất định bằng code. Hai bước nào phù hợp để chạy không cần gate người duyệt, dựa vào ràng buộc bằng code và log? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Sending a rebooking confirmation, with the tool coded to send only to the contact on the passenger's booking.",
+        "vi": "Gửi xác nhận đổi chuyến, với tool được code chỉ gửi tới liên hệ trong booking của hành khách."
+      },
+      {
+        "en": "Paying cash compensation to the passenger's card for the cancelled flight.",
+        "vi": "Chi tiền bồi thường vào thẻ của hành khách cho chuyến bị huỷ."
+      },
+      {
+        "en": "Cancelling the remaining non-refundable legs of the passenger's itinerary.",
+        "vi": "Huỷ các chặng còn lại không hoàn tiền trong hành trình của hành khách."
+      },
+      {
+        "en": "Changing a seat assignment on the new flight, which the passenger can change back in the app and which is logged.",
+        "vi": "Đổi ghế trên chuyến mới, hành khách có thể đổi lại trong app và thao tác được ghi log."
+      },
+      {
+        "en": "Broadcasting a delay notice to every passenger booked on the aircraft's next rotation.",
+        "vi": "Gửi thông báo trễ chuyến tới mọi hành khách đã đặt chỗ trên vòng bay tiếp theo của tàu bay."
+      }
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "keywords": [
+      "only to the contact on the passenger's booking",
+      "change back"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Gửi xác nhận có đích cố định bằng code và đổi ghế đảo ngược được, có log.",
+      "why_correct_vi": "A: tin nhắn không thu hồi được nhưng code cố định người nhận là chính hành khách trong booking, nên model không thể gửi nhầm cho người khác dù đọc phải nội dung gì. D: đổi ghế sai thì hành khách đổi lại được và có log. Ràng buộc bằng code lần nào cũng cho cùng kết quả, thay được bước duyệt ở chỗ rủi ro thấp.",
+      "why_wrong_vi": "B: tiền đã chi thì không lấy lại, cần gate. C: huỷ chặng không hoàn tiền là không đảo ngược, gây thiệt hại trực tiếp cho hành khách. E: gửi cho đông người cùng lúc thì không thu hồi được và tác động lớn, cần gate.",
+      "concept_vi": "Ba bậc: không tác dụng phụ → chạy thẳng; tác dụng phụ nhỏ/sửa được → ràng buộc bằng code + log; không đảo ngược/tác động lớn → gate trước khi chạy.",
+      "tip_vi": "Gửi tin không phải lúc nào cũng cần gate; xem đích gửi có bị cố định bằng code không và gửi cho bao nhiêu người."
+    }
+  },
+  {
+    "id": "D5.4-005",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Amount threshold versus risk type",
+    "difficulty": 3,
+    "q_en": "An insurer's claims agent can pay small glass-damage claims. To speed things up, the claims team proposes auto-paying any claim under 300 USD without review, since most claims are small. Before deciding, the architect pulls a sample from last quarter's manual processing.\n```\npolicyholder | claims | each_usd | photos         | finding\nP-20417      | 11     | 240      | same windshield| reused images\nP-31876      | 1      | 1,850    | unique         | valid\nP-11502      | 9      | 280      | stock photos   | not the insured car\nP-40921      | 2      | 190      | unique         | valid\n```\nWhat should the architect recommend?",
+    "q_vi": "Agent bồi thường của một công ty bảo hiểm có thể chi trả các yêu cầu bồi thường kính xe nhỏ. Để nhanh hơn, nhóm bồi thường đề xuất tự động chi mọi yêu cầu dưới 300 USD không cần xem, vì phần lớn yêu cầu đều nhỏ. Trước khi quyết định, kiến trúc sư lấy mẫu từ dữ liệu xử lý thủ công quý trước (xem artifact phía trên). Kiến trúc sư nên khuyến nghị gì?",
+    "options": [
+      {
+        "en": "Approve the 300 USD threshold, since the only large claim in the sample was valid and the small claims all looked routine.",
+        "vi": "Duyệt ngưỡng 300 USD, vì khoản yêu cầu lớn duy nhất trong mẫu là hợp lệ còn các khoản nhỏ đều trông bình thường."
+      },
+      {
+        "en": "Lower the threshold to 150 USD so that fewer suspicious claims fall under it and the review queue stays manageable.",
+        "vi": "Hạ ngưỡng xuống 150 USD để ít khoản đáng ngờ lọt dưới ngưỡng hơn và hàng đợi duyệt vẫn trong tầm xử lý."
+      },
+      {
+        "en": "Let the agent auto-pay small claims whenever it reports high confidence that the photos are genuine, and log the rest.",
+        "vi": "Cho agent tự thanh toán khoản nhỏ khi nó báo tin cậy cao rằng ảnh là thật, và ghi log phần còn lại."
+      },
+      {
+        "en": "Keep the gate on every payment because repeated fraud travels in small amounts; speed reviews with a prepared package.",
+        "vi": "Giữ gate ở mọi khoản chi vì gian lận lặp lại đi qua các khoản nhỏ; đẩy nhanh việc duyệt bằng gói hồ sơ chuẩn bị sẵn."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "repeated fraud travels in small amounts",
+      "prepared package"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Ngưỡng theo số tiền đo sai thứ cần đo; giữ gate theo loại rủi ro và làm mỗi lần duyệt nhanh hơn.",
+      "why_correct_vi": "Dữ liệu cho thấy gian lận nằm ở chuỗi khoản nhỏ lặp lại (11 lần 240 USD, 9 lần 280 USD), đúng vùng ngưỡng đề xuất sẽ bỏ qua. Phạm vi giao cho AI nên dựa vào loại rủi ro chứ không chỉ quy mô giao dịch. Giữ gate, nhưng để agent soạn sẵn gói duyệt và code kiểm trước những thứ tất định như ảnh dùng lại, giúp người duyệt quyết nhanh.",
+      "why_wrong_vi": "A: lấy yêu cầu lớn hợp lệ làm căn cứ trong khi gian lận nằm ở khoản nhỏ. B: hạ ngưỡng chỉ đổi vùng bị bỏ qua; kẻ gian chia nhỏ hơn. C: độ tin cậy model tự báo không phải control đáng tin cho khoản chi không đảo ngược.",
+      "concept_vi": "Delegation dựa trên loại rủi ro, không chỉ dựa trên số tiền. Gian lận lặp lại thường đi bằng khoản nhỏ, nên ngưỡng tiền đo sai.",
+      "tip_vi": "Đề có dữ liệu cho thấy lặp lại nhiều khoản nhỏ thì đáp án 'ngưỡng số tiền' là bẫy."
+    }
+  },
+  {
+    "id": "D5.4-006",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Self-reported confidence gates",
+    "difficulty": 2,
+    "q_en": "An online marketplace's trust-and-safety agent can suspend seller accounts, which immediately freezes their listings and payouts. Reviewers are swamped, so an engineer proposes that the agent request human approval only when its self-reported confidence in a suspension is below 0.8, and suspend directly otherwise. The approval queue would shrink by about 70%. Why should the architect reject this design?",
+    "q_vi": "Agent tin cậy và an toàn của một sàn thương mại điện tử có thể đình chỉ tài khoản người bán, việc này lập tức đóng băng sản phẩm đăng bán và khoản chi của họ. Người duyệt quá tải, nên một kỹ sư đề xuất agent chỉ xin duyệt khi độ tin cậy nó tự báo cho quyết định đình chỉ dưới 0,8, còn lại thì đình chỉ luôn. Hàng chờ duyệt sẽ giảm khoảng 70%. Vì sao kiến trúc sư nên bác thiết kế này?",
+    "options": [
+      {
+        "en": "A threshold of 0.8 is too low; it should be 0.95 so that only near-certain suspensions skip the review queue.",
+        "vi": "Ngưỡng 0,8 là quá thấp; cần đặt 0,95 để chỉ những ca đình chỉ gần như chắc chắn mới bỏ qua hàng đợi duyệt."
+      },
+      {
+        "en": "Model-reported confidence is not a reliable control for a high-impact action; the gate must be decided in code.",
+        "vi": "Độ tin cậy do model tự báo không phải control đáng tin cho hành động tác động lớn; gate phải được quyết định trong code."
+      },
+      {
+        "en": "Confidence scores are only valid for classification tasks, so the agent should be retrained on suspension data first.",
+        "vi": "Điểm tin cậy chỉ hợp lệ cho bài toán phân loại, nên phải huấn luyện lại agent trên dữ liệu đình chỉ trước."
+      },
+      {
+        "en": "The queue reduction is too small to matter, so all suspensions should go straight through without any human review.",
+        "vi": "Mức giảm hàng đợi quá nhỏ, không đáng kể, nên mọi ca đình chỉ cần đi thẳng mà không qua người duyệt."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "not a reliable control",
+      "decided in code"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Gate trước hành động tác động lớn phải do code quyết định, không do độ tin cậy model tự báo.",
+      "why_correct_vi": "Đình chỉ làm người bán mất thu nhập ngay lập tức. Một model tự tin sai vẫn báo độ tin cậy cao, nên chính những lỗi nguy hiểm nhất lại lọt qua gate. Gate phải là cơ chế model không vượt được: code xét tên tool và tham số và lần nào cũng cho cùng kết quả.",
+      "why_wrong_vi": "A: đổi ngưỡng không đổi bản chất là dựa vào lời tự báo của model. C: vấn đề không nằm ở loại bài toán hay việc huấn luyện, mà ở chỗ dùng lời tự báo làm control. D: bỏ hết gate cho hành động tác động lớn là đi ngược mục tiêu.",
+      "concept_vi": "Điểm tin cậy chỉ dùng để chuyển thêm việc cho người (escalation), không bao giờ dùng để cho hành động không đảo ngược chạy mà không qua gate.",
+      "tip_vi": "'Chỉ xin duyệt khi model báo kém tự tin' gần như luôn là đáp án nhiễu trong câu hỏi về gate."
+    }
+  },
+  {
+    "id": "D5.4-007",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Rubber-stamp approvals",
+    "difficulty": 2,
+    "q_en": "A retail bank piloted a Claude agent for business-account servicing with an approval step before every tool call. After six weeks the operations lead shares the approval telemetry below and asks for a redesign that keeps oversight meaningful.\n```\nmetric                                   | value\napprovals per month                      | 11,800\nshare of approvals on read-only lookups  | 71%\nmedian time a reviewer spends per item   | 3 s\napproval rate                            | 99.4%\nwire transfers among approved items      | 2.1%\n```\nWhat should the redesign do?",
+    "q_vi": "Một ngân hàng bán lẻ chạy thử agent Claude phục vụ tài khoản doanh nghiệp, có bước duyệt trước mọi tool call. Sau sáu tuần, trưởng vận hành đưa ra số liệu duyệt như trên (xem artifact phía trên) và yêu cầu thiết kế lại để việc giám sát còn có ý nghĩa. Thiết kế lại nên làm gì?",
+    "options": [
+      {
+        "en": "Remove gates from lookups, keep them on irreversible actions such as wire transfers, and give reviewers explicit criteria.",
+        "vi": "Bỏ gate ở các bước tra cứu, giữ gate ở hành động không đảo ngược như chuyển khoản, và đưa cho người duyệt tiêu chí rõ ràng."
+      },
+      {
+        "en": "Add a second reviewer to every approval, so that each of the 3-second reviews is double-checked by another team member on shift.",
+        "vi": "Thêm người duyệt thứ hai cho mọi phê duyệt, để mỗi lượt duyệt 3 giây được một thành viên khác đang trực kiểm lại."
+      },
+      {
+        "en": "Set a minimum review time of 30 seconds per item so that reviewers are forced to actually read each request first.",
+        "vi": "Đặt thời gian duyệt tối thiểu 30 giây cho mỗi mục để người duyệt buộc phải thật sự đọc từng yêu cầu trước."
+      },
+      {
+        "en": "Remove all gates, since the 99.4% approval rate proves the agent is reliable enough to run without any human review.",
+        "vi": "Bỏ hết gate, vì tỷ lệ duyệt 99,4% chứng tỏ agent đủ đáng tin để chạy mà không cần người duyệt."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "keep them on irreversible actions",
+      "explicit criteria"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Duyệt 3 giây, 99,4% đồng ý là dấu hiệu duyệt hình thức; thu gate về hành động không đảo ngược và có tiêu chí.",
+      "why_correct_vi": "71% lần duyệt là tra cứu không có tác dụng phụ, và người duyệt chỉ mất 3 giây mỗi mục: họ đang bấm đồng ý mà không đọc. Bỏ gate ở bước không cần thì số lần duyệt giảm mạnh, người duyệt có thời gian đọc từng gói chuyển khoản theo tiêu chí rõ ràng. Giám sát tốt không có nghĩa là duyệt mọi hành động.",
+      "why_wrong_vi": "B: thêm người duyệt gấp đôi khối lượng cho cùng những mục không cần duyệt. C: ép thời gian tối thiểu không làm người duyệt biết phải kiểm gì, chỉ làm chậm hơn. D: tỷ lệ duyệt cao ở đây phản ánh việc bấm cho qua, không chứng minh agent đúng; chuyển khoản vẫn cần gate.",
+      "concept_vi": "Duyệt mọi thứ dẫn tới approval fatigue: người duyệt mất tập trung đúng ở chỗ cần. Gate ít, đặt đúng chỗ, có tiêu chí thì mới có ý nghĩa.",
+      "tip_vi": "Thấy thời gian duyệt vài giây và tỷ lệ đồng ý gần 100% thì đó là rubber-stamp, không phải bằng chứng agent tốt."
+    }
+  },
+  {
+    "id": "D5.4-008",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Deferred call in parallel turn",
+    "difficulty": 3,
+    "q_en": "A utility's billing agent runs in a backend service on the Agent SDK. Credits to customer accounts must be approved by a human, so the team configured the options below. During testing, the model emits issue_credit and send_customer_message together in a single turn. The reviewer asks what happens to issue_credit.\n```\npermission_mode: dontAsk\nallowed_tools: [read_account, read_meter, send_customer_message]\nhooks:\n  PreToolUse:\n    - matcher: issue_credit\n      returns: permissionDecision = defer   # queue for human approval\n```\nWhat happens to the issue_credit call?",
+    "q_vi": "Agent tính cước của một công ty điện nước chạy trong một dịch vụ backend trên Agent SDK. Khoản ghi có vào tài khoản khách phải do người duyệt, nên đội cấu hình như trên (xem artifact phía trên). Khi thử nghiệm, model gọi issue_credit và send_customer_message cùng lúc trong một lượt. Người review hỏi chuyện gì xảy ra với issue_credit. Lời gọi issue_credit sẽ ra sao?",
+    "options": [
+      {
+        "en": "It is deferred as configured, and the run stops with both tool calls waiting in the approval queue for a person to release.",
+        "vi": "Nó bị hoãn đúng như cấu hình, và lượt chạy dừng lại với cả hai lời gọi tool đang chờ trong hàng đợi duyệt để một người xả."
+      },
+      {
+        "en": "It runs without approval, because the hook only applies when exactly one tool is called in a single turn.",
+        "vi": "Nó chạy mà không cần duyệt, vì hook chỉ áp dụng khi lượt đó gọi đúng một tool."
+      },
+      {
+        "en": "Defer is ignored because the turn has more than one tool call, so normal permission checks apply and dontAsk denies it.",
+        "vi": "Defer bị bỏ qua vì lượt có nhiều hơn một lời gọi tool, nên kiểm quyền thông thường được áp dụng và dontAsk từ chối nó."
+      },
+      {
+        "en": "It waits for the canUseTool callback, which prompts an operator in the backend console before the credit is issued.",
+        "vi": "Nó chờ callback canUseTool, callback này hỏi một vận hành viên trên console backend trước khi cấp tín dụng."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "defer is ignored",
+      "dontAsk denies it"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Defer chỉ có tác dụng khi lượt có đúng một tool call; khi bị bỏ qua, dontAsk từ chối tool không có allow rule.",
+      "why_correct_vi": "Hook trả defer chỉ có hiệu lực ở chế độ không tương tác và khi lượt đó có đúng một tool call. Ở đây model gọi hai tool cùng lúc, nên defer bị bỏ qua và issue_credit đi vào luồng kiểm quyền thường. Vì issue_credit không nằm trong allowed_tools và mode là dontAsk, nó bị từ chối. Thiết kế này an toàn khi gate không bắt được: tool không chạy, chứ không chạy mà không ai duyệt.",
+      "why_wrong_vi": "A: defer không áp dụng khi có nhiều tool call trong lượt. B: khi defer bị bỏ qua, issue_credit vẫn phải qua kiểm quyền, và dontAsk không cho chạy tool không được cho phép. D: ở dontAsk, canUseTool không bao giờ được gọi.",
+      "concept_vi": "Gate tốt phải fail closed: nếu cơ chế chính không kích hoạt, cơ chế dự phòng (dontAsk + không có allow rule) vẫn từ chối.",
+      "tip_vi": "Khi đề nói 'cùng một lượt có nhiều tool call' kèm defer, hãy nhớ giới hạn của defer và xem permission mode quyết định gì tiếp."
+    }
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "objective": "D4.7",
+  "title_vi": "Chuyển đổi phiên bản model",
+  "summary_vi": "Mục tiêu này hỏi cách đánh giá mức sẵn sàng chuyển model từ lịch deprecation và kết quả regression của bản ứng viên, rồi chọn cho từng thành phần một cách xử lý: pin, re-tune prompts, re-baseline evaluations hay defer, sao cho kiểm soát được drift hành vi mà vẫn kịp ngày retire. Đề thường đưa bảng regression nhiều thành phần, trace lỗi 400, bảng effort sweep, ADR hay lịch triển khai rồi hỏi quyết định nào đúng hoặc bước nào sai.",
+  "key_points_vi": [
+    "Ba trạng thái: legacy (không cập nhật nữa), deprecated (vẫn chạy, đã có model thay thế và ngày retire), retired (mọi request lỗi). Hạn chót thật là ngày retire; model công khai được báo trước ít nhất 60 ngày.",
+    "Lịch retire Anthropic công bố áp cho nền tảng do Anthropic vận hành như Claude API; Amazon Bedrock và Google Cloud tự đặt lịch, nên một model có thể có nhiều hạn chót tuỳ surface.",
+    "Bước đầu là audit usage thật (export usage theo API key và model), không dựa vào trí nhớ hay một repository. Alias của model đời cũ (trước 4.6) chỉ trỏ tới snapshot của cùng version nên retire cùng ngày.",
+    "Chạy regression sớm, chỉ đổi model ID, để phân loại kết quả từng thành phần: lỗi 400 là thay đổi API (prefill, temperature/top_p/top_k, budget_tokens) phải sửa ở code; chạy được mà dưới sàn, chậm hơn hay dài hơn là drift hành vi, xử lý bằng re-tune prompt và effort.",
+    "Model mới có thể bật adaptive thinking và chạy effort mặc định cao khi request không đặt gì: đặt effort rõ ràng, chạy effort sweep, chọn mức thấp nhất thoả mọi ràng buộc; đọc response theo type chứ không theo vị trí; max_tokens phải đủ chỗ cho thinking.",
+    "Defer chỉ hợp lệ khi thời hạn cho phép (model còn active hoặc ngày retire còn xa), và phải giữ model ID cố định kèm ngày hẹn chạy lại regression. Sau khi chuyển, pin model ID cố định để model chỉ đổi khi đội tự sửa cấu hình.",
+    "Re-baseline là bước cuối: điểm eval trên model mới thành mốc mới; đo lại chi phí, độ trễ trên traffic thật; đặt lại ngưỡng cảnh báo và max_tokens vì tokenizer, giá và token suy nghĩ đều có thể khác."
+  ],
+  "choose_table": [
+    {"situation_vi": "Chưa biết hết chỗ nào còn gọi model sắp retire (job cũ, repo khác, alias)", "choose_vi": "Audit usage theo API key và model, gắn mỗi key với thành phần và người chịu trách nhiệm"},
+    {"situation_vi": "Bản ứng viên trả lỗi 400 trên mọi request", "choose_vi": "Sửa cách gọi theo migration guide (structured outputs thay prefill, bỏ temperature, effort thay budget_tokens) rồi chạy lại regression"},
+    {"situation_vi": "Bản ứng viên chạy được nhưng dưới sàn, chậm hơn hoặc dài hơn", "choose_vi": "Re-tune prompt, đặt effort rõ ràng, chạy effort sweep, chuyển khi đạt sàn trước hạn"},
+    {"situation_vi": "Bản ứng viên đã đạt sàn, model cũ sắp retire", "choose_vi": "Chuyển (nên cho một phần traffic đi trước) và pin model ID cố định của bản mới"},
+    {"situation_vi": "Model đang dùng còn active hoặc hạn retire còn xa, bản ứng viên chỉ vừa đạt hay kém hơn", "choose_vi": "Defer: giữ ID cố định, hẹn ngày chạy lại regression, theo dõi trang deprecation"},
+    {"situation_vi": "Cùng một model chạy trên Claude API và Bedrock/Google Cloud", "choose_vi": "Tra hạn retire và model kế nhiệm riêng của từng surface, lập kế hoạch theo từng hạn"},
+    {"situation_vi": "Hạn retire tới trước khi re-tune xong", "choose_vi": "Chuyển kịp hạn với cấu hình tốt nhất, thêm biện pháp tạm thời nhắm đúng điểm yếu (ví dụ người duyệt), tiếp tục re-tune"},
+    {"situation_vi": "Đã chuyển xong, cảnh báo và dự báo chi phí vẫn theo model cũ", "choose_vi": "Re-baseline eval, chi phí, độ trễ, ngưỡng cảnh báo và max_tokens trên model mới"}
+  ],
+  "traps_vi": [
+    "'Alias sẽ tự trỏ sang bản mới' hoặc 'dùng biến chung trỏ alias để nâng cấp tự động': alias của model cũ retire cùng ngày, còn alias kiểu 'latest' làm model đổi ngoài tầm kiểm soát.",
+    "Re-tune prompt để chữa lỗi 400: lỗi do tham số đã bị bỏ phải sửa ở code, prompt không cứu được.",
+    "Hạ sàn chất lượng, chỉnh temperature hay giữ budget_tokens để 'qua' migration: đổi thước đo hoặc dùng tham số đã bị bỏ.",
+    "Defer thành phần đang chạy model deprecated qua ngày retire, hoặc chờ bản ứng viên 'tốt hơn ở mọi metric' mà không nhìn hạn.",
+    "Giữ mốc eval của model cũ 'để thấy drift', hoặc suy chi phí mới từ hoá đơn cũ nhân tỉ lệ giá: trộn drift đã chấp nhận với lỗi mới và bỏ qua thay đổi tokenizer."
+  ],
+  "examples": [
+    {
+      "title_vi": "Hãng bay: ba thành phần, ba cách xử lý",
+      "scenario_vi": "Một hãng hàng không còn 45 ngày trước khi model deprecated retire trên Claude API. Regression chỉ đổi ID cho kết quả:\n```\nthành phần        sàn   hiện tại  ứng viên\ngiai-thich-tre    90%   92%       93%\ntra-cuu-bao-duong 95%   97%       mọi request HTTP 400 (prefill)\nchat-hanh-ly      88%   90%       82%, p95 2,1s -> 5,0s\n```\nĐội có ba kỹ sư cho migration.",
+      "analysis_vi": "Ràng buộc cứng là 45 ngày, cả ba thành phần đều phải chuyển nên không có lựa chọn defer. giai-thich-tre đã vượt sàn: chuyển (cho một phần traffic đi trước) và pin ID mới. tra-cuu-bao-duong lỗi 400 do prefill là thay đổi API: thay bằng structured outputs rồi chạy lại regression, re-tune prompt ở đây là vô ích. chat-hanh-ly không lỗi nhưng tụt điểm và chậm gấp đôi, dấu hiệu drift do effort mặc định và thinking: viết lại prompt, đặt effort và chạy effort sweep tới khi đạt sàn. Xong cả ba thì re-baseline eval, chi phí và cảnh báo."
+    },
+    {
+      "title_vi": "Ứng dụng giao đồ ăn: defer có kiểm soát",
+      "scenario_vi": "Một ứng dụng giao đồ ăn đang dồn sức chuyển trợ lý chat khỏi một model sắp retire trong một tháng. Thành phần gợi ý món theo mùa chạy trên model còn active, chưa có ngày retire, đạt 87% (sàn 85%); trên bản ứng viên chỉ đạt 85%. Product owner muốn 'chuyển hết cho gọn'.",
+      "analysis_vi": "Thành phần gợi ý món không có hạn gần, nên ràng buộc thật của đợt này là trợ lý chat. Chuyển gợi ý món ngay đồng nghĩa nhận chất lượng thấp hơn 2 điểm và lấy công của việc gấp. Chọn defer: giữ model ID cố định, hẹn ngày chạy lại regression và chỉnh prompt, theo dõi trang deprecation (nếu bị deprecate vẫn có ít nhất 60 ngày). 'Chuyển hết cho gọn' và 'đổi sang alias để tự lên bản mới' đều bị loại vì mất kiểm soát drift."
+    },
+    {
+      "title_vi": "Bảo tàng số: cảnh báo kêu sau migration",
+      "scenario_vi": "Một bảo tàng chuyển công cụ viết chú thích hiện vật sang model mới. Một tuần sau, cảnh báo 'output vượt 600 token' kêu liên tục dù độ dài chú thích hiển thị không đổi, và báo cáo chi phí tháng vẫn dự báo theo hoá đơn cũ.\n```\ntuần  cảnh báo  ký tự/chú thích  token output TB\nW-1   2         1.900            470\nW+1   55        1.880            690\n```",
+      "analysis_vi": "Nội dung không dài hơn, nên nguyên nhân là mốc đo vẫn theo model cũ: tokenizer mới đếm ra nhiều token hơn và model có thể dùng thêm token cho thinking. Không rollback và không tắt cảnh báo. Re-baseline: đếm lại bằng token counting trên model mới, đặt lại ngưỡng cảnh báo và max_tokens, đo chi phí và độ trễ trên traffic thật sau một thời gian chạy toàn bộ, và lấy điểm eval mới làm mốc cho lần regression sau."
+    }
+  ]
+}

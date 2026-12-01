@@ -1,0 +1,254 @@
+[
+  {
+    "id": "D2.1-001",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "Lightest tier passing thresholds",
+    "difficulty": 1,
+    "q_en": "A parcel carrier wants Claude to tag every delivery-exception note written by drivers with one of 12 well-defined exception codes, so the note lands in the right operations queue immediately. Volume is about 3 million notes a month. The workload profile requires at least 94% code accuracy on a hand-labeled set of 1,200 notes, p95 latency of at most 1.5 seconds, and a monthly spend ceiling of $2,500. The team measured three tiers on the labeled set:\n```\ntier            accuracy  p95     est. monthly cost\nsmallest/fast   95.2%     0.7 s   $   410\nmid             96.4%     1.3 s   $ 7,900\nmost capable    97.1%     2.2 s   $15,600\n```\nWhich choice satisfies the workload profile?",
+    "q_vi": "Một hãng chuyển phát muốn Claude gắn cho mỗi ghi chú sự cố giao hàng do tài xế viết một trong 12 mã sự cố đã định nghĩa rõ, để ghi chú vào ngay đúng hàng chờ vận hành. Khối lượng khoảng 3 triệu ghi chú mỗi tháng. Hồ sơ workload yêu cầu đúng mã ít nhất 94% trên bộ 1.200 ghi chú gán nhãn tay, độ trễ p95 không quá 1,5 giây và trần chi phí 2.500 USD mỗi tháng. Đội đã đo ba bậc model trên bộ gán nhãn (xem artifact phía trên). Lựa chọn nào thoả hồ sơ workload?",
+    "options": [
+      {"en": "The mid tier, because it is the only tier that meets the 1.5-second latency target while keeping a comfortable accuracy margin above the 94% requirement.", "vi": "Bậc giữa, vì đây là bậc duy nhất vừa đạt mục tiêu độ trễ 1,5 giây vừa có biên độ chính xác thoải mái trên yêu cầu 94%."},
+      {"en": "The smallest tier: it clears all three thresholds, while the mid tier fails the budget and the most capable tier fails budget and latency.", "vi": "Bậc nhỏ nhất: nó qua cả ba ngưỡng, còn bậc giữa hỏng ngân sách và bậc mạnh nhất hỏng cả ngân sách lẫn độ trễ."},
+      {"en": "The most capable tier, because exception codes affect customer deliveries and its highest measured accuracy of 97.1% should decide the choice over cost.", "vi": "Bậc mạnh nhất, vì mã sự cố ảnh hưởng tới việc giao hàng cho khách nên độ chính xác đo được cao nhất là 97,1% phải quyết định lựa chọn, bất kể chi phí."},
+      {"en": "The mid tier submitted through batch processing, so its monthly cost drops under the $2,500 ceiling while keeping its accuracy margin.", "vi": "Bậc giữa gửi qua batch processing để chi phí hằng tháng xuống dưới trần 2.500 USD mà vẫn giữ biên độ chính xác."}
+    ],
+    "answer": [1],
+    "keywords": ["clears all three thresholds"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Bậc nhỏ nhất là bậc nhẹ nhất qua cả ba ngưỡng chất lượng, độ trễ và chi phí.",
+      "why_correct_vi": "Bậc nhỏ nhất đạt 95,2% (ngưỡng 94%), p95 0,7 giây (ngưỡng 1,5 giây) và khoảng 410 USD (trần 2.500 USD). Bậc giữa đạt độ trễ nhưng vượt trần chi phí hơn ba lần; bậc mạnh nhất vượt cả chi phí lẫn độ trễ. Phần chính xác dư ra so với ngưỡng không có giá trị khi ngưỡng đã đạt.",
+      "why_wrong_vi": "A: bậc giữa tốn khoảng 7.900 USD, vượt trần 2.500 USD — ngân sách là ràng buộc cứng. C: chọn theo độ chính xác cao nhất bỏ qua hai ràng buộc còn lại; bậc này hỏng cả p95 lẫn ngân sách. D: batch có thể mất tới nhiều giờ mới trả kết quả, phá ngưỡng p95 1,5 giây để ghi chú vào hàng chờ ngay.",
+      "concept_vi": "Model tier selection: chọn bậc nhẹ nhất đạt mọi ngưỡng bắt buộc trên mẫu thật, và nêu được mỗi bậc bị loại hỏng ở ngưỡng nào.",
+      "tip_vi": "Chất lượng vượt ngưỡng không cộng điểm; thấy đáp án 'chính xác cao nhất' hay 'biên độ thoải mái' thì kiểm tra lại cột chi phí và độ trễ."
+    }
+  },
+  {
+    "id": "D2.1-002",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "Lower effort before downgrading",
+    "difficulty": 2,
+    "q_en": "An insurer runs a claims-review agent that pulls policy terms, prior claims and adjuster notes through tools, then drafts a coverage recommendation for a human adjuster. Requirements: at least 88% agreement with adjuster decisions on 250 closed claims, 95% of claims finished within 12 minutes, and a monthly budget of $4,000. Results so far:\n```\nconfig                          agreement  p95 time  monthly cost\nmost capable tier, effort=medium   92%      17 min     $3,100\nmid tier, effort=high              83%      10 min     $1,600\n```\nThe engineering lead proposes moving the agent to the mid tier because it is faster. What should the architect do next?",
+    "q_vi": "Một công ty bảo hiểm chạy agent xem xét hồ sơ bồi thường: dùng tool lấy điều khoản hợp đồng, lịch sử bồi thường và ghi chú của chuyên viên, rồi soạn đề xuất chi trả cho chuyên viên giám định. Yêu cầu: khớp quyết định của chuyên viên ít nhất 88% trên 250 hồ sơ đã đóng, 95% hồ sơ xong trong 12 phút, ngân sách 4.000 USD mỗi tháng. Kết quả đo hiện có ở artifact phía trên. Trưởng nhóm kỹ thuật đề xuất chuyển agent sang bậc giữa vì nhanh hơn. Kiến trúc sư nên làm gì tiếp theo?",
+    "options": [
+      {"en": "Move to the mid tier as proposed and add few-shot examples of past claims to every request, hoping to recover the missing agreement.", "vi": "Chuyển sang bậc giữa như đề xuất và thêm ví dụ few-shot về hồ sơ cũ vào mọi request, hy vọng bù được phần khớp còn thiếu."},
+      {"en": "Move to the largest tier, since stronger reasoning will shorten the agent's tool loop and bring the time comfortably under 12 minutes.", "vi": "Chuyển lên bậc lớn nhất, vì suy luận mạnh hơn sẽ rút ngắn vòng gọi tool và đưa thời gian xuống thoải mái dưới 12 phút."},
+      {"en": "Keep the most capable tier at medium effort and raise max_tokens so long recommendations are not cut off and finish sooner.", "vi": "Giữ bậc mạnh nhất ở effort medium và tăng max_tokens để đề xuất dài không bị cắt và xong sớm hơn."},
+      {"en": "Keep the most capable tier, lower its effort to low, and re-measure all three thresholds on the 250 claims before any tier change.", "vi": "Giữ bậc mạnh nhất, hạ effort xuống low và đo lại cả ba ngưỡng trên 250 hồ sơ trước khi đổi bậc."}
+    ],
+    "answer": [3],
+    "keywords": ["lower its effort to low", "re-measure"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Bậc mạnh nhất đạt chất lượng nhưng vượt thời gian, nên hạ effort trong cùng model rồi đo lại trước khi đổi bậc.",
+      "why_correct_vi": "Bậc giữa đã đo và hỏng ở ngưỡng chất lượng (83% < 88%), nên chuyển sang nó không giải quyết được gì. Bậc mạnh nhất chỉ hỏng ở thời gian. Effort đổi độ kỹ của suy luận lấy độ trễ và chi phí ngay trong cùng model, và effort thấp còn làm agent gọi tool ít và gọn hơn, nên đây là đòn bẩy đúng để thử trước, kèm đo lại cả ba ngưỡng.",
+      "why_wrong_vi": "A: bậc giữa thiếu 5 điểm chất lượng; thêm few-shot vào mọi request làm prompt dài, tốn và chậm hơn mà không có bằng chứng bù được. B: bậc lớn nhất đắt hơn và cùng nhóm độ trễ, không có lý do để tin nó nhanh hơn; nó chỉ đáng xét khi bậc mạnh nhất ở effort cao vẫn thiếu chất lượng. C: max_tokens chỉ nâng trần output, không làm lời gọi nhanh hơn hay rẻ hơn.",
+      "concept_vi": "Effort là tham số trong cùng một model: hạ effort giảm token, độ trễ và số lần gọi tool. Khi model đạt chất lượng nhưng vượt độ trễ hay chi phí, hạ effort trước khi hạ bậc.",
+      "tip_vi": "Đề cho bảng có một bậc 'đạt chất lượng, chỉ hỏng thời gian' thì đáp án thường là chỉnh effort chứ không đổi bậc."
+    }
+  },
+  {
+    "id": "D2.1-003",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "Workload profile before testing",
+    "difficulty": 2,
+    "q_en": "A law firm's innovation team wants Claude to extract renewal dates, termination notice periods and liability caps from vendor contracts uploaded by associates. A partner has asked for a model recommendation by Friday. One engineer suggests trying all available tiers on a handful of contracts and picking whichever output looks best; another suggests simply using the newest and largest tier because legal work is sensitive. Nobody has yet written down how accurate the extraction must be, how quickly associates need results, how many contracts arrive each month, or what the firm will spend. What should the architect do first?",
+    "q_vi": "Đội đổi mới của một công ty luật muốn Claude trích xuất ngày gia hạn, thời hạn báo trước khi chấm dứt và mức trần trách nhiệm từ hợp đồng nhà cung cấp do luật sư tải lên. Một luật sư thành viên cần khuyến nghị model trước thứ Sáu. Một kỹ sư đề xuất thử mọi bậc model trên vài hợp đồng rồi chọn bản trông tốt nhất; kỹ sư khác đề xuất dùng luôn bậc mới nhất và lớn nhất vì việc pháp lý nhạy cảm. Chưa ai ghi lại trích xuất phải chính xác tới đâu, luật sư cần kết quả nhanh tới đâu, mỗi tháng có bao nhiêu hợp đồng, hay công ty sẽ chi bao nhiêu. Kiến trúc sư nên làm gì trước tiên?",
+    "options": [
+      {"en": "Write the workload profile first: an accuracy threshold on a labeled contract set, an acceptable latency, monthly volume, and a budget.", "vi": "Lập hồ sơ workload trước: ngưỡng chính xác trên bộ hợp đồng có đáp án, độ trễ chấp nhận được, khối lượng mỗi tháng và ngân sách."},
+      {"en": "Run every tier on five representative contracts and let the partner pick the output that reads best.", "vi": "Chạy mọi bậc trên năm hợp đồng tiêu biểu và để luật sư thành viên chọn output đọc hay nhất."},
+      {"en": "Start with the largest tier, since legal accuracy matters most, and revisit cost after launch.", "vi": "Bắt đầu với bậc lớn nhất vì độ chính xác pháp lý quan trọng nhất, rồi xem lại chi phí sau khi ra mắt."},
+      {"en": "Start with the smallest tier, since extraction is a simple task, and move up only if associates complain.", "vi": "Bắt đầu với bậc nhỏ nhất vì trích xuất là việc đơn giản, chỉ lên bậc khi luật sư phàn nàn."}
+    ],
+    "answer": [0],
+    "keywords": ["workload profile", "accuracy threshold"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Chưa có ngưỡng thì không thể nói model nào đạt hay không đạt, nên phải lập hồ sơ workload trước.",
+      "why_correct_vi": "Chọn bậc model là bài toán thoả ràng buộc: chất lượng, độ trễ, khối lượng và ngân sách. Ở đây chưa có ràng buộc nào được ghi lại, nên mọi phép đo hay mọi lựa chọn đều không có thước để so. Lập hồ sơ workload kèm bộ hợp đồng có đáp án là bước đầu tiên, sau đó mới chọn ứng viên và đo.",
+      "why_wrong_vi": "B: năm hợp đồng và tiêu chí 'đọc hay nhất' không phải ngưỡng đo được, kết quả sẽ thiên theo cảm tính. C: chọn bậc lớn nhất khi chưa biết ngân sách và độ trễ là bẫy 'mạnh nhất cho chắc'. D: bắt đầu từ bậc nhỏ có thể hợp, nhưng 'lên bậc khi bị phàn nàn' nghĩa là đo bằng sự cố thật thay vì ngưỡng đặt trước.",
+      "concept_vi": "Hồ sơ workload (ngưỡng chất lượng, độ trễ, khối lượng, ngân sách) là đầu vào bắt buộc của model tier selection; không có nó thì không có 'đạt' hay 'không đạt'.",
+      "tip_vi": "Câu hỏi 'làm gì trước tiên' thường có đáp án là định nghĩa yêu cầu hay metric, không phải thử model hay chọn model."
+    }
+  },
+  {
+    "id": "D2.1-004",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "multi",
+    "topic": "Justifying rejected tiers",
+    "difficulty": 3,
+    "q_en": "A retail marketplace will summarize customer reviews into a three-bullet pros/cons card shown on product pages. Cards are regenerated nightly for about 400,000 products; there is no user waiting, but the job must finish within a 6-hour window. The quality bar is a 90% pass rate from a rubric-based review of 500 cards, and the budget is $3,000 a month. Measured results:\n```\nconfig                       pass rate  job duration  monthly cost\nsmallest tier                  84%         1.5 h        $  420\nmid tier                       93%         4.0 h        $2,350\nmost capable tier, medium      95%         7.5 h        $5,100\n```\nThe architect selects the mid tier. Which TWO statements correctly justify rejecting the other alternatives? (Choose TWO.)",
+    "q_vi": "Một sàn bán lẻ sẽ tóm tắt đánh giá của khách thành thẻ ưu/nhược ba gạch đầu dòng trên trang sản phẩm. Thẻ được tạo lại mỗi đêm cho khoảng 400.000 sản phẩm; không có người dùng chờ, nhưng job phải xong trong khung 6 giờ. Ngưỡng chất lượng là 90% thẻ đạt theo rubric trên 500 thẻ, ngân sách 3.000 USD mỗi tháng. Kết quả đo ở artifact phía trên. Kiến trúc sư chọn bậc giữa. HAI phát biểu nào giải thích đúng vì sao loại các phương án còn lại? (Chọn HAI.)",
+    "options": [
+      {"en": "The smallest tier is rejected because it misses the 90% quality bar, even though it is well within time and budget.", "vi": "Bậc nhỏ nhất bị loại vì không đạt ngưỡng chất lượng 90%, dù nằm thoải mái trong khung thời gian và ngân sách."},
+      {"en": "The smallest tier is rejected because a nightly job with no waiting user should always use a larger tier.", "vi": "Bậc nhỏ nhất bị loại vì job chạy đêm không có người chờ thì luôn nên dùng bậc lớn hơn."},
+      {"en": "The most capable tier is rejected because it overruns both the 6-hour window and the $3,000 budget, so its extra quality does not matter.", "vi": "Bậc mạnh nhất bị loại vì vượt cả khung 6 giờ lẫn ngân sách 3.000 USD, nên phần chất lượng dư ra không có ý nghĩa."},
+      {"en": "The most capable tier is rejected because its 95% pass rate exceeds the bar by more than the mid tier does.", "vi": "Bậc mạnh nhất bị loại vì tỉ lệ đạt 95% vượt ngưỡng nhiều hơn bậc giữa."},
+      {"en": "The largest tier is rejected because it has not been measured, so it cannot be compared.", "vi": "Bậc lớn nhất bị loại vì chưa được đo nên không so sánh được."}
+    ],
+    "answer": [0, 2],
+    "keywords": ["misses the 90% quality bar", "overruns both the 6-hour window and the $3,000 budget"],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Mỗi bậc bị loại phải gắn với đúng ngưỡng nó hỏng: bậc nhỏ hỏng chất lượng, bậc mạnh nhất hỏng thời gian và ngân sách.",
+      "why_correct_vi": "Bậc nhỏ nhất 84% < 90% nên hỏng chất lượng, dù rẻ và nhanh. Bậc mạnh nhất ở medium chạy 7,5 giờ (khung 6 giờ) và tốn 5.100 USD (trần 3.000 USD), hỏng hai ràng buộc cứng. Bậc giữa là bậc nhẹ nhất đạt cả ba ngưỡng.",
+      "why_wrong_vi": "B: 'luôn dùng bậc lớn hơn' không phải lý do gắn với ngưỡng nào; bậc nhỏ bị loại vì chất lượng chứ không vì job chạy đêm. D: vượt ngưỡng chất lượng không phải lý do loại; lý do thật là thời gian và chi phí. E: bậc lớn nhất có lý do loại rõ hơn — giá cao hơn bậc mạnh nhất vốn đã vượt ngân sách — chứ 'chưa đo' không phải lý do hợp lệ.",
+      "concept_vi": "Một khuyến nghị model hoàn chỉnh nêu bậc được chọn và, với từng bậc bị loại, ràng buộc cụ thể mà nó vi phạm.",
+      "tip_vi": "Lý do loại phải trỏ vào một ngưỡng trong hồ sơ workload; lý do chung chung hay 'vượt ngưỡng chất lượng' đều là bẫy."
+    }
+  },
+  {
+    "id": "D2.1-005",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "Per-category quality check",
+    "difficulty": 2,
+    "q_en": "A telecom operator routes inbound support tickets into eight categories. The workload profile requires at least 93% accuracy in every category (not just on average), because a misrouted outage ticket breaches a regulatory response time. p95 latency must stay under 2 seconds and spend under $6,000 a month. The smallest tier was measured on 2,000 labeled tickets:\n```\nsmallest tier: overall accuracy 96.0%, p95 0.8 s, $900/month\n  billing        98.1%     plan change   97.4%\n  roaming        96.9%     device        96.2%\n  network outage 86.5%     porting       95.8%\n  fraud          94.0%     other         97.7%\nmid tier: overall 97.3%, min category 94.6% (outage), p95 1.6 s, $5,200/month\n```\nWhich decision fits the profile?",
+    "q_vi": "Một nhà mạng định tuyến ticket hỗ trợ vào tám nhóm. Hồ sơ workload yêu cầu đúng ít nhất 93% ở từng nhóm (không chỉ trung bình), vì định tuyến sai ticket sự cố mạng sẽ vi phạm thời hạn phản hồi theo quy định. p95 phải dưới 2 giây và chi phí dưới 6.000 USD mỗi tháng. Kết quả đo bậc nhỏ nhất và bậc giữa trên 2.000 ticket gán nhãn ở artifact phía trên. Quyết định nào phù hợp hồ sơ?",
+    "options": [
+      {"en": "Choose the smallest tier, because its 96.0% overall accuracy clears the 93% bar with room to spare at a fraction of the mid tier's cost.", "vi": "Chọn bậc nhỏ nhất, vì độ chính xác tổng 96,0% vượt ngưỡng 93% thoải mái với chi phí chỉ bằng một phần nhỏ của bậc giữa."},
+      {"en": "Choose the smallest tier and add a sentence to the prompt telling it to be extra careful with network outage tickets, without re-measuring.", "vi": "Chọn bậc nhỏ nhất, thêm một câu vào prompt dặn nó đặc biệt cẩn thận với ticket sự cố mạng và đưa vào chạy mà không đo lại."},
+      {"en": "Choose the mid tier: the smallest tier fails the per-category bar on outage tickets, while the mid tier meets every threshold.", "vi": "Chọn bậc giữa: bậc nhỏ nhất hỏng ngưỡng theo nhóm ở ticket sự cố mạng, còn bậc giữa đạt mọi ngưỡng."},
+      {"en": "Choose the most capable tier, because outage tickets are regulated and only the strongest tier is defensible to the regulator in an audit.", "vi": "Chọn bậc mạnh nhất, vì ticket sự cố mạng chịu quản lý và chỉ bậc mạnh nhất mới bảo vệ được trước cơ quan quản lý khi bị kiểm toán."}
+    ],
+    "answer": [2],
+    "keywords": ["fails the per-category bar"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Ngưỡng tính theo từng nhóm; bậc nhỏ nhất chỉ đạt 86,5% ở nhóm sự cố mạng nên hỏng, bậc giữa đạt mọi ngưỡng.",
+      "why_correct_vi": "Con số trung bình 96% che đi nhóm sự cố mạng chỉ đạt 86,5%, đúng nhóm có hậu quả pháp lý. Hồ sơ đòi 93% ở mọi nhóm, nên bậc nhỏ nhất bị loại ở ràng buộc chất lượng. Bậc giữa có nhóm thấp nhất 94,6%, p95 1,6 giây và 5.200 USD, đạt cả ba ngưỡng.",
+      "why_wrong_vi": "A: đọc số trung bình trong khi ngưỡng ghi rõ theo từng nhóm. B: một câu dặn trong prompt không phải bằng chứng; phải đo lại, và sai số 6,5 điểm khó đóng bằng lời dặn. D: bậc mạnh nhất chưa đo, nhiều khả năng vượt ngân sách, và không cần khi bậc giữa đã đạt mọi ngưỡng.",
+      "concept_vi": "'Đạt ổn định' nghĩa là đạt ngưỡng trên các lát cắt quan trọng của mẫu, không chỉ trên số trung bình.",
+      "tip_vi": "Khi bảng eval có số theo nhóm, tìm nhóm thấp nhất và so với ngưỡng trước khi nhìn số tổng."
+    }
+  },
+  {
+    "id": "D2.1-006",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "Tiered routing for mixed traffic",
+    "difficulty": 2,
+    "q_en": "An online tutoring platform answers student questions inside its homework app. Telemetry from a two-week pilot that sent everything to the most capable tier:\n```\nmetric                                   value\nshare of questions that are definitions   78%\n  or single-step lookups\nshare needing multi-step worked solutions 22%\nsmallest tier quality on the simple 78%   97% (bar: 95%)\nsmallest tier quality on the hard 22%     71% (bar: 90%)\nclassifier accuracy simple vs. hard       98%\nmonthly cost, all on most capable tier    $18,400 (budget: $9,000)\n```\nThe most capable tier meets the quality bar on both groups. Which design best fits the constraints?",
+    "q_vi": "Một nền tảng gia sư trực tuyến trả lời câu hỏi của học sinh trong app làm bài tập. Telemetry từ đợt chạy thử hai tuần, gửi tất cả câu hỏi tới bậc mạnh nhất, ở artifact phía trên. Bậc mạnh nhất đạt ngưỡng chất lượng ở cả hai nhóm. Thiết kế nào phù hợp nhất với các ràng buộc?",
+    "options": [
+      {"en": "Use tiered routing: send the simple questions to the smallest tier and the multi-step ones to the most capable tier, then verify quality and cost on both paths.", "vi": "Dùng tiered routing: gửi câu đơn giản tới bậc nhỏ nhất, câu nhiều bước tới bậc mạnh nhất, rồi kiểm lại chất lượng và chi phí trên cả hai luồng."},
+      {"en": "Move all traffic to the smallest tier, since 78% of questions are simple and overall cost will fall well under budget.", "vi": "Chuyển toàn bộ lưu lượng sang bậc nhỏ nhất, vì 78% câu hỏi là đơn giản và tổng chi phí sẽ giảm xa dưới ngân sách."},
+      {"en": "Keep all traffic on the most capable tier and ask finance to raise the budget, since it is the only tier that passes both groups.", "vi": "Giữ toàn bộ lưu lượng ở bậc mạnh nhất và đề nghị tài chính nâng ngân sách, vì đây là bậc duy nhất đạt cả hai nhóm."},
+      {"en": "Keep all traffic on the most capable tier and process questions through batch processing to cut the cost.", "vi": "Giữ toàn bộ lưu lượng ở bậc mạnh nhất và xử lý câu hỏi qua batch processing để giảm chi phí."}
+    ],
+    "answer": [0],
+    "keywords": ["tiered routing"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Luồng trộn việc dễ và khó, việc dễ chiếm phần lớn và phân loại được chính xác, nên tiered routing là đúng chỗ.",
+      "why_correct_vi": "Hai điều kiện để định tuyến đáng làm đều có: câu dễ chiếm 78% luồng và bộ phân loại đúng 98%. Bậc nhỏ đạt 97% trên câu dễ, bậc mạnh nhất giữ chất lượng cho 22% câu khó, và chi phí giảm mạnh vì phần lớn lưu lượng chuyển sang bậc rẻ. Vẫn phải đo lại chất lượng và chi phí trên cả hai luồng sau khi định tuyến.",
+      "why_wrong_vi": "B: bậc nhỏ chỉ đạt 71% ở câu khó, dưới ngưỡng 90% — hỏng chất lượng. C: ngân sách là ràng buộc cứng; xin nới ngân sách là né bài toán khi đã có thiết kế đạt mọi ngưỡng. D: học sinh đang chờ câu trả lời trong app, batch có thể mất nhiều giờ nên phá trải nghiệm tương tác.",
+      "concept_vi": "Tiered routing: câu dễ sang model nhỏ, ca khó sang model lớn — chỉ đáng làm khi phân loại đầu vào đủ chính xác và phần việc dễ đủ lớn.",
+      "tip_vi": "Thấy telemetry có 'tỉ lệ câu dễ' và 'độ chính xác bộ phân loại' cao thì nghĩ ngay tới định tuyến theo bậc."
+    }
+  },
+  {
+    "id": "D2.1-007",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "When routing is unnecessary",
+    "difficulty": 3,
+    "q_en": "A game studio moderates player chat messages into allow, warn and block. The smallest tier, measured on 5,000 labeled messages, reaches 97.8% agreement with human moderators (bar: 96%), with every label above 96%, p95 of 0.4 seconds (bar: 0.8 seconds), and about 18% of the monthly budget. A platform engineer proposes adding a classifier in front so that \"ambiguous\" messages go to the most capable tier, arguing that it would raise agreement to around 98.5% and make the system future-proof. The classifier itself would add a model call to every message. How should the architect respond?",
+    "q_vi": "Một studio game kiểm duyệt tin nhắn chat của người chơi thành ba nhãn cho phép, cảnh báo, chặn. Bậc nhỏ nhất, đo trên 5.000 tin gán nhãn, khớp người kiểm duyệt 97,8% (ngưỡng 96%), nhãn nào cũng trên 96%, p95 0,4 giây (ngưỡng 0,8 giây) và tốn khoảng 18% ngân sách mỗi tháng. Một kỹ sư nền tảng đề xuất thêm bộ phân loại phía trước để tin nhắn 'mơ hồ' chuyển sang bậc mạnh nhất, cho rằng như vậy độ khớp sẽ lên khoảng 98,5% và hệ thống 'sẵn sàng cho tương lai'. Bản thân bộ phân loại sẽ thêm một lần gọi model cho mỗi tin nhắn. Kiến trúc sư nên trả lời thế nào?",
+    "options": [
+      {"en": "Approve the routing layer, because any measurable gain in agreement on moderation is worth the extra complexity and the extra model call.", "vi": "Duyệt lớp định tuyến, vì mọi mức tăng độ khớp đo được trong kiểm duyệt đều đáng với độ phức tạp và lần gọi model thêm vào."},
+      {"en": "Replace the smallest tier with the most capable tier for all messages, since that removes the need for a classifier altogether.", "vi": "Thay bậc nhỏ nhất bằng bậc mạnh nhất cho mọi tin nhắn, vì như vậy hoàn toàn không cần bộ phân loại nữa."},
+      {"en": "Approve routing only if the classifier is the most capable tier, so that ambiguous messages are detected reliably before routing.", "vi": "Chỉ duyệt định tuyến nếu bộ phân loại là bậc mạnh nhất, để nhận ra tin mơ hồ một cách đáng tin cậy trước khi định tuyến."},
+      {"en": "Keep the single smallest tier: it already meets every threshold, and routing adds a call that eats into the latency margin.", "vi": "Giữ một bậc nhỏ nhất duy nhất: nó đã đạt mọi ngưỡng, còn định tuyến thêm một lần gọi ăn vào biên độ độ trễ."}
+    ],
+    "answer": [3],
+    "keywords": ["already meets every threshold", "routing adds a call"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Cả luồng đã đạt mọi ngưỡng với bậc nhỏ nhất, nên định tuyến không cần và chỉ thêm độ trễ, chi phí, độ phức tạp.",
+      "why_correct_vi": "Định tuyến có giá trị khi một bậc đơn lẻ không thoả hết ràng buộc. Ở đây bậc nhỏ nhất đạt ngưỡng ở mọi nhãn, nhanh và rẻ. Lớp phân loại thêm một lần gọi model vào mỗi tin, làm tăng độ trễ trên ngưỡng 0,8 giây vốn chặt, và 0,7 điểm khớp thêm không đổi kết quả đạt/không đạt.",
+      "why_wrong_vi": "A: 'mọi mức tăng đều đáng' bỏ qua việc ngưỡng đã đạt và chi phí, độ trễ, độ phức tạp tăng thêm. B: bậc mạnh nhất đắt hơn và chậm hơn, có nguy cơ vượt ngưỡng 0,8 giây, trong khi không cần thêm chất lượng. C: dùng bậc mạnh nhất làm bộ phân loại cho mọi tin còn làm độ trễ và chi phí tệ hơn nữa.",
+      "concept_vi": "Định tuyến giữa hai bậc chỉ đáng làm khi phân loại đầu vào chính xác và phần việc dễ đủ lớn để bù chi phí định tuyến; nếu một bậc đã đạt mọi ngưỡng thì giữ đơn giản.",
+      "tip_vi": "'Sẵn sàng cho tương lai' hay 'tăng thêm vài phần mười điểm' khi ngưỡng đã đạt là dấu hiệu làm quá tay."
+    }
+  },
+  {
+    "id": "D2.1-008",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "New model release re-evaluation",
+    "difficulty": 1,
+    "q_en": "An HR shared-services team uses the mid tier to summarize employee policy questions into a case note for an HR advisor. Eight months ago it passed the workload profile on a 400-case evaluation set: quality, p95 latency and budget all met. A new version of the mid tier and a new largest tier were released this week. The HR director forwards an article and asks the architect to switch to the largest tier, \"since newer and bigger must be better for our people.\" What is the most appropriate response?",
+    "q_vi": "Một đội dịch vụ nhân sự dùng bậc giữa để tóm tắt câu hỏi về chính sách của nhân viên thành ghi chú hồ sơ cho chuyên viên nhân sự. Tám tháng trước, cấu hình này đạt hồ sơ workload trên bộ eval 400 hồ sơ: chất lượng, độ trễ p95 và ngân sách đều đạt. Tuần này có bản mới của bậc giữa và một bậc lớn nhất mới được phát hành. Giám đốc nhân sự chuyển một bài báo và đề nghị kiến trúc sư chuyển sang bậc lớn nhất, 'vì mới hơn và lớn hơn thì chắc tốt hơn cho nhân viên'. Cách trả lời nào phù hợp nhất?",
+    "options": [
+      {"en": "Switch to the largest tier now, since a newer release is designed to outperform older models on every task, including ours.", "vi": "Chuyển sang bậc lớn nhất ngay, vì bản phát hành mới được thiết kế để vượt các model cũ ở mọi việc, kể cả việc của mình."},
+      {"en": "Run the same 400-case evaluation on the new releases against the existing thresholds; switch only if a candidate meets them all.", "vi": "Chạy cùng bộ eval 400 hồ sơ trên các bản mới theo các ngưỡng hiện có; chỉ chuyển nếu một ứng viên đạt tất cả."},
+      {"en": "Decline any change, since the current configuration already passed its evaluation and should never need to be revisited.", "vi": "Từ chối mọi thay đổi, vì cấu hình hiện tại đã đạt eval và không bao giờ cần phải xem lại."},
+      {"en": "Switch to the new mid tier version immediately, since a same-tier update cannot cause regressions in a configuration that already passed.", "vi": "Chuyển ngay sang bản mới của bậc giữa, vì cập nhật trong cùng bậc không thể gây thoái lui trên cấu hình đã đạt eval."}
+    ],
+    "answer": [1],
+    "keywords": ["same 400-case evaluation", "meets them all"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Khi có bản model mới, đo lại trên cùng bộ mẫu và cùng ngưỡng, rồi mới quyết định.",
+      "why_correct_vi": "Lựa chọn hiện tại dựa trên bằng chứng đo được. Bản mới có thể tốt hơn, rẻ hơn hoặc lệch ở chỗ nào đó; cách duy nhất để biết là chạy lại cùng bộ eval 400 hồ sơ theo đúng ngưỡng chất lượng, độ trễ, ngân sách. Chỉ đổi khi ứng viên đạt mọi ngưỡng.",
+      "why_wrong_vi": "A: 'mới hơn, lớn hơn là tốt hơn' bỏ qua ngân sách và độ trễ; bậc lớn nhất có thể vượt cả hai. C: không bao giờ xem lại là bỏ lỡ cơ hội tiết kiệm hay cải thiện, và bỏ qua lịch đo lại khi có bản mới. D: cập nhật cùng bậc vẫn có thể thoái lui; phải đo trước khi chuyển.",
+      "concept_vi": "Chọn model không phải quyết định một lần: hẹn đo lại trên cùng mẫu khi có bản model mới, và giữ ngưỡng của hồ sơ workload làm thước.",
+      "tip_vi": "Đáp án chọn model 'mạnh nhất' hay 'mới nhất' mà không nhắc tới ngưỡng hay đo đạc gần như luôn sai."
+    }
+  },
+  {
+    "id": "D2.1-009",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "single",
+    "topic": "Protecting a latency SLA",
+    "difficulty": 2,
+    "q_en": "A hotel group is adding a voice concierge to guest-room phones. Each turn transcribes speech, has Claude decide the guest's intent and fill in request details, then reads a reply back. The draft SLA with the hotel brand says:\n```\nSLA 4.2  Spoken reply begins within 1.8 s of the guest finishing\n         speaking for 95% of turns, measured monthly.\nSLA 4.3  Request details (room, item, time) correct in >= 97% of turns.\n```\nIn testing, the most capable tier meets 4.3 at 99% but its p95 response is 3.1 s; the smallest tier meets 4.3 at 97.6% with p95 of 1.1 s. Which change best protects the SLA?",
+    "q_vi": "Một chuỗi khách sạn thêm trợ lý giọng nói vào điện thoại trong phòng. Mỗi lượt sẽ chuyển giọng nói thành chữ, để Claude xác định ý định của khách và điền chi tiết yêu cầu, rồi đọc câu trả lời. Bản nháp SLA với thương hiệu khách sạn ở artifact phía trên. Khi thử nghiệm, bậc mạnh nhất đạt 4.3 ở mức 99% nhưng p95 là 3,1 giây; bậc nhỏ nhất đạt 4.3 ở mức 97,6% với p95 1,1 giây. Thay đổi nào bảo vệ SLA tốt nhất?",
+    "options": [
+      {"en": "Keep the most capable tier and send turns through batch processing so the platform can schedule them more efficiently.", "vi": "Giữ bậc mạnh nhất và gửi các lượt qua batch processing để nền tảng xếp lịch xử lý hiệu quả hơn."},
+      {"en": "Keep the most capable tier and add an instruction telling Claude to respond as briefly and quickly as possible on every turn.", "vi": "Giữ bậc mạnh nhất và thêm chỉ dẫn yêu cầu Claude trả lời ngắn và nhanh nhất có thể ở mọi lượt."},
+      {"en": "Use the smallest tier for the latency-critical turn: it meets both clauses, while the most capable tier fails 4.2.", "vi": "Dùng bậc nhỏ nhất cho lượt cần phản hồi nhanh: nó đạt cả hai điều khoản, còn bậc mạnh nhất hỏng 4.2."},
+      {"en": "Keep the most capable tier and raise max_tokens so long replies are never truncated mid-sentence and finish in one turn.", "vi": "Giữ bậc mạnh nhất và tăng max_tokens để các câu trả lời dài không bị cắt giữa câu và xong trong một lượt."}
+    ],
+    "answer": [2],
+    "keywords": ["smallest tier for the latency-critical turn"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Cách bảo vệ SLA độ trễ trực tiếp nhất là dùng model có độ trễ thấp hơn cho bước cần phản hồi nhanh, khi model đó vẫn đạt ngưỡng chất lượng.",
+      "why_correct_vi": "Điều khoản 4.2 là ràng buộc cứng: 1,8 giây ở p95. Bậc mạnh nhất hỏng 4.2 (3,1 giây). Bậc nhỏ nhất đạt cả 4.2 (1,1 giây) lẫn 4.3 (97,6% ≥ 97%). Phần chính xác dư của bậc mạnh nhất không bù được việc vi phạm điều khoản độ trễ.",
+      "why_wrong_vi": "A: batch có thể mất tới 24 giờ, hoàn toàn không giúp SLA thời gian thực. B: một câu dặn 'trả lời nhanh' không thay đổi đặc tính độ trễ của model; sửa cơ chế, không phải lời dặn. D: max_tokens chỉ là trần output, không làm lời gọi nhanh hơn.",
+      "concept_vi": "Với SLA độ trễ, dùng bậc độ trễ thấp hơn cho các bước tương tác, miễn là nó vẫn qua ngưỡng chất lượng trên mẫu thật.",
+      "tip_vi": "Batch processing và tăng max_tokens là hai distractor kinh điển trong câu hỏi về độ trễ."
+    }
+  },
+  {
+    "id": "D2.1-010",
+    "domain": 2,
+    "objective": "D2.1",
+    "type": "multi",
+    "topic": "Levers within the same tier",
+    "difficulty": 2,
+    "q_en": "A media monitoring company runs the most capable tier to write daily briefing notes from broadcast transcripts. Each request carries the same 12,000-token style guide and client watch-list, followed by one transcript. Quality is comfortably above the bar on the evaluation set, but p95 latency is 15% over target and monthly spend is 20% over budget. The team wants to stay on this tier if possible, because the mid tier fell below the quality bar in an earlier test. Which TWO changes are the most appropriate to try first? (Choose TWO.)",
+    "q_vi": "Một công ty theo dõi truyền thông dùng bậc mạnh nhất để viết bản tin tóm tắt hằng ngày từ bản ghi chương trình phát sóng. Mỗi request mang cùng một bộ hướng dẫn văn phong và danh sách theo dõi của khách dài 12.000 token, sau đó là một bản ghi. Chất lượng vượt ngưỡng thoải mái trên bộ eval, nhưng độ trễ p95 vượt mục tiêu 15% và chi phí tháng vượt ngân sách 20%. Đội muốn giữ bậc này nếu được, vì bậc giữa đã rơi dưới ngưỡng chất lượng trong một lần thử trước. HAI thay đổi nào phù hợp nhất để thử trước? (Chọn HAI.)",
+    "options": [
+      {"en": "Lower the effort setting and re-measure quality, latency and cost on the evaluation set.", "vi": "Hạ mức effort và đo lại chất lượng, độ trễ, chi phí trên bộ eval."},
+      {"en": "Apply prompt caching to the stable style guide and watch-list placed before the transcript.", "vi": "Dùng prompt caching cho phần hướng dẫn văn phong và danh sách theo dõi cố định, đặt trước bản ghi."},
+      {"en": "Raise max_tokens so the model can finish each note in a single response.", "vi": "Tăng max_tokens để model viết xong mỗi bản tin trong một lần trả lời."},
+      {"en": "Add the full archive of last month's briefing notes to every request as examples.", "vi": "Thêm toàn bộ bản tin tháng trước vào mọi request làm ví dụ."},
+      {"en": "Switch to the largest tier, since stronger models finish the same task in fewer tokens.", "vi": "Chuyển sang bậc lớn nhất, vì model mạnh hơn làm cùng việc với ít token hơn."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["Lower the effort", "prompt caching"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Hạ effort và cache phần prompt cố định đều giảm độ trễ và chi phí mà vẫn giữ nguyên model đang đạt chất lượng.",
+      "why_correct_vi": "Model đạt chất lượng nhưng vượt độ trễ và chi phí, nên trước tiên chỉnh trong cùng model. Hạ effort giảm token suy luận và output, đổi một phần độ kỹ lấy tốc độ và chi phí, rồi phải đo lại để chắc vẫn trên ngưỡng. Prompt caching cho 12.000 token cố định ở đầu prompt giảm cả chi phí lẫn thời gian xử lý phần lặp lại.",
+      "why_wrong_vi": "C: max_tokens chỉ nâng trần output, không làm lời gọi rẻ hay nhanh hơn. D: thêm nhiều ví dụ vào mọi request làm prompt dài ra, tốn và chậm hơn. E: bậc lớn nhất đắt hơn và cùng nhóm độ trễ, đi ngược cả hai ràng buộc đang hỏng.",
+      "concept_vi": "Thứ tự đòn bẩy: chỉnh effort và giảm token lặp lại (caching) trong cùng model trước, đổi bậc sau; mỗi thay đổi đều đo lại trên bộ eval.",
+      "tip_vi": "Đề nói 'quality vượt ngưỡng, latency và cost vượt' thì loại các đáp án làm prompt dài hơn hay lên bậc cao hơn."
+    }
+  }
+]

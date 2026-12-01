@@ -1,0 +1,418 @@
+[
+ {
+  "id": "D1.6-001",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Identifying the binding constraint",
+  "difficulty": 1,
+  "q_en": "A European property insurer wants Claude to help adjusters read claim files, photos and repair estimates. The architect collects four requirements from stakeholders: claim documents may be processed only inside the insurer's own AWS account in EU regions, where its data processing agreement with AWS already applies; adjusters want new Claude features on the day they are released; the platform team would rather not operate containers for an agent loop; and finance would like per-claim inference cost kept as low as possible. Before comparing deployment surfaces and agent runtimes, the architect must decide which requirement drives the selection and which ones must yield. Which requirement should be treated as the binding constraint?",
+  "q_vi": "Một hãng bảo hiểm tài sản ở châu Âu muốn dùng Claude giúp nhân viên giám định đọc hồ sơ bồi thường, ảnh và báo giá sửa chữa. Kiến trúc sư thu được bốn yêu cầu: hồ sơ bồi thường chỉ được xử lý bên trong tài khoản AWS của chính hãng ở các vùng EU, nơi hợp đồng xử lý dữ liệu với AWS đã áp dụng; nhân viên giám định muốn có tính năng mới của Claude ngay ngày phát hành; nhóm nền tảng không muốn vận hành container cho vòng lặp agent; và bộ phận tài chính muốn chi phí inference trên mỗi hồ sơ càng thấp càng tốt. Trước khi so các surface và runtime, kiến trúc sư phải quyết định yêu cầu nào dẫn dắt lựa chọn và yêu cầu nào phải nhường. Yêu cầu nào là ràng buộc cứng?",
+  "options": [
+   {
+    "en": "Claim documents may be processed only inside the insurer's own AWS account in EU regions.",
+    "vi": "Hồ sơ bồi thường chỉ được xử lý bên trong tài khoản AWS của chính hãng ở các vùng EU."
+   },
+   {
+    "en": "Adjusters want new Claude features available to them on the day they are released, not weeks later.",
+    "vi": "Nhân viên giám định muốn có tính năng mới của Claude ngay trong ngày phát hành, không phải vài tuần sau."
+   },
+   {
+    "en": "The platform team would rather not operate and patch containers for the agent loop.",
+    "vi": "Nhóm nền tảng muốn tránh phải vận hành và vá container cho vòng lặp agent."
+   },
+   {
+    "en": "Finance wants the per-claim inference cost kept as low as is practical for the pilot.",
+    "vi": "Tài chính muốn chi phí inference mỗi hồ sơ được giữ ở mức thấp nhất có thể cho đợt thí điểm."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "insurer's own AWS account"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Ràng buộc về nơi xử lý dữ liệu gắn với hợp đồng là thứ không được vi phạm, nên nó chọn surface trước.",
+   "why_correct_vi": "Yêu cầu dữ liệu chỉ nằm trong tài khoản AWS của hãng ở EU đến từ hợp đồng bảo vệ dữ liệu: vi phạm là vi phạm nghĩa vụ pháp lý, không thể đổi lấy tiện lợi. Ba yêu cầu còn lại là mong muốn, có thể nhượng bộ. Ràng buộc này loại ngay mọi phương án đưa input của model ra ngoài tài khoản đó.",
+   "why_wrong_vi": "B: có tính năng sớm là mong muốn; nếu xung đột với vùng dữ liệu thì phải nhường. C: không muốn vận hành container là sở thích vận hành, có thể chấp nhận gánh thêm. D: chi phí thấp là mục tiêu tối ưu chứ không phải trần cứng được nêu trong đề.",
+   "concept_vi": "Bốn loại ràng buộc quyết định surface và runtime: data residency, compliance, model-availability, operational-ownership. Trong đó ràng buộc nào có hậu quả pháp lý hay hợp đồng thì là ràng buộc cứng.",
+   "tip_vi": "Đọc đề, gạch chân yêu cầu có chữ 'chỉ được', 'bắt buộc', 'hợp đồng' trước; các chữ 'muốn', 'thích' thường là thứ phải nhường."
+  }
+ },
+ {
+  "id": "D1.6-002",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "ZDR versus data residency",
+  "difficulty": 2,
+  "q_en": "An electricity distributor operating in the EU received the vendor proposal below for an assistant that explains smart-meter anomalies to call-center staff. The distributor's regulator requires that meter data, including any copy sent to an AI model, be processed only inside the EU. A separate contract clause forbids the vendor's model provider from retaining prompts after responding.\n```\nRequirement                              | Proposed control\nR1 Meter data processed only in the EU   | Anthropic API + zero data retention (ZDR)\nR2 No prompt retention by model provider | Anthropic API + zero data retention (ZDR)\nR3 Nightly anomaly digest                | Message Batches on Anthropic API\n```\nWhich assessment of the proposal is correct?",
+  "q_vi": "Một công ty phân phối điện ở EU nhận đề xuất của nhà cung cấp (xem artifact phía trên) cho trợ lý giải thích bất thường của đồng hồ điện thông minh cho nhân viên tổng đài. Cơ quan quản lý yêu cầu dữ liệu đồng hồ, kể cả bản gửi tới model AI, chỉ được xử lý trong EU. Một điều khoản hợp đồng khác cấm bên cung cấp model lưu prompt sau khi trả lời. Đánh giá nào về đề xuất là đúng?",
+  "options": [
+   {
+    "en": "The proposal is complete, because ZDR covers both where the meter data is processed and whether it is kept.",
+    "vi": "Đề xuất đã đủ, vì ZDR bao cả nơi xử lý dữ liệu đồng hồ lẫn việc có lưu dữ liệu đó hay không."
+   },
+   {
+    "en": "R2 is the weak row, because ZDR only shortens the retention period and does not prevent retention.",
+    "vi": "R2 là dòng yếu, vì ZDR chỉ rút ngắn thời gian lưu chứ không ngăn việc lưu."
+   },
+   {
+    "en": "R1 is unmet: ZDR governs retention, not where inference runs, so R1 needs an EU-scoped surface and endpoint.",
+    "vi": "R1 chưa đạt: ZDR quy định việc lưu giữ, không quy định inference chạy ở đâu, nên R1 cần surface và endpoint giới hạn trong EU."
+   },
+   {
+    "en": "R1 is met as long as the distributor's own database stays in the EU, since model inputs are transient.",
+    "vi": "R1 đạt miễn là database của công ty nằm ở EU, vì input của model chỉ tồn tại tạm thời."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "ZDR governs retention"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — ZDR trả lời câu 'có lưu sau khi trả lời không', không trả lời câu 'xử lý ở đâu'; R1 cần một kiểm soát về vùng.",
+   "why_correct_vi": "Yêu cầu R1 là về nơi xử lý (residency), còn ZDR chỉ quy định dữ liệu không được giữ lại sau khi trả kết quả. Dữ liệu vẫn có thể được xử lý ở vùng khác dù không bị lưu. Muốn chứng minh R1 phải chọn surface và loại endpoint giữ inference trong EU.",
+   "why_wrong_vi": "A: gộp hai khái niệm khác nhau, đúng kiểu bẫy ZDR thay cho residency. B: R2 mới là thứ ZDR giải quyết; vấn đề nằm ở R1. D: quy định nói rõ cả bản gửi tới model, nên input tạm thời vẫn bị tính.",
+   "concept_vi": "Retention (lưu bao lâu, có lưu không) và residency (xử lý, lưu ở đâu) là hai trục độc lập; mỗi trục cần kiểm soát riêng.",
+   "tip_vi": "Đáp án dùng ZDR để đáp ứng yêu cầu về vùng dữ liệu gần như luôn sai."
+  }
+ },
+ {
+  "id": "D1.6-003",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Bedrock feature gaps",
+  "difficulty": 2,
+  "q_en": "A grocery chain must keep sales data inside its AWS account, so the architect has already fixed the surface as Amazon Bedrock. A developer then submits the design draft below for an agent that finds unusual sales patterns and briefs category managers. The architect wants to keep the surface decision and make the design workable.\n```\nDesign v0.3 - sales anomaly agent\nsurface : Amazon Bedrock (in the chain's AWS account)\nstep 1  : upload daily CSV exports with the Files API\nstep 2  : analyze them with the server-side code execution tool\nstep 3  : summarize findings for category managers\nruntime : TBD\n```\nWhich revision should the architect request?",
+  "q_vi": "Một chuỗi siêu thị phải giữ dữ liệu bán hàng trong tài khoản AWS của mình, nên kiến trúc sư đã chốt surface là Amazon Bedrock. Một developer nộp bản thiết kế (xem artifact phía trên) cho agent tìm mẫu bán hàng bất thường và báo cho quản lý ngành hàng. Kiến trúc sư muốn giữ quyết định về surface và làm cho thiết kế chạy được. Nên yêu cầu sửa thế nào?",
+  "options": [
+   {
+    "en": "Send steps 1 and 2 to the Anthropic API, which offers these tools natively, and keep only step 3 on Bedrock.",
+    "vi": "Đưa bước 1 và 2 sang Anthropic API, nơi có sẵn các tool này, và chỉ giữ bước 3 trên Bedrock."
+   },
+   {
+    "en": "Run a self-hosted Agent SDK in a container in the same account and analyze the CSVs from its file system with the Bash tool.",
+    "vi": "Chạy Agent SDK tự host trong container ở cùng tài khoản, rồi phân tích CSV từ file system của container bằng tool Bash."
+   },
+   {
+    "en": "Keep the draft unchanged, because Bedrock enables the Files API and code execution once a region is selected.",
+    "vi": "Giữ nguyên bản thiết kế, vì Bedrock bật Files API và code execution khi đã chọn vùng."
+   },
+   {
+    "en": "Replace steps 1 and 2 with a Claude Managed Agents cloud environment that runs the analysis code for the team.",
+    "vi": "Thay bước 1 và 2 bằng cloud environment của Claude Managed Agents chạy code phân tích thay cho đội."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "Bash tool"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Bedrock không có Files API và code execution phía server, nên phần chạy code chuyển vào Agent SDK tự host trong chính tài khoản đó.",
+   "why_correct_vi": "Surface đã bị khoá vào Bedrock vì ràng buộc dữ liệu. Bedrock thiếu Files API và code execution phía server, nên thiết kế phải tự cung cấp môi trường chạy code: Agent SDK tự host trong container ở cùng tài khoản, file nằm trên đĩa container, phân tích bằng tool Bash. Đánh đổi là đội tự lo sandbox và container.",
+   "why_wrong_vi": "A: đưa dữ liệu bán hàng ra Anthropic API là phá ràng buộc cứng. C: sai sự thật, chọn vùng không làm Bedrock có thêm tính năng. D: Managed Agents không có trên Bedrock, và cloud environment chạy trên hạ tầng Anthropic.",
+   "concept_vi": "Surface quyết định tính năng có sẵn. Khi surface thiếu tính năng phía server, phần việc đó dời về runtime tự host của bạn.",
+   "tip_vi": "Thấy thiết kế trên Bedrock dùng Files API, code execution, web search hay Managed Agents thì đó là chỗ phải sửa."
+  }
+ },
+ {
+  "id": "D1.6-004",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Region coverage gaps",
+  "difficulty": 3,
+  "q_en": "A Singapore payments company runs everything on AWS and wants to use Amazon Bedrock for a dispute-triage assistant. Compliance sends the clause below together with a note from the cloud team.\n```\nRegulator notice (excerpt), clause 4.2\n  Customer transaction data, including any copy sent to an AI model\n  for processing, must be processed within Singapore.\n\nCloud team note (checked this month)\n  Amazon Bedrock in ap-southeast-1 (Singapore): global endpoint only\n  Geographic inference profiles offered: US, EU, JP, AU\n```\nThe engineering lead argues that calls originate from the Singapore region, so the global endpoint should be acceptable. Which conclusion should the architect record?",
+  "q_vi": "Một công ty thanh toán ở Singapore chạy mọi thứ trên AWS và muốn dùng Amazon Bedrock cho trợ lý phân loại khiếu nại giao dịch. Bộ phận tuân thủ gửi điều khoản kèm ghi chú của nhóm cloud (xem artifact phía trên). Trưởng nhóm kỹ thuật cho rằng request xuất phát từ vùng Singapore nên endpoint global là chấp nhận được. Kiến trúc sư nên ghi lại kết luận nào?",
+  "options": [
+   {
+    "en": "Use the global endpoint from ap-southeast-1, because requests that originate in Singapore satisfy clause 4.2.",
+    "vi": "Dùng endpoint global từ ap-southeast-1, vì request xuất phát ở Singapore là đáp ứng điều 4.2."
+   },
+   {
+    "en": "Use the global endpoint with zero data retention, so that no copy of the data is kept outside Singapore.",
+    "vi": "Dùng endpoint global kèm ZDR để không có bản sao nào của dữ liệu bị giữ ngoài Singapore."
+   },
+   {
+    "en": "Use the AU geographic inference profile, since it is the closest available region set to Singapore.",
+    "vi": "Dùng inference profile địa lý AU vì đó là nhóm vùng sẵn có gần Singapore nhất."
+   },
+   {
+    "en": "Bedrock cannot currently satisfy clause 4.2; it is a hard limit, so use a surface verified to process in Singapore, or escalate the gap.",
+    "vi": "Bedrock hiện không đáp ứng được điều 4.2; đây là ràng buộc cứng, nên dùng surface đã xác minh xử lý tại Singapore, hoặc báo lên khoảng trống này."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "cannot currently satisfy clause 4.2"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Surface có tuỳ chọn vùng không có nghĩa vùng nào cũng có endpoint riêng; ở Singapore Bedrock chỉ có endpoint global.",
+   "why_correct_vi": "Endpoint global định tuyến request qua nhiều vùng, nên không bảo đảm xử lý tại Singapore dù request bắt đầu ở đó. Các inference profile chỉ có US, EU, JP, AU. Vì điều 4.2 là ràng buộc cứng, kết luận trung thực là Bedrock hiện chưa đáp ứng được; phải tìm surface đã xác minh xử lý trong nước hoặc báo khoảng trống cho bên tuân thủ thay vì ép cho vừa.",
+   "why_wrong_vi": "A: nhầm nơi gửi request với nơi xử lý inference. B: ZDR quy định việc lưu, không quy định nơi xử lý. C: Úc vẫn là ngoài Singapore, gần không có nghĩa là trong.",
+   "concept_vi": "Ràng buộc vùng phải kiểm tra tới mức vùng cụ thể và loại endpoint: global, theo khu vực (geographic profile) hay một vùng.",
+   "tip_vi": "Khi không có phương án nào đáp ứng ràng buộc cứng, đáp án đúng là nói thẳng điều đó và báo lên, không phải chọn phương án 'gần đúng'."
+  }
+ },
+ {
+  "id": "D1.6-005",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Region and model availability",
+  "difficulty": 3,
+  "q_en": "A media-monitoring firm processes broadcast transcripts for EU clients and has standardized on Google Vertex AI. Its contracts require processing inside the EU, but any EU region is acceptable. Offline evaluations show that only the newest model generation meets the accuracy bar for entity extraction. The platform wiki says:\n```\nClaude on Vertex AI - platform notes (reviewed this month)\n- Endpoint types: global | multi-region (us, eu) | single region\n- Multi-region and single-region endpoints cost 10% more than global\n- Single-region endpoints: older model generations only\n- Newest model generation: global or multi-region endpoints\n```\nWhich configuration should the architect choose?",
+  "q_vi": "Một công ty theo dõi truyền thông xử lý bản ghi lời phát sóng cho khách hàng EU và đã chuẩn hoá trên Google Vertex AI. Hợp đồng đòi xử lý trong EU, vùng EU nào cũng được. Eval offline cho thấy chỉ thế hệ model mới nhất đạt ngưỡng chính xác cho việc trích xuất thực thể. Wiki nền tảng ghi như artifact phía trên. Kiến trúc sư nên chọn cấu hình nào?",
+  "options": [
+   {
+    "en": "The eu multi-region endpoint with the newest model, accepting the 10% price premium over global.",
+    "vi": "Endpoint đa vùng eu với model mới nhất, chấp nhận giá cao hơn global 10%."
+   },
+   {
+    "en": "A single-region endpoint in one EU country with the newest model, for the tightest residency guarantee.",
+    "vi": "Endpoint một vùng ở một nước EU với model mới nhất, để bảo đảm vùng dữ liệu chặt nhất."
+   },
+   {
+    "en": "The global endpoint with the newest model, adding zero data retention to cover the EU requirement.",
+    "vi": "Endpoint global với model mới nhất, thêm ZDR để đáp ứng yêu cầu EU."
+   },
+   {
+    "en": "A single-region endpoint with an older model, closing the accuracy gap with few-shot examples.",
+    "vi": "Endpoint một vùng với model cũ hơn, bù khoảng cách chính xác bằng ví dụ few-shot."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "eu multi-region endpoint"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Ràng buộc vùng (EU) và ràng buộc model (mới nhất) cùng được đáp ứng ở endpoint đa vùng eu, đổi lại giá cao hơn 10%.",
+   "why_correct_vi": "Hai ràng buộc cứng phải xét cùng nhau: xử lý trong EU và chỉ model mới nhất đạt chất lượng. Endpoint một vùng không phục vụ model mới nhất, endpoint global không giữ dữ liệu trong EU. Chỉ đa vùng eu thoả cả hai, và đánh đổi là phụ phí 10% so với global.",
+   "why_wrong_vi": "B: theo wiki, endpoint một vùng không có model mới nhất. C: global không giữ xử lý trong EU, còn ZDR chỉ nói về lưu giữ. D: hy sinh ràng buộc chất lượng đã đo bằng eval để lấy mức residency chặt hơn mức hợp đồng đòi.",
+   "concept_vi": "Model-availability là ràng buộc riêng: model cần dùng có trên surface và loại endpoint đó hay không. Ràng buộc vùng và ràng buộc model phải giao nhau mới chọn được.",
+   "tip_vi": "Đừng làm chặt hơn yêu cầu: hợp đồng chỉ đòi 'trong EU' thì đa vùng EU là đủ, không cần một vùng."
+  }
+ },
+ {
+  "id": "D1.6-006",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "multi",
+  "topic": "Managed Agents availability",
+  "difficulty": 1,
+  "q_en": "An online tutoring company wants a long-running lesson-planning agent and does not want to run containers or store session state itself, so it intends to use Claude Managed Agents. Its procurement team prefers anything billed through AWS but has no data-location requirement. The architect must list which deployment options actually offer Claude Managed Agents before procurement starts negotiating. Which deployment options offer Claude Managed Agents? (Choose TWO.)",
+  "q_vi": "Một công ty dạy kèm trực tuyến muốn có agent soạn giáo án chạy dài, không muốn tự chạy container hay tự giữ session state, nên định dùng Claude Managed Agents. Bộ phận mua sắm thích mọi thứ thanh toán qua AWS nhưng không có yêu cầu về vị trí dữ liệu. Kiến trúc sư phải liệt kê những lựa chọn triển khai thực sự có Claude Managed Agents trước khi mua sắm đàm phán. Những lựa chọn nào có Claude Managed Agents? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Anthropic API (Claude API)",
+    "vi": "Anthropic API (Claude API)"
+   },
+   {
+    "en": "Amazon Bedrock with an EU geographic inference profile",
+    "vi": "Amazon Bedrock với inference profile EU"
+   },
+   {
+    "en": "Microsoft Foundry hosted on Azure infrastructure",
+    "vi": "Microsoft Foundry chạy trên hạ tầng Azure"
+   },
+   {
+    "en": "Claude Platform on AWS",
+    "vi": "Claude Platform on AWS"
+   },
+   {
+    "en": "Google Vertex AI with a multi-region endpoint",
+    "vi": "Google Vertex AI với endpoint đa vùng"
+   }
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "keywords": [
+   "Anthropic API",
+   "Claude Platform on AWS"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, D — Managed Agents có trên Anthropic API và Claude Platform on AWS (nơi Anthropic vận hành inference), không có trên Bedrock, Foundry hay Vertex AI (Google managed).",
+   "why_correct_vi": "Managed Agents là runtime do Anthropic host, nên chỉ có ở những surface mà Anthropic vận hành dịch vụ: Anthropic API, Claude Platform on AWS (AWS lo thanh toán và đăng nhập) và bản Google Cloud do Anthropic vận hành. Claude Platform on AWS còn khớp mong muốn thanh toán qua AWS.",
+   "why_wrong_vi": "B: Bedrock không có Managed Agents, dù chọn inference profile nào. C: Foundry không có Managed Agents ở cả hai kiểu hạ tầng. E: Vertex AI (Google managed) cũng không có.",
+   "concept_vi": "Không có surface nào để cloud provider vận hành inference mà vẫn có Managed Agents; muốn có agent trên các cloud đó phải tự host runtime.",
+   "tip_vi": "Phân biệt 'Claude qua AWS' thành hai sản phẩm: Bedrock (AWS vận hành) và Claude Platform on AWS (Anthropic vận hành)."
+  }
+ },
+ {
+  "id": "D1.6-007",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Choosing the data processor",
+  "difficulty": 2,
+  "q_en": "A law firm wants Claude to summarize discovery documents. Its client engagement letters state that AWS must be the only third party acting as data processor for client documents, and the firm's security team has already approved AWS on that basis. Two internal proposals compete: one uses Claude Platform on AWS because it gets new features the same day as the Anthropic API and offers Claude Managed Agents; the other uses Amazon Bedrock. Both are billed through the firm's AWS account. Which proposal should the architect support?",
+  "q_vi": "Một công ty luật muốn dùng Claude tóm tắt tài liệu trong giai đoạn thu thập chứng cứ. Thư cam kết với khách hàng ghi rõ AWS phải là bên thứ ba duy nhất xử lý tài liệu của khách, và đội bảo mật đã duyệt AWS trên cơ sở đó. Có hai đề xuất: một dùng Claude Platform on AWS vì có tính năng mới cùng ngày với Anthropic API và có Claude Managed Agents; một dùng Amazon Bedrock. Cả hai đều thanh toán qua tài khoản AWS của công ty. Kiến trúc sư nên ủng hộ đề xuất nào?",
+  "options": [
+   {
+    "en": "Claude Platform on AWS, because AWS billing and single sign-in make AWS the data processor for all of the uploaded documents.",
+    "vi": "Claude Platform on AWS, vì thanh toán và đăng nhập một lần qua AWS khiến AWS là bên xử lý cho toàn bộ tài liệu tải lên."
+   },
+   {
+    "en": "Amazon Bedrock, because AWS operates inference and acts as processor; accept feature lag and a self-hosted runtime.",
+    "vi": "Amazon Bedrock, vì AWS vận hành inference và là bên xử lý; chấp nhận tính năng đi sau và tự host runtime."
+   },
+   {
+    "en": "Claude Platform on AWS with zero data retention, which removes Anthropic from the processor role for the documents.",
+    "vi": "Claude Platform on AWS kèm ZDR, để loại Anthropic khỏi vai trò bên xử lý tài liệu."
+   },
+   {
+    "en": "Either proposal works, since both run inside AWS and differ only in how the usage is billed to the team.",
+    "vi": "Đề xuất nào cũng được, vì cả hai đều chạy trong AWS và chỉ khác cách tính tiền sử dụng cho đội."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "AWS operates inference"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Chỉ trên Bedrock AWS mới là bên vận hành inference và xử lý dữ liệu; Claude Platform on AWS do Anthropic vận hành inference.",
+   "why_correct_vi": "Ràng buộc cứng là bên nào được phép xử lý dữ liệu (compliance). Với Bedrock, AWS vận hành inference nên AWS là bên xử lý. Với Claude Platform on AWS, AWS chỉ lo thanh toán và đăng nhập, còn Anthropic xử lý dữ liệu, nên vi phạm thư cam kết. Đánh đổi của Bedrock: tính năng đi sau, không có Managed Agents, đội tự host runtime.",
+   "why_wrong_vi": "A: nhầm kênh thanh toán với bên xử lý dữ liệu. C: ZDR chỉ quy định việc lưu, Anthropic vẫn là bên nhận và xử lý request. D: hai sản phẩm khác nhau ở chính điểm quyết định là ai vận hành inference.",
+   "concept_vi": "Compliance có thể quy định bên nào được là data processor; khi đó phải xem ai vận hành inference, không phải ai gửi hoá đơn.",
+   "tip_vi": "Câu 'AWS phải là bên xử lý duy nhất' gần như chỉ thẳng về Bedrock, dù phương án khác hấp dẫn hơn về tính năng."
+  }
+ },
+ {
+  "id": "D1.6-008",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Runtime for CI review",
+  "difficulty": 1,
+  "q_en": "A game studio wants Claude to review every pull request in its internal engine and tooling repositories. The review runs inside the existing CI pipeline, finishes in a few minutes, and posts its findings as a PR comment. The repositories contain no player or customer data, there is no data-location requirement, and nothing needs to be remembered between pull requests. The build team wants the smallest possible amount of new infrastructure. Which agent runtime fits best?",
+  "q_vi": "Một studio game muốn Claude review mọi pull request trong các repo engine và công cụ nội bộ. Việc review chạy trong pipeline CI sẵn có, xong trong vài phút và đăng kết quả thành comment trên PR. Repo không chứa dữ liệu người chơi hay khách hàng, không có yêu cầu về vị trí dữ liệu, và không cần nhớ gì giữa các PR. Nhóm build muốn thêm ít hạ tầng nhất có thể. Agent runtime nào phù hợp nhất?",
+  "options": [
+   {
+    "en": "A Claude Managed Agents session per pull request, retained so that later reviews can reuse its accumulated context.",
+    "vi": "Mỗi PR một session Claude Managed Agents, được giữ lại để các lần review sau dùng lại context đã tích luỹ."
+   },
+   {
+    "en": "A self-hosted Agent SDK in a long-running container that polls the pull request queue for new work.",
+    "vi": "Agent SDK tự host trong một container chạy lâu, liên tục hỏi hàng đợi PR xem có việc mới không."
+   },
+   {
+    "en": "Headless Claude Code invoked with claude -p from the CI job, with an allowed-tools list and structured output.",
+    "vi": "Headless Claude Code gọi bằng claude -p trong job CI, kèm danh sách tool được phép và output có cấu trúc."
+   },
+   {
+    "en": "A Messages API loop written by the team, re-implementing the file reading and diff tools itself.",
+    "vi": "Vòng lặp Messages API do đội tự viết, tự làm lại các tool đọc file và xem diff."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "claude -p"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Việc ngắn, chạy một lần trong CI, không cần session state: headless Claude Code là runtime vừa khít.",
+   "why_correct_vi": "Không có ràng buộc dữ liệu nên chọn theo bản chất việc và ai vận hành. claude -p chạy một lần trong job CI, dùng chính máy CI làm môi trường, có sẵn tool đọc code, giới hạn bằng danh sách tool được phép và trả output có cấu trúc để đăng comment. Không phải thêm hạ tầng hay lo session state.",
+   "why_wrong_vi": "A: giữ session giữa các PR là điều đề không cần, và thêm một dịch vụ beta không cần thiết. B: container chạy lâu là hạ tầng thêm phải vận hành. D: tự viết vòng lặp và tool là làm lại thứ Claude Code đã có.",
+   "concept_vi": "Headless Claude Code (claude -p) hợp với việc ngắn, chạy một lần trong script hay CI; mỗi lần chạy mặc định là một session riêng.",
+   "tip_vi": "Thấy 'trong pipeline CI', 'mỗi PR', 'vài phút' là nghĩ ngay tới claude -p."
+  }
+ },
+ {
+  "id": "D1.6-009",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Reproducible headless runs",
+  "difficulty": 2,
+  "q_en": "A fintech's CI pipeline runs headless Claude Code to check database migration files on shared self-hosted runners. Developers report that the same commit gets different findings on reruns and that some jobs start much more slowly. The job log shows:\n```\nrun 4411  claude -p migration-check  startup 2.1s  loaded: 3 hooks, 2 MCP servers, CLAUDE.md\nrun 4412  claude -p migration-check  startup 7.8s  loaded: 5 hooks, 4 MCP servers, CLAUDE.md, 6 skills\nrun 4413  claude -p migration-check  startup 2.3s  loaded: 1 hook, CLAUDE.md\nnote: findings differ between reruns of the same commit\n```\nWhich change addresses the cause?",
+  "q_vi": "Pipeline CI của một công ty fintech chạy headless Claude Code để kiểm tra file migration database trên các runner tự host dùng chung. Developer báo cùng một commit cho kết quả khác nhau khi chạy lại, và một số job khởi động chậm hơn hẳn. Log của job như artifact phía trên. Thay đổi nào xử lý đúng nguyên nhân?",
+  "options": [
+   {
+    "en": "Move the check into Claude Managed Agents so that configuration is held centrally by Anthropic for every run.",
+    "vi": "Chuyển việc kiểm tra sang Claude Managed Agents để cấu hình được Anthropic giữ tập trung cho mọi lần chạy."
+   },
+   {
+    "en": "Raise the CI job timeout so that slower startups no longer fail the whole pipeline run.",
+    "vi": "Tăng timeout của job CI để khởi động chậm không còn làm hỏng cả lần chạy pipeline."
+   },
+   {
+    "en": "Add a prompt instruction telling Claude to ignore any local hooks and MCP servers that it discovers.",
+    "vi": "Thêm câu dặn trong prompt bảo Claude bỏ qua mọi hook và MCP server cục bộ mà nó phát hiện."
+   },
+   {
+    "en": "Run claude -p with --bare to skip auto-discovery, and pass the required configuration explicitly.",
+    "vi": "Chạy claude -p với --bare để bỏ bước tự dò cấu hình, và truyền rõ cấu hình cần dùng."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "--bare"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Mỗi runner tự dò ra hook, MCP server, skill, CLAUDE.md khác nhau; --bare bỏ bước tự dò nên mỗi lần chạy giống nhau và khởi động nhanh hơn.",
+   "why_correct_vi": "Log cho thấy số hook, MCP server, skill nạp vào khác nhau giữa các lần chạy, đó là nguồn của kết quả lệch và thời gian khởi động lệch. Cờ --bare bỏ qua việc tự dò hook, skill, MCP server và CLAUDE.md; đội truyền rõ đúng cấu hình cần, nên các lần chạy tái lập được.",
+   "why_wrong_vi": "A: đổi cả runtime để xử lý một vấn đề cấu hình CLI là quá tay. B: chỉ che triệu chứng chậm, kết quả vẫn lệch. C: hook và MCP server đã nạp thì vẫn chạy; lời dặn không thay được cơ chế.",
+   "concept_vi": "Với headless Claude Code, tính tái lập trong CI đến từ việc kiểm soát cấu hình nạp vào, không phải từ lời dặn trong prompt.",
+   "tip_vi": "Kết quả lệch giữa các runner kèm danh sách cấu hình nạp khác nhau là dấu hiệu cần --bare."
+  }
+ },
+ {
+  "id": "D1.6-010",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Session persistence on Agent SDK",
+  "difficulty": 2,
+  "q_en": "A freight forwarder runs a dispatcher assistant on a self-hosted Agent SDK, creating an ephemeral container for each task and destroying it when the task ends. Dispatchers often come back hours later to continue the same shipment case. Operations shared this trace:\n```\n09:02  session s-77 created in container c-19 (ephemeral)\n09:40  task complete; container c-19 destroyed\n13:15  dispatcher resumes s-77 -> error: transcript not found\n13:15  new session s-91 started with empty history\n```\nThe team wants to keep short-lived containers. Which change fixes the problem?",
+  "q_vi": "Một công ty giao nhận vận tải chạy trợ lý điều phối trên Agent SDK tự host, tạo container ephemeral cho mỗi việc và huỷ khi xong. Nhân viên điều phối thường quay lại sau vài giờ để tiếp tục cùng một ca vận chuyển. Bộ phận vận hành gửi trace như artifact phía trên. Đội muốn giữ container ngắn hạn. Thay đổi nào sửa đúng vấn đề?",
+  "options": [
+   {
+    "en": "Configure a SessionStore in the team's own storage so a new container can reload the session on return.",
+    "vi": "Cấu hình SessionStore trong kho lưu trữ của đội để container mới nạp lại được session khi người dùng quay lại."
+   },
+   {
+    "en": "Paste a summary of the earlier conversation into the system prompt each time a dispatcher resumes a session.",
+    "vi": "Dán bản tóm tắt cuộc hội thoại trước vào system prompt mỗi lần nhân viên điều phối quay lại một session."
+   },
+   {
+    "en": "Keep each ephemeral container alive for one extra hour after its task has completed.",
+    "vi": "Giữ mỗi container ephemeral sống thêm một giờ sau khi việc của nó đã xong."
+   },
+   {
+    "en": "Move to a Messages API loop, which keeps the conversation state at Anthropic between calls.",
+    "vi": "Chuyển sang vòng lặp Messages API, vốn giữ trạng thái hội thoại ở phía Anthropic giữa các lần gọi."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "SessionStore"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Transcript của Agent SDK nằm trên đĩa container và mất khi container bị huỷ; SessionStore đưa session ra ngoài container (kiểu hybrid).",
+   "why_correct_vi": "Mặc định Agent SDK lưu transcript thành file trên đĩa container, nên huỷ container là mất session. Cấu hình SessionStore lưu session ra ngoài, cho phép container ngắn hạn mới nạp lại khi người dùng quay lại; đó là kiểu hybrid. Đánh đổi là thêm độ trễ khởi động và nạp lại mỗi lần quay lại.",
+   "why_wrong_vi": "B: tóm tắt làm mất chi tiết và không khôi phục trạng thái thật của session. C: chỉ giảm tần suất lỗi; quay lại sau hơn một giờ vẫn mất. D: sai sự thật, với Messages API loop bạn tự lưu lịch sử hội thoại.",
+   "concept_vi": "Agent SDK không phải wrapper không trạng thái: mỗi session là subprocess có shell, thư mục làm việc và transcript; ba kiểu bố trí là ephemeral, long-running, hybrid.",
+   "tip_vi": "Session mất sau khi container dừng: tìm đáp án về SessionStore, không phải kéo dài thời gian sống của container."
+  }
+ }
+]

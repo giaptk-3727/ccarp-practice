@@ -1,0 +1,341 @@
+[
+  {
+    "id": "D2.5-011",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Fixed Skill list per flow",
+    "difficulty": 2,
+    "q_en": "A travel agency's booking agent runs on the Claude API with Agent Skills. To save tokens, a pre-step predicts which Skills a request needs and declares only those in the container. Since this change, the cache read ratio fell from 0.86 to 0.22 and cost per request rose.\n```\nreq   container.skills                          cache_read   cache_creation\n801   [visa-check, fare-rules]                  41,000       600\n802   [fare-rules]                              0            39,800\n803   [visa-check, fare-rules, loyalty]         0            42,100\n804   [loyalty, fare-rules]                     0            40,900\n```\nWhat should the architect do?",
+    "q_vi": "Agent đặt vé của một công ty du lịch chạy trên Claude API có dùng Agent Skills. Để tiết kiệm token, một bước trước dự đoán request cần Skill nào và chỉ khai báo những Skill đó trong container. Từ khi đổi, tỷ lệ đọc cache giảm từ 0,86 xuống 0,22 và chi phí mỗi request tăng (xem artifact phía trên). Kiến trúc sư nên làm gì?",
+    "options": [
+      {
+        "en": "Add more breakpoints in the messages so the conversation is still cached even when the Skill list differs from one request to the next.",
+        "vi": "Thêm breakpoint trong messages để hội thoại vẫn được cache khi danh sách Skill khác nhau giữa request này với request kia."
+      },
+      {
+        "en": "Switch the system layer to a 1-hour TTL so that the cache entry for each distinct Skill combination stays alive for much longer between requests.",
+        "vi": "Chuyển tầng system sang TTL 1 giờ để entry cache của từng tổ hợp Skill khác nhau sống lâu hơn nhiều giữa các request."
+      },
+      {
+        "en": "Improve the pre-step classifier so that it predicts which Skills each request needs more accurately and so sends fewer distinct combinations.",
+        "vi": "Cải thiện bộ phân loại ở bước trước để dự đoán chính xác hơn Skill mỗi request cần dùng và nhờ đó gửi ít tổ hợp khác nhau hơn."
+      },
+      {
+        "en": "Declare the same fixed Skill list on every request of this flow, relying on progressive disclosure to keep unused Skills cheap.",
+        "vi": "Khai báo cùng một danh sách Skill cố định ở mọi request của luồng này, dựa vào progressive disclosure để Skill không dùng tới vẫn rẻ."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "same fixed Skill list",
+      "progressive disclosure"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Danh sách Skill được render vào system prompt, đổi danh sách là đổi prefix; giữ cố định thì cache đọc lại được.",
+      "why_correct_vi": "Skill được render vào system prompt theo thứ tự cố định, nên cùng danh sách cho ra cùng prefix. Bước dự đoán làm danh sách đổi theo request, mỗi tổ hợp là một prefix khác, nên cache gần như không trúng. Skill không kích hoạt chỉ tốn khoảng 100 token metadata, rẻ hơn nhiều so với việc ghi lại 40.000 token mỗi request.",
+      "why_wrong_vi": "A: breakpoint trong messages vẫn có prefix gồm system; system đổi thì chúng cũng trượt. B: TTL dài hơn không giúp các tổ hợp khác nhau dùng chung entry. C: dự đoán chính xác hơn vẫn tạo nhiều tổ hợp khác nhau theo request, cache vẫn vỡ.",
+      "concept_vi": "Giữ danh sách Skill của mỗi luồng cố định để giữ prefix; progressive disclosure làm Skill không dùng gần như không tốn token.",
+      "tip_vi": "Tối ưu vài trăm token metadata mà làm vỡ cache hàng chục nghìn token là tối ưu ngược."
+    }
+  },
+  {
+    "id": "D2.5-012",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Pinning Skill versions",
+    "difficulty": 2,
+    "q_en": "A telecom operator's number-porting agent references a porting-rules Skill owned by the regulatory team. On Tuesday, a regulatory analyst uploaded a draft version to the shared workspace to test proposed rule changes. Within minutes, the production agent began telling customers about porting windows that are not yet in force. The production configuration:\n```\n\"container\": {\n  \"skills\": [\n    {\"skill_id\": \"number-porting-rules\", \"version\": \"latest\"}\n  ]\n}\n```\nWhich change prevents a recurrence?",
+    "q_vi": "Agent chuyển mạng giữ số của một nhà mạng tham chiếu Skill quy tắc chuyển mạng do đội pháp chế sở hữu. Hôm thứ Ba, một chuyên viên pháp chế upload một version nháp vào workspace chung để thử các thay đổi quy tắc đang đề xuất. Chỉ vài phút sau, agent production bắt đầu nói với khách về các khung thời gian chuyển mạng chưa có hiệu lực. Cấu hình production ở artifact phía trên. Thay đổi nào ngăn chuyện này lặp lại?",
+    "options": [
+      {
+        "en": "Pin an explicit Skill version in each production flow, so moving to a new version is a reviewed configuration change.",
+        "vi": "Pin một version cụ thể của Skill trong mỗi luồng production, để việc chuyển sang version mới là một thay đổi cấu hình phải qua duyệt."
+      },
+      {
+        "en": "Add a system-prompt instruction telling Claude to ignore any Skill content that is marked as a draft or as not yet in force.",
+        "vi": "Thêm câu trong system prompt dặn Claude bỏ qua mọi nội dung Skill được đánh dấu là bản nháp hoặc chưa có hiệu lực."
+      },
+      {
+        "en": "Stop using the Skill and paste the approved porting rules directly into the production system prompt of every flow.",
+        "vi": "Bỏ dùng Skill và dán thẳng quy tắc chuyển mạng đã duyệt vào system prompt production của mọi luồng."
+      },
+      {
+        "en": "Delete the draft version from the workspace and keep production on latest so that only approved versions remain.",
+        "vi": "Xoá version nháp khỏi workspace và giữ production ở latest để chỉ còn lại các version đã duyệt."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Pin an explicit Skill version",
+      "reviewed configuration change"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — latest lấy version mới nhất bất kỳ ai upload; pin version biến việc nâng cấp thành thay đổi có duyệt.",
+      "why_correct_vi": "Với latest, request dùng version mới nhất mà bất kỳ ai trong workspace upload, kể cả bản nháp. Pin version cắt đúng cơ chế đó: một version mới chỉ tới production khi có người đổi cấu hình qua quy trình duyệt. Đổi lại, đội pháp chế phải chủ động yêu cầu nâng version khi quy tắc mới có hiệu lực.",
+      "why_wrong_vi": "B: lời dặn trong prompt không bảo đảm mọi lần, và bản nháp không nhất thiết có nhãn. C: bỏ Skill thì mất nguồn duy nhất có chủ sở hữu, quay lại cảnh dán bản chép. D: xoá bản nháp sửa sự cố lần này nhưng lần upload sau vẫn lọt vào production.",
+      "concept_vi": "Pin cùng một version cho các luồng; nâng version là thay đổi phải qua duyệt, các luồng nâng cùng lúc.",
+      "tip_vi": "Đáp án dọn hậu quả (xoá bản nháp) mà giữ nguyên cơ chế (latest) là bẫy 'sửa triệu chứng'."
+    }
+  },
+  {
+    "id": "D2.5-013",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Side-effect Skill invocation",
+    "difficulty": 1,
+    "q_en": "A game studio's live-ops engineers use Claude Code with a project Skill that purges the production CDN cache for a game build. Last week a developer asked Claude why a patch-notes page looked stale, and Claude matched the Skill's description and ran the purge during peak hours, causing a load spike on the origin servers. The team still wants engineers to run the purge through Claude when they choose to. What is the right change?",
+    "q_vi": "Kỹ sư vận hành của một studio game dùng Claude Code với một Skill của dự án dùng để xoá cache CDN production cho một bản build game. Tuần trước, một lập trình viên hỏi Claude vì sao trang ghi chú bản vá trông cũ, Claude thấy khớp với mô tả của Skill và chạy lệnh xoá cache vào giờ cao điểm, làm máy chủ gốc tăng tải đột biến. Đội vẫn muốn kỹ sư chạy lệnh xoá qua Claude khi họ chủ động chọn. Thay đổi đúng là gì?",
+    "options": [
+      {
+        "en": "Rewrite the Skill's description to be narrower so it matches only explicit purge requests.",
+        "vi": "Viết lại mô tả của Skill hẹp hơn để chỉ khớp với yêu cầu xoá cache rõ ràng."
+      },
+      {
+        "en": "Set disable-model-invocation: true in the Skill's frontmatter so it runs only when someone types its slash command.",
+        "vi": "Đặt disable-model-invocation: true trong frontmatter của Skill để nó chỉ chạy khi có người gõ lệnh slash của nó."
+      },
+      {
+        "en": "Delete the Skill and require engineers to run the purge script by hand outside Claude Code.",
+        "vi": "Xoá Skill và bắt kỹ sư tự chạy script xoá cache bằng tay ngoài Claude Code."
+      },
+      {
+        "en": "Add a line to SKILL.md telling Claude to ask for confirmation before purging.",
+        "vi": "Thêm một dòng vào SKILL.md dặn Claude hỏi xác nhận trước khi xoá cache."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "disable-model-invocation: true"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Skill có tác dụng phụ thì tắt tự kích hoạt; chỉ chạy khi người gõ /tên-skill.",
+      "why_correct_vi": "Xoá cache CDN production là hành động có tác dụng phụ, không nên để Claude tự chọn chạy khi mô tả khớp mơ hồ. disable-model-invocation: true làm Claude không tự nạp Skill, nhưng kỹ sư vẫn gọi được bằng lệnh slash khi chủ động muốn, đúng như yêu cầu của đội.",
+      "why_wrong_vi": "A: mô tả hẹp hơn chỉ giảm khả năng khớp nhầm, vẫn có thể khớp. C: làm quá tay, mất luôn cách chạy qua Claude mà đội muốn giữ. D: lời dặn trong SKILL.md chỉ có hiệu lực sau khi Skill đã được nạp, và vẫn dựa vào việc model làm theo.",
+      "concept_vi": "Skill có tác dụng phụ (deploy, xoá, đẩy cấu hình) nên đặt disable-model-invocation: true để chỉ chạy theo lệnh của người.",
+      "tip_vi": "Chọn cơ chế cấu hình chặn hẳn, không chọn lời dặn hay mô tả tinh chỉnh."
+    }
+  },
+  {
+    "id": "D2.5-014",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "When not to use a Skill",
+    "difficulty": 3,
+    "q_en": "A ride-hailing company runs three Claude flows: a dispatcher agent, a rider-support agent, and a driver-onboarding agent. All three must apply the same driver-conduct policy (6,000 tokens), owned by the trust-and-safety team and revised about once a year. Only the dispatcher uses a 5,000-token surge-zone table that the pricing service regenerates every 10 minutes; the dispatcher handles about 50 requests a minute. An engineer proposes packaging both the policy and the surge table as Skills for consistency. Which design should the architect choose?",
+    "q_vi": "Một công ty gọi xe chạy ba luồng Claude: agent điều phối, agent hỗ trợ hành khách và agent tiếp nhận tài xế. Cả ba phải áp cùng một chính sách ứng xử của tài xế (6.000 token), do đội trust-and-safety sở hữu và sửa khoảng một lần mỗi năm. Chỉ agent điều phối dùng bảng vùng giá cao điểm 5.000 token mà dịch vụ định giá tạo lại mỗi 10 phút; agent điều phối nhận khoảng 50 request mỗi phút. Một kỹ sư đề xuất đóng gói cả chính sách lẫn bảng giá cao điểm thành Skill cho thống nhất. Kiến trúc sư nên chọn thiết kế nào?",
+    "options": [
+      {
+        "en": "Package both as Skills pinned to versions, so that every shared and flow-specific block follows the very same mechanism and review process.",
+        "vi": "Đóng gói cả hai thành Skill có pin version, để mọi block dùng chung hay riêng đều theo cùng một cơ chế và quy trình duyệt."
+      },
+      {
+        "en": "Paste both into each flow's system prompt behind one breakpoint, so every flow has identical context and a single cache entry.",
+        "vi": "Dán cả hai vào system prompt của từng luồng sau một breakpoint, để luồng nào cũng có context giống nhau và chỉ một entry cache."
+      },
+      {
+        "en": "Package the conduct policy as a Skill owned by trust and safety; keep the surge table as the last cached layer of the dispatcher prompt.",
+        "vi": "Đóng gói chính sách ứng xử thành Skill do đội trust-and-safety sở hữu; giữ bảng giá cao điểm làm tầng cache cuối cùng trong prompt của agent điều phối."
+      },
+      {
+        "en": "Package the surge table as a Skill so the pricing service can upload it, and paste the conduct policy into each prompt.",
+        "vi": "Đóng gói bảng giá cao điểm thành Skill để dịch vụ định giá upload, còn chính sách ứng xử thì dán vào từng prompt."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "conduct policy as a Skill",
+      "last cached layer"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Skill dành cho quy trình dùng chung nhiều luồng, đổi định kỳ; dữ liệu đổi 10 phút một lần của một luồng là tầng cache, không phải Skill.",
+      "why_correct_vi": "Chính sách ứng xử thoả đủ điều kiện đóng gói: ba luồng phải áp giống hệt, có đội sở hữu, đổi theo năm. Bảng giá cao điểm chỉ một luồng dùng và đổi 10 phút một lần; với 50 request mỗi phút, đặt nó làm tầng cache cuối (TTL 5 phút) sau các phần ổn định thì mỗi bản bảng được đọc lại hàng trăm lần. Đổi lại, cách chia này có hai cơ chế khác nhau cần quản lý.",
+      "why_wrong_vi": "A: đóng gói bảng giá thành Skill có pin version nghĩa là phải upload và đổi version mỗi 10 phút, vô nghĩa. B: dán chính sách vào ba prompt lặp lại đúng vấn đề trôi dạt bản chép. D: đảo ngược cả hai: dữ liệu biến động thành Skill, còn quy trình dùng chung thì chép tay.",
+      "concept_vi": "Đóng gói thành Skill khi cùng một quy trình phải áp ở nhiều luồng và đổi định kỳ. Dữ liệu đổi nhanh, riêng một luồng thì đặt làm tầng cache sau phần ổn định.",
+      "tip_vi": "'Cho thống nhất' không phải lý do kỹ thuật; hỏi ai dùng, đổi nhịp nào."
+    }
+  },
+  {
+    "id": "D2.5-015",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Shared layer before tenant layer",
+    "difficulty": 2,
+    "q_en": "A multi-tenant HR software vendor runs an employee-policy assistant for 900 customer companies. Each request puts the tenant's employee handbook (about 12,000 tokens, updated monthly) first in the system prompt, followed by the vendor's platform instructions (6,000 tokens, updated quarterly), with one breakpoint at the end. Most tenants are small and send a handful of requests an hour. A cost review finds the platform instructions are written to cache hundreds of times a day, once per tenant prefix. What change gives the largest reduction in cache writes for the platform instructions?",
+    "q_vi": "Một nhà cung cấp phần mềm nhân sự đa tenant chạy trợ lý chính sách nhân viên cho 900 công ty khách hàng. Mỗi request đặt sổ tay nhân viên của tenant (khoảng 12.000 token, cập nhật hàng tháng) lên đầu system prompt, sau đó là hướng dẫn nền tảng của nhà cung cấp (6.000 token, cập nhật hàng quý), có một breakpoint ở cuối. Đa số tenant nhỏ, mỗi giờ chỉ gửi vài request. Rà soát chi phí cho thấy hướng dẫn nền tảng bị ghi vào cache hàng trăm lần mỗi ngày, mỗi lần theo prefix của một tenant. Thay đổi nào giảm số lần ghi cache của hướng dẫn nền tảng nhiều nhất?",
+    "options": [
+      {
+        "en": "Merge the handbook and platform instructions into one block per tenant so each tenant has a single cache entry.",
+        "vi": "Gộp sổ tay và hướng dẫn nền tảng thành một block cho mỗi tenant để mỗi tenant chỉ có một entry cache."
+      },
+      {
+        "en": "Give each tenant its own copy of the tool definitions so tenant prefixes are fully isolated.",
+        "vi": "Cho mỗi tenant một bản định nghĩa tool riêng để prefix của các tenant tách biệt hoàn toàn."
+      },
+      {
+        "en": "Raise the TTL of the single breakpoint to 1 hour while keeping the current order of the blocks.",
+        "vi": "Nâng TTL của breakpoint duy nhất lên 1 giờ và giữ nguyên thứ tự hiện tại của các block."
+      },
+      {
+        "en": "Put the platform instructions first with their own breakpoint, then the tenant handbook with a second breakpoint.",
+        "vi": "Đặt hướng dẫn nền tảng lên đầu với breakpoint riêng, rồi tới sổ tay của tenant với breakpoint thứ hai."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "platform instructions first",
+      "second breakpoint"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Phần dùng chung cho mọi tenant đứng trước phần riêng của tenant, nên cả hệ thống chỉ cần một entry cho phần chung.",
+      "why_correct_vi": "Prefix tới hướng dẫn nền tảng hiện bao gồm sổ tay của từng tenant, nên mỗi tenant tạo một entry riêng cho cùng 6.000 token. Đặt phần chung lên đầu với breakpoint riêng thì prefix tới breakpoint 1 giống nhau cho mọi tenant: một entry dùng chung, chỉ rẽ nhánh theo tenant ở breakpoint 2. Tenant nhỏ vẫn có thể phải ghi lại sổ tay của mình khi entry hết hạn, nhưng phần chung không còn nhân 900 lần.",
+      "why_wrong_vi": "A: gộp lại vẫn là một entry cho mỗi tenant, phần chung vẫn bị ghi theo từng tenant. B: tách tool theo tenant làm phân mảnh thêm, ngược mục tiêu. C: TTL dài hơn giảm số lần ghi lại do hết hạn, nhưng mỗi tenant vẫn giữ bản phần chung riêng.",
+      "concept_vi": "Phần dùng chung cho mọi nhánh (tenant, hãng, vùng) đứng trước phần riêng của từng nhánh để cả hệ thống dùng chung một entry.",
+      "tip_vi": "Đếm số entry: phần nào giống nhau ở mọi request thì phải nằm trọn trong prefix chung, trước mọi chỗ rẽ nhánh."
+    }
+  },
+  {
+    "id": "D2.5-016",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "multi",
+    "topic": "Caching growing conversations",
+    "difficulty": 2,
+    "q_en": "A legal-research chat assistant has a 20,000-token system prompt with a breakpoint at its end. Sessions run about 40 turns, with a new user turn every one to three minutes. Telemetry for a typical session:\n```\nturn   input_tokens   cache_read   uncached input\n1      22,400         20,000       2,400\n10     41,900         20,000       21,900\n30     88,300         20,000       68,300\n```\nThe team wants to cut input cost for long sessions without trimming the conversation. Which TWO changes should they make? (Choose TWO.)",
+    "q_vi": "Một trợ lý chat nghiên cứu pháp lý có system prompt 20.000 token với breakpoint ở cuối. Mỗi session khoảng 40 lượt, người dùng gửi lượt mới mỗi một tới ba phút. Telemetry của một session điển hình ở artifact phía trên. Đội muốn giảm chi phí đầu vào cho session dài mà không cắt bớt hội thoại. Nên làm HAI thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Enable automatic caching with a top-level cache_control, so the breakpoint moves to the last block on each turn.",
+        "vi": "Bật automatic caching bằng cache_control ở cấp ngoài cùng, để breakpoint tự dời tới block cuối ở mỗi lượt."
+      },
+      {
+        "en": "Keep the default 5-minute TTL for the conversation layer, since turns arrive well within it and each read resets the timer.",
+        "vi": "Giữ TTL mặc định 5 phút cho tầng hội thoại, vì các lượt tới trong khoảng đó và mỗi lần đọc làm mới thời hạn."
+      },
+      {
+        "en": "Set a 1-hour TTL on the conversation layer so that history is never re-written within a session.",
+        "vi": "Đặt TTL 1 giờ cho tầng hội thoại để lịch sử không bao giờ bị ghi lại trong một session."
+      },
+      {
+        "en": "Copy the latest user question to the start of the system prompt so the model sees it first.",
+        "vi": "Chép câu hỏi mới nhất của người dùng lên đầu system prompt để model thấy nó trước."
+      },
+      {
+        "en": "Rewrite a client-side summary of the history into the system prompt on every turn.",
+        "vi": "Ở mỗi lượt, viết lại một bản tóm tắt lịch sử phía client vào system prompt."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "automatic caching",
+      "default 5-minute TTL"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Automatic caching cho breakpoint dời theo hội thoại, và TTL 5 phút là đủ khi các lượt cách nhau 1-3 phút.",
+      "why_correct_vi": "Hiện chỉ system prompt được cache, nên phần lịch sử chưa cache tăng theo từng lượt (68.300 token ở lượt 30). Automatic caching đặt breakpoint ở block cuối mỗi lượt, phần cũ được đọc lại, chỉ phần mới phải ghi (A). Các lượt cách nhau 1-3 phút và mỗi lần đọc làm mới thời hạn, nên TTL 5 phút mặc định với giá ghi 1,25 lần là lựa chọn rẻ hơn (B).",
+      "why_wrong_vi": "C: TTL 1 giờ có giá ghi 2 lần giá đầu vào cho mỗi lượt mới mà không cần, vì entry không hết hạn giữa các lượt. D: đưa câu hỏi mới lên đầu system làm prefix đổi mọi lượt, mất cache cả system prompt. E: tóm tắt viết lại vào system mỗi lượt cũng làm đổi prefix ở mọi lượt.",
+      "concept_vi": "Hội thoại dài thêm qua nhiều lượt → automatic caching (chiếm một slot). Chọn TTL theo khoảng cách giữa các lần gọi, không chọn dài nhất.",
+      "tip_vi": "Mọi đáp án 'đưa phần mới lên đầu' đều phá prefix; phần mới luôn đứng cuối."
+    }
+  },
+  {
+    "id": "D2.5-017",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Accepting small re-writes",
+    "difficulty": 3,
+    "q_en": "An agricultural cooperative's farm-advisory agent caches a shared advisory guide, then one 18,000-token manual per crop, then a 3,000-token regional weather-alert list that refreshes every 30 minutes. Wheat gets about 90 requests an hour; saffron gets about 3. A reviewer flags the table below and proposes moving the weather list ahead of the crop manuals \"so all crops share one weather entry\".\n```\nlayer            tokens   ttl   writes/day wheat   writes/day saffron\nshared guide     4,000    1h    1 (shared)         (shared)\ncrop manual      18,000   1h    1                  1\nweather alerts   3,000    5m    32                 46\n```\nWhat should the architect decide?",
+    "q_vi": "Agent tư vấn nông nghiệp của một hợp tác xã cache một hướng dẫn tư vấn chung, rồi một sổ tay 18.000 token cho mỗi loại cây, rồi danh sách cảnh báo thời tiết theo vùng 3.000 token cập nhật mỗi 30 phút. Lúa mì có khoảng 90 request mỗi giờ; nghệ tây khoảng 3. Một người review chỉ ra bảng ở artifact phía trên và đề xuất dời danh sách thời tiết lên trước các sổ tay cây trồng \"để mọi loại cây dùng chung một entry thời tiết\". Kiến trúc sư nên quyết định gì?",
+    "options": [
+      {
+        "en": "Keep the current order and accept re-writes of the small saffron weather entry, since moving it ahead would make every crop manual re-write on each refresh.",
+        "vi": "Giữ thứ tự hiện tại và chấp nhận việc entry thời tiết nhỏ của nghệ tây phải ghi cache lại, vì dời nó lên trước sẽ buộc mọi sổ tay cây trồng phải ghi lại sau mỗi lần cập nhật."
+      },
+      {
+        "en": "Adopt the proposal and move the weather list ahead of the crop manuals, so that one shared weather entry serves every crop and is written only once per refresh.",
+        "vi": "Theo đề xuất, dời danh sách thời tiết lên trước các sổ tay để một entry thời tiết dùng chung cho mọi loại cây và chỉ ghi một lần mỗi lần cập nhật."
+      },
+      {
+        "en": "Remove the weather list from the prompt and let farmers ask for weather alerts in their own questions whenever they need them.",
+        "vi": "Bỏ danh sách thời tiết khỏi prompt, để nông dân tự hỏi về cảnh báo thời tiết trong câu hỏi của họ mỗi khi cần."
+      },
+      {
+        "en": "Send a warm-up request for saffron every four minutes, around the clock, so its weather entry never expires between real requests.",
+        "vi": "Gửi request giữ ấm cho nghệ tây mỗi bốn phút, suốt ngày đêm, để entry thời tiết của nó không bao giờ hết hạn giữa các request thật."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Keep the current order",
+      "every crop manual"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Thứ tự hiện tại đúng nhịp đổi; chi phí ghi lại 3.000 token cho cây ít traffic là đánh đổi nhỏ hơn nhiều.",
+      "why_correct_vi": "Danh sách thời tiết đổi mỗi 30 phút. Nếu đứng trước sổ tay, mỗi lần đổi sẽ kéo theo 18.000 token của mọi loại cây phải ghi lại, và một entry 5 phút sẽ đứng trước entry 1 giờ, trái luật API. Giữ thứ tự thì chỉ phần 3.000 token của nghệ tây bị ghi lại thường xuyên, vì request cách nhau quá 5 phút. Đó là đánh đổi chấp nhận được.",
+      "why_wrong_vi": "B: phần đổi nhanh đứng trước phần lớn ổn định làm mọi sổ tay ghi lại mỗi 30 phút, và vi phạm luật entry 1 giờ đứng trước. C: mất thông tin cần cho tư vấn, đổi chất lượng lấy vài trăm token. D: request giữ ấm suốt ngày tốn tiền hơn phần ghi lại nó định tránh.",
+      "concept_vi": "Xếp theo nhịp đổi có thể làm nhánh ít traffic chịu ghi lại phần nhỏ; chấp nhận điều đó thay vì để phần đổi nhanh kéo theo phần lớn.",
+      "tip_vi": "Đáp án đúng thường kèm đánh đổi; đề xuất 'dùng chung một entry' nghe hay nhưng phải xem phía sau nó là gì."
+    }
+  },
+  {
+    "id": "D2.5-018",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Skill metadata always loaded",
+    "difficulty": 1,
+    "q_en": "A municipal services agent has 12 Agent Skills declared in its container: permits, waste collection, parking appeals, and others. A resident asks a simple question about library opening hours that matches none of the Skills. Which Skill content is in Claude's context for that request?",
+    "q_vi": "Agent dịch vụ đô thị khai báo 12 Agent Skill trong container: giấy phép, thu gom rác, khiếu nại đỗ xe và các Skill khác. Một người dân hỏi câu đơn giản về giờ mở cửa thư viện, không khớp Skill nào. Phần nội dung Skill nào có trong context của Claude cho request đó?",
+    "options": [
+      {
+        "en": "The full SKILL.md of all 12 Skills, since declared Skills are loaded completely on every request.",
+        "vi": "Toàn bộ SKILL.md của cả 12 Skill, vì Skill đã khai báo được nạp đầy đủ ở mọi request."
+      },
+      {
+        "en": "Only each Skill's name and description metadata, roughly 100 tokens per Skill.",
+        "vi": "Chỉ metadata gồm tên và mô tả của mỗi Skill, khoảng 100 token mỗi Skill."
+      },
+      {
+        "en": "Nothing at all, since Skills enter the context only after one is activated.",
+        "vi": "Không có gì, vì Skill chỉ vào context sau khi có một Skill được kích hoạt."
+      },
+      {
+        "en": "Every SKILL.md plus the resource files, so Claude can decide which Skill applies.",
+        "vi": "Mọi SKILL.md cùng các file tài nguyên, để Claude tự quyết Skill nào áp dụng."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "name and description metadata"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Tầng metadata luôn nạp; SKILL.md chỉ nạp khi kích hoạt, tài nguyên chỉ đọc khi cần.",
+      "why_correct_vi": "Progressive disclosure nạp Skill theo ba tầng. Metadata (tên và mô tả, khoảng 100 token mỗi Skill) luôn nằm trong system prompt để Claude biết khi nào dùng Skill nào. Câu hỏi về thư viện không kích hoạt Skill nào, nên chỉ có phần metadata này, khoảng 1.200 token cho 12 Skill.",
+      "why_wrong_vi": "A: SKILL.md chỉ nạp khi Skill được kích hoạt. C: metadata luôn được nạp, nếu không Claude không biết Skill nào tồn tại để chọn. D: tài nguyên chỉ được đọc khi cần, không bao giờ nạp sẵn hết.",
+      "concept_vi": "Ba tầng: metadata luôn nạp (~100 token/Skill), SKILL.md khi kích hoạt (dưới 5.000 token), tài nguyên khi cần.",
+      "tip_vi": "Nhớ 'luôn – khi kích hoạt – khi cần' cho ba tầng của Skill."
+    }
+  }
+]

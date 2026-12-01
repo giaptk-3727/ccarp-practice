@@ -1,0 +1,305 @@
+[
+ {
+  "id": "D3.6-009",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Over-engineered stateless call",
+  "difficulty": 2,
+  "q_en": "A car-rental company's booking assistant must show a deposit amount within 2.5 seconds. The deposit service is a stable internal HTTP API, and the booking app is its only AI consumer. A trace of the current design shows the following.\n```\n00.00 s  user asks deposit for vehicle class C, 4 days\n00.05 s  MCP initialize -> capabilities exchanged, session id issued\n00.40 s  handoff to deposit-agent (own system prompt)\n01.90 s  deposit-agent model call 1 -> tool_use get_deposit\n02.20 s  deposit service responds (0.3 s)\n03.90 s  deposit-agent model call 2 -> summary returned\n05.10 s  main assistant model call -> answer shown\n```\nWhich redesign best meets the constraint?",
+  "q_vi": "Trợ lý đặt xe của một công ty cho thuê ô tô phải hiện số tiền đặt cọc trong 2,5 giây. Service tiền cọc là HTTP API nội bộ ổn định, và ứng dụng đặt xe là AI client duy nhất dùng nó. Trace của thiết kế hiện tại nằm trong artifact (xem artifact phía trên). Thiết kế lại nào đáp ứng tốt nhất ràng buộc?",
+  "options": [
+   {
+    "en": "Keep the deposit agent but move it to the smallest, fastest model tier to shorten its two model calls.",
+    "vi": "Giữ deposit agent nhưng chuyển sang bậc model nhỏ và nhanh nhất để rút ngắn hai lời gọi model của nó."
+   },
+   {
+    "en": "Remove the handoff and the MCP layer; the main assistant calls the endpoint through a client tool.",
+    "vi": "Bỏ handoff và lớp MCP; trợ lý chính gọi endpoint qua một client tool."
+   },
+   {
+    "en": "Keep the design and cache the MCP session so that initialization happens only once per hour, not per call.",
+    "vi": "Giữ thiết kế và cache session MCP để việc khởi tạo chỉ diễn ra một lần mỗi giờ, không phải mỗi lời gọi."
+   },
+   {
+    "en": "Raise the target to 6 seconds in the requirements, since agent handoff is the most robust pattern.",
+    "vi": "Nâng mục tiêu lên 6 giây trong yêu cầu, vì giao việc cho agent là mẫu bền vững nhất."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "remove the handoff and the MCP layer",
+   "client tool"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Lời gọi stateless, một client, cần nhanh: bỏ lớp MCP và vòng lặp agent, gọi thẳng endpoint qua client tool.",
+   "why_correct_vi": "Trace cho thấy service chỉ mất 0,3 giây; phần còn lại là khởi tạo session và hai lời gọi model của agent phụ. Gọi thẳng chỉ còn lời gọi model của trợ lý chính cộng lời gọi endpoint, nằm trong 2,5 giây. Không mất gì vì không có client nào khác và không có trạng thái cần giữ.",
+   "why_wrong_vi": "A: vẫn còn cả một vòng lặp agent và lớp session thừa; chỉ làm chậm ít hơn, không sửa cơ chế. C: bước khởi tạo chỉ chiếm phần nhỏ; hai lời gọi model của agent phụ mới là chỗ tốn nhất. D: đổi yêu cầu cho vừa thiết kế là đảo ngược thứ tự; ràng buộc độ trễ là cứng.",
+   "concept_vi": "Mỗi lớp thêm vào (giao thức có session, vòng lặp agent) cộng độ trễ; chọn lớp nhẹ nhất vẫn đáp ứng ràng buộc.",
+   "tip_vi": "Đọc trace tìm chỗ tốn thời gian thật; nếu đó là các lớp trung gian không cần thiết thì bỏ lớp, đừng tối ưu bên trong lớp."
+  }
+ },
+ {
+  "id": "D3.6-010",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "MCP does not enforce authorization",
+  "difficulty": 3,
+  "q_en": "A university built a remote MCP server so that advisors in claude.ai and an internal Messages API agent can read student academic records. A design note says the following.\n```\nAuth model: MCP connection is authenticated, so access control is handled.\nServer -> records DB: single service account (role: registrar_read_all)\nTools: get_student_record(student_id), list_advisees(advisor_id)\nObserved: an advisor retrieved a record for a student outside their advisee list\n```\nPolicy says advisors may only see their own advisees. What should the architect change?",
+  "q_vi": "Một trường đại học dựng MCP server từ xa để cố vấn học tập trên claude.ai và một agent nội bộ dùng Messages API đọc được hồ sơ học tập của sinh viên. Ghi chú thiết kế nằm trong artifact (xem artifact phía trên). Quy định nói cố vấn chỉ được xem hồ sơ sinh viên mình phụ trách. Kiến trúc sư nên đổi gì?",
+  "options": [
+   {
+    "en": "Add to each tool description that advisors must only request records of their own advisees, and never others.",
+    "vi": "Thêm vào mô tả mỗi tool rằng cố vấn chỉ được yêu cầu hồ sơ của sinh viên mình phụ trách, không bao giờ của người khác."
+   },
+   {
+    "en": "Replace the MCP server with direct API calls from each client, since MCP cannot express per-user rules in any case.",
+    "vi": "Thay MCP server bằng gọi thẳng API từ từng client, vì dù sao MCP cũng không diễn đạt được luật theo từng người."
+   },
+   {
+    "en": "Remove get_student_record and expose only list_advisees, so that no individual records can ever be read.",
+    "vi": "Bỏ get_student_record và chỉ mở list_advisees, để không bao giờ có hồ sơ cá nhân nào đọc được."
+   },
+   {
+    "en": "Have the server authenticate the individual advisor and return only records of students assigned to that advisor.",
+    "vi": "Cho server xác thực từng cố vấn và chỉ trả về hồ sơ của sinh viên được giao cho cố vấn đó."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "authenticate the individual advisor",
+   "assigned to that advisor"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Giao thức MCP không tự lọc quyền; server phải xác thực từng người và chỉ trả dữ liệu trong quyền của họ.",
+   "why_correct_vi": "Ghi chú thiết kế giả định 'kết nối đã xác thực thì đã kiểm soát truy cập', nhưng server dùng một service account đọc được tất cả. Luật phân quyền phải nằm trong server: biết ai đang hỏi và lọc theo danh sách sinh viên được giao, áp dụng như nhau cho mọi client. Đây chính là lợi ích 'phân quyền ở một chỗ' của MCP, nhưng chỉ khi server làm việc đó.",
+   "why_wrong_vi": "A: mô tả tool là lời dặn cho model, không chặn được yêu cầu vượt quyền. B: MCP server hoàn toàn lọc được theo người dùng; tách thành nhiều bản tích hợp còn làm luật lặp lại nhiều nơi. C: bỏ hẳn tool đọc hồ sơ làm hỏng chính nghiệp vụ cố vấn, là làm quá tay.",
+   "concept_vi": "MCP cho phép tập trung phân quyền nếu server được thiết kế để xác thực người dùng và lọc dữ liệu; giao thức tự nó không làm điều đó.",
+   "tip_vi": "Câu 'đã xác thực kết nối nên đã kiểm soát truy cập' là nhầm lẫn giữa authentication và authorization."
+  }
+ },
+ {
+  "id": "D3.6-011",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "multi",
+  "topic": "Honest MCP trade-offs",
+  "difficulty": 3,
+  "q_en": "An architecture review board at a logistics group is approving a proposal to expose its warehouse-management system to three AI clients through a single MCP server. The proposal's 'Consequences' section is being rewritten so that it states the real costs of the decision rather than only benefits. Which TWO statements belong in an accurate Consequences section? (Choose TWO.)",
+  "q_vi": "Hội đồng kiến trúc của một tập đoàn logistics đang duyệt đề xuất mở hệ thống quản lý kho cho ba AI client qua một MCP server. Phần 'Hệ quả' của đề xuất đang được viết lại để nêu đúng chi phí thật của quyết định thay vì chỉ nêu lợi ích. HAI nhận định nào nên có trong phần Hệ quả chính xác? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Each client must open a stateful session with an initialization step before calling tools, adding protocol overhead.",
+    "vi": "Mỗi client phải mở một session có trạng thái với bước khởi tạo trước khi gọi tool, thêm chi phí giao thức."
+   },
+   {
+    "en": "The team takes on operating another server, including its availability, authentication and updates.",
+    "vi": "Đội phải vận hành thêm một server, gồm độ sẵn sàng, xác thực và cập nhật của nó."
+   },
+   {
+    "en": "The protocol automatically restricts each user to the warehouses they are permitted to see.",
+    "vi": "Giao thức tự động giới hạn mỗi người dùng chỉ thấy các kho họ được phép xem."
+   },
+   {
+    "en": "Calls through MCP are stateless, so no session information has to be tracked by clients.",
+    "vi": "Lời gọi qua MCP là stateless, nên client không phải theo dõi thông tin session nào."
+   },
+   {
+    "en": "Using MCP removes the need for any credentials between the clients and the server.",
+    "vi": "Dùng MCP thì không cần credential nào giữa client và server."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "stateful session",
+   "operating another server"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Cái giá của MCP là một lớp giao thức có session cần khởi tạo, và một server phải vận hành.",
+   "why_correct_vi": "MCP chạy trên JSON-RPC, là giao thức session có trạng thái: hai bên trao đổi năng lực lúc khởi tạo rồi mới gọi tool (A). Server dùng chung là một thành phần production mới, phải lo độ sẵn sàng, xác thực, cập nhật (B). Ghi rõ các chi phí này mới là ADR trung thực.",
+   "why_wrong_vi": "C: giao thức không tự lọc quyền; server phải tự xác thực và lọc. D: ngược với thực tế; MCP là giao thức có session, client còn phải gửi lại session ID ở mỗi request khi dùng Streamable HTTP. E: server từ xa vẫn cần xác thực client; bỏ credential là lỗ hổng.",
+   "concept_vi": "Lợi ích của MCP (viết một lần, nhiều client dùng, phân quyền tập trung) đi kèm chi phí: lớp giao thức có session và một server phải vận hành.",
+   "tip_vi": "Phần Hệ quả chỉ toàn lợi ích, hay hứa 'tự động' bảo mật, là dấu hiệu ADR nói quá."
+  }
+ },
+ {
+  "id": "D3.6-012",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Session ID on Streamable HTTP",
+  "difficulty": 3,
+  "q_en": "A bank's internal agent connects over Streamable HTTP to a remote MCP server for its loan-servicing system. Initialization succeeds, but every tool call afterwards fails. The client log is below.\n```\nPOST /mcp  initialize            -> 200  header MCP-Session-Id: 7f3c...a91\nPOST /mcp  tools/call get_loan   -> 400  \"missing or unknown session\"\n           request headers: Authorization: Bearer ***, Content-Type: application/json\nPOST /mcp  tools/call get_loan   -> 400  \"missing or unknown session\"\n```\nThe team is considering several fixes. Which one addresses the cause?",
+  "q_vi": "Agent nội bộ của một ngân hàng nối qua Streamable HTTP tới MCP server từ xa của hệ thống quản lý khoản vay. Bước khởi tạo thành công, nhưng mọi lời gọi tool sau đó đều lỗi. Log phía client nằm trong artifact (xem artifact phía trên). Đội đang cân nhắc vài cách sửa. Cách nào xử lý đúng nguyên nhân?",
+  "options": [
+   {
+    "en": "Have the client send the MCP-Session-Id value returned at initialization on every subsequent request.",
+    "vi": "Cho client gửi lại giá trị MCP-Session-Id nhận được lúc khởi tạo ở mọi request sau đó."
+   },
+   {
+    "en": "Re-run initialization before every tool call so that each call starts with a fresh session.",
+    "vi": "Chạy lại bước khởi tạo trước mỗi lời gọi tool để mỗi lời gọi bắt đầu với session mới."
+   },
+   {
+    "en": "Switch the server to the stdio transport, which does not use session identifiers.",
+    "vi": "Chuyển server sang transport stdio, loại không dùng session ID."
+   },
+   {
+    "en": "Put the loan officer's credentials in the system prompt so the server can identify the caller.",
+    "vi": "Đưa credential của nhân viên tín dụng vào system prompt để server nhận ra người gọi."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "MCP-Session-Id",
+   "every subsequent request"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Server cấp session ID qua header lúc khởi tạo; client phải gửi lại ID đó ở mọi request sau.",
+   "why_correct_vi": "Log cho thấy initialize trả về header MCP-Session-Id nhưng các request tools/call không mang header đó, nên server không nhận ra session. MCP là giao thức có trạng thái; với Streamable HTTP, client phải gửi lại session ID ở mọi request sau khi server cấp.",
+   "why_wrong_vi": "B: khởi tạo lại mỗi lần chỉ né lỗi bằng cách thêm độ trễ và bỏ trạng thái session, không sửa việc client làm sai giao thức. C: stdio là subprocess cục bộ, không hợp với server từ xa phục vụ nhiều client qua mạng. D: đưa credential vào prompt là lỗ hổng bảo mật và không liên quan tới session.",
+   "concept_vi": "Statefulness của MCP: mỗi client giữ một session với server; trên Streamable HTTP, session được nhận diện bằng header MCP-Session-Id.",
+   "tip_vi": "Khởi tạo thành công nhưng mọi lời gọi sau lỗi 'session' thì kiểm tra client có gửi lại session ID không."
+  }
+ },
+ {
+  "id": "D3.6-013",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Parallel specialist handoffs",
+  "difficulty": 2,
+  "q_en": "A private-equity firm runs pre-acquisition due diligence with Claude. Each deal needs four independent workstreams (contracts, financial statements, IP portfolio, environmental permits), each taking one to three hours with its own specialist instructions and 8-12 tools. Today one agent holds all 40 tools through several MCP servers, works through the streams one by one, and its context fills up before the last stream. Partners want results the same day and a single consolidated summary. What should the architect change?",
+  "q_vi": "Một quỹ đầu tư tư nhân dùng Claude để thẩm định trước khi mua lại doanh nghiệp. Mỗi thương vụ cần bốn mảng việc độc lập (hợp đồng, báo cáo tài chính, danh mục sở hữu trí tuệ, giấy phép môi trường), mỗi mảng mất một tới ba giờ với chỉ dẫn chuyên môn riêng và 8-12 tool. Hiện một agent nắm cả 40 tool qua nhiều MCP server, làm lần lượt từng mảng, và context đầy trước khi tới mảng cuối. Các partner muốn có kết quả trong ngày và một bản tóm tắt tổng hợp. Kiến trúc sư nên đổi gì?",
+  "options": [
+   {
+    "en": "Merge the MCP servers into one larger server so the agent has a single connection to all 40 tools.",
+    "vi": "Gộp các MCP server thành một server lớn để agent có một kết nối duy nhất tới cả 40 tool."
+   },
+   {
+    "en": "Replace the MCP servers with direct API calls so that tool calls return faster within the single agent.",
+    "vi": "Thay các MCP server bằng gọi thẳng API để lời gọi tool trả về nhanh hơn trong agent duy nhất đó."
+   },
+   {
+    "en": "Keep one agent but compact its context after each workstream so the last stream still fits.",
+    "vi": "Giữ một agent nhưng compact context sau mỗi mảng để mảng cuối vẫn vừa."
+   },
+   {
+    "en": "Have an orchestrator hand each workstream to its own specialist subagent in parallel, then combine their results.",
+    "vi": "Cho một orchestrator giao mỗi mảng cho một subagent chuyên môn riêng chạy song song, rồi tổng hợp kết quả."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "own specialist subagent in parallel"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Bốn mảng độc lập, dài, cần chuyên môn và tool riêng: giao cho subagent chạy song song, orchestrator tổng hợp.",
+   "why_correct_vi": "Mỗi mảng là việc dài, nhiều bước, có chỉ dẫn và bộ tool riêng, và các mảng độc lập nhau nên chạy song song được. Mỗi subagent có context riêng nên không mảng nào làm đầy context của mảng khác, và chỉ nắm 8-12 tool của mình. Orchestrator nhận kết quả gọn để tổng hợp. Đánh đổi là thêm chi phí điều phối và nhiều bên có quyền hành động.",
+   "why_wrong_vi": "A: gộp server không giảm số tool hay lượng context của agent; vấn đề không nằm ở số kết nối. B: tốc độ từng lời gọi tool không phải nút thắt; context đầy và chạy tuần tự mới là vấn đề. C: compaction giúp kéo dài nhưng vẫn tuần tự, khó kịp trong ngày, và một agent vẫn nắm cả 40 tool.",
+   "concept_vi": "Handoff hợp khi cần chạy song song nhiều phần độc lập, mỗi phần cần context, chuyên môn và tool riêng.",
+   "tip_vi": "Thấy 'context đầy' cùng 'các phần độc lập' và 'tool khác nhau' thì nghĩ tới tách sang subagent, không phải đổi giao thức kết nối."
+  }
+ },
+ {
+  "id": "D3.6-014",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "multi",
+  "topic": "Controlling CLI access",
+  "difficulty": 1,
+  "q_en": "A fintech's platform team lets Claude Code use the existing deployment CLI, shipctl, from developers' terminals. Claude may deploy to the sandbox environment without asking, but shipctl also has commands that roll back production and rotate secrets, which Claude must never run. The team wants controls that hold every time rather than depending on the model following instructions. Which TWO measures should they configure? (Choose TWO.)",
+  "q_vi": "Đội platform của một công ty fintech cho Claude Code dùng công cụ triển khai shipctl có sẵn trong terminal của lập trình viên. Claude được deploy lên môi trường sandbox mà không cần hỏi, nhưng shipctl còn có lệnh rollback production và xoay vòng secret, những lệnh Claude không bao giờ được chạy. Đội muốn kiểm soát đúng mọi lần, không phụ thuộc vào việc model làm theo lời dặn. HAI biện pháp nào nên cấu hình? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "An allow rule for the exact shipctl sandbox deploy command so it runs without a prompt.",
+    "vi": "Một allow rule cho đúng lệnh shipctl deploy lên sandbox để nó chạy không cần hỏi."
+   },
+   {
+    "en": "Deny rules for the shipctl production rollback and secret rotation commands.",
+    "vi": "Deny rule cho các lệnh shipctl rollback production và xoay vòng secret."
+   },
+   {
+    "en": "A note in CLAUDE.md asking Claude never to run production or secret commands.",
+    "vi": "Một ghi chú trong CLAUDE.md dặn Claude không bao giờ chạy lệnh production hay lệnh secret."
+   },
+   {
+    "en": "Running Claude Code in bypassPermissions mode so the sandbox deploy is never interrupted.",
+    "vi": "Chạy Claude Code ở chế độ bypassPermissions để việc deploy sandbox không bao giờ bị ngắt."
+   },
+   {
+    "en": "Wrapping shipctl in an MCP server, since MCP tools are safer than shell commands by default.",
+    "vi": "Bọc shipctl trong một MCP server, vì tool MCP mặc định an toàn hơn lệnh shell."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "allow rule",
+   "deny rules"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Dùng permission rule: allow đúng lệnh deploy sandbox, deny các lệnh production và secret.",
+   "why_correct_vi": "Claude Code chạy shipctl qua shell như kỹ sư, không cần thêm server. Allow rule cho đúng lệnh sandbox giữ luồng làm việc trơn tru (A). Deny rule chặn các lệnh nguy hiểm bằng cấu hình, đúng mọi lần (B).",
+   "why_wrong_vi": "C: CLAUDE.md hữu ích để ghi cách dùng, nhưng chỉ là lời dặn, không phải kiểm soát cứng. D: bypassPermissions bỏ mọi kiểm tra, kể cả cho lệnh production. E: MCP không tự an toàn hơn; vẫn phải có kiểm soát, và lại thêm một server không cần thiết.",
+   "concept_vi": "CLI có sẵn + Claude Code: chạy qua shell, kiểm soát bằng allow/deny/ask rule; tài liệu cách dùng đặt ở CLAUDE.md.",
+   "tip_vi": "Đề nói 'phải đúng mọi lần' thì loại mọi đáp án là lời dặn (CLAUDE.md, prompt, mô tả tool)."
+  }
+ },
+ {
+  "id": "D3.6-015",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Server tool versus building wrapper",
+  "difficulty": 2,
+  "q_en": "A travel-insurance startup's Messages API assistant needs to check current public travel advisories and airline disruption news before answering coverage questions. There is no internal system involved; the information is on the public web. An engineer proposes building and hosting an MCP server that wraps a third-party search API, plus result-parsing code in the application. The team is small and wants the least code and infrastructure to own. Which option fits best?",
+  "q_vi": "Trợ lý xây trên Messages API của một startup bảo hiểm du lịch cần xem khuyến cáo du lịch công khai và tin gián đoạn chuyến bay hiện hành trước khi trả lời câu hỏi về phạm vi bảo hiểm. Không có hệ thống nội bộ nào liên quan; thông tin nằm trên web công khai. Một kỹ sư đề xuất dựng và host một MCP server bọc API tìm kiếm của bên thứ ba, kèm mã xử lý kết quả trong ứng dụng. Đội nhỏ và muốn phải giữ ít mã, ít hạ tầng nhất. Lựa chọn nào hợp nhất?",
+  "options": [
+   {
+    "en": "Build the MCP server as proposed so that other AI clients could reuse it later if needed.",
+    "vi": "Dựng MCP server như đề xuất để sau này các AI client khác có thể dùng lại nếu cần."
+   },
+   {
+    "en": "Enable the web search server tool, which runs on Anthropic's infrastructure with no execution code in the app.",
+    "vi": "Bật server tool web search, chạy trên hạ tầng của Anthropic, ứng dụng không phải viết mã thực thi."
+   },
+   {
+    "en": "Hand advisory checks to a separate research agent that browses the web and reports back.",
+    "vi": "Giao việc kiểm tra khuyến cáo cho một agent nghiên cứu riêng duyệt web rồi báo lại."
+   },
+   {
+    "en": "Copy the latest advisories into a Skill every morning so Claude can read them without any connection.",
+    "vi": "Chép các khuyến cáo mới nhất vào một Skill mỗi sáng để Claude đọc mà không cần kết nối."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "web search server tool",
+   "no execution code in the app"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Thông tin công khai trên web và muốn ít mã nhất: dùng server tool web search chạy trên hạ tầng của Anthropic.",
+   "why_correct_vi": "Server tool như web search chạy trên hạ tầng của Anthropic, nên ứng dụng không phải viết mã gọi và xử lý kết quả. Không có hệ thống nội bộ nào cần nối, chỉ một client dùng, nên không có lý do dựng thêm server hay agent.",
+   "why_wrong_vi": "A: 'để sau này dùng lại' là YAGNI; hiện chỉ một client, và đội phải vận hành thêm server cùng mã xử lý. C: vòng lặp agent riêng thêm độ trễ và chi phí cho việc chỉ cần tra web. D: khuyến cáo du lịch đổi liên tục trong ngày; Skill dành cho quy trình tĩnh, chép hằng ngày vẫn cũ.",
+   "concept_vi": "Client tool chạy trong ứng dụng của bạn; server tool (như web search) chạy trên hạ tầng của Anthropic, ứng dụng không cần mã xử lý.",
+   "tip_vi": "Khi đề nhấn 'ít mã, ít hạ tầng nhất', kiểm tra xem đã có server tool sẵn cho việc đó chưa."
+  }
+ }
+]

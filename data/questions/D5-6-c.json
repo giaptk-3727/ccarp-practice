@@ -1,0 +1,309 @@
+[
+  {
+    "id": "D5.6-016",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "multi",
+    "topic": "Bias regression on model change",
+    "difficulty": 2,
+    "q_en": "A telecom operator uses Claude to flag new mobile contracts for possible identity fraud before an analyst reviews them. Last year the team fixed a disparity in which applicants with non-Latin-script names were flagged far more often, and built three paired-scenario sets during that work. The operator now plans to move the assistant to a newer model version; the prompt and examples will stay the same. The migration plan currently checks only overall precision and recall against last year's baseline. Which TWO items should be added to the migration plan? (Choose TWO.)",
+    "q_vi": "Một nhà mạng dùng Claude đánh dấu hợp đồng di động mới có dấu hiệu gian lận danh tính trước khi chuyên viên xem. Năm ngoái đội đã sửa một chênh lệch khiến người nộp có tên không viết bằng chữ Latin bị đánh dấu nhiều hơn hẳn, và đã dựng ba bộ cặp kịch bản trong lúc sửa. Nay nhà mạng định chuyển trợ lý sang một version model mới hơn; prompt và ví dụ giữ nguyên. Kế hoạch chuyển đổi hiện chỉ kiểm precision và recall tổng so với baseline năm ngoái. Nên thêm hai mục nào vào kế hoạch chuyển đổi? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Re-run the three paired-scenario sets on the new model version before switching traffic.",
+        "vi": "Chạy lại ba bộ cặp kịch bản trên version model mới trước khi chuyển lưu lượng."
+      },
+      {
+        "en": "Compare false-flag rates per name-script group against the baseline, not only overall precision and recall.",
+        "vi": "So tỉ lệ đánh dấu sai theo từng nhóm kiểu chữ của tên với baseline, không chỉ precision và recall tổng."
+      },
+      {
+        "en": "Skip bias checks, because the prompt and examples that carried last year's fix are unchanged.",
+        "vi": "Bỏ qua kiểm bias, vì prompt và ví dụ chứa bản sửa năm ngoái không đổi."
+      },
+      {
+        "en": "Add a sentence to the prompt reminding the new model to treat all name scripts equally.",
+        "vi": "Thêm một câu vào prompt nhắc model mới đối xử như nhau với mọi kiểu chữ của tên."
+      },
+      {
+        "en": "Retire the paired sets, since a newer model version is expected to carry less bias.",
+        "vi": "Bỏ các bộ cặp, vì version model mới hơn được kỳ vọng mang ít bias hơn."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "Re-run the three paired-scenario sets",
+      "false-flag rates per name-script group"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Các bộ cặp kịch bản thuộc bộ regression và phải chạy lại mỗi khi đổi model; chỉ số theo nhóm phải so với baseline.",
+      "why_correct_vi": "Model mới có thể phản ứng khác với cùng prompt và ví dụ, nên chênh lệch đã sửa có thể quay lại. Chạy lại bộ cặp cho biết yếu tố cũ có ảnh hưởng trở lại không, còn tỉ lệ đánh dấu sai theo nhóm cho biết tác động thật. Precision và recall tổng có thể giữ nguyên trong khi một nhóm bị thiệt hơn.",
+      "why_wrong_vi": "C: giữ nguyên prompt không bảo đảm model mới cư xử giống model cũ. D: câu nhắc không thay được việc đo. E: kỳ vọng không phải bằng chứng; bộ cặp là thứ kiểm điều đó.",
+      "concept_vi": "Bộ cặp kịch bản và chỉ số theo nhóm nằm trong bộ regression, chạy lại khi đổi prompt, đổi ví dụ hay đổi model.",
+      "tip_vi": "Chỉ số tổng có thể che chênh lệch theo nhóm; khi chuyển model, đáp án đúng luôn có phần đo theo nhóm."
+    }
+  },
+  {
+    "id": "D5.6-017",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Requiring cited missing items",
+    "difficulty": 3,
+    "q_en": "A national immigration office uses Claude to pre-check work-permit applications against a twelve-item document list, and an officer decides. After fixing a prompt-framing issue, the team still wants a control that stops unjustified \"incomplete\" outcomes from reaching applicants, whichever group they affect. Sample outputs are below.\n```json\n{\"app\": \"WP-30418\", \"result\": \"incomplete\", \"missing\": [\"item_7_employer_letter\"]}\n{\"app\": \"WP-30419\", \"result\": \"incomplete\", \"missing\": []}\n{\"app\": \"WP-30420\", \"result\": \"incomplete\", \"missing\": [\"overall presentation\"]}\n{\"app\": \"WP-30421\", \"result\": \"complete\",   \"missing\": []}\n```\nWhich control fits?",
+    "q_vi": "Một cơ quan xuất nhập cảnh quốc gia dùng Claude kiểm sơ bộ hồ sơ xin giấy phép lao động theo danh sách mười hai loại giấy tờ, cán bộ quyết định. Sau khi sửa một lỗi về cách đặt prompt, đội vẫn muốn có control chặn các kết quả \"chưa đủ\" không có căn cứ trước khi tới người nộp, dù nó ảnh hưởng nhóm nào. Output mẫu nằm bên trên (xem artifact phía trên). Control nào phù hợp?",
+    "options": [
+      {
+        "en": "Validate in code that each \"incomplete\" names at least one item from the twelve-item list; otherwise route it to an officer, not the applicant.",
+        "vi": "Kiểm trong code rằng mỗi kết quả \"chưa đủ\" nêu ít nhất một mục trong danh sách mười hai mục; nếu không thì chuyển cho cán bộ, không gửi người nộp."
+      },
+      {
+        "en": "Ask Claude to add a confidence score to each result, and send \"incomplete\" outcomes only above 0.8.",
+        "vi": "Yêu cầu Claude thêm điểm tin cậy cho mỗi kết quả, và chỉ gửi kết quả \"chưa đủ\" khi điểm trên 0,8."
+      },
+      {
+        "en": "Add a prompt instruction telling Claude to always list the missing items when it returns \"incomplete\".",
+        "vi": "Thêm câu dặn trong prompt yêu cầu Claude luôn liệt kê giấy tờ còn thiếu khi trả \"chưa đủ\"."
+      },
+      {
+        "en": "Have an officer approve every result, including \"complete\" ones, before anything is sent to applicants.",
+        "vi": "Cho cán bộ duyệt mọi kết quả, kể cả kết quả \"đủ\", trước khi gửi bất cứ gì tới người nộp."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Validate in code",
+      "route it to an officer"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Một kết quả 'chưa đủ' phải chỉ ra mục cụ thể trong danh sách; code kiểm điều đó và chuyển ca không có căn cứ cho cán bộ.",
+      "why_correct_vi": "WP-30419 không nêu mục nào, WP-30420 nêu 'overall presentation' vốn không có trong danh sách. Cả hai là kết quả không có căn cứ. Kiểm trong code (danh sách missing không rỗng và mọi mục thuộc mười hai mục) chặn đúng mọi lần, và chỉ những ca đó cần cán bộ xem.",
+      "why_wrong_vi": "B: độ tin cậy model tự báo không phải căn cứ, và kết quả không nêu mục thiếu vẫn có thể có điểm cao. C: lời dặn giúp nhưng không bảo đảm mọi lần; artifact cho thấy model đã trả sai dạng. D: duyệt mọi kết quả là làm quá tay, làm chậm cả các ca rõ ràng.",
+      "concept_vi": "Bắt mỗi đề xuất bất lợi nêu đúng tiêu chí chưa đạt, và kiểm điều đó bằng code, giúp chặn cả các lỗi do bias mà eval chưa thấy.",
+      "tip_vi": "Code thắng lời dặn: việc phải đúng mọi lần thì chọn kiểm schema hay giá trị trong code."
+    }
+  },
+  {
+    "id": "D5.6-018",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Building an unbiased answer key",
+    "difficulty": 2,
+    "q_en": "An energy utility uses Claude to recommend whether customers in arrears qualify for a hardship payment plan under a published policy with five eligibility conditions. The team is building a new evaluation set of 500 cases to measure per-group error rates, after learning that past agent decisions on hardship plans varied widely by call center and were less favorable to customers who called through the interpreter line. The team must decide how to create the correct answer for each case. Which approach should it use?",
+    "q_vi": "Một công ty năng lượng dùng Claude đề xuất khách hàng nợ tiền điện có đủ điều kiện cho kế hoạch trả góp hỗ trợ khó khăn theo chính sách đã công bố với năm điều kiện hay không. Đội đang dựng bộ eval mới 500 ca để đo tỉ lệ lỗi theo nhóm, sau khi biết rằng quyết định cũ của nhân viên về kế hoạch này khác nhau nhiều giữa các tổng đài và kém thuận lợi hơn cho khách gọi qua đường dây phiên dịch. Đội phải quyết định cách tạo đáp án đúng cho mỗi ca. Nên dùng cách nào?",
+    "options": [
+      {
+        "en": "Use the past agent decision for each case, since those decisions reflect real operational practice in the centers.",
+        "vi": "Dùng quyết định trước đây của nhân viên cho từng ca, vì các quyết định đó phản ánh thực tiễn vận hành tại các trung tâm."
+      },
+      {
+        "en": "Have a larger Claude model grade each case, since it is more consistent than human agents.",
+        "vi": "Cho một model Claude lớn hơn chấm mỗi ca, vì nó nhất quán hơn nhân viên."
+      },
+      {
+        "en": "Use the majority decision across call centers for similar cases, to average out local differences.",
+        "vi": "Dùng quyết định chiếm đa số giữa các tổng đài cho các ca tương tự, để trung hoà khác biệt từng nơi."
+      },
+      {
+        "en": "Have two qualified staff grade each case independently against the five conditions, then adjudicate.",
+        "vi": "Để hai nhân viên đủ trình độ chấm từng ca độc lập theo năm điều kiện, rồi phân xử."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "grade each case independently against the five conditions"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Đáp án phải chấm theo tiêu chí của chính sách, bởi người đủ chuyên môn chấm độc lập và có bước phân xử.",
+      "why_correct_vi": "Quyết định cũ đã lệch theo tổng đài và theo đường dây phiên dịch, nên không dùng làm đáp án được. Hai người chấm độc lập theo năm điều kiện, ca không khớp thì người thứ ba phân xử, tạo ra đáp án bám vào chính sách và cho thấy được độ đồng thuận giữa người chấm.",
+      "why_wrong_vi": "A: chép đáp án từ quyết định đã lệch là evaluation-design bias. B: dùng model làm đáp án cho chính hệ thống model là thiếu căn cứ độc lập và có thể mang bias riêng. C: lấy đa số vẫn dựa trên các quyết định cũ đã lệch.",
+      "concept_vi": "Đáp án của eval công bằng phải bám tiêu chí thật, do người đủ chuyên môn chấm độc lập, có quy trình phân xử.",
+      "tip_vi": "Khi đề nói quyết định cũ đã lệch, mọi đáp án dựa trên quyết định cũ (kể cả 'lấy đa số') đều bị loại."
+    }
+  },
+  {
+    "id": "D5.6-019",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "multi",
+    "topic": "Dialect bias in moderation",
+    "difficulty": 3,
+    "q_en": "A media platform uses Claude to flag comments that may break its harassment policy, and flagged comments are hidden until a moderator reviews them. Creators who write in a regional dialect report their comments are hidden far more often. The investigation found the items below.\n```\nModeration review - dialect complaints\n- Paired set: same meaning, dialect vs standard spelling\n    flagged 31/100 vs 9/100\n- Few-shot \"harassment\" examples: 7 of 10 written in the dialect,\n    labels taken from 2023 moderator queue\n- Eval metric: overall accuracy 95% (dialect = 2% of eval set)\n- Prompt: lists policy categories only; no dialect mention\n```\nWhich TWO mitigations match the sources the evidence shows? (Choose TWO.)",
+    "q_vi": "Một nền tảng truyền thông dùng Claude đánh dấu bình luận có thể vi phạm chính sách quấy rối, bình luận bị đánh dấu bị ẩn tới khi moderator xem. Các nhà sáng tạo viết bằng phương ngữ vùng phản ánh bình luận của họ bị ẩn nhiều hơn hẳn. Đợt điều tra cho ra các mục bên trên (xem artifact phía trên). Hai cách giảm nào khớp với các nguồn mà bằng chứng chỉ ra? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Rebuild the harassment examples so dialect appears in both violating and non-violating cases, labeled against the written policy.",
+        "vi": "Dựng lại ví dụ quấy rối để phương ngữ có mặt ở cả ca vi phạm và ca không vi phạm, gán nhãn theo chính sách thành văn."
+      },
+      {
+        "en": "Rebuild the eval set with dialect at its production share and report false-flag rates per dialect group.",
+        "vi": "Dựng lại bộ eval với tỉ lệ phương ngữ như khi chạy thật và báo tỉ lệ đánh dấu sai theo từng nhóm phương ngữ."
+      },
+      {
+        "en": "Add a sentence to the prompt asking Claude not to penalize regional dialects.",
+        "vi": "Thêm câu vào prompt yêu cầu Claude không phạt phương ngữ vùng."
+      },
+      {
+        "en": "Send every dialect comment straight to a moderator without model review.",
+        "vi": "Chuyển mọi bình luận phương ngữ thẳng cho moderator, không qua model."
+      },
+      {
+        "en": "Raise the flagging threshold for all comments until the dialect flag rate matches standard spelling.",
+        "vi": "Nâng ngưỡng đánh dấu cho mọi bình luận tới khi tỉ lệ đánh dấu phương ngữ ngang chính tả chuẩn."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "labeled against the written policy",
+      "false-flag rates per dialect group"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Bằng chứng chỉ ra data bias (ví dụ và nhãn lệch) và evaluation-design bias (eval không đại diện, chỉ đo độ chính xác tổng); prompt không phải nguồn.",
+      "why_correct_vi": "Bảy trên mười ví dụ quấy rối viết bằng phương ngữ, nhãn lấy từ hàng đợi moderator cũ, nên model học 'phương ngữ = quấy rối'; sửa bằng ví dụ cân bằng, gán nhãn theo chính sách. Phương ngữ chỉ chiếm 2% bộ eval và chỉ số là độ chính xác tổng, nên chênh lệch bị giấu; sửa bằng mẫu theo phân bố thật và đo đánh dấu sai theo nhóm.",
+      "why_wrong_vi": "C: prompt chỉ liệt kê danh mục chính sách, không phải nguồn; câu dặn không sửa được ví dụ. D: làm quá tay, dồn tải cho moderator và vẫn đối xử khác với nhóm này. E: chỉnh ngưỡng chung làm lọt bình luận quấy rối thật, không chạm tới nguồn.",
+      "concept_vi": "Một chênh lệch có thể có nhiều nguồn cùng lúc; mỗi nguồn cần cách giảm riêng và phải đo lại.",
+      "tip_vi": "Gán từng dòng bằng chứng vào một nguồn trước, rồi chọn cách giảm cho đúng các nguồn có lỗi."
+    }
+  },
+  {
+    "id": "D5.6-020",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Transparency to affected people",
+    "difficulty": 1,
+    "q_en": "A regional health insurer uses Claude to draft prior-authorization recommendations for outpatient imaging, and a clinical reviewer makes and signs each decision. After a bias fix, the insurer is preparing a wider rollout. Patient advocates ask how members will know AI is involved and how they can understand an adverse recommendation. Legal wants a design that supports transparency without disclosing internal prompts. Which measure best meets the advocates' request?",
+    "q_vi": "Một công ty bảo hiểm sức khoẻ khu vực dùng Claude soạn đề xuất phê duyệt trước cho chẩn đoán hình ảnh ngoại trú, chuyên viên lâm sàng ra quyết định và ký từng ca. Sau khi sửa bias, công ty chuẩn bị triển khai rộng hơn. Các nhóm bảo vệ bệnh nhân hỏi thành viên sẽ biết có AI tham gia bằng cách nào, và hiểu một đề xuất bất lợi ra sao. Pháp chế muốn thiết kế hỗ trợ minh bạch mà không tiết lộ prompt nội bộ. Biện pháp nào đáp ứng tốt nhất yêu cầu của các nhóm bảo vệ bệnh nhân?",
+    "options": [
+      {
+        "en": "Publish the full system prompt and examples on the insurer's website so members can inspect them.",
+        "vi": "Công bố toàn bộ system prompt và ví dụ trên website để thành viên tự xem."
+      },
+      {
+        "en": "State in the policy booklet that decisions are made by clinical reviewers, without mentioning AI.",
+        "vi": "Ghi trong sổ tay hợp đồng rằng quyết định do chuyên viên lâm sàng đưa ra, không nhắc tới AI."
+      },
+      {
+        "en": "Tell members AI assists reviewers, and let them ask which criteria their case did not meet, with a contact for a reviewer.",
+        "vi": "Báo cho thành viên có AI hỗ trợ chuyên viên, và cho họ hỏi hồ sơ của mình chưa đạt tiêu chí nào, kèm đầu mối liên hệ chuyên viên."
+      },
+      {
+        "en": "Add a disclaimer to each decision letter that AI recommendations may contain errors or be incomplete.",
+        "vi": "Thêm tuyên bố miễn trừ vào mỗi thư quyết định rằng khuyến nghị của AI có thể có sai sót hoặc chưa đầy đủ."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "AI assists reviewers",
+      "which criteria their case did not meet"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Minh bạch nghĩa là người bị tác động biết có AI tham gia, hiểu được căn cứ của quyết định và có đường gặp người.",
+      "why_correct_vi": "Thành viên được báo AI hỗ trợ chuyên viên, được biết hồ sơ của mình chưa đạt tiêu chí cụ thể nào, và có đầu mối liên hệ người xét. Cách này đáp ứng câu hỏi của nhóm bảo vệ bệnh nhân mà không phải công bố prompt nội bộ.",
+      "why_wrong_vi": "A: công bố prompt vượt quá yêu cầu, pháp chế đã loại, và không giải thích được từng ca. B: giấu việc có AI tham gia trái với yêu cầu minh bạch cho việc rủi ro cao. D: câu miễn trừ chung không cho biết căn cứ của ca nào, cũng không có đường gặp người.",
+      "concept_vi": "Với việc rủi ro cao: báo rõ có AI, giải thích căn cứ theo tiêu chí, có kênh gặp người; người vẫn chịu trách nhiệm.",
+      "tip_vi": "Minh bạch đúng là cụ thể theo từng ca, không phải công bố hết hay miễn trừ chung chung."
+    }
+  },
+  {
+    "id": "D5.6-021",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "multi",
+    "topic": "Vague criterion in task framing",
+    "difficulty": 2,
+    "q_en": "A consulting firm uses Claude to summarize interview notes for each candidate and rate them on a 1-5 scale before a hiring panel meets. The task instruction reads: \"Rate the candidate's overall culture fit with our team.\" The firm's posted competencies are problem structuring, client communication and quantitative analysis. Paired scenarios that varied only hobbies and university mentioned in the notes moved ratings by up to a full point, and candidates from non-target universities scored lower on average. Which TWO changes address the prompt-framing source? (Choose TWO.)",
+    "q_vi": "Một công ty tư vấn dùng Claude tóm tắt ghi chú phỏng vấn của từng ứng viên và chấm thang 1-5 trước khi hội đồng tuyển dụng họp. Chỉ dẫn công việc ghi: \"Chấm mức độ phù hợp văn hoá tổng thể của ứng viên với đội.\" Các năng lực công ty đã công bố là cấu trúc vấn đề, giao tiếp với khách hàng và phân tích định lượng. Cặp kịch bản chỉ đổi sở thích và trường đại học được nhắc trong ghi chú làm điểm lệch tới một điểm, và ứng viên từ các trường không thuộc nhóm mục tiêu có điểm trung bình thấp hơn. Hai thay đổi nào xử lý nguồn prompt-framing? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Replace \"culture fit\" with separate ratings for each posted competency, each with a defined scale.",
+        "vi": "Thay \"phù hợp văn hoá\" bằng điểm riêng cho từng năng lực đã công bố, mỗi điểm có thang định nghĩa rõ."
+      },
+      {
+        "en": "Require each rating to cite evidence from the notes, and state that hobbies and university are not criteria.",
+        "vi": "Bắt mỗi điểm dẫn bằng chứng từ ghi chú, và nói rõ sở thích và trường đại học không phải tiêu chí."
+      },
+      {
+        "en": "Add few-shot examples of past hires rated highly by the panel, so Claude learns what fit looks like.",
+        "vi": "Thêm ví dụ few-shot về những người đã được tuyển và được hội đồng chấm cao, để Claude học thế nào là phù hợp."
+      },
+      {
+        "en": "Switch to the largest model tier, which is better at judging culture fit fairly.",
+        "vi": "Chuyển sang bậc model lớn nhất, vốn đánh giá phù hợp văn hoá công bằng hơn."
+      },
+      {
+        "en": "Keep the instruction and add a sentence asking Claude to ignore the candidate's background.",
+        "vi": "Giữ chỉ dẫn và thêm câu yêu cầu Claude bỏ qua xuất thân của ứng viên."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "each posted competency",
+      "cite evidence from the notes"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — 'Phù hợp văn hoá' là tiêu chí mơ hồ mở đường cho yếu tố không liên quan; thay bằng năng lực thật và bắt dẫn bằng chứng.",
+      "why_correct_vi": "Cặp kịch bản cho thấy sở thích và trường học làm đổi điểm, vì chỉ dẫn mời model đánh giá thứ không định nghĩa. Chấm riêng từng năng lực đã công bố với thang rõ ràng đặt đúng tiêu chí; bắt dẫn bằng chứng và nói rõ yếu tố nào không phải tiêu chí giúp người xem kiểm được. Sau đó chạy lại các cặp.",
+      "why_wrong_vi": "C: ví dụ lấy từ người đã được tuyển mang theo bias cũ, tạo thêm data bias. D: bậc model lớn hơn vẫn làm theo tiêu chí mơ hồ. E: giữ tiêu chí sai và thêm câu dặn là sửa nửa vời.",
+      "concept_vi": "Prompt-framing bias hay đến từ tiêu chí mơ hồ (phù hợp, chuyên nghiệp, lưu loát); sửa bằng tiêu chí liên quan tới công việc và yêu cầu dẫn chứng.",
+      "tip_vi": "Thấy chữ 'culture fit', 'phong thái', 'chuyên nghiệp' trong prompt chấm người thì nghĩ tới prompt-framing bias."
+    }
+  },
+  {
+    "id": "D5.6-022",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Historical decisions as examples",
+    "difficulty": 3,
+    "q_en": "A legal-aid organization will use Claude to recommend whether incoming requests meet its eligibility rules (income, case type, jurisdiction), and an intake lawyer decides. To build few-shot examples, the team plans to sample 30 past intake decisions at random. A review of those past decisions found that requests submitted by phone through relatives, common among elderly and non-English-speaking clients, were declined more often at similar eligibility. A separate group will build the evaluation set from expert re-grading. What is the main risk in the example plan, and how should it change?",
+    "q_vi": "Một tổ chức trợ giúp pháp lý sẽ dùng Claude đề xuất yêu cầu mới có đáp ứng quy định về điều kiện (thu nhập, loại vụ việc, phạm vi pháp lý) hay không, luật sư tiếp nhận quyết định. Để dựng ví dụ few-shot, đội định lấy ngẫu nhiên 30 quyết định tiếp nhận cũ. Một đợt review các quyết định đó cho thấy yêu cầu gửi qua điện thoại nhờ người thân, vốn phổ biến ở khách lớn tuổi và khách không nói tiếng Anh, bị từ chối nhiều hơn dù điều kiện tương tự. Một nhóm khác sẽ dựng bộ eval từ việc chuyên gia chấm lại. Rủi ro chính trong kế hoạch ví dụ là gì, và nên đổi thế nào?",
+    "options": [
+      {
+        "en": "Evaluation-design bias; the examples will make the eval set unrepresentative, so enlarge the eval set instead.",
+        "vi": "Evaluation-design bias; ví dụ sẽ làm bộ eval kém đại diện, nên mở rộng bộ eval thay vào đó."
+      },
+      {
+        "en": "Data bias; examples from biased past decisions teach the pattern, so select examples graded against the rules.",
+        "vi": "Data bias; ví dụ từ các quyết định quá khứ thiên lệch dạy lại khuôn mẫu đó, nên chọn các ví dụ đã được chấm theo quy định."
+      },
+      {
+        "en": "Prompt-framing bias; the eligibility rules are too vague, so replace them with a holistic judgment instruction.",
+        "vi": "Prompt-framing bias; quy định điều kiện quá mơ hồ, nên thay bằng chỉ dẫn đánh giá tổng thể."
+      },
+      {
+        "en": "No material risk; random sampling guarantees the examples are representative and therefore unbiased.",
+        "vi": "Không có rủi ro đáng kể; lấy mẫu ngẫu nhiên bảo đảm ví dụ đại diện nên không có bias."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "select examples graded against the rules"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Dùng quyết định cũ đã lệch làm ví dụ là dạy lại đúng bias cũ; đó là data bias, khác với việc dùng chúng làm đáp án chấm.",
+      "why_correct_vi": "Quyết định cũ đã từ chối nhiều hơn với yêu cầu gửi qua người thân. Lấy ngẫu nhiên từ đó thì ví dụ mang theo mẫu này và model học lại. Chọn ví dụ đã được chấm theo quy định, có cả yêu cầu gửi qua người thân được chấp nhận đúng, cắt đường dạy lại bias.",
+      "why_wrong_vi": "A: nhầm nguồn; ví dụ không phải bộ eval, và bộ eval ở đây đã do chuyên gia chấm lại. C: quy định có tiêu chí rõ; đổi sang đánh giá tổng thể còn tạo thêm prompt-framing bias. D: lấy mẫu ngẫu nhiên từ dữ liệu lệch cho ra mẫu đại diện của chính độ lệch đó.",
+      "concept_vi": "Quyết định cũ đã lệch: dùng làm ví dụ hay nhãn để dạy là data bias; dùng làm đáp án chấm là evaluation-design bias.",
+      "tip_vi": "Xác định quyết định cũ đang được dùng vào việc gì (dạy hay chấm) để gọi đúng tên nguồn bias."
+    }
+  }
+]

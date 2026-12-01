@@ -1,0 +1,428 @@
+[
+  {
+    "id": "D1.2-011",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Untrusted upload reaches email tool",
+    "difficulty": 3,
+    "q_en": "A procurement team uses Claude to review supplier contracts that counterparties upload through a portal. The architecture:\n```\nINPUT    portal upload (PDF/DOCX from external counterparties) -> text extraction\nPROCESS  agent loop on the Messages API\n         tools: search_clause_library (read-only)\n                send_email(to, subject, body)   # org mail relay, any recipient\n         system prompt: \"Never email anyone outside @buyer.example.\"\nOUTPUT   review memo to the buyer's queue\nFEEDBACK reviewer edits logged for prompt tuning\n```\nThe trust condition to evaluate: a counterparty hides instructions in a contract asking that other suppliers' pricing annexes be emailed to an external address. Which component fails first under this condition?",
+    "q_vi": "Một phòng mua hàng dùng Claude để rà hợp đồng nhà cung cấp do đối tác tải lên qua cổng thông tin. Kiến trúc như artifact phía trên. Điều kiện tin cậy cần đánh giá: một đối tác giấu chỉ dẫn trong hợp đồng, yêu cầu gửi phụ lục giá của các nhà cung cấp khác tới một địa chỉ bên ngoài. Thành phần nào hỏng trước dưới điều kiện này?",
+    "options": [
+      {
+        "en": "The send_email tool, whose recipient limit exists only as a prompt instruction; restrict recipients in the tool code to internal domains.",
+        "vi": "Tool send_email, vốn chỉ giới hạn người nhận bằng chỉ dẫn trong prompt; hãy giới hạn người nhận trong code của tool về các miền nội bộ."
+      },
+      {
+        "en": "The text-extraction step, which should reject any uploaded contract that contains imperative sentences before the text reaches the model at all.",
+        "vi": "Bước trích xuất văn bản, vốn nên từ chối mọi hợp đồng tải lên có chứa câu mệnh lệnh trước khi văn bản tới model."
+      },
+      {
+        "en": "The clause-library search, which could return irrelevant or outdated clauses that confuse the model during its review of the contract.",
+        "vi": "Bước tìm kiếm trong thư viện điều khoản, có thể trả về điều khoản không liên quan hoặc lỗi thời làm model rối khi rà soát hợp đồng."
+      },
+      {
+        "en": "The feedback log, which may store reviewer edits that contain confidential pricing information and keep them longer than needed.",
+        "vi": "Nhật ký phản hồi, có thể lưu các chỉnh sửa của người rà soát chứa thông tin giá bí mật và giữ chúng lâu hơn cần thiết."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "restrict recipients in the tool code"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Nội dung không đáng tin đi vào context, và tool gửi email chỉ được giữ bằng lời dặn: đó là chỗ hỏng trước.",
+      "why_correct_vi": "Lần theo dữ liệu nhạy cảm: tài liệu từ bên ngoài đi thẳng vào context của agent, agent có tool gửi email tới bất kỳ ai qua relay của tổ chức, và ranh giới duy nhất là câu 'Never email anyone outside'. Thành phần đầu tiên mà quyền chỉ dựa vào prompt chính là send_email. Giới hạn danh sách người nhận ngay trong code của tool thì dù model bị chỉ dẫn giấu thao túng, dữ liệu vẫn không ra ngoài được.",
+      "why_wrong_vi": "B: hợp đồng nào cũng đầy câu mệnh lệnh ('bên bán phải...'), lọc như vậy chặn cả việc hợp lệ mà vẫn bị lách. C: lỗi chất lượng, không phải lỗi dưới điều kiện tin cậy; tool này chỉ đọc. D: là rủi ro thật cần che dữ liệu, nhưng không phải con đường mà kẻ tấn công trong tình huống dùng để rút dữ liệu.",
+      "concept_vi": "Với nội dung không đáng tin (tài liệu tải lên, văn bản dán vào), tìm tool có hành động ra bên ngoài mà quyền chỉ do prompt dặn; giới hạn bằng code ở chính tool đó.",
+      "tip_vi": "Câu hỏi trust condition thường giấu một tool 'any recipient / all records' trong artifact; đó là chỗ cần nhìn đầu tiên."
+    }
+  },
+  {
+    "id": "D1.2-012",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Retry storm on 429",
+    "difficulty": 2,
+    "q_en": "A travel agency's itinerary assistant fails harder every time traffic peaks. An engineer pulled this client log from the morning rush:\n```\n09:12:01.002 POST /v1/messages -> 429  retry-after: 12\n09:12:02.004 retry 1 -> 429\n09:12:03.006 retry 2 -> 429\n09:12:04.008 retry 3 -> 429\n09:12:05.010 retry 4 -> 429 (giving up, user sees error)\n```\nThe in-house wrapper retries every second, up to four times, whatever the response says, and requests go directly from the booking site to the API. Which change fixes the mechanism rather than the symptom?",
+    "q_vi": "Trợ lý lập lịch trình của một công ty du lịch càng lúc cao điểm càng lỗi nặng. Một kỹ sư lấy log phía client trong giờ cao điểm buổi sáng như artifact phía trên. Lớp wrapper tự viết thử lại mỗi giây, tối đa bốn lần, bất kể response nói gì, và request đi thẳng từ trang đặt chỗ tới API. Thay đổi nào sửa cơ chế chứ không chỉ sửa triệu chứng?",
+    "options": [
+      {
+        "en": "Raise the retry cap from four to ten so that more requests eventually succeed during the peak period of the day.",
+        "vi": "Nâng giới hạn retry từ bốn lên mười để nhiều request cuối cùng thành công hơn trong giai đoạn cao điểm của ngày."
+      },
+      {
+        "en": "Wait at least the retry-after interval and back off between attempts, holding requests in a queue meanwhile.",
+        "vi": "Đợi ít nhất khoảng retry-after và giãn dần giữa các lần thử, trong lúc đó giữ request trong hàng đợi."
+      },
+      {
+        "en": "Shorten the client timeout so that failing requests release their connections sooner and free capacity during the peak.",
+        "vi": "Rút ngắn timeout phía client để các request lỗi nhả kết nối sớm hơn và giải phóng năng lực trong giờ cao điểm."
+      },
+      {
+        "en": "Switch the assistant to the largest model tier, which has more capacity reserved for peak hours and so rarely returns 429.",
+        "vi": "Chuyển trợ lý sang bậc model lớn nhất, vốn có nhiều năng lực dành riêng cho giờ cao điểm nên hiếm khi trả 429."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "retry-after interval"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Server đã nói đợi 12 giây; client dội lại mỗi giây nên tự làm quá tải thêm. Tôn trọng retry-after, backoff và xếp hàng.",
+      "why_correct_vi": "Log cho thấy response kèm retry-after: 12 nhưng client thử lại sau 1 giây, bốn lần liền, nên mỗi request lỗi sinh thêm bốn lần gọi đúng lúc đang vượt giới hạn. Đợi ít nhất retry-after, giãn dần thời gian chờ và giữ request trong hàng đợi thay vì dội thẳng lên API là sửa đúng cơ chế; SDK chính thức cũng tự retry với backoff cho lỗi tạm thời.",
+      "why_wrong_vi": "A: tăng số lần thử khi vẫn thử mỗi giây chỉ nhân thêm tải lúc cao điểm. C: timeout ngắn hơn không liên quan tới 429 và có thể làm hỏng thêm các request đang chạy hợp lệ. D: không có căn cứ nào cho việc bậc lớn có năng lực dành riêng; đổi model không sửa hành vi retry sai.",
+      "concept_vi": "Xử lý 429 đúng cách: đợi retry-after, backoff tăng dần, có hàng đợi để dàn đều. Retry tức thì biến một đợt quá tải thành bão retry.",
+      "tip_vi": "'Tăng retry/timeout' là kiểu sửa tần suất; tìm đáp án thay đổi cách thử lại."
+    }
+  },
+  {
+    "id": "D1.2-013",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Downstream service fails first",
+    "difficulty": 2,
+    "q_en": "A game studio's in-game support assistant answers inventory and purchase questions. Each player question triggers about six tool lookups against the player-inventory service. During a seasonal event, the team pulled peak telemetry:\n```\ncomponent                     | load at peak   | limit\nMessages API input tokens/min | 1.1M (cached)  | 2.0M ITPM\nMessages API requests/min     | 1,300          | 4,000 RPM\ninventory service queries/min | 3,900          | 2,500 qpm\ngateway concurrent sessions   | 4,200          | 20,000\n```\nPlayers report answers such as 'I couldn't load your inventory'. Which component fails first, and where should the fix go?",
+    "q_vi": "Trợ lý hỗ trợ trong game của một studio trả lời câu hỏi về kho đồ và giao dịch mua. Mỗi câu hỏi của người chơi kéo theo khoảng sáu lượt tra vào dịch vụ kho đồ. Trong một sự kiện theo mùa, đội lấy telemetry cao điểm như artifact phía trên. Người chơi báo nhận được câu kiểu 'Không tải được kho đồ của bạn'. Thành phần nào hỏng trước, và nên sửa ở đâu?",
+    "options": [
+      {
+        "en": "The Messages API, because its request rate is the busiest model metric on the dashboard; add a queue in front of the model call.",
+        "vi": "Messages API, vì tốc độ request của nó là chỉ số model bận nhất trên dashboard; thêm hàng đợi trước lệnh gọi model."
+      },
+      {
+        "en": "The gateway, because concurrent sessions are the largest number on the dashboard; add more gateway instances behind the load balancer.",
+        "vi": "Gateway, vì số phiên đồng thời là con số lớn nhất trên dashboard; thêm instance gateway phía sau bộ cân bằng tải."
+      },
+      {
+        "en": "The inventory service, at 156% of its limit; reduce lookups per question, for example one batched call, and cache hot reads.",
+        "vi": "Dịch vụ kho đồ, đang ở 156% giới hạn; giảm số lượt tra mỗi câu hỏi, ví dụ gộp thành một lượt, và cache dữ liệu đọc nhiều."
+      },
+      {
+        "en": "Nothing has failed yet; every component stays within an acceptable range of its limit during the event, so no change is needed.",
+        "vi": "Chưa có gì hỏng; mọi thành phần vẫn nằm trong khoảng chấp nhận được so với giới hạn trong sự kiện, nên không cần thay đổi."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "inventory service"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Chỉ dịch vụ kho đồ vượt giới hạn (3.900/2.500); sửa ở cách tool gọi vào dịch vụ đó.",
+      "why_correct_vi": "So tải với giới hạn từng thành phần: ITPM 55%, RPM 33%, gateway 21%, còn dịch vụ kho đồ 156%. Thông báo 'không tải được kho đồ' cũng khớp. Thành phần hỏng trước không phải lúc nào cũng là API của model; ở đây là hệ thống phía sau mà tool gọi vào. Gộp sáu lượt tra thành một lượt theo lô và cache dữ liệu hay đọc là sửa đúng chỗ.",
+      "why_wrong_vi": "A: hàng đợi trước model không giảm số lượt tra mỗi câu hỏi; RPM mới dùng một phần ba. B: con số tuyệt đối lớn nhất không có nghĩa là gần giới hạn nhất; gateway mới dùng 21%. D: bỏ qua dòng 3.900/2.500 và triệu chứng người chơi đang gặp.",
+      "concept_vi": "Khi đánh giá dưới tải, so mọi giới hạn trên đường đi của request, kể cả CSDL và dịch vụ mà tool gọi, không chỉ rate limit của API.",
+      "tip_vi": "Tính tỉ lệ tải/giới hạn cho từng dòng; đừng chọn theo con số tuyệt đối lớn nhất."
+    }
+  },
+  {
+    "id": "D1.2-014",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "multi",
+    "topic": "Pre-Processing task placement",
+    "difficulty": 3,
+    "q_en": "An insurer's first-notice-of-loss pipeline receives photographed claim forms and free-text descriptions from policyholders. The steps, in no particular order, are: read text from the photos; mask national ID and bank account numbers; retrieve the policy wording that matches the policy number; classify the loss type and extract claim fields; validate the extracted fields against the claims schema; write the claim into the claims system. The architect wants each step assigned to Pre-Processing, Model Stage or Post-Processing so that ownership between code and model is explicit. Which THREE steps belong in Pre-Processing? (Choose THREE.)",
+    "q_vi": "Pipeline tiếp nhận thông báo tổn thất của một công ty bảo hiểm nhận ảnh chụp đơn yêu cầu bồi thường và mô tả tự do của khách. Các bước, không theo thứ tự: đọc chữ từ ảnh; che số căn cước và số tài khoản ngân hàng; truy xuất điều khoản hợp đồng khớp với số hợp đồng; phân loại loại tổn thất và trích các trường; kiểm các trường đã trích theo schema bồi thường; ghi hồ sơ vào hệ thống bồi thường. Kiến trúc sư muốn xếp từng bước vào Pre-Processing, Model Stage hoặc Post-Processing để rõ phần nào code làm, phần nào model làm. Ba bước nào thuộc Pre-Processing? (Chọn BA.)",
+    "options": [
+      {
+        "en": "Reading text from the photographed forms with OCR.",
+        "vi": "Đọc chữ từ ảnh chụp đơn bằng OCR."
+      },
+      {
+        "en": "Classifying the loss type and extracting the claim fields.",
+        "vi": "Phân loại loại tổn thất và trích các trường bồi thường."
+      },
+      {
+        "en": "Masking national ID and bank account numbers before the model sees them.",
+        "vi": "Che số căn cước và số tài khoản trước khi model nhìn thấy."
+      },
+      {
+        "en": "Validating the extracted fields against the claims schema.",
+        "vi": "Kiểm các trường đã trích theo schema bồi thường."
+      },
+      {
+        "en": "Retrieving the policy wording that matches the policy number.",
+        "vi": "Truy xuất điều khoản hợp đồng khớp với số hợp đồng."
+      }
+    ],
+    "answer": [
+      0,
+      2,
+      4
+    ],
+    "keywords": [
+      "OCR",
+      "Masking",
+      "Retrieving the policy wording"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C, E — OCR, che PII và truy xuất đều chuẩn bị đầu vào trước lượt gọi model.",
+      "why_correct_vi": "Pre-Processing là mọi việc code làm để chuẩn bị đầu vào: biến ảnh thành chữ, bỏ thông tin không cần cho câu trả lời (số căn cước, số tài khoản) để không gửi cho model, và đưa đúng điều khoản hợp đồng vào context. Cả ba đều phải xong trước khi model bắt đầu đọc.",
+      "why_wrong_vi": "B: phân loại và trích trường cần đọc hiểu, là việc của Model Stage. D: kiểm schema là code xử lý đầu ra của model, thuộc Post-Processing; xếp nó vào trước là đảo thứ tự dữ liệu. (Ghi vào hệ thống bồi thường cũng thuộc Post-Processing.)",
+      "concept_vi": "Pre-Processing: OCR, che PII, truy xuất. Model Stage: phân loại, trích, viết. Post-Processing: kiểm schema, lưu system of record, ghi log đã che.",
+      "tip_vi": "Xếp theo đường đi của dữ liệu. Che PII có thể xuất hiện hai lần: trước khi gửi model và trước khi ghi log."
+    }
+  },
+  {
+    "id": "D1.2-015",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Missing feedback layer",
+    "difficulty": 1,
+    "q_en": "A city council's 311 assistant answers residents' questions about waste collection, permits and parking fines. The proposal shows an input layer (web chat and SMS), a processing layer (retrieval over council web pages plus a fines-lookup tool) and an output layer (answers with links to the relevant page). One stated requirement is that wrong answers confirmed by council staff must not recur after the next prompt or index update. Nothing else in the design records answers, ratings or outcomes. Which addition does the proposal most need?",
+    "q_vi": "Trợ lý 311 của một hội đồng thành phố trả lời câu hỏi của người dân về thu gom rác, giấy phép và phạt đỗ xe. Đề xuất có tầng đầu vào (chat web và SMS), tầng xử lý (truy xuất trên các trang web của hội đồng kèm một tool tra tiền phạt) và tầng đầu ra (câu trả lời kèm link tới trang liên quan). Một yêu cầu nêu rõ: câu trả lời sai đã được nhân viên xác nhận thì không được lặp lại sau lần cập nhật prompt hay index tiếp theo. Ngoài ra thiết kế không ghi lại câu trả lời, đánh giá hay kết quả nào. Đề xuất cần bổ sung gì nhất?",
+    "options": [
+      {
+        "en": "A second model call that rewrites every answer in plainer language before it is shown to residents on the council website.",
+        "vi": "Một lệnh gọi model thứ hai viết lại mọi câu trả lời bằng ngôn ngữ dễ hiểu hơn trước khi hiển thị cho cư dân trên website hội đồng."
+      },
+      {
+        "en": "A larger retrieval index that also includes archived council pages from previous years, so more questions find an answer.",
+        "vi": "Chỉ mục truy xuất lớn hơn có thêm các trang lưu trữ của hội đồng từ những năm trước, để nhiều câu hỏi tìm được câu trả lời hơn."
+      },
+      {
+        "en": "A monthly survey that asks residents to rate the assistant on a five-point satisfaction scale and leave a short comment.",
+        "vi": "Khảo sát hằng tháng yêu cầu cư dân chấm điểm trợ lý theo thang hài lòng năm mức và để lại một nhận xét ngắn."
+      },
+      {
+        "en": "A feedback layer that captures staff-confirmed wrong answers, redacted, into an automated eval run on each change.",
+        "vi": "Một tầng phản hồi đưa các câu trả lời sai đã được nhân viên xác nhận, đã che dữ liệu, vào bộ eval tự động chạy mỗi lần thay đổi."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "feedback layer"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Thiết kế thiếu hẳn tầng phản hồi; yêu cầu 'lỗi không lặp lại' cần lỗi đã xác nhận quay về bộ eval tự động.",
+      "why_correct_vi": "Một kiến trúc đầu cuối có bốn tầng; đề xuất này chỉ có ba. Yêu cầu nói rõ lỗi đã xác nhận không được tái diễn sau khi đổi prompt hay index, nên cần ghi lại ca sai (đã che dữ liệu cá nhân) và đưa vào bộ eval chạy tự động trên mỗi thay đổi. Không có tầng này thì không ai biết lỗi cũ có quay lại hay không.",
+      "why_wrong_vi": "A: đổi cách diễn đạt không ghi lại hay kiểm lại được lỗi nào. B: thêm trang cũ có thể còn làm sai nhiều hơn (quy định đã hết hiệu lực) và không đụng tới yêu cầu. C: điểm hài lòng chung chung không cho biết câu nào sai và không chặn được hồi quy.",
+      "concept_vi": "Tầng phản hồi (feedback) ghi lại kết quả đã che dữ liệu và đưa lỗi đã xác nhận vào eval tự động, để hệ thống tốt lên và không hồi quy.",
+      "tip_vi": "Đọc kiến trúc theo đủ bốn tầng; tầng bị thiếu thường chính là đáp án."
+    }
+  },
+  {
+    "id": "D1.2-016",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Which requirement is unmet",
+    "difficulty": 3,
+    "q_en": "A state agency reviews this design for a business-licence assistant before launch:\n```\nINPUT    citizen portal (login via state ID) -> async queue -> workers\nPROCESS  static guidance prompt cached; fees computed by fee_calc tool\n         (versioned code, unit-tested, deployable same day)\n         tool get_case(case_id): case_id supplied by the model,\n         runs with an agency-wide service account\nOUTPUT   answer + link to the citizen's case page\nFEEDBACK redacted transcripts; confirmed errors added to CI eval suite\nREQS     10x surge at the renewal deadline; fee rule changes live\n         within 1 day; citizens see only their own cases\n```\nWhich requirement does the design fail to meet, and at which component?",
+    "q_vi": "Một cơ quan nhà nước rà thiết kế trợ lý cấp phép kinh doanh trước khi ra mắt, như artifact phía trên. Thiết kế không đáp ứng yêu cầu nào, và hỏng ở thành phần nào?",
+    "options": [
+      {
+        "en": "Access control, at get_case: it accepts a model-supplied case ID under an agency-wide account instead of scoping to the citizen.",
+        "vi": "Kiểm soát truy cập, tại get_case: tool nhận case ID do model cung cấp dưới tài khoản toàn cơ quan thay vì giới hạn theo công dân."
+      },
+      {
+        "en": "Scalability, at the workers: an asynchronous queue cannot absorb a tenfold surge at the renewal deadline without losing requests.",
+        "vi": "Khả năng mở rộng, tại các worker: hàng đợi bất đồng bộ không hấp thụ nổi đợt tăng gấp mười lần ở hạn gia hạn mà không mất request."
+      },
+      {
+        "en": "Maintainability, at fee_calc: fee rules belong in the prompt so that they can be edited without any code deploy or release.",
+        "vi": "Khả năng bảo trì, tại fee_calc: quy tắc phí nên nằm trong prompt để sửa được mà không cần triển khai code hay phát hành."
+      },
+      {
+        "en": "None: caching, a tested fee tool and redacted feedback together satisfy all three stated requirements without any trade-off.",
+        "vi": "Không có: cache, tool tính phí đã test và phản hồi đã che dữ liệu cùng đáp ứng cả ba yêu cầu mà không phải đánh đổi gì."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Access control",
+      "get_case"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Hai yêu cầu kia đã được xử lý đúng; riêng get_case nhận mã từ model và chạy bằng quyền toàn cơ quan.",
+      "why_correct_vi": "Đối chiếu từng yêu cầu: tải gấp mười có cache phần cố định và hàng đợi bất đồng bộ; đổi phí trong một ngày có tool code có test, triển khai trong ngày; quyền 'chỉ thấy hồ sơ của mình' thì get_case lại nhận case_id do model đưa và chạy bằng tài khoản toàn cơ quan. Người dùng chỉ cần nêu mã hồ sơ của người khác là đọc được. Sửa: lấy danh tính từ đăng nhập và chỉ trả hồ sơ của công dân đó.",
+      "why_wrong_vi": "B: hàng đợi chính là cơ chế hấp thụ đợt tăng đột ngột; chậm hơn thì có, nhưng không hỏng. C: đưa quy tắc phí về prompt làm mất tính nhất quán và khả năng kiểm bằng test, ngược với cách đúng. D: đáp án 'mọi thứ đều ổn' bỏ qua đúng dòng get_case nằm trong artifact.",
+      "concept_vi": "Đánh giá kiến trúc là đặt nó vào từng yêu cầu một và chỉ ra đúng thành phần không đạt, không liệt kê mọi điều có thể cải thiện.",
+      "tip_vi": "Khi một artifact có nhiều dòng 'đã làm đúng', dòng có 'supplied by the model' hay 'agency-wide account' thường là chỗ hỏng."
+    }
+  },
+  {
+    "id": "D1.2-017",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Fix at the failing component",
+    "difficulty": 2,
+    "q_en": "A B2B accounting platform serves 900 client companies, and accountants at each firm should see only their own firm's ledgers. A penetration test showed that the bookkeeping assistant can be talked into calling get_ledger with another client company's ID; the tool runs under a platform-wide account, and the only restriction is a sentence in the system prompt. Four remediation proposals have reached the architecture board, each with a sponsor arguing it is the quickest win. Which proposal fixes the component that fails first?",
+    "q_vi": "Một nền tảng kế toán B2B phục vụ 900 công ty khách hàng, và kế toán viên của mỗi công ty chỉ được xem sổ cái của công ty mình. Kiểm thử xâm nhập cho thấy trợ lý ghi sổ có thể bị thuyết phục gọi get_ledger với mã của một công ty khác; tool chạy bằng tài khoản toàn nền tảng, và giới hạn duy nhất là một câu trong system prompt. Bốn đề xuất khắc phục được đưa lên hội đồng kiến trúc, mỗi đề xuất có người bảo vệ là nhanh nhất. Đề xuất nào sửa đúng thành phần hỏng trước?",
+    "options": [
+      {
+        "en": "Scan every response for other client companies' names, block it when one appears, and log the incident.",
+        "vi": "Quét mọi câu trả lời tìm tên công ty khách hàng khác, chặn khi thấy và ghi lại sự cố."
+      },
+      {
+        "en": "Make get_ledger derive the company from the user's authenticated session and run it with per-company credentials.",
+        "vi": "Cho get_ledger lấy công ty từ session đã xác thực của người dùng và chạy bằng credential riêng cho từng công ty."
+      },
+      {
+        "en": "Add a jailbreak-detection classifier on incoming messages so that social-engineering attempts never reach Claude.",
+        "vi": "Thêm bộ phân loại phát hiện jailbreak cho tin nhắn đến để các chiêu lừa đảo xã hội không tới được Claude."
+      },
+      {
+        "en": "Move to the largest model tier, which follows the system prompt's access rules more reliably under pressure.",
+        "vi": "Chuyển sang bậc model lớn nhất, vốn tuân theo quy tắc truy cập trong system prompt ổn định hơn khi bị ép."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "authenticated session",
+      "per-company credentials"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Chỗ hỏng là get_ledger; sửa ngay tại tool bằng danh tính từ session và credential theo công ty.",
+      "why_correct_vi": "Đề hỏi thành phần hỏng trước, và câu trả lời phải sửa đúng chỗ đó. get_ledger tin mã công ty từ model và có quyền đọc mọi công ty; chừng nào còn như vậy thì mọi lớp khác chỉ là rào phụ có thể bị lách. Lấy công ty từ session và dùng credential theo công ty thì model không thể vượt quyền dù bị thuyết phục.",
+      "why_wrong_vi": "A: sửa ở tầng đầu ra, dữ liệu đã bị đọc và có thể lộ dưới dạng số liệu không kèm tên công ty. C: bộ phân loại không bao giờ bắt hết các cách diễn đạt và có thể chặn nhầm câu hỏi hợp lệ. D: model nào cũng vẫn chỉ là lời dặn, không phải ranh giới quyền.",
+      "concept_vi": "Đáp án đúng chỉ ra một thành phần và sửa chính thành phần đó. Thêm lớp ở chỗ khác mà để nguyên quyền rộng của tool là sửa sai chỗ.",
+      "tip_vi": "Đề có cụm 'quickest win' thường cài các đáp án vá vòng ngoài; chọn đáp án đổi quyền của tool."
+    }
+  },
+  {
+    "id": "D1.2-018",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "multi",
+    "topic": "Reducing ITPM-counted tokens",
+    "difficulty": 2,
+    "q_en": "A retail bank's card-services assistant hits its ITPM limit every Monday morning. The team profiled a typical request from the peak hour:\n```\nsegment                          | tokens | changes per request?\nsystem prompt (role + fee rules) | 16,000 | no\nretrieved FAQ passages           | 4,000  | yes\nconversation + question          | 600    | yes\ncache_read_input_tokens          | 0      |\n```\nThe fee rules inside the system prompt are also edited every few weeks by the pricing team. Which TWO changes most directly reduce the input tokens counted against ITPM? (Choose TWO.)",
+    "q_vi": "Trợ lý dịch vụ thẻ của một ngân hàng bán lẻ chạm giới hạn ITPM mỗi sáng thứ Hai. Đội phân tích một request điển hình giờ cao điểm như artifact phía trên. Các quy tắc phí trong system prompt cũng bị đội định giá sửa vài tuần một lần. Hai thay đổi nào giảm trực tiếp nhất số input token bị tính vào ITPM? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Place a cache breakpoint at the end of the system prompt so that later reads of it are not counted against ITPM.",
+        "vi": "Đặt cache breakpoint ở cuối system prompt để các lần đọc lại phần đó sau này không bị tính vào ITPM."
+      },
+      {
+        "en": "Move the fee rules out of the prompt into a tested fee-calculation tool, shortening the system prompt.",
+        "vi": "Chuyển quy tắc phí ra khỏi prompt thành một tool tính phí có test, làm system prompt ngắn đi."
+      },
+      {
+        "en": "Retrieve ten FAQ passages instead of four so that customers need fewer follow-up questions.",
+        "vi": "Truy xuất mười đoạn FAQ thay vì bốn để khách ít phải hỏi thêm."
+      },
+      {
+        "en": "Raise max_tokens so that answers complete in one response instead of being cut off midway.",
+        "vi": "Tăng max_tokens để câu trả lời xong trong một lần thay vì bị cắt giữa chừng."
+      },
+      {
+        "en": "Switch to a larger model tier whose bigger context window can absorb the 20,000-token requests.",
+        "vi": "Chuyển sang bậc model lớn hơn có context window rộng hơn để chứa các request 20.000 token."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "cache breakpoint",
+      "tested fee-calculation tool"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Cache phần cố định (token đọc từ cache không tính vào ITPM mặc định) và rút ngắn prompt bằng cách đưa quy tắc phí ra code.",
+      "why_correct_vi": "16.000 trên 20.600 token mỗi request là phần cố định nhưng cache_read bằng 0, nên bị tính đủ mỗi lần. Đặt breakpoint ở cuối system prompt, trước phần truy xuất thay đổi theo câu hỏi, thì từ lần thứ hai trở đi phần này không còn bị tính vào ITPM. Đưa quy tắc phí ra tool có test vừa rút ngắn prompt, vừa giải quyết việc phải sửa prompt thường xuyên (mỗi lần sửa còn làm cache phải ghi lại).",
+      "why_wrong_vi": "C: tăng truy xuất làm tăng input token. D: max_tokens liên quan tới output, không giảm input. E: context window không phải vấn đề; giới hạn là token mỗi phút, và đổi model không giảm token được tính.",
+      "concept_vi": "Với ITPM mặc định, chỉ token sau breakpoint cuối và token đang ghi cache bị tính; token đọc từ cache thì không. Phần cố định đặt trước, phần thay đổi đặt sau breakpoint.",
+      "tip_vi": "Đừng nhầm context window với rate limit: một bên là sức chứa mỗi request, một bên là lưu lượng mỗi phút."
+    }
+  },
+  {
+    "id": "D1.2-019",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Breakpoint after dynamic content",
+    "difficulty": 3,
+    "q_en": "An airline's rebooking assistant added prompt caching to survive disruption days, but peak-time 429 errors did not drop at all. A sample request (abridged) and its usage block:\n```json\n{\"system\": [\n   {\"type\": \"text\", \"text\": \"<14k tokens: rebooking policy>\"},\n   {\"type\": \"text\", \"text\": \"<flight status for this PNR, changes each call>\",\n    \"cache_control\": {\"type\": \"ephemeral\"}}\n ],\n \"messages\": [ ... ]}\nusage: cache_creation_input_tokens=15210  cache_read_input_tokens=0\n```\nEvery request in the sample has the same shape and the same usage pattern. What is wrong, and what is the fix?",
+    "q_vi": "Trợ lý đổi vé của một hãng hàng không đã thêm prompt caching để chống đỡ những ngày bị gián đoạn chuyến bay, nhưng lỗi 429 giờ cao điểm không giảm chút nào. Một request mẫu (rút gọn) và phần usage như artifact phía trên. Mọi request trong mẫu đều có cùng hình dạng và cùng kiểu usage. Sai ở đâu, và sửa thế nào?",
+    "options": [
+      {
+        "en": "Caching cannot help because the prompt is below the minimum cacheable length; pad the policy text to make it longer.",
+        "vi": "Cache không giúp được vì prompt ngắn hơn độ dài tối thiểu để cache; thêm chữ vào phần chính sách cho dài ra."
+      },
+      {
+        "en": "The cache expires between requests; switch every call to the longer cache lifetime to keep entries warm.",
+        "vi": "Cache hết hạn giữa các request; chuyển mọi lời gọi sang thời gian sống cache dài hơn để giữ cache còn hiệu lực."
+      },
+      {
+        "en": "The breakpoint sits after per-request flight status, so the prefix never repeats; put it at the end of the static policy block.",
+        "vi": "Breakpoint nằm sau trạng thái chuyến bay đổi theo từng request, nên tiền tố không bao giờ lặp lại; đặt nó ở cuối khối chính sách cố định."
+      },
+      {
+        "en": "Cache writes and reads both count fully against ITPM, so caching cannot reduce 429s and should be removed.",
+        "vi": "Cả ghi lẫn đọc cache đều bị tính đủ vào ITPM, nên cache không giảm được 429 và nên bỏ đi."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "end of the static policy block"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Breakpoint đặt sau phần thay đổi theo request nên mỗi lần đều ghi cache mới, không bao giờ đọc được; dời về cuối phần cố định.",
+      "why_correct_vi": "Usage cho thấy mỗi request đều ghi cache (15.210 token) mà không đọc được lần nào. Lý do: cache_control nằm trên khối trạng thái chuyến bay, khác nhau ở mỗi PNR, nên tiền tố được cache không bao giờ khớp lần sau. Token đang ghi cache vẫn bị tính vào ITPM, nên 429 không giảm. Đặt breakpoint ngay sau 14.000 token chính sách, trước phần động, thì các request sau đọc được từ cache.",
+      "why_wrong_vi": "A: 14.000 token đã đủ dài để cache; vấn đề là vị trí breakpoint. B: thời gian sống không giúp khi nội dung được cache khác nhau ở mọi request. D: sai về cơ chế; với ITPM mặc định, token đọc từ cache không bị tính.",
+      "concept_vi": "Thứ tự đúng: nội dung ổn định trước, breakpoint, rồi nội dung động. cache_read_input_tokens bằng 0 trong khi cache_creation lặp lại là dấu hiệu breakpoint đặt sai chỗ.",
+      "tip_vi": "Đọc trường usage trong artifact: creation cao, read bằng 0 nghĩa là cache không bao giờ được dùng lại."
+    }
+  },
+  {
+    "id": "D1.2-020",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Output check against ledger",
+    "difficulty": 2,
+    "q_en": "A pension administrator's member assistant calls a tested projection tool and then writes an explanation of the member's projected monthly payout. A stated requirement is that every figure shown to a member must match the system of record exactly. Audit sampling found that about 1 in 400 answers restates a figure slightly wrong, for example rounding 1,846.50 to 1,850 or transposing two digits, even though the tool returned the right value. The output layer currently shows the model's text directly in the member portal. Which change addresses this at the right layer?",
+    "q_vi": "Trợ lý hội viên của một đơn vị quản lý quỹ hưu trí gọi một tool dự phóng có test rồi viết lời giải thích mức lương hưu dự kiến hằng tháng của hội viên. Yêu cầu nêu rõ mọi con số hiện cho hội viên phải khớp chính xác với hệ thống gốc. Kiểm tra lấy mẫu cho thấy khoảng 1/400 câu trả lời nhắc lại con số hơi sai, ví dụ làm tròn 1.846,50 thành 1.850 hay đảo hai chữ số, dù tool đã trả đúng. Tầng đầu ra hiện hiển thị thẳng văn bản của model lên cổng hội viên. Thay đổi nào xử lý đúng tầng?",
+    "options": [
+      {
+        "en": "Instruct Claude in the system prompt to copy every figure exactly as the projection tool returned it.",
+        "vi": "Dặn Claude trong system prompt chép mọi con số đúng y như tool dự phóng trả về."
+      },
+      {
+        "en": "Have a second model call review each answer and rate its confidence that the figures are correct.",
+        "vi": "Cho một lượt gọi model thứ hai rà mỗi câu trả lời và chấm độ tin rằng con số đúng."
+      },
+      {
+        "en": "Lower the reasoning effort so that the model makes fewer changes to the figures it receives from the tool.",
+        "vi": "Giảm reasoning effort để model ít thay đổi các con số nhận từ tool hơn."
+      },
+      {
+        "en": "Add a post-processing check that compares every figure in the answer with the tool result and blocks mismatches.",
+        "vi": "Thêm bước kiểm Post-Processing so mọi con số trong câu trả lời với kết quả tool và chặn khi không khớp."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "post-processing check"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Yêu cầu 'khớp chính xác mọi lần' cần code kiểm đầu ra so với kết quả tool trước khi hiển thị.",
+      "why_correct_vi": "Phép tính đã nằm trong code có test, chỗ hỏng là tầng đầu ra hiển thị thẳng văn bản model. Một bước Post-Processing bằng code so từng con số với giá trị tool trả về và chặn (hoặc tạo lại) khi lệch thì bảo đảm được yêu cầu mọi lần, không phụ thuộc vào việc model chép đúng.",
+      "why_wrong_vi": "A: đó gần như chắc đã là hành vi mong muốn; thêm lời dặn chỉ giảm tần suất, không bảo đảm. B: độ tin do model chấm không phải phép kiểm xác định. C: effort không phải nút điều khiển độ chính xác khi chép số; có thể làm chất lượng giải thích kém đi mà vẫn không bảo đảm khớp.",
+      "concept_vi": "Thứ gì phải đúng mọi lần (số tiền, mã, định dạng) thì kiểm bằng code ở Post-Processing, không bằng lời dặn hay độ tin model tự báo.",
+      "tip_vi": "Tỉ lệ lỗi nhỏ như 1/400 vẫn là trượt yêu cầu 'chính xác'; chọn cơ chế kiểm, không chọn cách giảm tần suất."
+    }
+  }
+]

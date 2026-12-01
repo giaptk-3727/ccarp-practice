@@ -1,0 +1,254 @@
+[
+{
+ "id": "D6.2-001",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "Overstated model certainty",
+ "difficulty": 1,
+ "q_en": "A property insurer's architect circulates the draft ADR below for a Claude step that classifies incoming claim photos by damage type before an adjuster is assigned. The claims director asks reviewers to mark the one sentence that a reviewer should challenge first because it overstates certainty about model behavior.\n```\nADR-014 Claim photo triage\nS1 Context: 2,300 photo sets/day; manual triage takes 1-2 days.\nS2 Decision: mid-tier Claude model classifies damage type.\nS3 Consequence: Claude correctly classifies every damage type,\n   so adjuster assignment no longer needs a check.\nS4 Consequence: triage cost falls about 60% vs manual work.\n```\nWhich sentence should be challenged first?",
+ "q_vi": "Kiến trúc sư của một hãng bảo hiểm tài sản gửi bản nháp ADR trên cho bước dùng Claude phân loại ảnh bồi thường theo loại hư hỏng trước khi phân công giám định viên. Giám đốc bồi thường nhờ người review đánh dấu câu cần chất vấn trước tiên vì nói quá về độ chắc chắn của hành vi model (xem artifact phía trên). Câu nào cần chất vấn trước?",
+ "options": [
+  {"en": "S3, because it claims every damage type is classified correctly and removes the check on that basis.", "vi": "S3, vì nó khẳng định mọi loại hư hỏng đều được phân loại đúng và bỏ bước kiểm dựa trên khẳng định đó."},
+  {"en": "S1, because the volume figure should be restated as a monthly total for easier comparison with costs.", "vi": "S1, vì con số khối lượng nên viết lại thành tổng theo tháng để dễ so với chi phí."},
+  {"en": "S2, because naming a model tier in an ADR ties the decision to a vendor and should be avoided.", "vi": "S2, vì ghi bậc model trong ADR là gắn quyết định với một nhà cung cấp và nên tránh."},
+  {"en": "S4, because cost figures do not belong in an ADR and should be kept in the finance plan.", "vi": "S4, vì con số chi phí không thuộc về ADR mà nên để trong kế hoạch tài chính."}
+ ],
+ "answer": [0],
+ "keywords": ["claims every damage type is classified correctly"],
+ "explain": {
+  "answer_vi": "Đáp án: A — S3 nói model phân loại đúng mọi trường hợp và dùng câu đó để bỏ bước kiểm; đây là câu nói quá về hành vi model.",
+  "why_correct_vi": "Không có model nào phân loại đúng tất cả; câu đúng phải là tỉ lệ đo được trên bộ eval, kèm bộ mẫu và điều kiện số đo còn đúng. Câu 'không cần kiểm' dựa trên khẳng định đó nên cũng mất cơ sở, và đây là chỗ rủi ro lớn nhất của bản nháp.",
+  "why_wrong_vi": "B: đơn vị của số khối lượng là chuyện trình bày, không nói quá gì. C: ghi bậc model là phần bình thường của quyết định, người đọc cần biết đã chọn gì. D: chi phí là hệ quả hợp lệ của quyết định và nên có trong ADR.",
+  "concept_vi": "Dấu hiệu nói quá trong ADR: 'chính xác mọi trường hợp', 'luôn đúng', 'không cần người kiểm'. Thay bằng số đo trên bộ eval kèm phạm vi và điều kiện.",
+  "tip_vi": "Câu nào vừa khẳng định tuyệt đối vừa bỏ một kiểm soát là câu phải chất vấn đầu tiên."
+ }
+},
+{
+ "id": "D6.2-002",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "Missed deadline constraint in batch ADR",
+ "difficulty": 2,
+ "q_en": "A life insurer generates personalized renewal letters overnight. Final policy data is locked at 22:00, and the print vendor's cutoff is 05:00; letters missed at cutoff slip a full mailing day, which the operations head says breaches a regulatory notice period. The draft ADR chooses the Message Batches API, submitted at 22:00, for its 50% price, but never mentions the 05:00 cutoff. Most batches finish within an hour, but results are only guaranteed when every request is done or after 24 hours, when unfinished requests expire. In 25 test nights, the slowest batch took 2 h 40 min. Which revision should the architect accept?",
+ "q_vi": "Một hãng bảo hiểm nhân thọ tạo thư gia hạn cá nhân hoá vào ban đêm. Dữ liệu hợp đồng chốt lúc 22:00, hạn chót của nhà in là 05:00; thư lỡ hạn bị trễ trọn một ngày gửi, mà trưởng vận hành nói như vậy là vi phạm thời hạn thông báo theo quy định. Bản nháp ADR chọn Message Batches API, gửi lúc 22:00, vì giá bằng 50%, nhưng không nhắc tới hạn 05:00. Phần lớn batch xong trong một giờ, nhưng kết quả chỉ được bảo đảm khi mọi request xong hoặc sau 24 giờ, khi request chưa xong hết hạn. Trong 25 đêm thử, batch chậm nhất mất 2 giờ 40 phút. Kiến trúc sư nên chấp nhận bản sửa nào?",
+ "options": [
+  {"en": "Add 'batches finish within an hour, so letters will always be ready for the 05:00 cutoff' to the consequences section, citing the vendor's published processing times.", "vi": "Thêm vào phần hệ quả câu 'batch xong trong một giờ, nên thư luôn kịp hạn 05:00', dẫn theo thời gian xử lý nhà cung cấp đã công bố."},
+  {"en": "Keep the batch, add the cutoff to context, cancel and resubmit unfinished items as standard calls, and record the named acceptor of the residual risk.", "vi": "Giữ batch, thêm hạn chót vào bối cảnh, huỷ và gửi lại các mục chưa xong bằng gọi thường, và ghi tên người chấp nhận rủi ro còn lại."},
+  {"en": "Remove the 05:00 cutoff from the ADR, because the print vendor's schedule is an operations matter outside the system's scope, and let operations handle it.", "vi": "Bỏ hạn 05:00 khỏi ADR, vì lịch của nhà in là việc của bộ phận vận hành, nằm ngoài phạm vi hệ thống, và để bộ phận vận hành lo phần đó."},
+  {"en": "Switch the decision to standard Messages API calls for every letter, without changing the rest of the ADR, leaving the consequences section as written.", "vi": "Đổi quyết định sang gọi Messages API thường cho mọi thư, không sửa phần còn lại của ADR, giữ nguyên phần hệ quả như đã viết."}
+ ],
+ "answer": [1],
+ "keywords": ["cancel and resubmit unfinished items", "named acceptor of the residual risk"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Đưa ràng buộc bị sót vào ADR, xử lý nó bằng đường dự phòng có hạn giờ, và ghi rủi ro còn lại bằng số đo kèm người chấp nhận.",
+  "why_correct_vi": "Hạn 05:00 là ràng buộc cứng (có hệ quả pháp lý) mà bản nháp bỏ sót. Batch rẻ một nửa nhưng chỉ bảo đảm trong 24 giờ, nên cần đường dự phòng: tới giờ định trước thì huỷ để lấy kết quả một phần và gửi lại phần thiếu bằng gọi thường. B nói rõ lợi (giá), cái mất (chi phí dự phòng, độ phức tạp), số đo (2 giờ 40 phút) và người chấp nhận rủi ro còn lại.",
+  "why_wrong_vi": "A: thay một câu nói quá bằng câu nói quá khác; API chỉ nói phần lớn batch xong trong một giờ. C: xoá ràng buộc khỏi bài toán thay vì xử lý nó. D: có thể đúng về thời gian nhưng nhận chi phí gấp đôi mà không nói ra, và ADR vẫn không ghi ràng buộc lẫn lý do.",
+  "concept_vi": "Ba kiểu sửa sai thường gặp: hứa kiểu khác, xoá ràng buộc, đổi lựa chọn mà không nêu lý do. Bản sửa đúng nêu ràng buộc, cách xử lý, trade-off và rủi ro còn lại có người chịu.",
+  "tip_vi": "Phân biệt 'thường xong trong một giờ' với 'được bảo đảm trong 24 giờ'; đáp án biến cái thường thành cái luôn là bẫy."
+ }
+},
+{
+ "id": "D6.2-003",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "Writing residual risk with measurements",
+ "difficulty": 2,
+ "q_en": "A software company's ADR records the decision to have Claude route incoming support tickets to one of 14 product queues. Misrouted tickets wait an extra day on average. The pilot measured routing on 600 held-out tickets from the last quarter, using the current queue list. The support director must accept or reject the residual risk at the review meeting. Which wording of the residual-risk entry should the architect use?",
+ "q_vi": "ADR của một công ty phần mềm ghi quyết định để Claude định tuyến ticket hỗ trợ vào một trong 14 hàng đợi sản phẩm. Ticket bị định tuyến sai trung bình chờ thêm một ngày. Pilot đã đo việc định tuyến trên 600 ticket giữ riêng từ quý trước, theo danh sách hàng đợi hiện tại. Giám đốc hỗ trợ phải chấp nhận hay bác rủi ro còn lại ở buổi review. Kiến trúc sư nên dùng cách viết nào cho mục rủi ro còn lại?",
+ "options": [
+  {"en": "R1: Claude routes tickets accurately to the correct queue, so misrouting is not expected to be a material risk after launch, and no ongoing monitoring is planned.", "vi": "R1: Claude định tuyến ticket chính xác vào đúng hàng đợi, nên định tuyến sai không được xem là rủi ro đáng kể sau khi ra mắt, và không dự kiến theo dõi liên tục."},
+  {"en": "R1: Claude frequently misroutes tickets, so routing output should be treated as unreliable and checked by an agent before use, which will slow down every queue.", "vi": "R1: Claude hay định tuyến sai, nên output định tuyến phải được coi là không đáng tin và được nhân viên kiểm trước khi dùng, điều này sẽ làm chậm mọi hàng đợi."},
+  {"en": "R1: 2.1% misrouted on 600 held-out Q3 tickets; may differ if queues change. 5% daily sample review; pause above 3% weekly. Accepted by: support director.", "vi": "R1: 2,1% định tuyến sai trên 600 ticket quý 3 giữ riêng; có thể khác khi hàng đợi đổi. Lấy mẫu 5% mỗi ngày để kiểm; dừng nếu tỉ lệ tuần vượt 3%. Người chấp nhận: giám đốc hỗ trợ."},
+  {"en": "R1: Risk is negligible, given the model's strong results on public classification benchmarks reported by the vendor, so no monitoring is planned after launch.", "vi": "R1: Rủi ro không đáng kể, dựa trên kết quả tốt của model trên các benchmark phân loại công khai do nhà cung cấp công bố, nên không có kế hoạch theo dõi sau khi chạy."}
+ ],
+ "answer": [2],
+ "keywords": ["600 held-out", "Accepted by: support director"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Nêu con số đo được, trên bộ mẫu nào, khi nào số đó có thể không còn đúng, cách giám sát và người chấp nhận.",
+  "why_correct_vi": "Rủi ro còn lại viết đúng không nói model luôn đúng hay hay sai, mà nêu số đo cụ thể, bộ mẫu dùng để đo, điều kiện làm số đo thay đổi (danh sách hàng đợi đổi), ngưỡng dừng và tên người chấp nhận. Giám đốc hỗ trợ có đủ thông tin để quyết.",
+  "why_wrong_vi": "A: 'chính xác' là nói quá về hành vi model, không có số đo. B: nói quá theo chiều ngược lại, không có số đo và đẩy tới kiểm 100% làm mất giá trị. D: benchmark công khai không đại diện cho ticket và hàng đợi của công ty.",
+  "concept_vi": "Một số đo chỉ đáng tin với dữ liệu giống bộ đã đo; ADR phải nêu bộ mẫu và điều kiện để số đo còn đúng.",
+  "tip_vi": "Tìm đáp án có đủ bốn thứ: con số, bộ mẫu, điều kiện hết hiệu lực, người chấp nhận."
+ }
+},
+{
+ "id": "D6.2-004",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "multi",
+ "topic": "Missing ADR sections",
+ "difficulty": 2,
+ "q_en": "A media group's architect drafted the ADR below for using Claude to generate first-draft subtitles for its video archive. The draft will be filed in the decision log and read by engineers who join the team next year. Reviewers agree the context and decision are clear, but say a future reader could not tell why the other options lost or when this decision should be reopened.\n```\nADR-021 Archive subtitle drafting\nDate: 2026-10-02   Author: R. Okafor   Status: proposed\nContext: 40,000 archive hours; vendor captioning quote too high.\nDecision: mid-tier Claude drafts subtitles; editors correct.\nAlternatives: largest tier; external captioning vendor.\nConsequences: draft cost ~1/8 of vendor quote; editors needed.\n```\nWhich additions are most needed? (Choose TWO.)",
+ "q_vi": "Kiến trúc sư của một tập đoàn truyền thông soạn bản nháp ADR trên cho việc dùng Claude tạo bản phụ đề nháp cho kho video lưu trữ. Bản nháp sẽ được lưu trong decision log và được đọc bởi các kỹ sư vào đội năm sau. Người review đồng ý phần bối cảnh và quyết định đã rõ, nhưng nói người đọc sau này sẽ không biết vì sao các lựa chọn khác bị loại hay khi nào phải mở lại quyết định này (xem artifact phía trên). Cần bổ sung những gì nhất? (Chọn HAI.)",
+ "options": [
+  {"en": "Criteria for each alternative, such as cost, editor hours per hour of video and measured error rate, with why each lost.", "vi": "Tiêu chí cho từng lựa chọn, như chi phí, giờ biên tập trên mỗi giờ video và tỉ lệ lỗi đo được, kèm lý do mỗi lựa chọn bị loại."},
+  {"en": "The full text of every prompt version tried during the pilot, so that readers can reproduce the experiments.", "vi": "Toàn văn mọi phiên bản prompt đã thử trong pilot, để người đọc tái hiện được các thí nghiệm."},
+  {"en": "A named decision owner and review triggers, such as the model's retirement date or editor correction rates passing a threshold.", "vi": "Người phụ trách quyết định và điều kiện xem lại, như ngày retire của model hay tỉ lệ biên tập sửa vượt một ngưỡng."},
+  {"en": "The vendor's published benchmark ranking for the chosen model, to show it is among the leading models.", "vi": "Thứ hạng benchmark do nhà cung cấp công bố cho model đã chọn, để cho thấy nó thuộc nhóm dẫn đầu."},
+  {"en": "The architect's phone number and chat handle, so that future readers can ask directly about the reasoning.", "vi": "Số điện thoại và tài khoản chat của kiến trúc sư, để người đọc sau này hỏi trực tiếp về lý do."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["criteria for each alternative", "review triggers"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Lựa chọn đã xét cần tiêu chí để biết vì sao bị loại, và quyết định cần người phụ trách cùng điều kiện xem lại.",
+  "why_correct_vi": "Hai câu hỏi của người review chính là hai phần còn thiếu. Lựa chọn chỉ có tên thì người đọc không biết bị loại vì chi phí, thời gian hay độ chính xác (A). Không có người phụ trách và điều kiện xem lại thì không ai biết khi nào phải mở lại, ví dụ khi model có ngày retire hay khi tỉ lệ sửa của biên tập viên tăng (C).",
+  "why_wrong_vi": "B: toàn văn prompt thuộc tài liệu triển khai, không trả lời vì sao chọn hay khi nào xem lại. D: benchmark công khai không đo trên dữ liệu của tập đoàn và không giải thích vì sao lựa chọn khác thua. E: số điện thoại không thay được lý do viết ra; người viết có thể đã rời đội.",
+  "concept_vi": "ADR đủ phần: bối cảnh, quyết định, lựa chọn đã xét kèm tiêu chí, hệ quả, ngày và người viết; với hệ thống dùng Claude thêm rủi ro còn lại có người chấp nhận, người phụ trách và điều kiện xem lại.",
+  "tip_vi": "ADR là tài liệu cho người đọc vắng mặt; mọi đáp án dựa vào việc hỏi lại tác giả đều sai."
+ }
+},
+{
+ "id": "D6.2-005",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "Missed traceability constraint",
+ "difficulty": 2,
+ "q_en": "A bank's know-your-customer team uses Claude to summarize onboarding documents for analysts. The compliance officer stated in discovery that every summary must be traceable, during regulatory examinations, to the source document set, prompt version and model used. The draft ADR excerpt below does not mention this.\n```\nADR-033 KYC document summaries\nDecision: mid-tier Claude summarizes each onboarding file;\n          analysts read the summary before approval.\nConsequences: analyst review time down ~35% in pilot.\n          Outputs can be regenerated on request if needed.\n```\nWhich revision addresses the compliance officer's constraint?",
+ "q_vi": "Đội KYC của một ngân hàng dùng Claude tóm tắt hồ sơ mở tài khoản cho chuyên viên phân tích. Cán bộ tuân thủ đã nêu trong discovery rằng mỗi bản tóm tắt phải truy vết được, khi có thanh tra, về bộ tài liệu gốc, version prompt và model đã dùng. Đoạn trích bản nháp ADR trên không nhắc tới điều này (xem artifact phía trên). Bản sửa nào xử lý ràng buộc của cán bộ tuân thủ?",
+ "options": [
+  {"en": "State that model outputs are deterministic for a given input, so any summary can be reproduced exactly for examiners on request.", "vi": "Ghi rằng output của model là xác định với cùng input, nên bất kỳ bản tóm tắt nào cũng tạo lại chính xác được cho thanh tra khi cần."},
+  {"en": "Remove traceability from the ADR, because record-keeping is handled by the compliance team's own document management process.", "vi": "Bỏ truy vết khỏi ADR, vì việc lưu hồ sơ do quy trình quản lý tài liệu riêng của đội tuân thủ đảm nhận."},
+  {"en": "Require a second analyst to review every summary in full, so that each summary is checked twice before onboarding approval.", "vi": "Yêu cầu chuyên viên thứ hai đọc toàn bộ mọi bản tóm tắt, để mỗi bản được kiểm hai lần trước khi duyệt mở tài khoản."},
+  {"en": "Add the constraint to context, and decide to store each summary with its source document IDs, prompt version and model ID, with a named owner.", "vi": "Thêm ràng buộc vào bối cảnh, và quyết định lưu mỗi bản tóm tắt kèm mã tài liệu gốc, version prompt và model ID, có người phụ trách."}
+ ],
+ "answer": [3],
+ "keywords": ["source document IDs", "prompt version and model ID"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Đưa ràng buộc truy vết vào bối cảnh và cho thấy quyết định đáp ứng nó bằng việc lưu metadata cùng mỗi bản tóm tắt.",
+  "why_correct_vi": "Ràng buộc của cán bộ tuân thủ bị bỏ sót, và câu 'có thể tạo lại khi cần' trong bản nháp còn ngầm hứa điều model không bảo đảm. D ghi ràng buộc, sửa quyết định để lưu bản tóm tắt đã dùng cùng mã tài liệu gốc, version prompt và model ID, và gán người phụ trách.",
+  "why_wrong_vi": "A: output không bảo đảm giống hệt giữa các lần gọi; đây là câu nói quá về hành vi model. B: xoá ràng buộc khỏi bài toán thay vì xử lý; đội tuân thủ không thể truy được prompt và model nếu hệ thống không lưu. C: kiểm hai lần tăng chi phí mà vẫn không tạo được truy vết.",
+  "concept_vi": "Ràng buộc truy vết được đáp ứng bằng lưu output đã dùng kèm nguồn, version prompt và model ID, không phải bằng khả năng tạo lại.",
+  "tip_vi": "Câu 'regenerate on request' trong ADR là dấu hiệu nói quá về tính xác định; đáp án đúng chuyển sang lưu lại."
+ }
+},
+{
+ "id": "D6.2-006",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "No-review claim from small pilot",
+ "difficulty": 3,
+ "q_en": "A food safety lab uses Claude to draft certificates stating whether each sample's microbial counts fall within the importing country's limits. The finance director wants operating cost kept low; the quality manager must answer to accreditation auditors and requires that no out-of-limit sample be certified as passing. The draft ADR says: 'In a 50-sample pilot Claude made no errors, so certificates will be issued without human review.' Engineers note that limits are expressed in different units across countries, and the pilot had only four out-of-limit samples. Which revision should the architect make?",
+ "q_vi": "Một phòng kiểm nghiệm an toàn thực phẩm dùng Claude soạn chứng nhận nêu mỗi mẫu có số vi sinh nằm trong giới hạn của nước nhập khẩu hay không. Giám đốc tài chính muốn chi phí vận hành thấp; trưởng phòng chất lượng phải trả lời đoàn đánh giá công nhận và yêu cầu không mẫu vượt giới hạn nào được chứng nhận là đạt. Bản nháp ADR ghi: 'Trong pilot 50 mẫu Claude không sai lần nào, nên chứng nhận sẽ phát mà không cần người duyệt.' Kỹ sư lưu ý giới hạn được ghi theo đơn vị khác nhau tuỳ nước, và pilot chỉ có bốn mẫu vượt giới hạn. Kiến trúc sư nên sửa thế nào?",
+ "options": [
+  {"en": "Do the limit comparison in code after unit conversion, report the pilot size and failures, keep sampled QA review with a stop threshold, and name the acceptor.", "vi": "So giới hạn bằng code sau khi đổi đơn vị, nêu cỡ pilot và các mẫu lỗi, giữ lấy mẫu kiểm chất lượng có ngưỡng dừng, và ghi tên người chấp nhận."},
+  {"en": "Keep the decision and state the measured error rate as 0%, since that is exactly what the pilot observed on real samples, with no mention of the sample size.", "vi": "Giữ quyết định và ghi tỉ lệ lỗi đo được là 0%, vì đó chính là điều pilot quan sát trên mẫu thật, mà không nhắc tới cỡ mẫu."},
+  {"en": "Extend the pilot to 500 samples, and if Claude again makes no errors, keep the no-review statement permanently, signed off by the plant manager.", "vi": "Mở rộng pilot lên 500 mẫu, và nếu Claude vẫn không sai lần nào thì giữ câu không cần người duyệt vĩnh viễn, do giám đốc nhà máy ký duyệt."},
+  {"en": "Require a quality analyst to review every certificate in full before issue, permanently, regardless of the pilot results, at the cost of one extra shift per line.", "vi": "Yêu cầu chuyên viên chất lượng đọc toàn bộ mọi chứng nhận trước khi phát, vĩnh viễn, bất kể kết quả pilot, đổi lại mỗi dây chuyền phải thêm một ca."}
+ ],
+ "answer": [0],
+ "keywords": ["limit comparison in code", "stop threshold"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Chuyển phép so con số sang code, nêu rõ số đo pilot còn mỏng, và ghi rủi ro còn lại với giám sát và người chấp nhận.",
+  "why_correct_vi": "Ràng buộc cứng của trưởng phòng chất lượng là không lọt mẫu vượt giới hạn; phép so con số có đổi đơn vị là việc code làm đúng mọi lần, nên kết luận đạt hay không không phụ thuộc model. Pilot 50 mẫu với bốn mẫu vượt quá ít để chứng minh gì, nên ADR nêu đúng cỡ mẫu. Lấy mẫu kiểm có ngưỡng dừng giữ chi phí thấp cho giám đốc tài chính.",
+  "why_wrong_vi": "B: 0 lỗi trên 50 mẫu không có nghĩa tỉ lệ lỗi là 0%, và một lần chạy đúng không chứng minh lần sau. C: mẫu lớn hơn vẫn không biến kết quả thành bảo đảm vĩnh viễn, và phép so vẫn ở model. D: kiểm 100% vĩnh viễn bỏ qua ràng buộc chi phí và làm mất giá trị của hệ thống.",
+  "concept_vi": "Phần phải đúng mọi lần (so ngưỡng, đổi đơn vị) chuyển sang code; phần còn lại của model được ghi thành rủi ro còn lại bằng số đo, cỡ mẫu và người chấp nhận.",
+  "tip_vi": "'Không lỗi trong pilot nhỏ' là cái bẫy nói quá kinh điển; tìm đáp án nêu cỡ mẫu và đưa phần quyết định sang code."
+ }
+},
+{
+ "id": "D6.2-007",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "Executive sponsor briefing",
+ "difficulty": 1,
+ "q_en": "An approved ADR records that a utility company will use Claude to draft responses to routine billing emails, with agents approving each draft. The architect has a 15-minute slot with the executive sponsor, the chief customer officer, who funds the project and will be asked to confirm the trade-offs. The architect has prepared material for several audiences. What should the briefing for the sponsor center on?",
+ "q_vi": "Một ADR đã duyệt ghi rằng công ty điện nước sẽ dùng Claude soạn phản hồi cho email hoá đơn thông thường, nhân viên duyệt từng bản nháp. Kiến trúc sư có 15 phút với người tài trợ dự án, giám đốc khách hàng, người cấp vốn và sẽ được đề nghị xác nhận các trade-off. Kiến trúc sư đã chuẩn bị tài liệu cho nhiều nhóm người nghe. Buổi trình bày cho người tài trợ nên tập trung vào gì?",
+ "options": [
+  {"en": "The sequence diagram of the email pipeline and the interface contracts between the drafting service and the ticketing system.", "vi": "Sequence diagram của pipeline email và contract interface giữa dịch vụ soạn thảo với hệ thống ticket."},
+  {"en": "The decision, the business outcome expected, the trade-offs accepted, and the main residual risks at a summary level.", "vi": "Quyết định, kết quả kinh doanh kỳ vọng, các trade-off đã chấp nhận, và các rủi ro còn lại chính ở mức tổng quát."},
+  {"en": "The full eval result tables per email category, including the prompt versions compared during the pilot.", "vi": "Toàn bộ bảng kết quả eval theo từng loại email, kèm các version prompt đã so trong pilot."},
+  {"en": "The threat model and control mapping prepared for the security review, so the sponsor sees every control in detail.", "vi": "Threat model và bảng ánh xạ kiểm soát chuẩn bị cho buổi review bảo mật, để người tài trợ thấy chi tiết mọi kiểm soát."}
+ ],
+ "answer": [1],
+ "keywords": ["business outcome", "trade-offs accepted"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Người tài trợ cần quyết định, kết quả kinh doanh, trade-off và rủi ro ở mức tổng quát để xác nhận.",
+  "why_correct_vi": "Cùng một ADR được trình bày khác nhau theo việc người nghe phải quyết hay phải làm. Người tài trợ cấp vốn và xác nhận trade-off, nên cần biết đã chọn gì, được gì, mất gì và rủi ro nào còn lại, không cần chi tiết kỹ thuật.",
+  "why_wrong_vi": "A: sequence diagram và contract là tài liệu cho đội triển khai. C: bảng eval chi tiết phù hợp cho đội kỹ thuật hay người review chất lượng. D: threat model và control mapping là gói cho người review bảo mật và tuân thủ.",
+  "concept_vi": "Sponsor: quyết định, kết quả, trade-off, rủi ro tổng quát. Bảo mật/tuân thủ: threat model, control mapping, tiêu chí chấp nhận rủi ro, truy vết. PM: năng lực bàn giao, phụ thuộc roadmap. Đội triển khai: trình tự, interface, lịch.",
+  "tip_vi": "Hỏi 'người này phải quyết hay phải làm gì?' để chọn gói nội dung đúng."
+ }
+},
+{
+ "id": "D6.2-008",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "multi",
+ "topic": "Compliance reviewer package",
+ "difficulty": 2,
+ "q_en": "A health-insurance company has an ADR for using Claude to pre-screen prior-authorization requests, with clinicians deciding every denial. Before go-live, the company's security and compliance reviewer must sign off; she will later answer to external auditors about the controls around this system. The architect is assembling a package specifically for her, separate from the materials for the sponsor, the product manager and the implementation team. Which items belong in her package? (Choose THREE.)",
+ "q_vi": "Một công ty bảo hiểm sức khoẻ có ADR cho việc dùng Claude sàng lọc trước các yêu cầu phê duyệt trước (prior authorization), bác sĩ quyết định mọi trường hợp từ chối. Trước khi chạy thật, người review bảo mật và tuân thủ phải ký duyệt; về sau chị sẽ trả lời kiểm toán bên ngoài về các kiểm soát quanh hệ thống này. Kiến trúc sư chuẩn bị một gói tài liệu riêng cho chị, tách khỏi tài liệu cho người tài trợ, product manager và đội triển khai. Những mục nào thuộc gói của chị? (Chọn BA.)",
+ "options": [
+  {"en": "A threat model describing how an incorrect or manipulated screening result could reach a decision.", "vi": "Threat model mô tả các cách một kết quả sàng lọc sai hay bị thao túng có thể đi tới quyết định."},
+  {"en": "A control mapping showing which system control meets each relevant regulatory or audit requirement.", "vi": "Bảng ánh xạ kiểm soát cho biết kiểm soát nào của hệ thống đáp ứng từng yêu cầu quy định hay kiểm toán liên quan."},
+  {"en": "Roadmap dependencies showing which payer integrations must ship before the next product release.", "vi": "Các phụ thuộc trên roadmap cho biết tích hợp với bên chi trả nào phải xong trước bản phát hành sản phẩm tiếp theo."},
+  {"en": "Residual-risk acceptance criteria and audit traceability from each screening result to its inputs, prompt version and model ID.", "vi": "Tiêu chí chấp nhận rủi ro còn lại và truy vết audit từ mỗi kết quả sàng lọc về input, version prompt và model ID."},
+  {"en": "The deployment sequence and sprint schedule the implementation team will follow during rollout.", "vi": "Trình tự triển khai và lịch sprint mà đội triển khai sẽ theo trong quá trình rollout."}
+ ],
+ "answer": [0, 1, 3],
+ "keywords": ["threat model", "control mapping", "audit traceability"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B, D — Người review bảo mật và tuân thủ cần threat model, control mapping, tiêu chí chấp nhận rủi ro còn lại và truy vết audit.",
+  "why_correct_vi": "Chị phải ký duyệt và về sau trả lời kiểm toán về các kiểm soát. Threat model cho thấy rủi ro có thể lọt ra sao, control mapping nối yêu cầu với kiểm soát, còn tiêu chí chấp nhận rủi ro và truy vết audit cho biết khi nào rủi ro còn chấp nhận được và làm sao chứng minh từng kết quả.",
+  "why_wrong_vi": "C: phụ thuộc roadmap là mối quan tâm của product manager. E: trình tự triển khai và lịch sprint là tài liệu cho đội triển khai.",
+  "concept_vi": "Gói cho người review bảo mật và tuân thủ: threat model, control mapping, residual-risk acceptance criteria, audit traceability.",
+  "tip_vi": "Gắn mỗi mục với người phải dùng nó; mục nào thuộc PM hay đội triển khai thì loại."
+ }
+},
+{
+ "id": "D6.2-009",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "Mixed-audience presentation order",
+ "difficulty": 2,
+ "q_en": "A retail bank's architect must present an approved ADR, using Claude with a retrieval layer to answer branch staff questions about product rules, at a single 40-minute meeting. Attendees include the COO who sponsors the program, the head of branch operations, and the six engineers who will build it. Last quarter, a similar session opened with the architecture diagram; the COO left before reaching the trade-offs, and the engineers later complained they had only been told the outcome. How should the architect structure this session?",
+ "q_vi": "Kiến trúc sư của một ngân hàng bán lẻ phải trình bày một ADR đã duyệt, dùng Claude với tầng retrieval trả lời nhân viên chi nhánh về quy định sản phẩm, trong một buổi họp 40 phút. Người dự gồm COO tài trợ chương trình, trưởng vận hành chi nhánh, và sáu kỹ sư sẽ xây hệ thống. Quý trước, một buổi tương tự mở đầu bằng sơ đồ kiến trúc; COO rời phòng trước khi tới phần trade-off, còn các kỹ sư sau đó phàn nàn chỉ được báo kết quả. Kiến trúc sư nên sắp xếp buổi này thế nào?",
+ "options": [
+  {"en": "Open with the architecture diagram and implementation details, since the engineers are the largest group in the room.", "vi": "Mở đầu bằng sơ đồ kiến trúc và chi tiết triển khai, vì kỹ sư là nhóm đông nhất trong phòng."},
+  {"en": "Announce the decision and the go-live date only, and share technical material later by email to keep the meeting short.", "vi": "Chỉ thông báo quyết định và ngày chạy thật, tài liệu kỹ thuật gửi qua email sau để buổi họp ngắn."},
+  {"en": "Open with the decision, the business outcome and the trade-offs, then move to technical rationale, alternatives considered and implementation impact.", "vi": "Mở đầu bằng quyết định, kết quả kinh doanh và trade-off, sau đó mới tới lý do kỹ thuật, các lựa chọn đã xét và tác động tới triển khai."},
+  {"en": "Give one general talk covering all topics evenly, so that every attendee hears the same content without being prioritized.", "vi": "Trình bày một bài chung phủ đều mọi chủ đề, để mọi người dự nghe cùng nội dung mà không ưu tiên ai."}
+ ],
+ "answer": [2],
+ "keywords": ["decision, the business outcome and the trade-offs"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Với người nghe hỗn hợp, mở bằng quyết định, kết quả kinh doanh và trade-off, rồi mới đi vào lý do kỹ thuật.",
+  "why_correct_vi": "Lần trước COO mất tập trung vì phải nghe chi tiết trước, còn kỹ sư thiếu lý do. Mở bằng quyết định, kết quả và trade-off cho COO điều cần ngay đầu; phần sau về lý do kỹ thuật, lựa chọn đã xét và tác động triển khai cho kỹ sư đủ để làm và kiểm lại.",
+  "why_wrong_vi": "A: lặp lại đúng lỗi của quý trước, người tài trợ rời đi trước khi nghe trade-off. B: chỉ báo quyết định thì đội triển khai không biết cách làm và không kiểm lại được. D: một bài nói chung bắt mỗi người tự tìm phần của mình.",
+  "concept_vi": "Trình bày cho mixed audience: quyết định → kết quả kinh doanh → trade-off → lý do kỹ thuật → lựa chọn đã xét → tác động triển khai.",
+  "tip_vi": "Đề kể lại một buổi họp hỏng là gợi ý cho thứ tự đúng; đáp án sửa đúng chỗ hỏng đó."
+ }
+},
+{
+ "id": "D6.2-010",
+ "domain": 6,
+ "objective": "D6.2",
+ "type": "single",
+ "topic": "Regulated claims in generated copy",
+ "difficulty": 3,
+ "q_en": "An online pharmacy-and-wellness retailer decided to have the smallest Claude tier generate product descriptions, to stay within a monthly content budget. Its legal lead requires that supplement listings never be published with disease-treatment claims, which regulators sanction. The draft ADR says: 'The model will never generate prohibited health claims.' Four revisions were proposed.\n```\nP1 Add 'never make health claims' to the prompt; risk eliminated.\nP2 Drop supplements from the ADR; legal reviews listings anyway.\nP3 Use the largest tier, which will not produce prohibited claims.\nP4 Block publication via a rules check on supplement copy; state\n   the check's measured miss rate on 800 past listings; novel\n   phrasing accepted as residual risk by the legal lead; review\n   when the prohibited-terms list changes.\n```\nWhich revision should the architect adopt?",
+ "q_vi": "Một nhà bán lẻ dược phẩm và sức khoẻ trực tuyến quyết định dùng bậc Claude nhỏ nhất để tạo mô tả sản phẩm, nhằm giữ trong ngân sách nội dung hằng tháng. Trưởng pháp chế yêu cầu sản phẩm thực phẩm bổ sung không bao giờ được đăng kèm khẳng định chữa bệnh, điều cơ quan quản lý xử phạt. Bản nháp ADR ghi: 'Model sẽ không bao giờ tạo khẳng định sức khoẻ bị cấm.' Có bốn đề xuất sửa như trên (xem artifact phía trên). Kiến trúc sư nên chọn bản sửa nào?",
+ "options": [
+  {"en": "P1, because a direct prompt instruction targets the prohibited behavior at its source without adding cost.", "vi": "P1, vì câu dặn trực tiếp trong prompt nhắm vào hành vi bị cấm ngay từ gốc mà không thêm chi phí."},
+  {"en": "P2, because legal already reviews listings, so the constraint is handled outside the system being decided.", "vi": "P2, vì pháp chế đã review các sản phẩm, nên ràng buộc được xử lý bên ngoài hệ thống đang quyết định."},
+  {"en": "P3, because the stronger model tier removes the risk while keeping the rest of the decision unchanged.", "vi": "P3, vì bậc model mạnh hơn loại bỏ rủi ro mà vẫn giữ phần còn lại của quyết định."},
+  {"en": "P4, because it adds a deterministic publication block, measures it, and names who accepts the remaining risk.", "vi": "P4, vì nó thêm một chốt chặn đăng bài xác định, có số đo, và ghi tên người chấp nhận rủi ro còn lại."}
+ ],
+ "answer": [3],
+ "keywords": ["deterministic publication block", "names who accepts the remaining risk"],
+ "explain": {
+  "answer_vi": "Đáp án: D — P4 đặt kiểm soát bằng code trước khi đăng, nêu số đo của chính kiểm soát đó, và ghi rủi ro còn lại có người chấp nhận.",
+  "why_correct_vi": "Ràng buộc của pháp chế là cứng (bị xử phạt). P4 không hứa model không bao giờ sai, mà chặn việc đăng bằng một kiểm tra xác định, đo tỉ lệ bỏ sót của nó trên dữ liệu thật, thừa nhận rủi ro từ cách diễn đạt mới, và gắn điều kiện xem lại. Ngân sách vẫn giữ vì không đổi bậc model.",
+  "why_wrong_vi": "A (P1): thay một câu nói quá bằng câu nói quá khác ('risk eliminated'); câu dặn không bảo đảm gì. B (P2): xoá ràng buộc khỏi bài toán thay vì xử lý. C (P3): một lời hứa mới cũng nói quá, và nhận chi phí cao hơn mà không nói ra, va vào ngân sách.",
+  "concept_vi": "Bản sửa đúng: nêu ràng buộc, xử lý bằng kiểm soát xác định, ghi trade-off và rủi ro còn lại bằng số đo, có người chấp nhận và điều kiện xem lại.",
+  "tip_vi": "Loại ba kiểu sửa sai: hứa kiểu khác, xoá ràng buộc, đổi lựa chọn mà giấu chi phí."
+ }
+}
+]

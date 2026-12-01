@@ -1,0 +1,253 @@
+[
+  {
+    "id": "D3.1-001",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Speculative future tools",
+    "difficulty": 1,
+    "q_en": "A hotel group runs a Claude concierge agent whose defined task is to answer guest questions about amenities and to create room-service orders that the kitchen confirms. An architect reviewing its tool configuration pulls 60 days of usage data:\n```\ntool                      purpose                          calls (60d)\nget_amenity_info          amenities, hours, policies       41,220\nget_menu                  current menu and allergens       12,405\ncreate_roomservice_order  order into kitchen queue          9,870\nexport_loyalty_segments   added 'for a future campaign'     0\n```\nThe product owner wants to keep export_loyalty_segments because marketing might use the concierge for campaigns next year. What should the architect recommend for that tool?",
+    "q_vi": "Một chuỗi khách sạn chạy agent concierge dùng Claude, việc được giao là trả lời câu hỏi của khách về tiện ích và tạo đơn room-service để bếp xác nhận. Kiến trúc sư rà cấu hình tool và lấy số liệu dùng tool trong 60 ngày (xem artifact phía trên). Product owner muốn giữ export_loyalty_segments vì năm sau bộ phận marketing có thể dùng concierge cho chiến dịch. Kiến trúc sư nên đề xuất gì với tool này?",
+    "options": [
+      {"en": "Remove it now; it serves no step of the defined task, and it can be added back if a future task needs it.", "vi": "Bỏ ngay; nó không phục vụ bước nào của việc được giao, khi có việc thật cần thì thêm lại."},
+      {"en": "Keep it but defer it with tool search so that its definition no longer loads into the context on every request.", "vi": "Giữ nhưng hoãn nạp bằng tool search để định nghĩa của nó không còn nạp vào context ở mọi request."},
+      {"en": "Keep it and add a system prompt line telling the agent to call it only when the marketing team asks for it.", "vi": "Giữ và thêm một dòng trong system prompt dặn agent chỉ gọi khi đội marketing yêu cầu."},
+      {"en": "Keep it, since a tool that has never been called has caused no incident and therefore costs the team nothing.", "vi": "Giữ, vì tool chưa từng được gọi thì chưa gây sự cố nào nên cũng không tốn gì của đội."}
+    ],
+    "answer": [0],
+    "keywords": ["Remove it now"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Tool để dành cho tương lai (speculative future utility) thì bỏ, khi có việc thật mới thêm lại.",
+      "why_correct_vi": "Việc của concierge là trả lời về tiện ích và tạo đơn room-service; xuất phân khúc khách hàng thân thiết không phục vụ bước nào trong đó, 60 ngày cũng không có lần gọi nào. Giữ tool này nghĩa là agent mang thêm quyền đọc dữ liệu khách hàng thân thiết mà không cần, và mỗi request vẫn tốn token cho định nghĩa tool. Khi marketing có việc thật thì thiết kế tool cho việc đó, với phạm vi riêng.",
+      "why_wrong_vi": "B: tool search chỉ giảm token định nghĩa, tool bị hoãn nạp vẫn gọi được, quyền vẫn còn nguyên. C: câu dặn trong prompt không phải kiểm soát, một prompt độc hay lỗi suy luận vẫn gọi được tool. D: 'chưa có sự cố' không phải lý do giữ quyền; tool vẫn tốn token định nghĩa mỗi request và mở thêm đường lộ dữ liệu.",
+      "concept_vi": "Bốn nhóm tool: cần cho việc được giao (giữ), dùng thường xuyên giúp bớt chuyển tay (giữ, có thể thu hẹp), thỉnh thoảng có ích cho việc khác (bỏ), để dành cho tương lai (bỏ).",
+      "tip_vi": "Lý do 'biết đâu sau này cần' hay 'chưa gây chuyện gì' đều không đủ để giữ một tool."
+    }
+  },
+  {
+    "id": "D3.1-002",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "allowedTools vs bypassPermissions",
+    "difficulty": 2,
+    "q_en": "A warehouse operator built an inventory-reconciliation agent with the Claude Agent SDK. It runs unattended each night. Last week it called mcp__wms__delete_location while 'cleaning up' an empty bin record, and the deletion broke three pick routes. Its configuration:\n```\noptions = {\n  allowedTools: ['mcp__wms__get_stock', 'mcp__wms__get_location',\n                 'mcp__wms__create_adjustment_draft'],\n  permissionMode: 'bypassPermissions',\n  mcpServers: { wms: <full WMS server, 34 tools> }\n}\n```\nThe engineer says the call should have been impossible because delete_location is not in allowedTools. What is the correct diagnosis and fix?",
+    "q_vi": "Một công ty vận hành kho dựng agent đối soát tồn kho bằng Claude Agent SDK, chạy tự động mỗi đêm. Tuần trước agent gọi mcp__wms__delete_location khi 'dọn dẹp' một bản ghi ô kệ trống, và lệnh xoá làm hỏng ba tuyến lấy hàng. Cấu hình ở artifact phía trên. Kỹ sư cho rằng lệnh gọi này lẽ ra không thể xảy ra vì delete_location không có trong allowedTools. Chẩn đoán và cách sửa đúng là gì?",
+    "options": [
+      {"en": "allowedTools is evaluated before the permission mode, so this is an SDK bug; pin an older SDK version and retest the picking-route flow.", "vi": "allowedTools được xét trước permission mode, nên đây là lỗi SDK; ghim bản SDK cũ hơn rồi chạy lại luồng tuyến lấy hàng."},
+      {"en": "allowedTools only pre-approves; bypassPermissions approves the rest. Use dontAsk and deny the WMS write tools in disallowedTools.", "vi": "allowedTools chỉ tự duyệt trước; bypassPermissions duyệt phần còn lại. Dùng dontAsk và chặn các tool ghi của WMS trong disallowedTools."},
+      {"en": "The agent needs clearer instructions; add a system prompt rule forbidding any delete operation on WMS location and stock records.", "vi": "Agent cần chỉ dẫn rõ hơn; thêm luật trong system prompt cấm mọi thao tác xoá trên bản ghi vị trí và tồn kho của WMS."},
+      {"en": "Keep the configuration and add a PostToolUse hook that logs each deletion with the old values so records can be restored the next morning.", "vi": "Giữ cấu hình, thêm hook PostToolUse ghi log mỗi lần xoá cùng giá trị cũ để sáng hôm sau khôi phục bản ghi."}
+    ],
+    "answer": [1],
+    "keywords": ["disallowedTools", "dontAsk"],
+    "explain": {
+      "answer_vi": "Đáp án: B — allowedTools không ẩn hay chặn tool; ở bypassPermissions mọi tool đều được duyệt, chỉ deny rule mới chặn được.",
+      "why_correct_vi": "SDK xét lần lượt hook, deny rule, ask rule, permission mode, allow rule rồi canUseTool. Mode bypassPermissions duyệt ở bước permission mode, trước cả allow rule, nên danh sách allowedTools không giới hạn được gì. Agent chạy không người trông nên dùng dontAsk (tool chưa duyệt trước thì bị từ chối), và các tool ghi, xoá đưa vào disallowedTools để bị chặn ở bước deny rule bất kể mode nào.",
+      "why_wrong_vi": "A: không phải lỗi SDK, đó đúng là cách thứ tự xét hoạt động; allow rule xét sau permission mode. C: lời dặn trong prompt không chặn được lệnh gọi, đúng loại lỗi vừa xảy ra. D: log sau khi xoá là kiểm sau một thao tác đã làm hỏng tuyến lấy hàng; không ngăn được lần sau.",
+      "concept_vi": "allowedTools = tự duyệt trước, không phải allowlist ẩn tool. disallowedTools = deny rule, thắng cả hook trả allow lẫn bypassPermissions.",
+      "tip_vi": "Thấy bypassPermissions đi kèm allowedTools trong đề thì gần như chắc đó là lỗ hổng cần chỉ ra."
+    }
+  },
+  {
+    "id": "D3.1-003",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Subagent without tools field",
+    "difficulty": 2,
+    "q_en": "A pharmaceutical company's regulatory team uses Claude Code with a main session that reads and writes submission drafts through an MCP server (mcp__regdocs__*). They added a literature-review subagent meant only to search published studies and summarise them. During a run, the subagent edited a section of a submission draft. Its definition file is:\n```\n---\nname: literature-review\ndescription: Searches published studies and returns summaries with citations\nmodel: inherit\n---\nYou search literature databases and summarise findings with citations...\n```\nWhat change most directly prevents a recurrence?",
+    "q_vi": "Đội pháp chế dược của một công ty dược dùng Claude Code, session chính đọc và ghi bản nháp hồ sơ nộp cơ quan quản lý qua một MCP server (mcp__regdocs__*). Đội thêm một subagent rà tài liệu khoa học, chỉ để tìm các nghiên cứu đã công bố và tóm tắt. Trong một lần chạy, subagent này sửa một phần của bản nháp hồ sơ. File định nghĩa subagent ở artifact phía trên. Thay đổi nào ngăn trực tiếp nhất việc này lặp lại?",
+    "options": [
+      {"en": "Add a sentence to the subagent's prompt saying it must never modify regulatory documents.", "vi": "Thêm một câu vào prompt của subagent nói nó không bao giờ được sửa hồ sơ pháp chế."},
+      {"en": "Remove mcp__regdocs__* from the main session's allowedTools so subagents cannot inherit it.", "vi": "Bỏ mcp__regdocs__* khỏi allowedTools của session chính để subagent không thừa hưởng được."},
+      {"en": "Declare a tools field in the subagent definition listing only the search and read tools it needs.", "vi": "Khai báo trường tools trong định nghĩa subagent, chỉ liệt kê các tool tìm kiếm và đọc mà nó cần."},
+      {"en": "Set the subagent's model to the smallest tier so it is less likely to act beyond its task.", "vi": "Đặt model của subagent ở bậc nhỏ nhất để nó ít làm việc vượt phạm vi hơn."}
+    ],
+    "answer": [2],
+    "keywords": ["tools field"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Subagent không khai báo tools thì hưởng mọi tool của session chính; khai báo tools làm allowlist.",
+      "why_correct_vi": "File định nghĩa không có trường tools, nên subagent nhận toàn bộ tool đang có ở session chính, kể cả tool ghi của regdocs. Việc của nó chỉ là tìm và tóm tắt tài liệu, nên khai báo tools chỉ gồm tool tìm và đọc là cách chặn bằng cấu hình, đúng mọi lần.",
+      "why_wrong_vi": "A: lời dặn trong prompt không phải cơ chế chặn. B: allowedTools không ẩn tool, bỏ khỏi đó không làm tool biến mất khỏi subagent, lại làm session chính mất quyền tự duyệt tool nó thật sự cần. D: bậc model không phải ranh giới quyền; model nhỏ vẫn gọi được mọi tool nó có.",
+      "concept_vi": "Trường tools của subagent là allowlist; thiếu trường này thì subagent thừa hưởng mọi tool của session chính, và cũng thừa hưởng permission mode.",
+      "tip_vi": "Đề cho file subagent mà không thấy dòng tools: — đó thường là lỗ hổng đề muốn bạn tìm."
+    }
+  },
+  {
+    "id": "D3.1-004",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Programmatic tool calling",
+    "difficulty": 3,
+    "q_en": "A freight broker's agent prepares a weekly carrier scorecard: for each of 30 lanes it needs the on-time percentage and the worst delay per carrier. It calls get_shipments(lane) once per lane, and each call returns every shipment record for the last 12 months. Telemetry for one run:\n```\nmetric                          value\nget_shipments calls / run       30\navg rows returned / call        1,900\ntool-result tokens / run        ~1.4M\ncontext compactions / run       6\nscorecard figures wrong (eval)  11%\n```\nThe tool is needed, and the data team cannot add or change endpoints this quarter. Which change best fits?",
+    "q_vi": "Agent của một công ty môi giới vận tải lập bảng điểm hãng vận chuyển hằng tuần: với mỗi tuyến trong 30 tuyến, nó cần tỷ lệ đúng giờ và lần trễ nặng nhất của từng hãng. Nó gọi get_shipments(lane) một lần cho mỗi tuyến, mỗi lần trả về mọi bản ghi lô hàng trong 12 tháng. Số liệu telemetry của một lần chạy ở artifact phía trên. Tool này là cần thiết, và đội dữ liệu không thể thêm hay sửa endpoint trong quý này. Thay đổi nào phù hợp nhất?",
+    "options": [
+      {"en": "Enable tool search with defer_loading on get_shipments so that its large results load into context only when they are needed.", "vi": "Bật tool search với defer_loading cho get_shipments để kết quả lớn của nó chỉ nạp vào context khi cần."},
+      {"en": "Switch to the largest model tier so that it keeps more of the shipment rows straight across the compactions.", "vi": "Chuyển sang bậc model lớn nhất để nó giữ đúng nhiều dòng lô hàng hơn qua các lần compaction."},
+      {"en": "Raise the compaction threshold so fewer compactions run and less detail is lost during each compaction run.", "vi": "Nâng ngưỡng compaction để ít lần compaction hơn và mỗi lần compaction mất ít chi tiết hơn."},
+      {"en": "Let Claude call get_shipments from code via programmatic tool calling, aggregate per lane there, and return only the totals.", "vi": "Cho Claude gọi get_shipments từ code bằng programmatic tool calling, tổng hợp theo tuyến ngay trong code, và chỉ trả về các tổng."}
+    ],
+    "answer": [3],
+    "keywords": ["programmatic tool calling"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Tool cần nhưng đổ cả khối dữ liệu, lại gọi nhiều lần rồi gộp: lọc trong code bằng programmatic tool calling.",
+      "why_correct_vi": "Ràng buộc cứng là không đổi được endpoint, nên cách viết lại tool để tự tổng hợp bị loại. Agent gọi cùng một tool 30 lần rồi gộp kết quả, đúng trường hợp programmatic tool calling hợp nhất: Claude viết code gọi tool trong container code execution, tính tỷ lệ đúng giờ và lần trễ nặng nhất ngay trong code, chỉ đưa bảng điểm vào context. 1,4 triệu token kết quả trung gian và 6 lần compaction biến mất, nên con số cũng hết sai do mất chi tiết.",
+      "why_wrong_vi": "A: defer_loading hoãn nạp định nghĩa tool, không làm kết quả trả về nhỏ đi. B: model lớn hơn vẫn phải nuốt 1,4 triệu token kết quả, tốn hơn mà không sửa cơ chế. C: chỉnh ngưỡng compaction chỉ giảm tần suất mất chi tiết, dữ liệu thừa vẫn đi qua context.",
+      "concept_vi": "Thay tool đổ khối dữ liệu lớn bằng cách truy cập gọn: hoặc cho tool tự tổng hợp, hoặc dùng programmatic tool calling (allowed_callers là code execution) để lọc trong code trước khi tới context.",
+      "tip_vi": "Tool search giải bài toán định nghĩa tool quá nhiều; programmatic tool calling giải bài toán kết quả tool quá lớn. Đừng nhầm hai thứ."
+    }
+  },
+  {
+    "id": "D3.1-005",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "multi",
+    "topic": "Removing out-of-role tools",
+    "difficulty": 2,
+    "q_en": "An insurer's claims-intake agent has one defined task: read first-notice-of-loss emails, extract the claim details, check the policy is active, and open a draft claim for an adjuster to assess. Payments are released only after an adjuster approves the claim. The agent's tools:\n```\nread_fnol_inbox       read intake emails\nget_policy_status     active/lapsed, coverage lines\ncreate_claim_draft    draft into adjuster queue\nissue_claim_payment   sends payment to claimant bank account\nmanage_iam_users      create/disable staff accounts in IAM\n```\nWhich TWO tools should be removed outright? (Choose TWO.)",
+    "q_vi": "Agent tiếp nhận bồi thường của một công ty bảo hiểm có đúng một việc: đọc email báo tổn thất đầu tiên, trích thông tin hồ sơ, kiểm hợp đồng còn hiệu lực, và mở bản nháp hồ sơ bồi thường để chuyên viên giám định xem xét. Tiền bồi thường chỉ được chi sau khi chuyên viên duyệt hồ sơ. Danh sách tool của agent ở artifact phía trên. Hai tool nào nên bỏ hẳn? (Chọn HAI.)",
+    "options": [
+      {"en": "issue_claim_payment, because releasing payment is a step the process assigns to the adjuster, not the intake agent.", "vi": "issue_claim_payment, vì chi tiền là bước quy trình giao cho chuyên viên giám định, không phải agent tiếp nhận."},
+      {"en": "manage_iam_users, because account administration is unrelated to intake and is the most dangerous permission listed.", "vi": "manage_iam_users, vì quản trị tài khoản không liên quan tới tiếp nhận và là quyền nguy hiểm nhất trong danh sách."},
+      {"en": "get_policy_status, because the adjuster checks coverage again later in the process anyway.", "vi": "get_policy_status, vì đằng nào chuyên viên cũng kiểm lại phạm vi bảo hiểm ở bước sau."},
+      {"en": "create_claim_draft, because write tools should never be given to an autonomous agent.", "vi": "create_claim_draft, vì không bao giờ nên giao tool ghi cho agent tự chạy."},
+      {"en": "read_fnol_inbox, replacing it with staff who forward each email to the agent by hand.", "vi": "read_fnol_inbox, thay bằng nhân viên chuyển tay từng email cho agent."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["assigns to the adjuster", "unrelated to intake"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Bỏ tool cho agent làm bước quy trình giao cho người (chi tiền) và tool quản trị hệ thống không liên quan (IAM).",
+      "why_correct_vi": "Chi tiền là hành động không đảo ngược mà quy trình dành cho chuyên viên sau khi duyệt; để agent tiếp nhận có issue_claim_payment là cho nó đường vòng qua bước duyệt. manage_iam_users không phục vụ bước nào của việc tiếp nhận, lại là quyền nguy hiểm nhất: một lỗi hay prompt độc trong email có thể tạo hoặc khoá tài khoản nhân viên.",
+      "why_wrong_vi": "C: kiểm hợp đồng còn hiệu lực là một bước của việc được giao, thiếu tool này agent không làm xong việc. D: tool ghi bản nháp vào hàng chờ duyệt là đúng quyền hẹp nhất cho bước cuối; cấm mọi tool ghi là làm quá tay. E: đọc email là bước đầu của việc, bỏ đi thì thêm chuyển tay vô ích.",
+      "concept_vi": "Đối chiếu từng tool với các bước của việc được giao; tool cho agent làm việc quy trình giao cho người hoặc quản trị hệ thống không liên quan thì bỏ, không cần xếp nhóm.",
+      "tip_vi": "Câu 'tool ghi không bao giờ được giao cho agent' là kiểu đáp án làm quá tay; ghi bản nháp vào hàng chờ duyệt là quyền vừa đủ."
+    }
+  },
+  {
+    "id": "D3.1-006",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Tool search for large catalogs",
+    "difficulty": 2,
+    "q_en": "A university IT service desk runs an agent that resolves staff tickets across 14 internal systems. After a least-privilege review, every one of its 120 tools maps to a step of a documented ticket type, write tools were scoped down to the ticket categories the desk owns, and destructive admin actions were removed. Two problems remain: tool definitions consume roughly 50,000 tokens per request, and the agent increasingly picks a similar-sounding tool from the wrong system. The desk does not want to send any ticket type back to human staff. What should the architect do next?",
+    "q_vi": "Bộ phận hỗ trợ CNTT của một trường đại học chạy agent xử lý ticket của cán bộ trên 14 hệ thống nội bộ. Sau đợt rà quyền tối thiểu, mỗi tool trong 120 tool đều ứng với một bước của một loại ticket có tài liệu, các tool ghi đã thu hẹp về đúng các nhóm ticket bộ phận phụ trách, và thao tác quản trị phá huỷ đã bị bỏ. Còn hai vấn đề: định nghĩa tool chiếm khoảng 50.000 token mỗi request, và agent ngày càng hay chọn nhầm một tool tên na ná của hệ thống khác. Bộ phận không muốn trả loại ticket nào về cho người xử lý. Kiến trúc sư nên làm gì tiếp?",
+    "options": [
+      {"en": "Mark rarely used tools with defer_loading so tool search loads only a few per request, and namespace tool names by system.", "vi": "Đánh dấu defer_loading cho tool ít dùng để tool search chỉ nạp vài tool mỗi request, và đặt tiền tố tên tool theo hệ thống."},
+      {"en": "Remove tools until fewer than 30 remain, even if some ticket types must then go back to human staff to be handled by hand, as before.", "vi": "Bỏ bớt tool cho tới khi còn dưới 30, kể cả khi một số loại ticket phải trả về cho người xử lý bằng tay như trước."},
+      {"en": "Add a table to the system prompt explaining which of the 120 tools belongs to which of the 14 systems it serves.", "vi": "Thêm vào system prompt một bảng giải thích tool nào trong 120 tool thuộc hệ thống nào trong 14 hệ thống mà nó phục vụ."},
+      {"en": "Move to the largest model tier, which can hold all 120 tool definitions in context without confusing similar ones.", "vi": "Chuyển sang bậc model lớn nhất, đủ sức giữ cả 120 định nghĩa tool trong context mà không nhầm các tool giống nhau."}
+    ],
+    "answer": [0],
+    "keywords": ["defer_loading", "namespace"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Khi danh mục tool lớn là thật sự cần, dùng tool search để giảm token và giữ độ chính xác chọn tool, kèm namespacing.",
+      "why_correct_vi": "Phần quyền đã được rà xong: mỗi tool đều cần và đã thu hẹp. Vấn đề còn lại là số lượng: khả năng chọn đúng tool giảm khi vượt khoảng 30 tới 50 tool. Tool search với defer_loading chỉ nạp vài tool liên quan cho mỗi request, thường giảm hơn 85% token định nghĩa; đặt tiền tố theo hệ thống giúp phân biệt tool tên giống nhau. Nên chạy eval để chọn kiểu đặt tên.",
+      "why_wrong_vi": "B: vi phạm ràng buộc không trả ticket về cho người; bỏ tool cần thiết là làm quá tay. C: bảng trong prompt còn làm context dài thêm, không giảm 50.000 token, cũng không chắc giảm nhầm lẫn. D: model lớn hơn tốn hơn mà không sửa nguyên nhân là quá nhiều định nghĩa chồng chéo trong context.",
+      "concept_vi": "Tool search giảm token định nghĩa và giữ độ chính xác chọn tool khi agent thật sự cần danh mục lớn; nó không thay được việc bỏ quyền thừa, nhưng ở đây quyền thừa đã bỏ xong.",
+      "tip_vi": "Tool search là đáp án đúng khi đề nói rõ mọi tool đều cần; nếu đề còn tool thừa hay quyền quá rộng thì nó là bẫy."
+    }
+  },
+  {
+    "id": "D3.1-007",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Tool search is not least privilege",
+    "difficulty": 3,
+    "q_en": "A grid operator's outage-reporting agent has the full historian MCP server attached (52 tools, including write_setpoint and purge_series). It only needs three read tools. An engineer proposes this ADR:\n```\nADR-031  Tool footprint for outage-report agent\nDecision:      set defer_loading: true on all 52 historian tools;\n               tool search loads 3-5 per request.\nRationale:     cuts tool-definition tokens by ~85% and removes the\n               risk of the agent touching write_setpoint or purge_series.\nResidual risk: none.\n```\nWhat is wrong with this ADR?",
+    "q_vi": "Agent báo cáo sự cố mất điện của một công ty vận hành lưới điện đang nối vào toàn bộ MCP server historian (52 tool, gồm cả write_setpoint và purge_series), trong khi nó chỉ cần ba tool đọc. Một kỹ sư đề xuất ADR ở artifact phía trên. ADR này sai ở đâu?",
+    "options": [
+      {"en": "Nothing material; deferring definitions is the recommended way to apply least privilege to large MCP servers like this one.", "vi": "Không có gì đáng kể; hoãn nạp định nghĩa là cách được khuyến nghị để áp quyền tối thiểu cho các MCP server lớn như thế này."},
+      {"en": "Deferred tools remain callable, so the write risk stays; connect a read-only server with the three tools only.", "vi": "Tool bị hoãn nạp vẫn gọi được, nên rủi ro ghi vẫn còn; nối vào một server chỉ đọc chỉ có ba tool đó."},
+      {"en": "Tool search raises token use, so the rationale is reversed; load all 52 definitions to keep tool selection accurate.", "vi": "Tool search làm tăng token, nên lý do bị ngược; nạp cả 52 định nghĩa để việc chọn tool chính xác."},
+      {"en": "The residual risk should mention cache misses, but the decision itself is sound for cost, accuracy and safety alike.", "vi": "Phần rủi ro còn lại nên nhắc tới cache miss, còn quyết định thì ổn cả về chi phí, độ chính xác lẫn an toàn."}
+    ],
+    "answer": [1],
+    "keywords": ["Deferred tools remain callable"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Tool search giảm token nhưng không giảm quyền; write_setpoint và purge_series vẫn nằm trong tầm gọi của agent.",
+      "why_correct_vi": "Tool bị hoãn nạp vẫn tìm được và gọi được, nên câu 'loại bỏ rủi ro chạm vào write_setpoint' và 'rủi ro còn lại: không' là khẳng định sai. Agent chỉ cần ba tool đọc, nên cách đúng là thu hẹp: nối vào server chỉ đọc có đúng ba tool, liệt kê tên trong allow rule, và chặn server đầy đủ bằng deny rule.",
+      "why_wrong_vi": "A: tool search không phải cơ chế quyền tối thiểu. C: tool search thường giảm hơn 85% token định nghĩa, không tăng; nạp cả 52 tool vừa tốn vừa giữ nguyên quyền thừa. D: vấn đề không nằm ở cache mà ở chỗ quyền ghi trên hệ thống điều khiển lưới vẫn còn.",
+      "concept_vi": "Tool search (defer_loading) giải bài toán token và độ chính xác chọn tool cho danh mục lớn cần thiết; nó không thay được việc bỏ hay thu hẹp quyền agent không nên có.",
+      "tip_vi": "ADR ghi 'residual risk: none' là tín hiệu nghi ngờ; tìm xem quyết định có thật sự gỡ được rủi ro nó tuyên bố không."
+    }
+  },
+  {
+    "id": "D3.1-008",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Glob allow rules",
+    "difficulty": 2,
+    "q_en": "A retailer's store-associate assistant reads customer profiles through an internal CRM MCP server. The assistant only ever needed get_customer and get_order_history. After the CRM team shipped a new tool, the security team found this:\n```\n# agent options\nallowedTools:   ['mcp__crm_read__*']\npermissionMode: 'dontAsk'\n\n# log 2026-11-18\n09:41:02 tool_call mcp__crm_read__export_all_contacts  approved (allow rule)\n09:41:09 tool_result 182,044 rows\n```\nWhat change prevents a recurrence?",
+    "q_vi": "Trợ lý cho nhân viên cửa hàng của một nhà bán lẻ đọc hồ sơ khách hàng qua MCP server CRM nội bộ. Trợ lý chỉ cần get_customer và get_order_history. Sau khi đội CRM ra một tool mới, đội bảo mật tìm thấy cấu hình và log ở artifact phía trên. Thay đổi nào ngăn việc này lặp lại?",
+    "options": [
+      {"en": "Switch the permission mode from dontAsk to default so that the associate is prompted before every single tool call the agent makes.", "vi": "Đổi permission mode từ dontAsk sang default để nhân viên được hỏi trước từng lệnh gọi tool mà agent thực hiện."},
+      {"en": "Ask the CRM team to announce any new tools in advance so that the agent team can update its prompts in time.", "vi": "Yêu cầu đội CRM báo trước mọi tool mới để đội agent kịp cập nhật prompt."},
+      {"en": "Replace the glob with the exact names of the two tools so tools added to the server later are not auto-approved.", "vi": "Thay glob bằng đúng tên hai tool để tool thêm vào server sau này không được tự duyệt."},
+      {"en": "Add export_all_contacts to the system prompt as a tool that the assistant must never use under any circumstances.", "vi": "Ghi export_all_contacts vào system prompt như một tool trợ lý không bao giờ được dùng trong bất kỳ hoàn cảnh nào."}
+    ],
+    "answer": [2],
+    "keywords": ["exact names"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Allow rule dạng glob tự duyệt cả tool mới thêm; liệt kê đúng tên tool cần dùng.",
+      "why_correct_vi": "Log cho thấy export_all_contacts được duyệt bởi allow rule mcp__crm_read__*, tức glob tự mở rộng khi server thêm tool. Liệt kê chính xác get_customer và get_order_history thì mọi tool mới đều rơi ra ngoài; ở mode dontAsk, tool không được duyệt trước bị từ chối luôn. Đây là sửa cơ chế, không phụ thuộc vào việc ai đó nhớ báo trước.",
+      "why_wrong_vi": "A: hỏi nhân viên ở mọi lệnh gọi là làm quá tay, gây approval fatigue, mà nhân viên cửa hàng cũng khó biết tool nào nguy hiểm. B: dựa vào quy trình con người, lần quên tiếp theo vẫn lộ dữ liệu. D: lời dặn trong prompt không chặn lệnh gọi, và không bao được tool mới tiếp theo.",
+      "concept_vi": "Allow rule nên liệt kê đúng tên tool thay vì glob, để tool mới thêm vào server không tự động được duyệt.",
+      "tip_vi": "Thấy dấu * trong allowedTools thì hỏi ngay: nếu server thêm tool nguy hiểm, ai chặn nó?"
+    }
+  },
+  {
+    "id": "D3.1-009",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Deny glob blocks needed reads",
+    "difficulty": 3,
+    "q_en": "A hospital's discharge-summary agent needs two tools from the EHR MCP server: get_encounter and get_medication_list. The server also exposes 25 write tools. The team added the rules below, and now the agent cannot read anything.\n```\nallowedTools:    ['mcp__ehr__get_encounter', 'mcp__ehr__get_medication_list']\ndisallowedTools: ['mcp__ehr__*']\npermissionMode:  'dontAsk'\n```\nThe EHR team can publish a second server that exposes only a subset of tools. Which configuration keeps the reads working and the writes blocked?",
+    "q_vi": "Agent soạn tóm tắt ra viện của một bệnh viện cần hai tool từ MCP server EHR: get_encounter và get_medication_list. Server này còn có 25 tool ghi. Đội thêm các luật ở artifact phía trên, và giờ agent không đọc được gì. Đội EHR có thể dựng thêm một server thứ hai chỉ chứa một phần tool. Cấu hình nào giữ được thao tác đọc và vẫn chặn thao tác ghi?",
+    "options": [
+      {"en": "Keep both rules; the allow rule is more specific than the glob, so it should take precedence once the session restarts.", "vi": "Giữ cả hai luật; allow rule cụ thể hơn glob nên sẽ được ưu tiên khi session khởi động lại."},
+      {"en": "Remove disallowedTools and switch to bypassPermissions so the two allowed tools run without any prompts.", "vi": "Bỏ disallowedTools và chuyển sang bypassPermissions để hai tool được phép chạy mà không có lời nhắc nào."},
+      {"en": "Replace the deny glob with a system prompt listing the 25 write tools that the agent may not call.", "vi": "Thay deny glob bằng một system prompt liệt kê 25 tool ghi mà agent không được gọi."},
+      {"en": "Connect a read-only ehr_read server exposing just the two tools, allow them by name, and keep mcp__ehr__* denied.", "vi": "Nối vào server chỉ đọc ehr_read có đúng hai tool, cho phép theo tên, và giữ mcp__ehr__* bị chặn."}
+    ],
+    "answer": [3],
+    "keywords": ["read-only ehr_read server"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Deny rule thắng allow rule, nên glob chặn cả server chỉ dùng được khi agent không cần tool nào của server đó; tách server chỉ đọc.",
+      "why_correct_vi": "Deny rule được xét trước allow rule, nên mcp__ehr__* chặn luôn hai tool đọc. Tách ra server ehr_read chỉ có hai tool đọc thì agent đọc được, 25 tool ghi không còn trong request (bớt token, bớt chọn nhầm), và deny mcp__ehr__* vẫn giữ làm lưới an toàn nếu ai đó nối lại server đầy đủ.",
+      "why_wrong_vi": "A: không có chuyện luật cụ thể hơn thắng; deny xét trước và thắng allow bất kể độ cụ thể. B: bypassPermissions duyệt mọi tool, kể cả 25 tool ghi, ngược hẳn mục tiêu. C: lời dặn trong prompt không chặn lệnh gọi, và 25 định nghĩa tool ghi vẫn nằm trong mọi request.",
+      "concept_vi": "Thứ tự xét: hook → deny rule → ask rule → permission mode → allow rule → canUseTool. Deny thắng allow, nên khi chỉ cần một phần server thì tách server con thay vì deny cả server.",
+      "tip_vi": "Câu hỏi có cả allow và deny trùng nhau thì nhớ: deny luôn thắng, không có luật 'cụ thể hơn thắng'."
+    }
+  },
+  {
+    "id": "D3.1-010",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "dontAsk for unattended runs",
+    "difficulty": 1,
+    "q_en": "A bank runs a headless agent overnight that drafts suspicious-activity case summaries for analysts to review in the morning. No person watches the session. The tools it needs are pre-approved in allowedTools. When the agent occasionally tries a tool that is not on that list, the run stalls until morning waiting for an approval nobody gives. The team wants such calls refused immediately, without widening what the agent can do. Which permission mode fits?",
+    "q_vi": "Một ngân hàng chạy agent headless qua đêm để soạn tóm tắt hồ sơ giao dịch đáng ngờ cho chuyên viên xem sáng hôm sau. Không ai theo dõi session. Các tool cần dùng đã được duyệt trước trong allowedTools. Thỉnh thoảng agent thử gọi một tool không có trong danh sách, và lần chạy bị treo tới sáng để chờ một lời duyệt không ai đưa ra. Đội muốn những lệnh gọi đó bị từ chối ngay, mà không mở rộng những gì agent làm được. Permission mode nào phù hợp?",
+    "options": [
+      {"en": "dontAsk, which denies any tool call that was not pre-approved instead of prompting for it.", "vi": "dontAsk, từ chối mọi lệnh gọi tool chưa được duyệt trước thay vì hỏi."},
+      {"en": "bypassPermissions, which removes the approval prompt entirely so that the run never stalls waiting.", "vi": "bypassPermissions, bỏ hẳn bước hỏi duyệt để lần chạy không bao giờ bị treo chờ."},
+      {"en": "acceptEdits, which approves file edits automatically and still prompts for every other kind of tool call.", "vi": "acceptEdits, tự duyệt thao tác sửa file và vẫn hỏi với mọi loại lệnh gọi tool khác."},
+      {"en": "plan, which lets the agent run its tools freely and asks for approval only once at the end of the run.", "vi": "plan, cho agent chạy tool tự do và chỉ hỏi duyệt một lần ở cuối lần chạy."}
+    ],
+    "answer": [0],
+    "keywords": ["dontAsk"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Agent chạy tự động không người duyệt thì dùng dontAsk: tool chưa duyệt trước bị từ chối luôn.",
+      "why_correct_vi": "Ràng buộc là không mở rộng quyền và không được treo. dontAsk giữ nguyên danh sách tool đã duyệt trước, còn lệnh gọi ngoài danh sách bị từ chối ngay thay vì chuyển sang hỏi như ở mode default. Agent nhận lỗi từ chối và tiếp tục hoặc dừng sạch.",
+      "why_wrong_vi": "B: bypassPermissions duyệt cả tool ngoài allowedTools, tức mở rộng quyền, trái ràng buộc. C: acceptEdits vẫn hỏi với các tool khác, nên vẫn treo. D: plan là mode lập kế hoạch, không phải cách cho agent chạy tool tự động; mô tả trong lựa chọn cũng không đúng.",
+      "concept_vi": "Ở mode default, tool chưa duyệt trước chuyển sang hỏi; ở dontAsk, tool đó bị từ chối. bypassPermissions duyệt tất cả.",
+      "tip_vi": "Chạy không người trông + không muốn mở quyền = dontAsk, không phải bypassPermissions."
+    }
+  }
+]

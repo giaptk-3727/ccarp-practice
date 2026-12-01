@@ -1,0 +1,48 @@
+{
+  "objective": "D4.3",
+  "title_vi": "Thiết kế LLM-as-judge và xử lý bias",
+  "summary_vi": "Mục tiêu này hỏi: một LLM judge hay eval chấm theo rubric cho kết quả lệch với người chấm, kiểu bias nào gây ra (position, verbosity, self-preference, judge drift) và cách sửa nào nhắm đúng nó. Đề thường đưa bảng lát cắt dữ liệu chấm, cấu hình eval hay lịch sử đổi rubric/model rồi hỏi chẩn đoán, chọn cách sửa, hoặc việc phải làm trước khi giao quyền chặn phát hành cho judge.",
+  "key_points_vi": [
+    "Đo trước, sửa sau: so judge với nhãn người trên cùng một mẫu (calibration). Mức khớp giữa hai người chấm với nhau là trần thực tế; judge cách trần xa thì lỗi nằm ở judge.",
+    "Position bias: judge so cặp thiên về một vị trí (trước hoặc sau). Sửa bằng chấm hai lần đảo thứ tự, xếp ngẫu nhiên lần đầu; hai lần cùng chọn mới tính thắng, trái nhau thì hoà.",
+    "Verbosity bias: chênh lệch judge trừ người tăng theo độ dài. Sửa rubric để độ dài không được cộng điểm, chấm từng tiêu chí bằng lần gọi riêng, luật đếm được (giới hạn từ, định dạng mã) để code kiểm; kiểm lại theo từng nhóm độ dài, không theo trung bình gộp.",
+    "Self-preference: judge trùng model với model sinh câu trả lời và chấm dễ cho văn của nó. Sửa bằng judge khác model với tác giả; mục đích là không còn là tác giả, không phải vì model to hơn chấm giỏi hơn.",
+    "Judge drift: chấm lại output cố định (bộ neo) mà điểm đổi theo thời gian. Chống bằng ghi thẳng model ID (snapshot cố định) thay vì alias/biến dùng chung, rubric có version, chấm lại bộ neo định kỳ và sau mỗi thay đổi; điểm từ hai version judge/rubric không so thẳng được.",
+    "Bộ neo kiểm chính judge; mẫu traffic thật hằng đêm kiểm hệ thống. Bộ neo phẳng mà traffic giảm là chất lượng thật đi xuống, không phải judge trôi.",
+    "Thiết kế rubric tốt: tiêu chí rõ, mỗi tiêu chí một lần gọi, cho judge suy luận trước khi chấm, cho phép trả Unknown, và cung cấp đủ tài liệu tham chiếu để judge không phải đoán. Judge chưa đạt mức khớp thì rút quyền chặn phát hành, tạm dùng người kiểm mẫu."
+  ],
+  "choose_table": [
+    {"situation_vi": "Judge chọn câu ở một vị trí nhiều hơn hẳn người chấm", "choose_vi": "Chấm hai lần đảo thứ tự, xếp ngẫu nhiên lần đầu, trái nhau tính hoà; đo lại mức khớp"},
+    {"situation_vi": "Câu dài được judge chấm cao hơn người, câu ngắn thấp hơn người", "choose_vi": "Rubric ghi độ dài không cộng điểm, chấm từng tiêu chí riêng, giới hạn độ dài để code kiểm"},
+    {"situation_vi": "Judge và generator cùng model, judge ưu ái output của model so với bản người viết", "choose_vi": "Dùng judge khác model với model đã viết câu trả lời, rồi đo lại mức khớp"},
+    {"situation_vi": "Bộ neo output cố định mà điểm đổi; cấu hình trỏ alias hoặc rubric sửa không ghi lại", "choose_vi": "Ghi thẳng model ID, đánh version rubric, chấm lại bộ neo; không so điểm qua hai version judge"},
+    {"situation_vi": "Chưa ai so judge với nhãn người mà sắp cho judge làm cổng phát hành", "choose_vi": "Đo mức khớp judge–người trên mẫu chung, lấy mức khớp người–người làm trần, đạt rồi mới giao quyền"},
+    {"situation_vi": "Judge lệch người nhưng chưa rõ vì sao", "choose_vi": "Cắt dữ liệu chấm theo thứ tự, độ dài, model tác giả, thời điểm chấm để gọi tên bias trước khi sửa"},
+    {"situation_vi": "Judge đã gần mức khớp người–người nhưng có người đòi đẩy lên rất cao", "choose_vi": "Coi judge đã hiệu chỉnh, trả quyền kèm kiểm định kỳ; làm rõ tiêu chí mà người cũng hay lệch"},
+    {"situation_vi": "Judge tự tin chấm sai vì không thấy tài liệu gốc", "choose_vi": "Đưa tài liệu tham chiếu cho judge, cho suy luận trước khi chấm và cho phép Unknown"}
+  ],
+  "traps_vi": [
+    "Chuyển judge sang model lớn hơn: nghe mạnh nhưng không nhắm vào kiểu bias nào; nếu vẫn trùng model tác giả thì self-preference còn nguyên.",
+    "Nâng ngưỡng cổng phát hành (55% lên 70%): chỉ làm qua cổng sai thưa đi, lợi thế vị trí hay độ dài vẫn còn.",
+    "Thêm câu dặn vào prompt của judge ('bỏ qua thứ tự', 'đừng thiên vị văn máy'): lời dặn không phải cơ chế, không kiểm được.",
+    "Dùng mẫu traffic thật để phát hiện judge drift, hoặc dùng bộ neo để kết luận chất lượng hệ thống tăng: nhầm vai trò hai bộ theo dõi.",
+    "Chỉnh temperature của judge cho 'ổn định', hay so trung bình gộp để xác nhận đã hết verbosity bias: một cái là cách cũ đã bỏ, một cái che bias bằng bù trừ."
+  ],
+  "examples": [
+    {
+      "title_vi": "Judge chấm cảnh báo SOC thiên vị bản dài",
+      "scenario_vi": "Một trung tâm giám sát an ninh mạng (SOC) dùng Claude tóm tắt cảnh báo cho ca trực. Judge chấm 1-5 theo rubric một lần gọi. Analyst trực ca phàn nàn tóm tắt ngày càng dài mà điểm eval vẫn tăng.\n```\nđộ dài       judge   analyst\n< 50 từ      3,5     4,3\n50-100 từ    4,0     4,0\n> 100 từ     4,6     3,2\n```",
+      "analysis_vi": "Chênh lệch judge trừ người đổi dấu theo độ dài: âm ở bản ngắn, dương ở bản dài — dấu hiệu verbosity bias. Ràng buộc cứng là analyst cần đọc nhanh trong ca trực, nên ngắn mà đủ ý phải được ưu tiên. Sửa: rubric ghi rõ độ dài không cộng điểm, mỗi tiêu chí một lần gọi, giới hạn số từ để code kiểm. Loại 'model judge lớn hơn' (không nhắm bias) và 'chia điểm cho số từ' (tạo bias ngược). Kiểm lại theo từng nhóm độ dài, không theo trung bình chung."
+    },
+    {
+      "title_vi": "Điểm review đơn tài trợ tăng mà không ai đổi gì",
+      "scenario_vi": "Một quỹ tài trợ phi lợi nhuận dùng Claude sơ loại đơn xin tài trợ và một judge chấm chất lượng nhận xét. Bộ neo 80 nhận xét lưu cố định từ tháng 1 được chấm lại vào tháng 6 và tăng từ 3,7 lên 4,1. Cấu hình judge ghi model: ${DEFAULT_LLM}; file rubric bị sửa hai lần mà không có version.",
+      "analysis_vi": "Output bộ neo không đổi mà điểm đổi, nên chính judge đã đổi: judge drift, có hai nguồn là alias model bị trỏ sang model khác và rubric bị sửa không kiểm soát. Sửa: ghi thẳng model ID, đánh version rubric, coi mỗi lần đổi judge là một thay đổi riêng phải chấm lại bộ neo và đo lại mức khớp với người. Mọi kết luận 'chất lượng tăng 0,4' trong giai đoạn này phải bị chặn, vì điểm chấm bằng hai judge khác nhau không so thẳng được."
+    },
+    {
+      "title_vi": "Judge cùng model với generator trong app công thức nấu ăn",
+      "scenario_vi": "Một app công thức nấu ăn dùng cùng một model cho cả việc viết lại hướng dẫn nấu và chấm so cặp giữa bản model viết với bản đầu bếp viết. Thứ tự đã xếp ngẫu nhiên, độ dài tương đương. Judge chọn bản model 72%, đầu bếp đánh giá chỉ chọn 47%.",
+      "analysis_vi": "Đã loại position (thứ tự ngẫu nhiên) và verbosity (độ dài tương đương). Còn lại judge trùng model với tác giả và ưu ái văn của mình: self-preference. Cách sửa là chạy judge trên model khác với model viết, rồi đo lại mức khớp với đầu bếp. Câu dặn 'chấm công bằng' hay chạy cùng judge nhiều lần lấy đa số đều không đổi được bản chất judge đang chấm bài của chính nó."
+    }
+  ]
+}

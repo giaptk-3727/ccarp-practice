@@ -1,0 +1,308 @@
+[
+ {
+  "id": "D3.6-016",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "ADR overstates handoff benefits",
+  "difficulty": 3,
+  "q_en": "A utility's grid-planning team drafted an ADR for connecting its interconnection-study workflow, a multi-day process with many dependent steps and engineer reviews, to Claude.\n```\nADR-118: Interconnection studies via agent handoff\nDecision: the planning assistant hands each study to a dedicated\n          study agent (own prompt, load-flow tools, own thread).\nRationale: handoff gives the lowest latency of all connection options\n           and reduces the attack surface to zero, since the study agent\n           is internal.\nAlternatives considered: none.\n```\nThe decision itself is reasonable. What revision should the reviewer require?",
+  "q_vi": "Đội quy hoạch lưới điện của một công ty điện lực soạn ADR để nối quy trình nghiên cứu đấu nối, một quy trình kéo dài nhiều ngày với nhiều bước phụ thuộc và có kỹ sư review, với Claude (xem artifact phía trên). Bản thân quyết định là hợp lý. Người review nên yêu cầu sửa gì?",
+  "options": [
+   {
+    "en": "Change the decision to an MCP server, because the rationale shows handoff is the weaker option.",
+    "vi": "Đổi quyết định sang MCP server, vì phần lý do cho thấy handoff là lựa chọn yếu hơn."
+   },
+   {
+    "en": "Keep the text but add a monitoring dashboard section so that latency can be tracked after launch.",
+    "vi": "Giữ nguyên văn bản nhưng thêm mục dashboard giám sát để theo dõi độ trễ sau khi chạy."
+   },
+   {
+    "en": "Correct the rationale: handoff has the highest latency and adds an acting party; justify it by the long stateful work and list alternatives.",
+    "vi": "Sửa phần lý do: handoff có độ trễ cao nhất và thêm một bên có quyền hành động; biện minh bằng tính chất việc dài có trạng thái và liệt kê phương án thay thế."
+   },
+   {
+    "en": "Remove the rationale section, since a correct decision does not need its trade-offs written down.",
+    "vi": "Bỏ phần lý do, vì quyết định đúng thì không cần ghi lại đánh đổi."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "highest latency",
+   "adds an acting party"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Quyết định đúng nhưng lý do sai: handoff chậm nhất và thêm một bên hành động; phải ghi đúng đánh đổi và phương án đã xét.",
+   "why_correct_vi": "Giao việc cho agent khác là cả một vòng lặp agent, nên độ trễ cao nhất, và mỗi lần giao việc thêm một bên có quyền hành động chứ không làm bề mặt tấn công bằng 0. Lý do đúng là việc kéo dài nhiều ngày, có trạng thái, cần chuyên môn và tool riêng, và độ trễ không quan trọng ở đây. ADR phải nêu đánh đổi thật và các phương án đã cân nhắc.",
+   "why_wrong_vi": "A: lý do viết sai không làm quyết định sai; việc dài có trạng thái vẫn hợp với handoff. B: thêm dashboard không sửa được nhận định sai trong ADR. D: ADR tồn tại để ghi đánh đổi và rủi ro còn lại; bỏ đi là ngược mục đích.",
+   "concept_vi": "Ba cơ chế xếp theo độ nặng: gọi thẳng < MCP < handoff; handoff đổi độ trễ lấy context, trạng thái và chuyên môn riêng.",
+   "tip_vi": "ADR có 'zero risk', 'lowest latency' cho phương án nặng nhất, hay 'Alternatives: none' là dấu hiệu nói quá."
+  }
+ },
+ {
+  "id": "D3.6-017",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Direct API credential posture",
+  "difficulty": 2,
+  "q_en": "A payroll provider is adding a 'check my last payslip' feature to its employee chat assistant, built on the Messages API with a direct client tool that calls the payroll service's existing HTTP API. A security reviewer asks how credentials should be handled for this connection. The payroll API supports scoped OAuth tokens per employee as well as a broad administrative key. Which posture fits the direct API mechanism best?",
+  "q_vi": "Một nhà cung cấp dịch vụ tính lương thêm tính năng 'xem phiếu lương gần nhất' vào trợ lý chat cho nhân viên, xây trên Messages API với một client tool gọi thẳng HTTP API có sẵn của service tính lương. Người review bảo mật hỏi credential của kết nối này nên xử lý thế nào. API tính lương hỗ trợ OAuth token có scope theo từng nhân viên và cả một key quản trị quyền rộng. Tư thế bảo mật nào hợp nhất với cơ chế gọi thẳng API?",
+  "options": [
+   {
+    "en": "The application holds a per-employee token scoped to reading that employee's payslips; Claude only emits tool_use.",
+    "vi": "Ứng dụng giữ token theo từng nhân viên, có scope chỉ đọc phiếu lương của chính người đó; Claude chỉ trả về tool_use."
+   },
+   {
+    "en": "The application uses the administrative key and the system prompt tells Claude to request only the user's own payslip.",
+    "vi": "Ứng dụng dùng key quản trị và system prompt dặn Claude chỉ yêu cầu phiếu lương của chính người dùng."
+   },
+   {
+    "en": "The token is placed in the system prompt so Claude can include it in the tool arguments when needed.",
+    "vi": "Token được đặt trong system prompt để Claude đưa vào tham số tool khi cần."
+   },
+   {
+    "en": "The connection is moved to an MCP server, because direct API calls cannot use scoped credentials.",
+    "vi": "Chuyển kết nối sang MCP server, vì gọi thẳng API không dùng được credential có scope."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "scoped to reading that employee's payslips",
+   "only emits tool_use"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Với gọi thẳng API, credential nằm ở ứng dụng với scope vừa đủ; Claude chỉ sinh lời gọi có cấu trúc.",
+   "why_correct_vi": "Trong cơ chế client tool, Claude trả về tool_use và ứng dụng tự gọi endpoint, nên credential không bao giờ cần đi qua model. Cấp token theo từng nhân viên, chỉ có quyền đọc phiếu lương của người đó, khiến dù model bị lừa cũng không đọc được dữ liệu người khác.",
+   "why_wrong_vi": "B: key quản trị quyền rộng cộng lời dặn trong prompt là dựa vào model để giữ ranh giới; bị prompt injection là lộ phiếu lương người khác. C: đưa credential vào prompt có thể làm lộ qua log, trace hay output. D: gọi thẳng API dùng credential có scope hoàn toàn được; đổi cơ chế không cần thiết.",
+   "concept_vi": "Bảo mật của gọi thẳng API: credential ở phía ứng dụng, scope theo đúng endpoint và đúng người dùng cần.",
+   "tip_vi": "Credential nằm trong prompt hay key quyền rộng kèm lời dặn đều là đáp án sai quen thuộc."
+  }
+ },
+ {
+  "id": "D3.6-018",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "multi",
+  "topic": "Mapping integrations to mechanisms",
+  "difficulty": 3,
+  "q_en": "A retail bank's AI platform team must choose a connection mechanism for five pending integration requests.\n```\nR1 FX-rate lookup for the branch chat app; one stable HTTP endpoint; reply <= 2 s\nR2 KYC case system; used from claude.ai, Claude Code and two Messages API agents;\n   access limited by case team\nR3 Fraud investigation; 4-6 hours, many steps, pauses for analyst input,\n   specialist tools that other agents must not hold\nR4 Branch letter style guide and templates; no system calls; needed on all surfaces\nR5 Internal log-search tool with a CLI; used only by engineers in Claude Code\n```\nWhich THREE request-to-mechanism assignments are appropriate? (Choose THREE.)",
+  "q_vi": "Đội nền tảng AI của một ngân hàng bán lẻ phải chọn cơ chế kết nối cho năm yêu cầu tích hợp đang chờ (xem artifact phía trên). BA cách gán yêu cầu với cơ chế nào là phù hợp? (Chọn BA.)",
+  "options": [
+   {
+    "en": "R1: a direct client tool calling the FX endpoint with a read-only credential.",
+    "vi": "R1: một client tool gọi thẳng endpoint tỷ giá với credential chỉ đọc."
+   },
+   {
+    "en": "R2: one remote MCP server that authenticates users and filters cases by team.",
+    "vi": "R2: một MCP server từ xa xác thực người dùng và lọc hồ sơ theo nhóm."
+   },
+   {
+    "en": "R3: handoff to a fraud-investigation agent with its own tools and thread.",
+    "vi": "R3: giao cho một agent điều tra gian lận có tool và thread riêng."
+   },
+   {
+    "en": "R4: an MCP server that returns the templates so every surface stays in sync.",
+    "vi": "R4: một MCP server trả về các mẫu thư để mọi nơi luôn đồng bộ."
+   },
+   {
+    "en": "R5: an MCP server wrapping the log-search CLI for use in Claude Code.",
+    "vi": "R5: một MCP server bọc CLI tìm log để dùng trong Claude Code."
+   }
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "keywords": [
+   "direct client tool",
+   "remote MCP server",
+   "handoff to a fraud-investigation agent"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B, C — R1 gọi thẳng API; R2 MCP server cho nhiều client và phân quyền tập trung; R3 giao cho agent riêng.",
+   "why_correct_vi": "R1 là lời gọi stateless, một client, cần 2 giây: gọi thẳng. R2 có bốn client và luật truy cập theo nhóm: một MCP server từ xa tự xác thực và lọc. R3 dài nhiều giờ, có điểm dừng, cần tool riêng: handoff với thread riêng.",
+   "why_wrong_vi": "D: R4 chỉ là quy trình và mẫu, không gọi hệ thống nào, nên dùng Skill (đưa lên riêng từng nơi); MCP server chỉ để trả văn bản tĩnh là thừa. E: R5 chỉ dùng trong Claude Code và đã có CLI, nên chạy CLI qua shell với permission rule, không cần dựng server.",
+   "concept_vi": "Thứ tự xét: chỉ quy trình → Skill; một lời gọi nhanh → API; chỉ Claude Code và có CLI → CLI; nhiều client hay phân quyền tập trung → MCP; việc dài có trạng thái → handoff.",
+   "tip_vi": "Gán từng dòng độc lập theo dấu hiệu của nó, rồi mới đối chiếu với các lựa chọn."
+  }
+ },
+ {
+  "id": "D3.6-019",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Client tool execution flow",
+  "difficulty": 1,
+  "q_en": "A developer at a veterinary-clinic software company defined a tool for the Messages API so the assistant can look up appointment slots from the clinic's booking API. Testing shows the following.\n```\nrequest: tools=[{name: get_slots, input_schema: {clinic_id, date}}]\nresponse: stop_reason=tool_use\n          content: [{type: tool_use, name: get_slots,\n                     input: {clinic_id: 'VC-12', date: '2026-12-04'}}]\n(no further output; booking API logs show no incoming request)\n```\nThe developer expected Claude to call the booking API itself. What is missing?",
+  "q_vi": "Một lập trình viên ở công ty phần mềm cho phòng khám thú y định nghĩa một tool cho Messages API để trợ lý tra lịch hẹn còn trống từ API đặt lịch của phòng khám. Kết quả thử nằm trong artifact (xem artifact phía trên). Lập trình viên tưởng Claude sẽ tự gọi API đặt lịch. Còn thiếu gì?",
+  "options": [
+   {
+    "en": "An MCP server for the booking API, because Messages API tools can only reach systems through MCP.",
+    "vi": "Một MCP server cho API đặt lịch, vì tool của Messages API chỉ tới được hệ thống qua MCP."
+   },
+   {
+    "en": "A stronger instruction in the system prompt telling Claude to call the booking API directly itself.",
+    "vi": "Một chỉ dẫn mạnh hơn trong system prompt bảo Claude tự gọi trực tiếp API đặt lịch."
+   },
+   {
+    "en": "A handoff to a booking agent that has network access to the clinic's booking API and credentials.",
+    "vi": "Một handoff sang agent đặt lịch có quyền truy cập mạng tới API và credential của phòng khám."
+   },
+   {
+    "en": "Application code that executes the tool_use against the booking API and returns a tool_result.",
+    "vi": "Mã ứng dụng thực thi tool_use bằng cách gọi API đặt lịch và trả về tool_result."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "executes the tool_use",
+   "tool_result"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Với client tool, Claude chỉ trả về tool_use; ứng dụng phải gọi endpoint và gửi tool_result lại.",
+   "why_correct_vi": "Artifact cho thấy Claude đã làm đúng phần của mình: trả về khối tool_use có tham số có cấu trúc. Client tool chạy trong ứng dụng của bạn, nên ứng dụng phải tự gọi API đặt lịch, rồi gửi kết quả về trong tool_result để Claude trả lời tiếp.",
+   "why_wrong_vi": "A: gọi thẳng API qua client tool là cơ chế hợp lệ, không bắt buộc MCP. B: lời dặn không làm model tự gửi được HTTP request; việc thực thi luôn ở phía ứng dụng. C: một vòng lặp agent không giải quyết được việc ai thực thi lời gọi, chỉ thêm độ trễ.",
+   "concept_vi": "Luồng client tool: định nghĩa tool → Claude trả tool_use → ứng dụng gọi endpoint → gửi tool_result → Claude trả lời.",
+   "tip_vi": "Phân biệt client tool (ứng dụng thực thi) với server tool như web search (Anthropic thực thi)."
+  }
+ },
+ {
+  "id": "D3.6-020",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Choosing stdio transport",
+  "difficulty": 2,
+  "q_en": "An architecture firm's designers want Claude Code to read and edit local CAD project metadata files on their own workstations. There is no existing CLI for this file format, only a library, so the team decides to build a small MCP server around the library. Each designer uses it only from their own Claude Code session, and the files never leave the workstation. Which transport fits this server, and why?",
+  "q_vi": "Các nhà thiết kế ở một công ty kiến trúc muốn Claude Code đọc và sửa file metadata dự án CAD trên máy trạm của chính họ. Chưa có CLI nào cho định dạng file này, chỉ có một thư viện, nên đội quyết định dựng một MCP server nhỏ bọc thư viện đó. Mỗi nhà thiết kế chỉ dùng nó từ Claude Code của mình, và file không bao giờ rời máy trạm. Transport nào hợp với server này, và vì sao?",
+  "options": [
+   {
+    "en": "Streamable HTTP on a shared host, because every MCP server should be reachable by all clients on the network.",
+    "vi": "Streamable HTTP trên một máy chủ dùng chung, vì MCP server nào cũng nên để mọi client trên mạng truy cập được."
+   },
+   {
+    "en": "stdio, launched by Claude Code as a local subprocess, since one local client uses local files.",
+    "vi": "stdio, được Claude Code khởi chạy như subprocess cục bộ, vì chỉ một client cục bộ dùng file cục bộ."
+   },
+   {
+    "en": "The Messages API MCP connector, so that the server runs on Anthropic's infrastructure instead of locally.",
+    "vi": "MCP connector của Messages API, để server chạy trên hạ tầng của Anthropic thay vì chạy cục bộ."
+   },
+   {
+    "en": "Streamable HTTP exposed publicly with a token, so the server can be shared with other clients later.",
+    "vi": "Streamable HTTP mở công khai kèm token, để sau này chia sẻ server cho các client khác."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "stdio",
+   "local subprocess"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Một client cục bộ, file cục bộ: stdio, Claude Code khởi chạy server như subprocess trên cùng máy.",
+   "why_correct_vi": "Với stdio, client khởi động server thành subprocess trên cùng máy; không có cổng mạng nào mở, file không rời máy trạm. Streamable HTTP chỉ cần khi server là tiến trình độc lập phục vụ nhiều client qua mạng.",
+   "why_wrong_vi": "A: máy chủ dùng chung không đọc được file trên máy trạm và mở ra bề mặt mạng không cần thiết. C: MCP connector là cách Messages API nối tới server từ xa; nó không chạy server của bạn và không đọc được file cục bộ. D: mở công khai 'để sau này' là YAGNI và thêm rủi ro bảo mật cho dữ liệu không được rời máy.",
+   "concept_vi": "Chọn transport theo vị trí client: stdio cho một client cục bộ; Streamable HTTP cho server phục vụ nhiều client qua mạng.",
+   "tip_vi": "Đáp án có 'để sau này chia sẻ' thường là làm quá tay so với ràng buộc hiện tại."
+  }
+ },
+ {
+  "id": "D3.6-021",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "multi",
+  "topic": "MCP server that only returns text",
+  "difficulty": 2,
+  "q_en": "A pharmaceutical company's medical-information team runs the MCP server below so Claude can draft responses to doctors' product enquiries.\n```\nserver: medinfo-templates (Streamable HTTP, hosted by IT)\ntools:\n  get_response_template(product)  -> returns static template text\n  get_style_rules()               -> returns static writing rules\n  get_example_responses(product)  -> returns 3 approved past responses\nexternal calls made by server: none\nusers: claude.ai (medical writers), internal Messages API drafting tool\n```\nIT wants to retire the server. Which TWO steps make the best replacement? (Choose TWO.)",
+  "q_vi": "Đội thông tin y khoa của một công ty dược vận hành MCP server trong artifact để Claude soạn thư trả lời câu hỏi về sản phẩm của bác sĩ (xem artifact phía trên). IT muốn ngừng server này. HAI bước nào là cách thay thế tốt nhất? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Package the templates, style rules and approved examples as a Skill with a SKILL.md and reference files.",
+    "vi": "Đóng gói mẫu thư, quy tắc văn phong và ví dụ đã duyệt thành một Skill có SKILL.md và các file tham khảo."
+   },
+   {
+    "en": "Upload the Skill separately to claude.ai and to the API, since custom Skills do not sync between surfaces.",
+    "vi": "Đưa Skill lên riêng claude.ai và API, vì Skill tự soạn không tự đồng bộ giữa các nơi."
+   },
+   {
+    "en": "Replace the server with a drafting agent that the other clients hand every enquiry to.",
+    "vi": "Thay server bằng một agent soạn thư mà các client khác giao mọi câu hỏi cho."
+   },
+   {
+    "en": "Paste all templates and examples for every product into each client's system prompt.",
+    "vi": "Dán toàn bộ mẫu và ví dụ của mọi sản phẩm vào system prompt của từng client."
+   },
+   {
+    "en": "Keep the server but convert it to stdio so IT no longer has to host it.",
+    "vi": "Giữ server nhưng chuyển sang stdio để IT không phải host nữa."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "as a Skill",
+   "upload the Skill separately"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Server không gọi hệ thống nào, chỉ trả văn bản tĩnh: chuyển thành Skill và đưa lên riêng từng nơi.",
+   "why_correct_vi": "Artifact cho thấy server không gọi ra ngoài, mọi tool chỉ trả nội dung tĩnh, tức năng lực chỉ là quy trình và ví dụ: dạng hợp là Skill (A). Claude chỉ thấy tên và mô tả lúc đầu, đọc đầy đủ khi cần. Đánh đổi là Skill tự soạn không tự đồng bộ như MCP server, nên phải đưa lên claude.ai và API riêng (B).",
+   "why_wrong_vi": "C: vòng lặp agent chỉ để soạn theo mẫu là nặng và chậm hơn cả server hiện tại. D: dán mọi thứ vào system prompt làm phình context ở mọi request, và lại phải giữ đồng bộ nhiều bản. E: stdio chạy cục bộ, claude.ai và MCP connector của Messages API không dùng được server stdio.",
+   "concept_vi": "MCP server chỉ đáng dựng khi cần gọi hệ thống sống; năng lực chỉ là kiến thức quy trình thì dùng Skill.",
+   "tip_vi": "Thấy 'external calls: none' trong cấu hình MCP server thì nghĩ ngay tới Skill."
+  }
+ },
+ {
+  "id": "D3.6-022",
+  "domain": 3,
+  "objective": "D3.6",
+  "type": "single",
+  "topic": "Resuming the subagent thread",
+  "difficulty": 3,
+  "q_en": "A shipping line uses Claude Managed Agents for vessel dry-dock planning. An orchestrator delegates each plan to a predefined planning subagent, which may pause to ask the fleet superintendent about conflicting yard slots. The session log shows a problem.\n```\n09:02 orchestrator -> delegate to dry-dock-planner (thread T-41)\n10:47 T-41: question to superintendent: yard slot conflict, week 14 vs 15?\n13:15 superintendent answers \"week 15\"\n13:15 orchestrator -> delegate to dry-dock-planner (new thread T-58) with answer\n13:16 T-58: starting plan from scratch: reading vessel history...\n```\nPlans are taking twice as long as expected. What should change?",
+  "q_vi": "Một hãng tàu biển dùng Claude Managed Agents để lập kế hoạch đưa tàu lên ụ khô. Một orchestrator giao mỗi kế hoạch cho một subagent lập kế hoạch đã định nghĩa sẵn (predefined), subagent này có thể dừng để hỏi giám sát đội tàu khi lịch ụ bị xung đột. Log của session cho thấy vấn đề trong artifact (xem artifact phía trên). Các kế hoạch mất gấp đôi thời gian dự kiến. Cần thay đổi gì?",
+  "options": [
+   {
+    "en": "Give the orchestrator the planner's tools so it can finish plans itself after the superintendent answers.",
+    "vi": "Cho orchestrator các tool của subagent lập kế hoạch để nó tự hoàn tất kế hoạch sau khi giám sát trả lời."
+   },
+   {
+    "en": "Replace the subagent with an MCP server, since MCP sessions keep state between calls.",
+    "vi": "Thay subagent bằng một MCP server, vì session MCP giữ trạng thái giữa các lời gọi."
+   },
+   {
+    "en": "Send the superintendent's answer into the existing thread T-41 so the planner continues where it paused.",
+    "vi": "Gửi câu trả lời của giám sát vào đúng thread T-41 đang có để subagent làm tiếp từ chỗ đã dừng."
+   },
+   {
+    "en": "Archive each thread as soon as the subagent asks a question to free resources while waiting.",
+    "vi": "Archive mỗi thread ngay khi subagent đặt câu hỏi để giải phóng tài nguyên trong lúc chờ."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "existing thread T-41",
+   "continues where it paused"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Thread của subagent còn dùng được tới khi archive; gửi tiếp câu trả lời vào đúng thread để làm tiếp.",
+   "why_correct_vi": "Log cho thấy orchestrator mở thread mới T-58 với câu trả lời, nên subagent mới làm lại từ đầu và mất toàn bộ context của T-41. Trong Managed Agents, mỗi subagent làm trong thread riêng và thread còn dùng được tới khi archive, nên orchestrator gửi tiếp câu trả lời vào đúng thread đó. Đây là lý do chọn handoff cho việc có trạng thái.",
+   "why_wrong_vi": "A: đưa tool chuyên môn cho orchestrator phá ranh giới tool riêng và làm đầy context của nó. B: session MCP giữ trạng thái kết nối, không thay được một agent đang giữ context lập kế hoạch nhiều bước. D: archive thread làm mất đúng trạng thái cần để làm tiếp.",
+   "concept_vi": "Statefulness của handoff nằm ở thread riêng của agent nhận việc; tiếp tục việc là gửi vào thread cũ, không giao lại từ đầu.",
+   "tip_vi": "Trong trace, thấy 'new thread' kèm 'starting from scratch' sau một lần dừng chờ người là dấu hiệu mất trạng thái."
+  }
+ }
+]

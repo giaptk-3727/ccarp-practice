@@ -1,0 +1,48 @@
+{
+ "objective": "D1.5",
+ "title_vi": "Quyết định kiến trúc theo giá trị đo được",
+ "summary_vi": "Mục tiêu này hỏi phương án kiến trúc nào mang lại nhiều kết quả kinh doanh đo được nhất khi có trần chi phí hay trần SLA, và cách cân các đề xuất tính năng cạnh tranh theo các trụ cột giá trị (efficiency, productivity, transformation, solution cost, performance SLA). Đề thường đưa bảng phương án, telemetry chi phí/độ trễ, danh sách phản hồi hay ADR và hỏi loại gì trước, chọn gì, dùng đòn bẩy nào.",
+ "key_points_vi": [
+  "Năm trụ cột: efficiency (cùng việc, ít thời gian hơn), productivity (thời gian tiết kiệm thành thêm kết quả có giá trị), transformation (công việc đổi tận gốc: bỏ ca, chuyển người sang việc mới), solution cost (chi phí giải pháp so với ngân sách), performance SLA (cam kết hiệu năng). Thời gian người sửa lỗi AI là efficiency loss, trừ vào lợi ích efficiency.",
+  "Xếp trụ cột theo cái bị chạm, không theo nguyên nhân hay hệ quả: vượt ngân sách vì lỗi retry vẫn là solution cost; độ trễ vượt cam kết làm mất doanh thu vẫn là performance SLA.",
+  "Hai bước: lọc mọi phương án vượt trần chi phí hay SLA trước (dù chất lượng cao nhất), rồi so phần còn lại bằng kết quả kinh doanh đo được và ghi lại phép tính.",
+  "So bằng chi phí trên mỗi việc làm xong, tính cả lần hỏng, retry và chi phí người xử lý phần thất bại; đo cả trên lát cắt khó nhất (khoảng 10% việc khó nhất), nơi hoá đơn hay đội lên.",
+  "Đòn bẩy chi phí: free wins trước (sửa lãng phí như retry gửi trùng, prompt caching với phần cố định đặt trước, bỏ token thừa, Batch API giảm 50% cho việc chờ được tới 24 giờ); tradeoffs sau (đổi model, hạ effort, giới hạn đầu ra, ngân sách mỗi session, nhiều model). Spend limit của workspace là chốt chặn cuối. Không để chất lượng xuống dưới mức sàn.",
+  "Đòn bẩy độ trễ: cache phần prompt cố định, rút ngắn prompt/đầu ra, model nhanh hơn, streaming. Fast mode chỉ tăng tốc sinh đầu ra với giá cao hơn, không rút TTFT. Đo SLA ở khung giờ cao điểm, đừng tin p95 gộp cả tháng.",
+  "Nhanh hơn hay tốt hơn ở chỉ số đã đạt cam kết không thêm giá trị đo được. Đề xuất chưa có số đo ('có thể tăng doanh số') cần chạy thử nhỏ với tiêu chí cụ thể trước khi cân với đề xuất đã có số."
+ ],
+ "choose_table": [
+  {"situation_vi": "Phương án chất lượng cao nhất nhưng vượt trần chi phí hoặc SLA", "choose_vi": "Loại ngay; chọn phương án tốt nhất trong trần và ghi rõ đánh đổi chất lượng"},
+  {"situation_vi": "Hai phương án đều qua trần, khác nhau về tỉ lệ thành công", "choose_vi": "Tính tổng chi phí trên mỗi việc làm xong (API + chi phí người xử lý phần hỏng), đo cả lát cắt khó nhất"},
+  {"situation_vi": "Chi phí vượt trần, telemetry chỉ ra lãng phí (retry trùng, cache hit 0%)", "choose_vi": "Free wins trước: sửa lãng phí, bật prompt caching; để đổi model/hạ effort về sau"},
+  {"situation_vi": "Job báo cáo, tổng hợp chạy đêm không ai chờ", "choose_vi": "Batch API (giảm 50%, kết quả trong tối đa 24 giờ)"},
+  {"situation_vi": "TTFT vượt SLA, prompt dài phần lớn cố định", "choose_vi": "Cache phần cố định, rút ngắn prompt hoặc model nhanh hơn; không dùng fast mode hay Batch"},
+  {"situation_vi": "Phải giữ trần tháng cứng với đuôi session tốn bất thường", "choose_vi": "Ngân sách mỗi session trên p99 + spend limit của workspace làm chốt chặn cuối"},
+  {"situation_vi": "Đề xuất cải thiện chỉ số đã đạt cam kết", "choose_vi": "Không chi thêm: phần vượt cam kết không có giá trị đo được"},
+  {"situation_vi": "Đề xuất chưa có số đo cạnh tranh với đề xuất đã đo", "choose_vi": "Cấp cho đề xuất đã đo; chạy thử nhỏ đề xuất kia với tiêu chí cụ thể"}
+ ],
+ "traps_vi": [
+  "'Mỗi người làm gấp đôi' nghe như productivity nhưng là efficiency nếu vẫn là cùng một việc làm nhanh hơn.",
+  "'Chọn X rồi tối ưu chi phí/độ trễ sau khi triển khai': trần là ràng buộc cứng, phương án vượt trần không đạt yêu cầu.",
+  "Chọn theo giá mỗi token hay theo một con số nổi bật (điểm eval cao nhất, rẻ nhất, nhanh nhất) mà bỏ qua chi phí của phần thất bại.",
+  "Dùng Batch API cho lưu lượng có người đang chờ, hoặc fast mode để sửa TTFT: giải một trần bằng cách vi phạm trần kia hoặc chạm sai chỉ số.",
+  "Hạ effort hay đổi model để về dưới trần trong khi chất lượng thủng mức sàn và free wins chưa được dùng."
+ ],
+ "examples": [
+  {
+   "title_vi": "Trợ lý đặt lịch bảo dưỡng của đại lý ô tô",
+   "scenario_vi": "Một hệ thống đại lý ô tô chọn thiết kế trợ lý đặt lịch bảo dưỡng: 80.000 lượt mỗi tháng, trần API 6.000 USD, TTFT p95 ≤ 2 giây; mỗi lượt chuyển cho nhân viên tốn khoảng 3 USD.\n```\nphương án  tự xử lý  TTFT p95  API/tháng\nK          90%       2,8 s     7.200\nL          85%       1,5 s     4.100\nM          81%       1,0 s     2.600\n```",
+   "analysis_vi": "Ràng buộc cứng là trần API và SLA: K vượt cả hai nên bị loại dù tự xử lý cao nhất. So L và M bằng tổng chi phí: L chuyển 15% = 12.000 lượt × 3 = 36.000 + 4.100 = 40.100 USD; M chuyển 19% = 15.200 × 3 = 45.600 + 2.600 = 48.200 USD. L rẻ hơn khoảng 8.100 USD mỗi tháng. TTFT 1,0 giây của M không thêm giá trị vì cả hai đã dưới 2 giây. Chọn L và ghi lại phép tính."
+  },
+  {
+   "title_vi": "Công ty quản lý toà nhà chạm trần chi phí",
+   "scenario_vi": "Trợ lý trả lời cư dân của một công ty quản lý toà nhà vượt trần API 28%. Telemetry: khối nội quy và biểu phí 20k token giống nhau ở mọi lượt, cache hit 0%; báo cáo sự cố hằng đêm chạy đồng bộ lúc 1 giờ, đọc lúc 8 giờ; tỉ lệ giải quyết 86% so với mức sàn 82%. Một kỹ sư đề xuất chuyển sang model nhỏ nhất.",
+   "analysis_vi": "Đòn bẩy đầu tiên là free wins vì chúng không đụng chất lượng, trong khi biên độ trên mức sàn chỉ còn 4 điểm. Bật prompt caching cho khối nội quy cố định (đặt trước phần câu hỏi thay đổi), và đưa báo cáo đêm sang Batch API. Sau khi đo lại, nếu vẫn vượt mới cân tradeoff có chọn lọc như định tuyến câu dễ sang model nhỏ, kiểm tỉ lệ giải quyết trên lát cắt khó nhất. Đổi model ngay là đánh đổi chất lượng khi còn lãng phí rõ ràng."
+  },
+  {
+   "title_vi": "Xếp trụ cột cho phản hồi của nhà thuốc bệnh viện",
+   "scenario_vi": "Sau quý đầu dùng Claude, khoa dược của một bệnh viện nhận các phản hồi: (1) dược sĩ duyệt đơn nhanh gấp đôi; (2) số buổi tư vấn bệnh nhân không tăng; (3) bỏ ca kiểm kê đêm, hai người chuyển sang chương trình quản lý thuốc kháng sinh; (4) mỗi cảnh báo tương tác sai mất 3 phút kiểm lại.",
+   "analysis_vi": "(1) là efficiency: cùng việc duyệt đơn, nhanh hơn. (2) cho thấy productivity chưa đạt: thời gian dôi ra chưa thành thêm buổi tư vấn. (3) là transformation: một ca biến mất và người chuyển sang việc mới. (4) là efficiency loss, trừ thẳng vào lợi ích của (1). Không có phản hồi nào là solution cost hay SLA vì không có ngân sách hay cam kết hiệu năng nào bị chạm. Báo cáo giá trị nên dùng lợi ích ròng và thêm metric đầu ra (số buổi tư vấn) để theo dõi productivity."
+  }
+ ]
+}

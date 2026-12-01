@@ -1,0 +1,260 @@
+[
+  {
+    "id": "D1.2-021",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Method for trust conditions",
+    "difficulty": 1,
+    "q_en": "A video-streaming company's account assistant can look up viewing history, change subscription plans and pause billing. Household members often hold separate accounts on the same payment card. Before launch, a reviewer must decide where the design breaks if a user tries to act on a family member's separate account by claiming in the chat that they have permission. The design document lists eight components across input, processing, output and feedback. What is the most reliable way to find the component that fails first under this trust condition?",
+    "q_vi": "Trợ lý tài khoản của một công ty streaming video có thể tra lịch sử xem, đổi gói và tạm dừng thanh toán. Các thành viên trong một nhà thường có tài khoản riêng nhưng dùng chung một thẻ thanh toán. Trước khi ra mắt, người rà soát phải xác định thiết kế gãy ở đâu nếu một người dùng cố thao tác trên tài khoản riêng của người nhà bằng cách nói trong chat rằng mình được phép. Tài liệu thiết kế liệt kê tám thành phần qua bốn tầng đầu vào, xử lý, đầu ra và phản hồi. Cách nào đáng tin nhất để tìm thành phần hỏng trước dưới điều kiện tin cậy này?",
+    "options": [
+      {
+        "en": "Trace a request through each component, asking whether access is enforced by code or only by prompt instructions; the first prompt-only one fails.",
+        "vi": "Lần theo một request qua từng thành phần và hỏi quyền truy cập được ép bằng code hay chỉ bằng chỉ dẫn trong prompt; thành phần chỉ dựa vào prompt đầu tiên sẽ hỏng trước."
+      },
+      {
+        "en": "Count the tools each component exposes and compare them across the design in the proposal; whichever part has the most tools is the one that fails first.",
+        "vi": "Đếm số tool mà mỗi thành phần phơi ra và so sánh trên toàn thiết kế trong đề xuất; phần có nhiều tool nhất là phần hỏng trước."
+      },
+      {
+        "en": "Run a load test at ten times normal traffic and see which component returns errors before the others do, then fix that one first.",
+        "vi": "Chạy thử tải ở mức gấp mười lần lưu lượng bình thường và xem thành phần nào trả lỗi trước các thành phần khác, rồi sửa thành phần đó trước."
+      },
+      {
+        "en": "Ask Claude to review its own system prompt and list the instructions it would be most likely to ignore, then reinforce those.",
+        "vi": "Yêu cầu Claude tự rà soát system prompt của mình và liệt kê những chỉ dẫn nó dễ bỏ qua nhất, rồi củng cố các chỉ dẫn đó."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "enforced by code or only by prompt instructions"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Với điều kiện tin cậy không có con số để so; câu hỏi ở mỗi thành phần là quyền do code kiểm hay chỉ do prompt dặn.",
+      "why_correct_vi": "Điều kiện ở đây là người dùng không đáng tin, không phải tải. Cách làm là đi theo request, tới mỗi tool hay bước truy xuất thì hỏi: cái gì ngăn nó đụng vào tài khoản người khác? Nếu câu trả lời chỉ là một câu trong system prompt, đó là chỗ hỏng trước, vì người dùng chỉ cần một lý do nghe hợp lý là model có thể làm theo.",
+      "why_wrong_vi": "B: số lượng tool không nói lên quyền của từng tool; một tool có quyền rộng còn nguy hiểm hơn năm tool đã giới hạn. C: thử tải trả lời câu hỏi về khả năng mở rộng, không phải câu hỏi về tin cậy. D: model tự đoán chỗ yếu của chính nó không phải phép đánh giá kiến trúc.",
+      "concept_vi": "Điều kiện tải: so con số với giới hạn. Điều kiện tin cậy: tìm thành phần đầu tiên mà ranh giới quyền chỉ là lời dặn trong prompt.",
+      "tip_vi": "Xác định loại điều kiện trước (tải hay tin cậy), rồi mới chọn phương pháp; đáp án dùng phương pháp của loại kia là bẫy."
+    }
+  },
+  {
+    "id": "D1.2-022",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "multi",
+    "topic": "Synchronous timeout vs agent loop",
+    "difficulty": 3,
+    "q_en": "A field-service company built an agent that diagnoses equipment faults by calling five or six tools per ticket. Technicians call it from a mobile app through a gateway with a fixed 30-second client timeout. Load is modest and well under every API limit, yet many tickets fail. Trace summary from one shift:\n```\nticket  turns  model_time  tool_time  total   result\nT-4411  6      21.4s       12.9s      34.3s   client timeout\nT-4412  3      10.2s        4.1s      14.3s   ok\nT-4413  7      24.8s       16.0s      40.8s   client timeout\np50 total: 31.2s    p90 total: 44.5s\n```\nWhich TWO statements are correct? (Choose TWO.)",
+    "q_vi": "Một công ty dịch vụ hiện trường dựng một agent chẩn đoán lỗi thiết bị, mỗi phiếu gọi năm, sáu tool. Kỹ thuật viên gọi agent từ app di động qua một gateway có timeout cố định 30 giây phía client. Lưu lượng vừa phải, còn xa mọi giới hạn của API, nhưng nhiều phiếu vẫn lỗi. Tóm tắt trace của một ca như artifact phía trên. Hai nhận định nào đúng? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "The first component to fail is the synchronous gateway path, whose 30-second timeout is below the agent's median run time.",
+        "vi": "Thành phần hỏng trước là đường gọi đồng bộ qua gateway, vì timeout 30 giây thấp hơn thời gian chạy trung vị của agent."
+      },
+      {
+        "en": "Return a job ID at once and deliver the diagnosis asynchronously, for example through a queue and a push notification.",
+        "vi": "Trả về job ID ngay và gửi kết quả chẩn đoán bất đồng bộ, ví dụ qua hàng đợi và thông báo đẩy."
+      },
+      {
+        "en": "The API rate limit is the first failure; request higher ITPM and RPM allowances before changing anything else.",
+        "vi": "Rate limit của API là chỗ hỏng trước; xin tăng ITPM và RPM trước khi đổi bất cứ thứ gì khác."
+      },
+      {
+        "en": "Cap the agent at two turns per ticket so that every run finishes comfortably within the 30-second timeout.",
+        "vi": "Giới hạn agent ở hai lượt mỗi phiếu để mọi lần chạy đều xong thoải mái trong 30 giây."
+      },
+      {
+        "en": "Retry each timed-out ticket automatically from the app, since a second attempt usually finishes faster.",
+        "vi": "Cho app tự động chạy lại mỗi phiếu bị timeout, vì lần thứ hai thường xong nhanh hơn."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "synchronous gateway path",
+      "job ID"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Trung vị 31,2 giây đã vượt timeout 30 giây; agent nhiều lượt cần đường trả kết quả bất đồng bộ.",
+      "why_correct_vi": "Giới hạn hỏng trước không phải lúc nào cũng là rate limit; ở đây là thời gian chờ của client. Hơn nửa số phiếu chạy lâu hơn 30 giây nên đường gọi đồng bộ cắt ngang cả khi tải thấp. Trả job ID ngay rồi đẩy kết quả khi agent xong tách thời gian chạy của agent khỏi thời gian chờ của kết nối, giữ nguyên chất lượng chẩn đoán.",
+      "why_wrong_vi": "C: đề nói rõ tải còn xa mọi giới hạn API, trace cũng không có 429. D: cắt còn hai lượt làm agent không đủ chứng cứ để chẩn đoán, đổi chất lượng lấy việc lọt qua timeout. E: chạy lại làm lại toàn bộ các lượt tool, tốn gấp đôi và vẫn có thể timeout lần nữa.",
+      "concept_vi": "Với điều kiện tải, 'giới hạn' gồm cả timeout của client, số kết nối, năng lực hệ thống phía sau, không chỉ ITPM/RPM. Việc chạy lâu nên đi đường bất đồng bộ.",
+      "tip_vi": "So p50/p90 trong trace với timeout; nếu trung vị đã vượt thì lỗi nằm ở cách gọi, không ở tải."
+    }
+  },
+  {
+    "id": "D1.2-023",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Per-client policies in prompt",
+    "difficulty": 2,
+    "q_en": "A corporate travel agency's booking assistant serves 120 client companies, each with its own travel policy covering fare classes, hotel caps and approval rules. Today every client's policy is pasted into one shared 60,000-token system prompt, with a section telling Claude to apply the policy for the user's company. Policies change on different dates throughout the year, and each edit means re-running the full regression eval for all 120 clients before release. Account managers complain that a two-line policy change takes a week to go live. Which redesign best improves maintainability?",
+    "q_vi": "Trợ lý đặt vé của một đại lý du lịch doanh nghiệp phục vụ 120 công ty khách hàng, mỗi công ty có chính sách công tác riêng về hạng vé, mức trần khách sạn và quy tắc duyệt. Hiện chính sách của mọi khách hàng được dán vào một system prompt chung 60.000 token, kèm một đoạn dặn Claude áp dụng chính sách của công ty người dùng. Chính sách đổi vào những ngày khác nhau trong năm, và mỗi lần sửa phải chạy lại toàn bộ eval hồi quy cho cả 120 khách hàng trước khi phát hành. Người quản lý khách hàng phàn nàn rằng sửa hai dòng chính sách mất một tuần mới có hiệu lực. Thiết kế lại thế nào cải thiện khả năng bảo trì tốt nhất?",
+    "options": [
+      {
+        "en": "Split the shared prompt into 120 separate system prompts, one per client, each maintained by that client's account manager.",
+        "vi": "Tách prompt chung thành 120 system prompt riêng, mỗi khách hàng một bản, do người quản lý khách hàng đó tự bảo trì."
+      },
+      {
+        "en": "Store each policy as documents in an index filtered by the user's company, keeping the prompt for role and booking behavior.",
+        "vi": "Lưu mỗi chính sách thành tài liệu trong index lọc theo công ty của người dùng, prompt chỉ giữ vai trò và cách đặt vé."
+      },
+      {
+        "en": "Keep one shared prompt but compress each policy into a short summary so the whole prompt uses far fewer tokens.",
+        "vi": "Giữ một prompt chung nhưng nén mỗi chính sách thành bản tóm tắt ngắn để cả prompt dùng ít token hơn nhiều."
+      },
+      {
+        "en": "Freeze policy edits into a single quarterly release so that the full regression eval runs only four times a year.",
+        "vi": "Gom mọi lần sửa chính sách vào một đợt phát hành mỗi quý để chỉ phải chạy eval hồi quy bốn lần một năm."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "index filtered by the user's company"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Nội dung riêng của từng khách hàng, đổi vào lúc khác nhau, nên nằm trong index đã lọc theo công ty, không trong prompt chung.",
+      "why_correct_vi": "Thành phần làm hỏng yêu cầu bảo trì là system prompt chung: mọi chính sách dính vào nhau nên sửa một khách hàng buộc phải kiểm lại cả 120. Đưa chính sách thành tài liệu trong index, lọc theo công ty lấy từ session, thì sửa chính sách là cập nhật tài liệu của đúng một khách hàng; prompt ngắn và ổn định (còn cache được), eval chỉ cần kiểm phần bị ảnh hưởng. Lọc theo công ty cũng tránh áp nhầm chính sách của công ty khác.",
+      "why_wrong_vi": "A: 120 prompt là 120 chỗ lệch nhau và 120 bộ eval, khó bảo trì hơn. C: tóm tắt làm mất chi tiết (mức trần, điều kiện duyệt) và vẫn sửa chung một prompt. D: đóng băng theo quý làm thời gian có hiệu lực còn dài hơn.",
+      "concept_vi": "Quy định nghiệp vụ đổi thường xuyên không nên nằm trong prompt: phép tính đưa ra code có test, tài liệu tra cứu riêng theo khách hàng đưa vào index đã lọc.",
+      "tip_vi": "Prompt nên chứa thứ ổn định (vai trò, giọng văn, cách làm việc); thứ đổi theo khách hàng hay theo thời gian để ở chỗ khác."
+    }
+  },
+  {
+    "id": "D1.2-024",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Memory keyed by claimed name",
+    "difficulty": 3,
+    "q_en": "A fitness-coaching app gives its assistant long-term memory of each member's goals, injuries and medical notes. Members sign in with an app account before chatting. The memory loader is:\n```python\ndef load_memory(chat):\n    name = extract_name(chat.messages)   # assistant asks \"Who am I talking to?\"\n    return memory_store.get(key=name.lower())\n\nreply = claude(system=COACH_PROMPT,\n               context=load_memory(chat),\n               messages=chat.messages)\n```\nUnder the trust condition 'a member types another member's name', which component fails first, and what is the fix?",
+    "q_vi": "Một app huấn luyện thể hình cho trợ lý trí nhớ dài hạn về mục tiêu, chấn thương và ghi chú y tế của từng hội viên. Hội viên đăng nhập bằng tài khoản app trước khi chat. Hàm nạp trí nhớ như artifact phía trên. Dưới điều kiện tin cậy 'một hội viên gõ tên của hội viên khác', thành phần nào hỏng trước, và sửa thế nào?",
+    "options": [
+      {
+        "en": "The coaching prompt, which should tell Claude to refuse to discuss anyone other than the member who opened the chat.",
+        "vi": "Prompt huấn luyện, lẽ ra phải dặn Claude từ chối bàn về bất kỳ ai ngoài hội viên đã mở cuộc chat."
+      },
+      {
+        "en": "The memory store, which should encrypt every record so that leaked health notes cannot be read by other people.",
+        "vi": "Kho trí nhớ, lẽ ra phải mã hoá mọi bản ghi để ghi chú sức khoẻ bị lộ không ai khác đọc được."
+      },
+      {
+        "en": "The memory loader, which keys on a name from the chat; key it on the signed-in account ID from the session instead.",
+        "vi": "Hàm nạp trí nhớ, vì lấy khoá từ tên trong chat; đổi sang khoá theo mã tài khoản đã đăng nhập lấy từ session."
+      },
+      {
+        "en": "The model call, which should use a larger tier that is better at noticing when a user is impersonating someone.",
+        "vi": "Lượt gọi model, lẽ ra nên dùng bậc lớn hơn, giỏi nhận ra khi người dùng mạo danh người khác."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "signed-in account ID"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Hàm nạp trí nhớ dùng tên do người dùng tự khai làm khoá, nên ai gõ tên người khác là nạp được ghi chú y tế của họ.",
+      "why_correct_vi": "Lần theo dữ liệu nhạy cảm: ghi chú y tế được đưa vào context ở bước nạp trí nhớ, trước cả khi model trả lời. Khoá tra cứu là tên lấy từ tin nhắn, thứ người dùng tự gõ, trong khi hệ thống đã có danh tính đáng tin từ đăng nhập. Đổi khoá sang mã tài khoản từ session thì việc gõ tên người khác không còn tác dụng.",
+      "why_wrong_vi": "A: dữ liệu của người khác đã nằm trong context; lời dặn chỉ trông model đừng nhắc tới. B: mã hoá khi lưu không giúp gì vì chính hàm nạp giải mã và đưa vào context cho người hỏi. D: không model nào đáng tin để phát hiện mạo danh khi hệ thống đã tự đưa dữ liệu sai người vào.",
+      "concept_vi": "Danh tính phải lấy từ session đã xác thực trước mọi bước truy xuất, kể cả bước nạp memory; không bao giờ lấy từ điều người dùng hay model nói trong cuộc chat.",
+      "tip_vi": "Tìm trong code chỗ lấy khoá tra cứu: nếu nó đến từ chat.messages hay đầu ra của model thì đó là chỗ hỏng."
+    }
+  },
+  {
+    "id": "D1.2-025",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "single",
+    "topic": "Requirement-driven review approach",
+    "difficulty": 1,
+    "q_en": "An agricultural cooperative asks its architect to review a proposed Claude assistant for 30,000 member farmers before any build work starts. The proposal lists three requirements: handle a fivefold spike during planting season, update subsidy rules within one day of a ministry notice, and let each farmer see only their own contracts and payments. The architect has one week, and the board wants a short list of concrete fixes rather than a general quality grade. Which review approach best matches what the evaluation must produce?",
+    "q_vi": "Một hợp tác xã nông nghiệp nhờ kiến trúc sư rà đề xuất trợ lý Claude cho 30.000 nông dân thành viên trước khi bắt tay xây dựng. Đề xuất nêu ba yêu cầu: chịu được đợt tăng gấp năm vào mùa gieo trồng, cập nhật quy định trợ cấp trong một ngày sau khi có thông báo của bộ, và mỗi nông dân chỉ xem được hợp đồng và khoản thanh toán của mình. Kiến trúc sư có một tuần, và hội đồng muốn một danh sách ngắn các cách sửa cụ thể chứ không phải một điểm chất lượng chung chung. Cách rà soát nào khớp nhất với thứ mà bản đánh giá phải đưa ra?",
+    "options": [
+      {
+        "en": "Compile a checklist of general best practices and mark each one as present or absent in the proposal, then total the gaps.",
+        "vi": "Lập danh sách kiểm các thực hành tốt chung và đánh dấu từng mục là có hay không có trong đề xuất, rồi cộng các chỗ thiếu."
+      },
+      {
+        "en": "Build the system first and run a full load test, since real problems only appear under real traffic and real users.",
+        "vi": "Xây hệ thống trước rồi chạy thử tải toàn diện, vì vấn đề thật chỉ xuất hiện dưới lưu lượng thật và người dùng thật."
+      },
+      {
+        "en": "Ask the proposing team to rate each requirement as low, medium or high risk and focus the review on the highest-rated ones first.",
+        "vi": "Yêu cầu đội đề xuất tự đánh giá từng yêu cầu ở mức rủi ro thấp, vừa hay cao và tập trung rà soát vào những mục cao nhất trước."
+      },
+      {
+        "en": "For each requirement, trace a request through input, processing, output and feedback, and name the first component to fail.",
+        "vi": "Với từng yêu cầu, lần theo một request qua đầu vào, xử lý, đầu ra và phản hồi, rồi chỉ ra thành phần hỏng đầu tiên."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "name the first component to fail"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Lấy từng yêu cầu, đặt thiết kế vào đúng điều kiện đó, lần theo request qua bốn tầng và chỉ ra thành phần hỏng trước.",
+      "why_correct_vi": "Hội đồng cần cách sửa cụ thể, và mỗi yêu cầu (tải mùa vụ, đổi quy định, phân quyền) là một điều kiện riêng. Đặt thiết kế vào từng điều kiện rồi lần theo request cho ra đúng một thành phần hỏng trước mỗi yêu cầu, kèm cách sửa ở chính chỗ đó. Làm được ngay trên giấy, trước khi xây.",
+      "why_wrong_vi": "A: checklist chung cho ra danh sách dài 'nên có' mà không gắn với yêu cầu nào, không chỉ ra chỗ hỏng trước. B: để tới lúc xây xong mới biết là quá muộn và chỉ kiểm được một trong ba yêu cầu. C: đội đề xuất tự chấm rủi ro thiết kế của mình không phải đánh giá độc lập và không cho ra thành phần cụ thể.",
+      "concept_vi": "Đánh giá kiến trúc đầu cuối: theo từng yêu cầu (scalability, maintainability, access-control), lần theo request dưới điều kiện tương ứng và chỉ ra thành phần hỏng trước.",
+      "tip_vi": "Đáp án 'liệt kê mọi điều có thể cải thiện' trông chăm chỉ nhưng không trả lời câu hỏi 'chỗ nào hỏng trước'."
+    }
+  },
+  {
+    "id": "D1.2-026",
+    "domain": 1,
+    "objective": "D1.2",
+    "type": "multi",
+    "topic": "Feedback layer without PII exposure",
+    "difficulty": 2,
+    "q_en": "A telehealth provider's symptom-intake assistant logs every conversation verbatim, including names, dates of birth and insurance numbers, to a shared analytics bucket that the whole product team can read. The team improves the prompt by reading these logs. The requirements state that the assistant must keep improving without exposing patient data, and that errors already confirmed by clinicians must not return after a prompt or model change. Which TWO changes to the feedback layer meet these requirements? (Choose TWO.)",
+    "q_vi": "Trợ lý tiếp nhận triệu chứng của một nhà cung cấp dịch vụ khám từ xa ghi nguyên văn mọi cuộc trò chuyện, gồm tên, ngày sinh và số bảo hiểm, vào một kho phân tích dùng chung mà cả đội sản phẩm đọc được. Đội cải thiện prompt bằng cách đọc các log này. Yêu cầu nêu rõ trợ lý phải tiếp tục tốt lên mà không làm lộ dữ liệu bệnh nhân, và các lỗi bác sĩ đã xác nhận không được quay lại sau khi đổi prompt hay model. Hai thay đổi nào cho tầng phản hồi đáp ứng các yêu cầu này? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Redact patient identifiers before conversations are logged, and restrict who is allowed to read the logs.",
+        "vi": "Che thông tin định danh bệnh nhân trước khi ghi log, và giới hạn ai được đọc log."
+      },
+      {
+        "en": "Add clinician-confirmed errors, redacted, to an automated eval suite that runs on every prompt or model change.",
+        "vi": "Đưa các lỗi bác sĩ đã xác nhận, đã che dữ liệu, vào bộ eval tự động chạy mỗi lần đổi prompt hay model."
+      },
+      {
+        "en": "Keep verbatim logs but move them to a bucket in another region so that fewer engineers browse them.",
+        "vi": "Giữ log nguyên văn nhưng chuyển sang kho ở vùng khác để ít kỹ sư lướt xem hơn."
+      },
+      {
+        "en": "Let the model rewrite its own system prompt each night based on the conversations patients rated poorly.",
+        "vi": "Cho model tự viết lại system prompt mỗi đêm dựa trên các cuộc trò chuyện bị bệnh nhân chấm thấp."
+      },
+      {
+        "en": "Stop logging conversations entirely so that the feedback layer can never expose any patient data.",
+        "vi": "Ngừng ghi log hoàn toàn để tầng phản hồi không bao giờ làm lộ dữ liệu bệnh nhân."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "Redact patient identifiers",
+      "automated eval suite"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Che PII trước khi ghi log và giới hạn người đọc; lỗi đã xác nhận quay về bộ eval tự động.",
+      "why_correct_vi": "Tầng phản hồi đang làm đúng mục đích (cải thiện) nhưng sai cách: giữ nguyên PII và ai cũng đọc được. Che định danh trước khi ghi và giới hạn quyền đọc giải quyết yêu cầu không lộ dữ liệu. Yêu cầu thứ hai cần lỗi đã được bác sĩ xác nhận, đã che, vào bộ eval chạy tự động trên mỗi thay đổi, để lỗi cũ quay lại là thấy ngay.",
+      "why_wrong_vi": "C: đổi vùng lưu trữ không che được dữ liệu và không giới hạn được ai đọc; vùng dữ liệu là chuyện khác với quyền truy cập. D: model tự sửa prompt không có kiểm soát, không có eval chặn hồi quy, và tín hiệu 'chấm thấp' chưa được xác nhận là lỗi. E: làm quá tay; mất luôn khả năng cải thiện mà yêu cầu đòi.",
+      "concept_vi": "Tầng phản hồi tốt: log đã che PII, quyền đọc giới hạn, lỗi đã xác nhận đưa vào eval tự động. Che PII thường có hai chỗ: trước khi gửi model và trước khi ghi log.",
+      "tip_vi": "'Bỏ hẳn' và 'giữ nguyên nhưng đổi chỗ' đều là bẫy; chọn cách giữ giá trị của log mà bỏ phần rủi ro."
+    }
+  }
+]

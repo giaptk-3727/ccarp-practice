@@ -1,0 +1,254 @@
+[
+  {
+    "id": "D2.6-001",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Effort per task class",
+    "difficulty": 2,
+    "q_en": "A tax-preparation firm runs a long-running review agent on a mid-tier model that checks client returns during filing season. Requirements: at least 90% of returns pass the reviewer's check on the first attempt, and each return finishes within 12 minutes so human preparers can sign off on schedule. The team measured two classes of returns at several effort levels on a labeled set:\n```\nclass (eval set)        medium         high           xhigh\nstandard returns (50)   96%, 4 min     97%, 7 min     not run\ncomplex returns (25)    79%, 6 min     91%, 10 min    92%, 19 min\n```\nA cheap pre-scan can flag complex returns (multiple schedules, foreign income) before review. Which allocation should the architect choose?",
+    "q_vi": "Một công ty dịch vụ khai thuế chạy agent rà soát chạy dài trên model bậc trung để kiểm tra tờ khai của khách trong mùa quyết toán. Yêu cầu: ít nhất 90% tờ khai qua bước kiểm của người rà soát ngay lần đầu, và mỗi tờ khai xong trong 12 phút để người khai thuế ký duyệt kịp lịch. Đội đã đo hai loại tờ khai ở vài mức effort trên một bộ có nhãn (xem artifact phía trên). Một bước quét rẻ có thể đánh dấu tờ khai phức tạp (nhiều phụ lục, thu nhập nước ngoài) trước khi rà soát. Kiến trúc sư nên phân bổ thế nào?",
+    "options": [
+      {"en": "Use the pre-scan to route standard returns to medium effort and complex returns to high effort.", "vi": "Dùng bước quét để chuyển tờ khai thường sang effort medium và tờ khai phức tạp sang effort high."},
+      {"en": "Run every return at high effort, since that single setting meets both the accuracy and the time target for both classes.", "vi": "Chạy mọi tờ khai ở effort high, vì riêng mức này đạt cả yêu cầu độ chính xác lẫn thời gian cho cả hai loại."},
+      {"en": "Run complex returns at xhigh effort because it gives the highest measured accuracy for that class of return.", "vi": "Chạy tờ khai phức tạp ở effort xhigh vì đó là mức có độ chính xác đo được cao nhất cho loại tờ khai này."},
+      {"en": "Run every return at medium effort and rely on human preparers to catch the failures on the complex returns.", "vi": "Chạy mọi tờ khai ở effort medium và dựa vào người khai thuế bắt các lỗi ở những tờ khai phức tạp."}
+    ],
+    "answer": [0],
+    "keywords": ["standard returns to medium effort", "complex returns to high effort"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Mỗi loại việc lấy mức effort thấp nhất đạt 90% trong 12 phút: thường là medium, phức tạp là high.",
+      "why_correct_vi": "Tờ khai thường đạt 96% ở medium trong 4 phút; lên high chỉ thêm 1 điểm mà chậm gần gấp đôi. Tờ khai phức tạp ở medium chỉ 79%, dưới ngưỡng, còn high đạt 91% trong 10 phút. Bước quét trước cho phép gán mức theo loại. Đổi lại, đội phải duy trì bước quét và bộ đo cho từng loại.",
+      "why_wrong_vi": "B: đạt yêu cầu nhưng tờ khai thường tốn thêm 3 phút và nhiều token hơn chỉ để được 1 điểm, không phải mức thấp nhất đạt ngưỡng. C: xhigh mất 19 phút, vượt giới hạn 12 phút. D: tờ khai phức tạp chỉ 79%, dưới yêu cầu 90%, đẩy lỗi sang người.",
+      "concept_vi": "Đo từng loại việc ở vài mức effort, chọn mức thấp nhất đạt độ chính xác trong giới hạn độ trễ; xhigh/max chỉ khi bộ đo cho thấy lợi thật và vẫn trong giới hạn.",
+      "tip_vi": "Mức có độ chính xác cao nhất thường là bẫy khi đề có giới hạn độ trễ."
+    }
+  },
+  {
+    "id": "D2.6-002",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Effort is not context control",
+    "difficulty": 1,
+    "q_en": "A logistics company's route-planning agent runs nine-hour sessions, calling map, traffic, and depot tools hundreds of times. Plan quality is good in the first hours but drops noticeably by hour eight, when the context holds several hundred thousand tokens of old tool results the agent no longer needs. The session is still well below the model's context window. A team lead proposes raising effort to max for the whole session. What should the architect recommend instead?",
+    "q_vi": "Agent lập tuyến giao hàng của một công ty logistics chạy session chín giờ, gọi tool bản đồ, giao thông và kho hàng hàng trăm lần. Chất lượng kế hoạch tốt ở những giờ đầu nhưng giảm rõ ở giờ thứ tám, khi context chứa vài trăm nghìn token kết quả tool cũ mà agent không còn cần. Session vẫn còn xa giới hạn context window của model. Một trưởng nhóm đề xuất nâng effort lên max cho cả session. Kiến trúc sư nên khuyến nghị gì thay vào đó?",
+    "options": [
+      {"en": "Raise effort to max, since deeper reasoning per turn offsets the noise from old tool results.", "vi": "Nâng effort lên max, vì suy luận sâu hơn ở mỗi lượt bù được nhiễu từ kết quả tool cũ."},
+      {"en": "Manage the context itself, for example with context editing that clears old tool results above a threshold.", "vi": "Quản chính context, ví dụ bằng context editing dọn kết quả tool cũ khi vượt một ngưỡng."},
+      {"en": "Lower effort to low so each turn produces fewer tokens and the context grows more slowly.", "vi": "Hạ effort xuống low để mỗi lượt sinh ít token hơn và context tăng chậm hơn."},
+      {"en": "Take no action until the session approaches the context window, since quality loss before then is noise.", "vi": "Chưa làm gì cho tới khi session gần chạm context window, vì giảm chất lượng trước đó chỉ là nhiễu."}
+    ],
+    "answer": [1],
+    "keywords": ["Manage the context itself", "context editing"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Effort chỉnh độ sâu suy luận từng lượt, không giải quyết chuyện context phình lên vì kết quả tool cũ.",
+      "why_correct_vi": "Chất lượng giảm khớp với context rot: độ chính xác giảm dần khi số token tăng, dù chưa chạm giới hạn window. Nguyên nhân là kết quả tool cũ dồn lại, nên cần công cụ quản vòng đời context như context editing. Effort không làm số token đó biến mất.",
+      "why_wrong_vi": "A: max làm mỗi lượt dài thêm vì thinking, context còn phình nhanh hơn. C: low giảm năng lực suy luận, trong khi kết quả tool vẫn dồn lại như cũ. D: context rot xảy ra trước khi chạm window; chờ tới giới hạn là bỏ qua vấn đề đang thấy.",
+      "concept_vi": "Effort quyết định Claude suy luận kỹ tới đâu mỗi lượt; context editing, memory tool và compaction mới quản độ dài và vòng đời context.",
+      "tip_vi": "Đáp án 'chỉnh effort' cho vấn đề context dài là bẫy kinh điển của mục tiêu này."
+    }
+  },
+  {
+    "id": "D2.6-003",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Excluding memory from clearing",
+    "difficulty": 1,
+    "q_en": "A publishing house runs a copy-editing agent over book manuscripts. It uses the memory tool to keep the house style decisions for each title, and context editing to clear old tool results. Editors notice that after each clearing event the agent re-opens the same style file several times, and twice it applied a style choice the author had already rejected.\n```\n\"context_management\": {\n  \"edits\": [{\n    \"type\": \"clear_tool_uses_20250919\",\n    \"trigger\": {\"type\": \"input_tokens\", \"value\": 120000},\n    \"keep\": {\"type\": \"tool_uses\", \"value\": 4}\n  }]\n}\n```\nWhich change addresses this?",
+    "q_vi": "Một nhà xuất bản chạy agent biên tập bản thảo sách. Agent dùng memory tool để giữ các quyết định văn phong của từng đầu sách, và context editing để dọn kết quả tool cũ. Biên tập viên thấy sau mỗi lần dọn, agent mở lại cùng một file văn phong nhiều lần, và hai lần áp một lựa chọn văn phong mà tác giả đã bác (xem cấu hình ở artifact phía trên). Thay đổi nào xử lý được chuyện này?",
+    "options": [
+      {"en": "Raise keep to 40 tool uses so the memory tool results are less likely to be among the ones that get cleared.", "vi": "Nâng keep lên 40 tool use để kết quả của memory tool ít khả năng nằm trong phần bị dọn."},
+      {"en": "Disable the memory tool and paste each title's style decisions into the system prompt at the start of every session.", "vi": "Tắt memory tool và dán quyết định văn phong của từng đầu sách vào system prompt khi bắt đầu mỗi session."},
+      {"en": "Add \"exclude_tools\": [\"memory\"] to the edit so results of the memory tool are never cleared.", "vi": "Thêm \"exclude_tools\": [\"memory\"] vào edit để kết quả của memory tool không bao giờ bị dọn."},
+      {"en": "Raise the trigger to 400,000 input tokens so that clearing happens less often during a long session.", "vi": "Nâng trigger lên 400.000 token đầu vào để việc dọn xảy ra ít hơn trong một session dài."}
+    ],
+    "answer": [2],
+    "keywords": ["exclude_tools", "never cleared"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Kết quả memory chứa quyết định đã chốt, nên loại tool memory khỏi việc dọn bằng exclude_tools.",
+      "why_correct_vi": "Cấu hình hiện tại dọn mọi kết quả tool cũ, kể cả nội dung file văn phong agent vừa đọc từ memory. Sau khi dọn, agent không còn thấy quyết định, nên đọc lại hoặc làm sai. exclude_tools giữ kết quả của tool memory qua mọi lần dọn, còn kết quả tool khác vẫn được dọn như cũ.",
+      "why_wrong_vi": "A: keep lớn chỉ làm kết quả memory bị dọn muộn hơn, vẫn bị dọn, và dọn được ít token hơn. B: mất khả năng ghi quyết định mới trong lúc làm và giữ qua session. D: dọn thưa hơn chỉ giảm tần suất, context lại phình to hơn giữa các lần dọn.",
+      "concept_vi": "Context editing có exclude_tools để chừa những tool mà kết quả phải luôn còn, điển hình là memory.",
+      "tip_vi": "Sửa bằng tham số cấu hình đúng chỗ thay vì nới ngưỡng cho lỗi xảy ra thưa đi."
+    }
+  },
+  {
+    "id": "D2.6-004",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Clear-at-least to protect cache",
+    "difficulty": 2,
+    "q_en": "An insurer's prior-authorization agent runs all-day sessions with context editing enabled. Cost per session doubled after the feature was turned on. Telemetry around clearing events:\n```\nevent      tokens_cleared   next req cache_read   next req cache_creation\nclear #14  1,850            0                     131,200\nclear #15  2,100            0                     132,900\nclear #16  1,700            0                     133,400\nclearing events per hour: 11\n```\nWhich configuration change should the architect make?",
+    "q_vi": "Agent xét duyệt trước (prior-authorization) của một công ty bảo hiểm chạy session cả ngày với context editing đã bật. Chi phí mỗi session tăng gấp đôi sau khi bật tính năng này. Telemetry quanh các lần dọn ở artifact phía trên. Kiến trúc sư nên đổi cấu hình nào?",
+    "options": [
+      {"en": "Turn context editing off entirely, because clearing tool results always costs more in lost cache than it ever saves in tokens.", "vi": "Tắt hẳn context editing, vì dọn kết quả tool luôn tốn nhiều cache bị mất hơn số token tiết kiệm được."},
+      {"en": "Lower the trigger threshold so that clearing starts earlier in the session and removes tool results sooner.", "vi": "Hạ ngưỡng trigger để việc dọn bắt đầu sớm hơn trong session và xoá kết quả tool sớm hơn."},
+      {"en": "Switch the trigger type to tool_uses with a value of 1 so that each clear is small and predictable.", "vi": "Đổi kiểu trigger sang tool_uses với giá trị 1 để mỗi lần dọn đều nhỏ và dễ đoán."},
+      {"en": "Set clear_at_least to a large amount so a clear runs only when it frees enough tokens to justify the lost cache.", "vi": "Đặt clear_at_least ở mức lớn để chỉ dọn khi bớt đủ nhiều token, bõ công mất cache."}
+    ],
+    "answer": [3],
+    "keywords": ["clear_at_least", "justify the lost cache"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Mỗi lần dọn làm mất cache từ chỗ bị dọn về sau; dọn vài nghìn token mà ghi lại 130.000 token là lỗ.",
+      "why_correct_vi": "Sau mỗi lần dọn, request kế tiếp không đọc được cache và phải ghi lại khoảng 130.000 token, trong khi chỉ bớt được khoảng 2.000 token. Với 11 lần mỗi giờ, chi phí ghi lại vượt xa phần tiết kiệm. clear_at_least bắt mỗi lần dọn phải bớt ít nhất một lượng lớn (ví dụ vài chục nghìn token), nếu không thì bỏ qua lần đó, nên dọn thưa mà mỗi lần đáng giá.",
+      "why_wrong_vi": "A: làm quá tay; dọn đúng cách vẫn giữ context gọn và chất lượng ổn định cho session dài. B: dọn sớm hơn và thường hơn làm mất cache thường hơn. C: dọn sau mỗi tool use là dọn nhỏ và dày nhất, đúng kiểu đang gây lỗ.",
+      "concept_vi": "clear_at_least đặt lượng token tối thiểu mỗi lần dọn; chỉ đáng dọn khi bớt được nhiều, vì mỗi lần dọn làm mất cache phía sau.",
+      "tip_vi": "Telemetry có cache_read về 0 ngay sau mỗi lần dọn nhỏ là dấu hiệu cần clear_at_least."
+    }
+  },
+  {
+    "id": "D2.6-005",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "multi",
+    "topic": "Persisting decisions across sessions",
+    "difficulty": 2,
+    "q_en": "An architecture firm uses a Claude agent to check building designs against fire codes. A project review spans several days, one session per working day. The firm's data policy requires that project data stay on firm-controlled storage. The agent's log:\n```\nThu 17:40  decision: corridor doors -> EI 30 (per client memo 27 Nov)\nThu 18:05  session closed (compaction ran 2x during the day)\nMon 08:10  new session started, empty context\nMon 09:22  decision: corridor doors -> EI 60\n```\nWhich TWO changes should the architect make? (Choose TWO.)",
+    "q_vi": "Một công ty kiến trúc dùng agent Claude kiểm tra thiết kế công trình theo quy chuẩn phòng cháy. Một đợt rà soát dự án kéo dài vài ngày, mỗi ngày làm việc một session. Chính sách dữ liệu của công ty yêu cầu dữ liệu dự án nằm trên nơi lưu trữ do công ty kiểm soát. Log của agent ở artifact phía trên. Kiến trúc sư nên làm HAI thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {"en": "Enable the memory tool so the agent records settled decisions in its memory directory and reads them at the start of the next session.", "vi": "Bật memory tool để agent ghi các quyết định đã chốt vào thư mục memory và đọc lại khi bắt đầu session sau."},
+      {"en": "Implement the memory tool's file operations on firm-controlled storage, rejecting any path outside the memory directory.", "vi": "Hiện thực các thao tác file của memory tool trên nơi lưu trữ do công ty kiểm soát, từ chối mọi đường dẫn ra ngoài thư mục memory."},
+      {"en": "Raise the compaction threshold so Thursday's summary keeps more detail for Monday's session.", "vi": "Nâng ngưỡng compaction để bản tóm tắt của thứ Năm giữ nhiều chi tiết hơn cho session thứ Hai."},
+      {"en": "Raise effort to xhigh so Monday's reasoning reaches the same conclusion as Thursday's.", "vi": "Nâng effort lên xhigh để suy luận thứ Hai đi tới cùng kết luận như thứ Năm."},
+      {"en": "Increase the keep value in context editing so Thursday's decision stays in context longer.", "vi": "Tăng giá trị keep trong context editing để quyết định thứ Năm nằm trong context lâu hơn."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["memory tool", "firm-controlled storage"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Thông tin phải sống qua nhiều session cần memory tool, và memory tool chạy phía client nên lưu trên hạ tầng của công ty.",
+      "why_correct_vi": "Session thứ Hai bắt đầu với context trống, nên mọi thứ chỉ có trong context thứ Năm (kể cả bản tóm tắt compaction) đều mất. Memory tool cho Claude ghi quyết định vào thư mục memory và đọc lại ở session sau (A). Memory tool chạy phía client: Claude chỉ gửi yêu cầu thao tác file, ứng dụng tự đọc ghi trên nơi lưu trữ của mình, nên đáp ứng chính sách dữ liệu, với điều kiện ứng dụng chặn đường dẫn ra ngoài thư mục (B).",
+      "why_wrong_vi": "C: compaction chỉ tóm context trong session; bản tóm tắt không sang được session mới. D: effort không mang thông tin qua session; suy luận lại vẫn có thể ra kết luận khác vì thiếu bản ghi nhớ của khách. E: keep chỉ tác động trong một session, session mới vẫn trống.",
+      "concept_vi": "Context editing và compaction quản context trong một session; memory tool giữ thông tin qua các session cách nhau nhiều ngày.",
+      "tip_vi": "Thấy 'session mới, context trống' trong đề thì nghĩ ngay tới memory tool."
+    }
+  },
+  {
+    "id": "D2.6-006",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "On-demand compaction trade-off",
+    "difficulty": 3,
+    "q_en": "An airline's rebooking chat agent handles passengers during mass disruptions; sessions can last hours as flights keep changing. It currently uses threshold compaction plus context editing in context_management. Passengers complain that the chat freezes for 30 to 50 seconds at random moments, and the product SLA forbids pauses over 10 seconds. An excerpt from the draft ADR:\n```\nDecision: replace threshold compaction (compact_20260112)\nOption 1: on-demand compaction in the background\nOption 2: keep threshold compaction, threshold 20k tokens\nOption 3: on-demand compaction + clear_tool_uses in the same request\nOption 4: no compaction; rely on the context window\n```\nWhich option should the ADR record, with which consequence?",
+    "q_vi": "Agent chat đổi vé của một hãng bay xử lý hành khách khi có gián đoạn diện rộng; session có thể kéo dài nhiều giờ vì chuyến bay liên tục thay đổi. Hiện agent dùng compaction theo ngưỡng cộng context editing trong context_management. Hành khách phàn nàn chat đứng 30 tới 50 giây vào những lúc bất kỳ, còn SLA sản phẩm cấm dừng quá 10 giây. Trích bản nháp ADR ở artifact phía trên. ADR nên ghi phương án nào, kèm hệ quả gì?",
+    "options": [
+      {"en": "Option 1, recording that on-demand compaction cannot share a request with context_management, so context editing is dropped there.", "vi": "Phương án 1, ghi rõ compaction theo yêu cầu không đặt chung request với context_management, nên ở đó bỏ context editing."},
+      {"en": "Option 2, recording that a lower compaction threshold makes each compaction shorter, keeping every pause under 10 seconds.", "vi": "Phương án 2, ghi rằng ngưỡng compaction thấp hơn làm mỗi lần compaction ngắn hơn, giữ mọi lần dừng dưới 10 giây."},
+      {"en": "Option 3, recording that the team keeps both background summarization and tool-result clearing in the same request with no loss of either.", "vi": "Phương án 3, ghi rằng đội giữ được cả tóm tắt chạy nền lẫn dọn kết quả tool trong cùng một request mà không mất cái nào."},
+      {"en": "Option 4, recording that a large context window removes the need for any lifecycle strategy such as compaction or clearing.", "vi": "Phương án 4, ghi rằng context window lớn nên không cần chiến lược vòng đời nào như compaction hay dọn kết quả."}
+    ],
+    "answer": [0],
+    "keywords": ["cannot share a request with context_management"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Agent không được dừng chờ tóm tắt thì dùng compaction theo yêu cầu chạy nền, chấp nhận mất context editing ở các request đó.",
+      "why_correct_vi": "Compaction theo ngưỡng chạy ngay trong request chạm ngưỡng nên request đó lâu hơn, gây các lần đứng 30-50 giây, vi phạm SLA. Compaction theo yêu cầu chạy ở nền trong khi việc vẫn tiếp tục. Nhưng nó bật bằng tham số compaction riêng và không đặt chung một request với context_management, nên ADR phải ghi rõ đánh đổi: các request đó không dùng được context editing.",
+      "why_wrong_vi": "B: ngưỡng tối thiểu của compaction theo ngưỡng là 50.000 token, 20k không hợp lệ; dù hợp lệ thì compaction vẫn chạy trong request và xảy ra thường hơn. C: không được đặt chung hai cơ chế trong một request; 'không mất gì' là dấu hiệu đáng nghi. D: context rot làm chất lượng giảm trước khi chạm window, và session nhiều giờ vẫn phình.",
+      "concept_vi": "Compaction theo ngưỡng: chạy trong request chạm ngưỡng, request đó chậm. Compaction theo yêu cầu: chạy nền, nhưng không dùng chung request với context_management.",
+      "tip_vi": "ADR tốt ghi đánh đổi; đáp án 'giữ được tất cả, không mất gì' thường sai."
+    }
+  },
+  {
+    "id": "D2.6-007",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Diagnosing compaction latency",
+    "difficulty": 2,
+    "q_en": "A pharmaceutical company runs a batch literature-review agent. Each review task may take up to 30 minutes and no human waits on individual requests. The agent uses threshold compaction at 200,000 input tokens. Latency telemetry from one task:\n```\nreq    input_tokens_before   duration   note\n141    184,300               11.8 s\n142    197,900               12.4 s\n143    203,600               71.2 s\n144    61,900                9.6 s\n```\nAn engineer files an incident for request 143. What is the best assessment?",
+    "q_vi": "Một công ty dược chạy agent tổng quan tài liệu theo lô. Mỗi tác vụ tổng quan được phép mất tới 30 phút và không ai ngồi chờ từng request. Agent dùng compaction theo ngưỡng ở 200.000 token đầu vào. Telemetry độ trễ của một tác vụ ở artifact phía trên. Một kỹ sư mở sự cố cho request 143. Đánh giá đúng nhất là gì?",
+    "options": [
+      {"en": "Request 143 hit a transient network fault; add a retry with backoff for requests longer than 60 seconds.", "vi": "Request 143 gặp lỗi mạng tạm thời; thêm retry kèm backoff cho request dài quá 60 giây."},
+      {"en": "Threshold compaction ran inside request 143, which is expected and acceptable within the 30-minute task budget.", "vi": "Compaction theo ngưỡng chạy ngay trong request 143, đó là hành vi dự kiến và chấp nhận được trong ngân sách 30 phút mỗi tác vụ."},
+      {"en": "Switch to on-demand compaction to remove the spike, since slow requests always indicate a misconfiguration.", "vi": "Chuyển sang compaction theo yêu cầu để bỏ đỉnh độ trễ, vì request chậm luôn là dấu hiệu cấu hình sai."},
+      {"en": "Lower the effort level so that the request crossing the threshold completes faster.", "vi": "Hạ mức effort để request vượt ngưỡng chạy xong nhanh hơn."}
+    ],
+    "answer": [1],
+    "keywords": ["ran inside request 143", "30-minute task budget"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Request 143 là request vượt ngưỡng 200.000, compaction chạy trong nó nên lâu hơn; với tác vụ theo lô 30 phút thì chấp nhận được.",
+      "why_correct_vi": "Input trước request 143 vượt 200.000 token, và request 144 chỉ còn khoảng 62.000 token, đúng dấu hiệu compaction đã thay các lượt cũ bằng bản tóm tắt. Compaction theo ngưỡng chạy ngay trong request chạm ngưỡng nên request đó chậm hơn. Không ai chờ từng request và tác vụ có 30 phút, nên thêm khoảng một phút không phải sự cố.",
+      "why_wrong_vi": "A: retry một request đang chạy compaction chỉ làm lặp công việc, và đây không phải lỗi mạng. C: compaction theo yêu cầu không cần ở đây và buộc bỏ context editing trong request đó; request chậm không luôn là cấu hình sai. D: effort không phải nguyên nhân, hạ effort giảm chất lượng tổng quan.",
+      "concept_vi": "Compaction theo ngưỡng chạy trong request chạm ngưỡng; hợp với việc chạy nền có ngân sách thời gian rộng, không hợp với chat không được dừng.",
+      "tip_vi": "Đọc input_tokens trước và sau: tụt mạnh ngay sau request chậm là dấu vết của compaction."
+    }
+  },
+  {
+    "id": "D2.6-008",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Compaction summary instructions",
+    "difficulty": 2,
+    "q_en": "A regional planning office runs a building-permit agent through day-long sessions that process dozens of applications. Server-side compaction keeps the context in check, but after each compaction the agent loses track of which applications are waiting on missing documents and re-requests documents already received. A sample of the summary it produced:\n```\nSummary: Reviewed 23 permit applications today. Discussed setback\nrules and parking ratios. Applicant correspondence handled.\nNext: continue with remaining queue.\n```\nWhat should the architect change?",
+    "q_vi": "Một văn phòng quy hoạch vùng chạy agent xử lý giấy phép xây dựng qua các session cả ngày, mỗi session xử lý hàng chục hồ sơ. Compaction phía server giữ context gọn, nhưng sau mỗi lần compaction, agent quên hồ sơ nào đang chờ bổ sung giấy tờ và yêu cầu lại những giấy tờ đã nhận. Mẫu bản tóm tắt nó tạo ra ở artifact phía trên. Kiến trúc sư nên thay đổi gì?",
+    "options": [
+      {"en": "Raise effort to high so the agent reasons more carefully about each permit application it picks up again after every compaction.", "vi": "Nâng effort lên high để agent suy luận kỹ hơn về từng hồ sơ cấp phép mà nó nhặt lại sau mỗi lần compaction."},
+      {"en": "Turn off compaction entirely and let the context keep growing for the whole working day without any summary.", "vi": "Tắt hẳn compaction và để context tăng liên tục suốt cả ngày làm việc mà không có bản tóm tắt nào."},
+      {"en": "Use the compaction instructions parameter to require that the summary keep each pending application and its missing documents.", "vi": "Dùng tham số instructions của compaction để yêu cầu bản tóm tắt giữ từng hồ sơ đang dở và các giấy tờ còn thiếu của nó."},
+      {"en": "Lower the compaction threshold to its minimum so that summaries are produced much more often during the day.", "vi": "Hạ ngưỡng compaction xuống mức tối thiểu để bản tóm tắt được tạo thường xuyên hơn nhiều trong ngày."}
+    ],
+    "answer": [2],
+    "keywords": ["instructions parameter", "pending application"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Bản tóm tắt mặc định bỏ mất danh sách việc dở; dùng instructions để quy định nó phải giữ gì.",
+      "why_correct_vi": "Bản tóm tắt trong artifact chỉ nói chung chung, không liệt kê hồ sơ nào chờ giấy tờ gì, nên sau compaction agent mất trạng thái đó. Compaction cho phép thay prompt tóm tắt mặc định bằng tham số instructions. Yêu cầu bản tóm tắt giữ danh sách hồ sơ đang dở và giấy tờ còn thiếu sửa đúng chỗ hổng mà vẫn giữ được lợi ích của compaction.",
+      "why_wrong_vi": "A: thông tin đã không còn trong context, suy luận kỹ hơn không lấy lại được. B: làm quá tay; context phình cả ngày dẫn tới context rot. D: tóm tắt thường hơn với cùng prompt mặc định càng làm mất chi tiết nhiều lần hơn.",
+      "concept_vi": "Compaction phía server thay lượt cũ bằng bản tóm tắt do Claude viết; tham số instructions quyết định bản tóm tắt phải giữ những gì.",
+      "tip_vi": "Khi lỗi xuất hiện ngay sau compaction, nhìn vào nội dung bản tóm tắt trước khi đổi ngưỡng."
+    }
+  },
+  {
+    "id": "D2.6-009",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "What context editing removes",
+    "difficulty": 1,
+    "q_en": "A retail chain's inventory-reconciliation agent reads hundreds of stock-count files per session. The team enables context editing with clear_tool_uses_20250919 and default settings. A developer asks what Claude will see in place of an old file-read once it has been cleared. What is the correct answer?",
+    "q_vi": "Agent đối soát tồn kho của một chuỗi bán lẻ đọc hàng trăm file kiểm kê trong mỗi session. Đội bật context editing với clear_tool_uses_20250919 và để cấu hình mặc định. Một lập trình viên hỏi sau khi một lần đọc file cũ bị dọn, Claude sẽ thấy gì ở chỗ đó. Câu trả lời đúng là gì?",
+    "options": [
+      {"en": "Nothing; both the tool call and its result are removed, as if the read never happened.", "vi": "Không gì cả; cả lệnh gọi tool lẫn kết quả đều bị xoá, như thể chưa từng đọc."},
+      {"en": "A short summary of the file's contents written by Claude when the result was cleared.", "vi": "Một bản tóm tắt ngắn nội dung file do Claude viết lúc kết quả bị dọn."},
+      {"en": "A pointer to a copy of the result that the API saved into the memory directory.", "vi": "Một con trỏ tới bản sao kết quả mà API đã lưu vào thư mục memory."},
+      {"en": "The tool call itself, with its result replaced by a placeholder noting that it was cleared.", "vi": "Chính lệnh gọi tool, với kết quả được thay bằng một dòng giữ chỗ báo rằng nó đã bị dọn."}
+    ],
+    "answer": [3],
+    "keywords": ["tool call itself", "placeholder"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Mặc định chỉ kết quả bị dọn; lệnh gọi vẫn còn nên Claude biết mình đã đọc file nào.",
+      "why_correct_vi": "Context editing mặc định dọn kết quả tool và giữ lệnh gọi, thay kết quả bằng một dòng báo đã xoá. Nhờ vậy Claude vẫn biết đã đọc file nào, chỉ không còn thấy nội dung. Muốn dọn cả tham số của lệnh gọi thì phải bật clear_tool_inputs.",
+      "why_wrong_vi": "A: lệnh gọi vẫn được giữ, trừ khi bật thêm tuỳ chọn dọn input. B: tóm tắt là việc của compaction, không phải context editing. C: API không tự chép kết quả vào memory; chỉ Claude chủ động ghi qua memory tool.",
+      "concept_vi": "clear_tool_uses dọn kết quả cũ nhất trước, giữ lại số tool use gần nhất theo keep (mặc định 3), giữ lệnh gọi và thay kết quả bằng placeholder.",
+      "tip_vi": "Phân biệt: context editing xoá kết quả tool; compaction viết bản tóm tắt; memory tool do Claude chủ động ghi."
+    }
+  },
+  {
+    "id": "D2.6-010",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "multi",
+    "topic": "Full long-running agent plan",
+    "difficulty": 3,
+    "q_en": "A news organization's archive agent tags and links photos and articles in 10-hour sessions over a multi-week project. Targets: routine photo captions at least 95% correct within 40 seconds each; investigative-archive linking at least 85% correct. A pilot ran with effort high everywhere and no context management:\n```\nroutine captions           97% correct, 50 s each\ninvestigative linking      88% correct, 6 min each\naccuracy hour 1 vs hour 9  93% -> 76%\ncontext at hour 9          540k tokens, mostly old tool results\nday 2                      re-tagged 300 items with a taxonomy rule retired on day 1\n```\nWhich THREE changes should the architect make? (Choose THREE.)",
+    "q_vi": "Agent lưu trữ của một cơ quan báo chí gắn thẻ và liên kết ảnh, bài viết trong các session 10 giờ, thuộc một dự án kéo dài nhiều tuần. Mục tiêu: chú thích ảnh thường đúng ít nhất 95% và mỗi ảnh trong 40 giây; liên kết kho lưu trữ điều tra đúng ít nhất 85%. Bản chạy thử dùng effort high cho mọi việc và không quản context (xem artifact phía trên). Kiến trúc sư nên làm BA thay đổi nào? (Chọn BA.)",
+    "options": [
+      {"en": "Measure routine captions at medium effort and use it if accuracy stays at or above 95% within 40 seconds.", "vi": "Đo chú thích ảnh thường ở effort medium và dùng mức đó nếu độ chính xác vẫn từ 95% trở lên trong 40 giây."},
+      {"en": "Enable context editing to clear old tool results above a threshold while keeping the most recent ones.", "vi": "Bật context editing để dọn kết quả tool cũ khi vượt ngưỡng, giữ lại những kết quả gần nhất."},
+      {"en": "Enable the memory tool so taxonomy decisions are recorded and read back in later sessions.", "vi": "Bật memory tool để các quyết định về taxonomy được ghi lại và đọc lại ở các session sau."},
+      {"en": "Raise effort to max for all tasks to stop the late-session accuracy decline.", "vi": "Nâng effort lên max cho mọi việc để chặn việc độ chính xác giảm cuối session."},
+      {"en": "Combine on-demand compaction with clear_tool_uses in the same request so both run together.", "vi": "Kết hợp compaction theo yêu cầu với clear_tool_uses trong cùng một request để cả hai cùng chạy."}
+    ],
+    "answer": [0, 1, 2],
+    "keywords": ["medium effort", "context editing", "memory tool"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B, C — Ba vấn đề khác nhau cần ba công cụ: effort cho độ trễ chú thích, context editing cho context phình, memory tool cho quyết định qua ngày.",
+      "why_correct_vi": "Chú thích ảnh đạt 97% nhưng mất 50 giây, vượt 40 giây; đo ở medium là cách tìm mức effort thấp nhất đạt cả hai ngưỡng (A). Độ chính xác tụt từ 93% xuống 76% khi context lên 540k token chủ yếu là kết quả tool cũ, nên cần context editing (B). Ngày 2 dùng lại quy tắc đã bỏ vì session mới không biết quyết định ngày 1, nên cần memory tool (C).",
+      "why_wrong_vi": "D: max làm mỗi lượt dài và chậm hơn, chú thích càng vượt 40 giây, và không giải quyết context phình. E: compaction theo yêu cầu không đặt chung request với context_management, cấu hình này không hợp lệ.",
+      "concept_vi": "Tách vấn đề: độ sâu suy luận từng lượt (effort), context trong session (context editing, compaction), thông tin qua session (memory tool).",
+      "tip_vi": "Đề nhiều triệu chứng thường cần nhiều công cụ; ghép mỗi triệu chứng với đúng một cơ chế."
+    }
+  }
+]

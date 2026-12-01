@@ -1,0 +1,203 @@
+[
+  {
+    "id": "D3.7-001",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Small toolset, tight latency",
+    "difficulty": 1,
+    "q_en": "A regional pharmacy chain runs a voice assistant on the Messages API that answers refill-status calls. It has five tools (look up patient by phone, list active prescriptions, check refill status, check store hours, transfer to pharmacist). Together the definitions are about 1,900 tokens and almost every turn calls at least one of them. The product owner's requirement is that the caller hears the first words of a reply within 1.5 seconds at p95. A platform engineer proposes enabling tool search with all five tools marked for deferred loading so that the system 'follows the scalable pattern from day one'. What should the architect decide?",
+    "q_vi": "Một chuỗi nhà thuốc chạy trợ lý giọng nói trên Messages API để trả lời cuộc gọi hỏi tình trạng mua lại thuốc. Trợ lý có năm tool (tìm bệnh nhân theo số điện thoại, liệt kê đơn thuốc đang dùng, kiểm tra tình trạng refill, giờ mở cửa, chuyển máy cho dược sĩ). Định nghĩa cả năm tool khoảng 1.900 token và gần như lượt nào cũng gọi ít nhất một tool. Yêu cầu của product owner là người gọi nghe được chữ đầu tiên trong 1,5 giây ở p95. Một kỹ sư nền tảng đề xuất bật tool search và đánh dấu hoãn nạp cả năm tool để hệ thống 'theo mẫu mở rộng được ngay từ đầu'. Kiến trúc sư nên quyết định thế nào?",
+    "options": [
+      {"en": "Keep all five definitions loaded up front and place a cache breakpoint at the end of the stable tool list.", "vi": "Giữ nạp sẵn cả năm định nghĩa và đặt cache breakpoint ở cuối danh sách tool ổn định."},
+      {"en": "Enable tool search with all five tools deferred, since deferred loading always lowers both cost and latency.", "vi": "Bật tool search và hoãn nạp cả năm tool, vì hoãn nạp luôn giảm cả chi phí lẫn độ trễ."},
+      {"en": "Enable tool search but raise the latency target to 3 seconds so the extra search round fits.", "vi": "Bật tool search nhưng nâng mục tiêu độ trễ lên 3 giây để chứa thêm vòng tìm."},
+      {"en": "Move the five tool descriptions into a Skill so only their names stay in the system prompt.", "vi": "Chuyển mô tả năm tool vào một Skill để chỉ còn tên của chúng trong system prompt."}
+    ],
+    "answer": [0],
+    "keywords": ["loaded up front", "cache breakpoint"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Ít tool, lượt nào cũng dùng, ràng buộc độ trễ chặt: nạp hết và cache phần định nghĩa ổn định.",
+      "why_correct_vi": "Năm tool, 1.900 token và gần như lượt nào cũng gọi tool là nằm dưới mọi ngưỡng khiến tool search có lợi. Ràng buộc cứng là 1,5 giây ở p95; tool search sẽ chen thêm một vòng tìm mỗi khi cần tool chưa nạp, đổi lấy khoản tiết kiệm token rất nhỏ. Phần định nghĩa không đổi giữa các lượt nên cache được, giảm tiền mà không thêm độ trễ.",
+      "why_wrong_vi": "B: hoãn nạp không giảm độ trễ, ngược lại mỗi lần tìm là thêm một vòng gọi. C: nới ràng buộc cứng của product để hợp với kỹ thuật là đảo ngược thứ tự ưu tiên. D: Skill dành cho chỉ dẫn và quy trình dài, không phải cơ chế hoãn nạp định nghĩa tool; tool vẫn phải có trong mảng tools để gọi được.",
+      "concept_vi": "Nạp hết hợp khi có dưới khoảng 10 tool, tool nào cũng dùng ở hầu hết request, và cần phản hồi rất nhanh; khi đó cache breakpoint trên phần định nghĩa là đủ.",
+      "tip_vi": "'Mẫu mở rộng được' không phải lý do; chọn theo context economics của khối việc hiện tại."
+    }
+  },
+  {
+    "id": "D3.7-002",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Many MCP servers, tolerant latency",
+    "difficulty": 2,
+    "q_en": "An insurer's internal claims-operations agent connects to nine MCP servers. Adjusters accept up to 20 seconds per step. The team pulled the telemetry below from a 200-task replay set.\n```\nmetric                              | value\nMCP servers / tools                 | 9 / 212\ntool definition tokens per request  | ~71,000 (all loaded up front)\nturns per task (mean)               | 14\ndistinct tools used per task        | 3-7\ncorrect tool selection              | 68%\np95 step latency                    | 6.2 s\n```\nWhich change best fits the workload's context economics?",
+    "q_vi": "Agent vận hành bồi thường nội bộ của một công ty bảo hiểm kết nối chín MCP server. Chuyên viên bồi thường chấp nhận chờ tới 20 giây mỗi bước. Đội lấy số liệu telemetry ở trên từ bộ 200 việc phát lại (xem artifact phía trên). Thay đổi nào hợp nhất với context economics của khối việc này?",
+    "options": [
+      {"en": "Keep loading all 212 definitions but add a cache breakpoint after the tool list to cut per-request cost.", "vi": "Vẫn nạp hết 212 định nghĩa nhưng thêm cache breakpoint sau danh sách tool để giảm chi phí mỗi request."},
+      {"en": "Enable tool search with most tools deferred and keep the few tools used in most tasks loaded up front.", "vi": "Bật tool search, hoãn nạp hầu hết tool và giữ nạp sẵn vài tool được dùng trong hầu hết các việc."},
+      {"en": "Switch the agent to the largest model tier so it can choose correctly among all 212 tools.", "vi": "Chuyển agent sang bậc model lớn nhất để nó chọn đúng giữa cả 212 tool."},
+      {"en": "Split the workload into nine subagents, one per MCP server, each loading its full tool set.", "vi": "Chia khối việc thành chín subagent, mỗi subagent một MCP server và nạp đủ bộ tool của server đó."}
+    ],
+    "answer": [1],
+    "keywords": ["tool search", "most tools deferred"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Hơn 200 tool, ~71.000 token định nghĩa, chọn đúng chỉ 68%, mỗi việc dùng vài tool và chịu được chờ: bật tool search, giữ vài tool hay dùng ở dạng nạp sẵn.",
+      "why_correct_vi": "Khối việc vượt mọi ngưỡng: trên 10 tool, trên 10.000 token định nghĩa, nhiều MCP server gộp lại, và độ chính xác chọn tool đã giảm. Qua 14 lượt, mỗi việc mang theo khoảng một triệu token định nghĩa trong khi chỉ dùng 3-7 tool. Thêm một vòng tìm vẫn nằm trong 20 giây mỗi bước, nên đánh đổi độ trễ là chấp nhận được.",
+      "why_wrong_vi": "A: caching giảm tiền cho phần định nghĩa ổn định nhưng không giảm token trong context, nên tỉ lệ chọn đúng 68% vẫn như cũ. C: model lớn hơn không xoá vấn đề quá nhiều lựa chọn và quá nhiều token định nghĩa, còn tăng chi phí. D: chín subagent thêm tầng điều phối và handoff, mà một việc thường cần tool của nhiều server cùng lúc.",
+      "concept_vi": "Tool search chỉ nạp vài tool mà việc cần, thường giảm phần định nghĩa nạp sẵn rất mạnh và cải thiện chọn tool khi danh mục lớn.",
+      "tip_vi": "Thấy 'chọn đúng tool' thấp cùng hàng trăm tool, đừng chọn caching hay model lớn hơn; đó là bài toán nạp quá nhiều."
+    }
+  },
+  {
+    "id": "D3.7-003",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Startup context in Claude Code",
+    "difficulty": 2,
+    "q_en": "At a logistics company, engineers use Claude Code with eight MCP servers (about 150 tools). A developer reports that a fresh session already shows roughly 48,000 tokens of context used before anything is typed, and subagents start almost half full. The team's shared project settings contain the excerpt below, added two years ago when traffic went through a proxy that rejected beta headers. The proxy has since been removed.\n```json\n{\n  \"env\": {\n    \"ENABLE_TOOL_SEARCH\": \"false\",\n    \"MAX_MCP_OUTPUT_TOKENS\": \"25000\"\n  }\n}\n```\nWhat is the most direct fix?",
+    "q_vi": "Ở một công ty logistics, kỹ sư dùng Claude Code với tám MCP server (khoảng 150 tool). Một lập trình viên báo session mới mở đã dùng khoảng 48.000 token context trước khi gõ gì, và subagent khởi động đã gần đầy một nửa. File settings chung của dự án có đoạn ở trên, thêm từ hai năm trước khi lưu lượng đi qua một proxy không nhận beta header. Proxy đó nay đã bỏ (xem artifact phía trên). Cách sửa trực tiếp nhất là gì?",
+    "options": [
+      {"en": "Lower MAX_MCP_OUTPUT_TOKENS to 10,000 so that every MCP server sends less data into each new session.", "vi": "Hạ MAX_MCP_OUTPUT_TOKENS xuống 10.000 để mọi MCP server gửi ít dữ liệu hơn vào mỗi session mới."},
+      {"en": "Set alwaysLoad: true on every MCP server so the definitions are loaded once and then reused across all turns.", "vi": "Đặt alwaysLoad: true cho mọi MCP server để các định nghĩa chỉ nạp một lần rồi dùng lại ở mọi lượt."},
+      {"en": "Remove the ENABLE_TOOL_SEARCH=false line so the default deferred loading of tool definitions applies.", "vi": "Xoá dòng ENABLE_TOOL_SEARCH=false để cơ chế mặc định hoãn nạp định nghĩa tool được áp dụng."},
+      {"en": "Ask engineers to disconnect the MCP servers they are not using before they start each new session.", "vi": "Yêu cầu kỹ sư ngắt các MCP server họ không dùng trước khi bắt đầu mỗi session mới."}
+    ],
+    "answer": [2],
+    "keywords": ["Remove the ENABLE_TOOL_SEARCH=false"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Tool search bật mặc định trong Claude Code; dòng ENABLE_TOOL_SEARCH=false buộc mọi định nghĩa tool nạp hết ở mọi lượt.",
+      "why_correct_vi": "Hàng chục nghìn token bị dùng trước lượt đầu là dấu hiệu định nghĩa tool của nhiều MCP server bị nạp hết. Claude Code bật tool search sẵn, nên chính dòng false còn sót lại từ thời proxy đã tắt nó. Bỏ dòng này thì định nghĩa được hoãn tới khi Claude tìm tới; cũng nên kiểm xem CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS có bị đặt ở đâu không.",
+      "why_wrong_vi": "A: MAX_MCP_OUTPUT_TOKENS giới hạn output của tool, không liên quan tới định nghĩa nạp lúc khởi động. B: alwaysLoad: true làm ngược lại, buộc mọi tool của server luôn vào context. D: dựa vào thói quen của người dùng là lời dặn, không sửa cơ chế và kỹ sư vẫn cần các server đó khi việc tới.",
+      "concept_vi": "ENABLE_TOOL_SEARCH=false nạp mọi định nghĩa tool ở mọi lượt; để trống hay true thì tool search bật; auto/auto:N nạp hết tới khi định nghĩa vượt ngưỡng % context window.",
+      "tip_vi": "Session 'đầy sẵn' trước lượt đầu: kiểm ENABLE_TOOL_SEARCH và CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS trước mọi thứ khác."
+    }
+  },
+  {
+    "id": "D3.7-004",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Caching vs tool search",
+    "difficulty": 2,
+    "q_en": "A university's student-services agent aggregates six MCP servers (registrar, financial aid, housing, library, IT helpdesk, events) for 118 tools and about 40,000 tokens of definitions per request. An offline eval shows tool selection accuracy fell from 90% to 76% after the housing and events servers were added. Staff accept a few extra seconds per answer. The lead engineer argues that because the definitions never change, enabling prompt caching on the tool list solves the problem, so tool search is unnecessary. Why is this argument insufficient?",
+    "q_vi": "Agent dịch vụ sinh viên của một trường đại học gộp sáu MCP server (đào tạo, hỗ trợ tài chính, ký túc xá, thư viện, IT helpdesk, sự kiện), tổng 118 tool và khoảng 40.000 token định nghĩa mỗi request. Một bài eval offline cho thấy độ chính xác chọn tool giảm từ 90% xuống 76% sau khi thêm server ký túc xá và sự kiện. Nhân viên chấp nhận chờ thêm vài giây mỗi câu trả lời. Kỹ sư trưởng cho rằng vì định nghĩa không bao giờ đổi, bật prompt caching cho danh sách tool là giải quyết xong, không cần tool search. Vì sao lập luận này chưa đủ?",
+    "options": [
+      {"en": "Caching cannot be applied to tool definitions that come from MCP servers, because those definitions change on every request.", "vi": "Không thể áp caching cho định nghĩa tool đến từ MCP server, vì các định nghĩa đó thay đổi ở mọi request."},
+      {"en": "Cache writes cost more than base input, so caching would increase total spend for this workload even with many repeated reads.", "vi": "Ghi cache đắt hơn input gốc nên caching sẽ làm tăng tổng chi phí của khối việc này, kể cả khi có nhiều lần đọc lặp lại."},
+      {"en": "Caching only helps when the tool list is under 10,000 tokens, which this one already exceeds by a wide margin.", "vi": "Caching chỉ có tác dụng khi danh sách tool dưới 10.000 token, mà danh sách này đã vượt xa mức đó."},
+      {"en": "Caching lowers the price of the repeated prefix but the tokens still occupy context, so selection accuracy is unchanged.", "vi": "Caching giảm giá phần prefix lặp lại nhưng token vẫn chiếm context, nên độ chính xác chọn tool không đổi."}
+    ],
+    "answer": [3],
+    "keywords": ["tokens still occupy context", "selection accuracy is unchanged"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Caching giảm tiền chứ không giảm token trong context; vấn đề đang chặn là độ chính xác chọn tool.",
+      "why_correct_vi": "Triệu chứng được đo là chọn đúng tool giảm từ 90% xuống 76% khi thêm tool, tức là vấn đề nằm ở số lượng lựa chọn và token định nghĩa trong context. Cache chỉ làm phần prefix ổn định rẻ hơn ở các lần đọc sau; context vẫn đầy như cũ và Claude vẫn phải chọn giữa 118 tool. Tool search mới làm giảm số định nghĩa thật sự nằm trong context, và độ trễ thêm vẫn trong mức nhân viên chấp nhận.",
+      "why_wrong_vi": "A: định nghĩa tool từ MCP server vẫn nằm trong prefix và cache được bình thường. B: ghi cache đắt hơn 25% nhưng chỉ cần một lần đọc trúng là có lời, nên caching không làm tăng chi phí. C: ngưỡng 10.000 token là gợi ý khi nào nên dùng tool search, không phải giới hạn của caching.",
+      "concept_vi": "Prompt caching và tool search nhắm vào hai thứ khác nhau: caching giảm tiền cho phần ổn định, tool search giảm token và số lựa chọn trong context. Hai cách dùng chung được.",
+      "tip_vi": "Đo đúng thứ đề nêu: đề nói độ chính xác chọn tool giảm thì đáp án phải tác động vào số tool trong context, không phải giá."
+    }
+  },
+  {
+    "id": "D3.7-005",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "multi",
+    "topic": "Signals favoring progressive discovery",
+    "difficulty": 2,
+    "q_en": "An energy utility is reviewing three planned Claude agents (outage triage, field-crew dispatch, regulatory reporting) and must decide for each whether to load all tool definitions up front or use progressive discovery. The architecture board asks for a short checklist of workload attributes that indicate progressive discovery with tool search is likely to pay off, so each team can self-assess before the design review. Which attributes belong on that checklist? (Choose THREE.)",
+    "q_vi": "Một công ty điện lực đang xem xét ba agent Claude dự kiến (phân loại sự cố mất điện, điều phối đội hiện trường, báo cáo cho cơ quan quản lý) và phải quyết định với từng agent là nạp hết định nghĩa tool từ đầu hay nạp dần. Hội đồng kiến trúc cần một checklist ngắn về đặc điểm khối việc cho thấy nạp dần với tool search nhiều khả năng có lợi, để từng đội tự đánh giá trước buổi review thiết kế. Những đặc điểm nào nên có trong checklist? (Chọn BA.)",
+    "options": [
+      {"en": "Tool definitions together exceed roughly 10,000 tokens per request.", "vi": "Định nghĩa tool cộng lại vượt khoảng 10.000 token mỗi request."},
+      {"en": "Tool selection accuracy drops measurably as more tools are added.", "vi": "Độ chính xác chọn tool giảm rõ khi thêm tool."},
+      {"en": "Every tool is called on nearly every request and sub-second first-token latency is required.", "vi": "Tool nào cũng được gọi ở gần như mọi request và cần token đầu tiên dưới một giây."},
+      {"en": "The agent aggregates several MCP servers but each task uses only a handful of their tools.", "vi": "Agent gộp nhiều MCP server nhưng mỗi việc chỉ dùng vài tool trong số đó."},
+      {"en": "The agent has fewer than ten small tools whose definitions never change.", "vi": "Agent có dưới mười tool nhỏ với định nghĩa không bao giờ đổi."}
+    ],
+    "answer": [0, 1, 3],
+    "keywords": ["10,000 tokens", "accuracy drops", "several MCP servers"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B, D — Định nghĩa lớn, chọn tool kém đi khi thêm tool, và gộp nhiều MCP server mà mỗi việc chỉ dùng vài tool là ba dấu hiệu tool search có lợi.",
+      "why_correct_vi": "Tool search đổi một khoản cố định ở mọi lượt (toàn bộ định nghĩa) lấy một vòng tìm chỉ khi cần. Khoản cố định càng lớn (A), càng làm Claude chọn sai (B), và càng ít được dùng thật trong mỗi việc (D) thì phép đổi càng lời.",
+      "why_wrong_vi": "C: tool nào cũng dùng mọi lượt và cần phản hồi dưới một giây là kịch bản nạp hết thắng, vì tìm chỉ thêm vòng gọi mà không bớt được gì. E: dưới mười tool nhỏ, ổn định là trường hợp nạp hết kèm cache, tool search không đáng.",
+      "concept_vi": "Context economics gồm ba phần: tổng token mang qua mọi lượt, độ chính xác chọn tool, và độ trễ thêm do tìm. Chọn cách nào có tổng chi phí nhỏ hơn cho khối việc cụ thể.",
+      "tip_vi": "Đặc điểm nói 'mọi request đều dùng' hoặc 'dưới mười tool' luôn nghiêng về nạp hết."
+    }
+  },
+  {
+    "id": "D3.7-006",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Deferred tool configuration error",
+    "difficulty": 3,
+    "q_en": "A legal-research platform enabled tool search on the Messages API for 95 tools. After deployment, the agent never calls any research tool and instead answers that it 'has no tool for that'. The request builder produces the tools array summarized below.\n```\ntools[0]  tool_search_tool_bm25   defer_loading: true\ntools[1]  case_lookup_by_citation defer_loading: false  cache_control: ephemeral\ntools[2]  statute_text_by_section defer_loading: true\n...\ntools[95] docket_alerts_list      defer_loading: true\n```\nWhat is the root cause?",
+    "q_vi": "Một nền tảng tra cứu pháp lý bật tool search trên Messages API cho 95 tool. Sau khi triển khai, agent không bao giờ gọi tool tra cứu nào mà trả lời rằng nó 'không có tool cho việc đó'. Bộ dựng request tạo ra mảng tools tóm tắt ở trên (xem artifact phía trên). Nguyên nhân gốc là gì?",
+    "options": [
+      {"en": "The search tool itself is deferred, so Claude cannot use it to find any other tool.", "vi": "Chính tool tìm kiếm bị hoãn nạp, nên Claude không dùng nó để tìm ra tool nào khác được."},
+      {"en": "cache_control on case_lookup_by_citation invalidates the deferred definitions on every request.", "vi": "cache_control trên case_lookup_by_citation làm mất hiệu lực các định nghĩa bị hoãn ở mỗi request."},
+      {"en": "The BM25 variant cannot match tool names, so the regex variant must be used instead.", "vi": "Biến thể BM25 không khớp được tên tool, nên phải dùng biến thể regex."},
+      {"en": "Deferred tools must be removed from the tools array and added only after a search result.", "vi": "Tool bị hoãn phải bị xoá khỏi mảng tools và chỉ thêm vào sau khi có kết quả tìm."}
+    ],
+    "answer": [0],
+    "keywords": ["search tool itself is deferred"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Tool search tool không bao giờ được hoãn nạp; thiếu nó trong context thì Claude không tìm được tool nào.",
+      "why_correct_vi": "tools[0] là tool tìm kiếm nhưng mang defer_loading: true, nên nó không vào context và Claude không có cách nào khám phá 94 tool bị hoãn. Chỉ còn case_lookup_by_citation là thấy được, khớp với triệu chứng agent nói không có tool cho hầu hết việc. Bỏ defer_loading khỏi tool tìm kiếm là sửa đúng cơ chế.",
+      "why_wrong_vi": "B: cache_control đặt trên một tool không bị hoãn là đúng quy tắc; định nghĩa bị hoãn không nằm trong prefix cache nên không bị ảnh hưởng. C: cả regex và BM25 đều tìm trong tên, mô tả, tên và mô tả tham số. D: ngược lại, mọi định nghĩa vẫn phải có trong mảng tools để API tìm và mở rộng kết quả.",
+      "concept_vi": "Với tool search: tool tìm kiếm luôn nạp sẵn, các tool khác đánh dấu defer_loading: true nhưng vẫn gửi trong mảng tools, và cache breakpoint đặt trên tool không bị hoãn.",
+      "tip_vi": "Agent 'không thấy tool nào' sau khi bật tool search: kiểm tool tìm kiếm có bị hoãn nhầm không."
+    }
+  },
+  {
+    "id": "D3.7-007",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Custom search over embeddings",
+    "difficulty": 3,
+    "q_en": "A wind-farm operator's maintenance agent uses tool search with the built-in BM25 variant. One MCP server exposes 60 turbine-diagnostics tools named by component code (for example wtg_pc7_read_fault_buffer) with one-line descriptions. Technicians ask questions like 'why did the pitch system on tower 12 trip last night?', and the search returns nothing useful, so the agent guesses or gives up. The operator already maintains an embedding index of its component catalog that matches plain-language symptoms to component codes. Renaming the 60 tools would break other consumers of that server. What should the architect do?",
+    "q_vi": "Agent bảo trì của một nhà vận hành điện gió dùng tool search với biến thể BM25 dựng sẵn. Một MCP server cung cấp 60 tool chẩn đoán tuabin, đặt tên theo mã linh kiện (ví dụ wtg_pc7_read_fault_buffer) và mô tả chỉ một dòng. Kỹ thuật viên hỏi kiểu 'vì sao hệ thống pitch ở trụ 12 bị ngắt đêm qua?', và việc tìm không trả về gì hữu ích, nên agent đoán hoặc bỏ cuộc. Nhà vận hành đã có sẵn một index embedding của danh mục linh kiện, khớp triệu chứng mô tả bằng lời thường với mã linh kiện. Đổi tên 60 tool sẽ làm hỏng các hệ thống khác đang dùng server đó. Kiến trúc sư nên làm gì?",
+    "options": [
+      {"en": "Switch from the BM25 variant to the regex variant so Claude can write patterns that match the component codes in each part description.", "vi": "Chuyển từ biến thể BM25 sang regex để Claude tự viết mẫu khớp mã linh kiện trong mô tả của từng linh kiện."},
+      {"en": "Add a custom search tool that queries the embedding index and returns tool_reference blocks for the matching deferred tools.", "vi": "Thêm một tool tìm tự viết, truy vấn index embedding và trả về các block tool_reference cho những tool bị hoãn khớp được."},
+      {"en": "Load all 60 diagnostics tools up front for every request so that search is never needed for any of them.", "vi": "Nạp sẵn cả 60 tool chẩn đoán ở mọi request để không bao giờ phải tìm bất kỳ tool nào trong số đó."},
+      {"en": "Have the custom search tool return the full JSON definitions of the matching tools inside its tool_result block.", "vi": "Cho tool tìm tự viết trả về nguyên định nghĩa JSON của các tool khớp ngay trong block tool_result."}
+    ],
+    "answer": [1],
+    "keywords": ["custom search tool", "tool_reference blocks"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Khi tên và mô tả quá ngắn để regex/BM25 khớp, tự viết tool tìm dựa trên index embedding và trả về tool_reference.",
+      "why_correct_vi": "Cả hai biến thể dựng sẵn đều dựa vào chữ trong tên và mô tả, nên câu hỏi theo triệu chứng không khớp được mã linh kiện. Index embedding đã có tìm theo nghĩa, và ràng buộc không được đổi tên khiến việc sửa phải nằm ở cơ chế tìm. Tool tự viết trả tool_reference, API mở rộng chúng thành định nghĩa đầy đủ giống như kết quả của biến thể dựng sẵn; các tool đó vẫn phải có trong mảng tools, thường với defer_loading: true.",
+      "why_wrong_vi": "A: regex vẫn chỉ khớp chữ; người hỏi không biết mã linh kiện nên Claude cũng không có mẫu nào để viết. C: nạp sẵn 60 tool quay lại đúng vấn đề token và chọn tool kém mà tool search được bật để giải. D: tool tìm trả tool_reference, không tự nhét định nghĩa vào tool_result; việc mở rộng do API làm.",
+      "concept_vi": "Tool tìm tự viết là đường mở rộng của tool search: bạn quyết cách tìm, API vẫn lo mở rộng tool_reference thành định nghĩa.",
+      "tip_vi": "Ràng buộc 'không đổi tên được' loại các đáp án sửa tên/mô tả; hãy tìm đáp án thay đổi cách tìm."
+    }
+  },
+  {
+    "id": "D3.7-008",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Long procedure into a Skill",
+    "difficulty": 2,
+    "q_en": "A law firm's contract-intake agent has a system prompt of about 34,000 tokens. Roughly 29,000 of those tokens are the firm's cross-border data-transfer review procedure, which applies to about 3% of incoming contracts. The rest of the prompt covers intake steps every contract needs. Partners want the procedure available whenever a contract touches cross-border transfers, and the intake team wants faster, cheaper runs for the other 97%. Which approach best fits the context economics?",
+    "q_vi": "Agent tiếp nhận hợp đồng của một công ty luật có system prompt khoảng 34.000 token. Khoảng 29.000 token trong số đó là quy trình rà soát chuyển dữ liệu xuyên biên giới của công ty, chỉ áp dụng cho khoảng 3% hợp đồng gửi tới. Phần còn lại là các bước tiếp nhận mà hợp đồng nào cũng cần. Các luật sư thành viên muốn quy trình luôn sẵn sàng mỗi khi hợp đồng liên quan tới chuyển dữ liệu xuyên biên giới, còn đội tiếp nhận muốn 97% hợp đồng còn lại chạy nhanh và rẻ hơn. Cách nào hợp nhất với context economics?",
+    "options": [
+      {"en": "Keep the whole procedure in the system prompt and add a cache breakpoint right after it to cut the repeated input cost.", "vi": "Giữ nguyên cả quy trình trong system prompt và thêm cache breakpoint ngay sau nó để giảm chi phí input lặp lại."},
+      {"en": "Summarize the procedure down to 2,000 tokens and keep only that summary in the system prompt for every request.", "vi": "Tóm tắt quy trình xuống còn 2.000 token và chỉ giữ bản tóm tắt đó trong system prompt cho mọi request."},
+      {"en": "Package the procedure as a Skill with a short SKILL.md and detailed reference files loaded only when needed.", "vi": "Đóng gói quy trình thành Skill với SKILL.md ngắn và các file tham khảo chi tiết chỉ nạp khi cần."},
+      {"en": "Route every contract through a second agent that always has the full procedure loaded in its own system prompt.", "vi": "Cho mọi hợp đồng đi qua một agent thứ hai luôn nạp sẵn toàn bộ quy trình trong system prompt của riêng nó."}
+    ],
+    "answer": [2],
+    "keywords": ["Skill", "reference files"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Chỉ dẫn dài mà ít việc cần thì chuyển thành Skill; việc không đụng tới chỉ tốn phần metadata.",
+      "why_correct_vi": "Skill nạp theo ba mức: metadata (tên, mô tả) luôn có trong system prompt với khoảng 100 token, SKILL.md chỉ đọc khi việc khớp mô tả, file tham khảo chỉ vào context khi Claude đọc tới. 97% hợp đồng chỉ còn trả khoảng 100 token thay vì 29.000, còn 3% cần quy trình vẫn có đủ chi tiết. Đánh đổi là cần mô tả Skill rõ để Claude nhận ra lúc cần dùng.",
+      "why_wrong_vi": "A: cache giảm tiền nhưng 29.000 token vẫn chiếm context ở mọi request. B: tóm tắt làm mất chi tiết mà luật sư cần cho các hợp đồng thuộc diện rà soát. D: thêm một agent luôn nạp sẵn chỉ dời khoản cố định sang chỗ khác và thêm một bước handoff cho cả 97%.",
+      "concept_vi": "Progressive disclosure áp cho chỉ dẫn qua Skill: metadata luôn có, thân SKILL.md khi khớp việc, file tham khảo và script khi đọc hay chạy tới.",
+      "tip_vi": "Thấy 'chỉ dẫn dài' + 'ít việc dùng' thì nghĩ ngay tới Skill, không phải cache hay tóm tắt."
+    }
+  }
+]

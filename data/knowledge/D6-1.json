@@ -1,0 +1,48 @@
+{
+ "objective": "D6.1",
+ "title_vi": "Cam kết không đáp ứng được trong yêu cầu và SLA",
+ "summary_vi": "Mục tiêu này đưa ghi chú discovery hoặc bản nháp SLA và hỏi cam kết nào kiến trúc Claude đề xuất không giữ được, rồi chọn cách làm rõ yêu cầu hay đổi kiến trúc để sửa nó. Đề thường kèm bảng số đo prototype, điều khoản SLA hoặc cấu hình để bạn đối chiếu con số trong cam kết với thực tế.",
+ "key_points_vi": [
+  "Cam kết không đáp ứng được có hai loại: đòi tính chất model không có (đúng tuyệt đối, cùng câu cùng đáp) và đặt con số vượt mức nền tảng hay số đo cho phép (độ trễ, uptime, lưu lượng không giới hạn).",
+  "Cách sửa luôn bắt đầu bằng tìm nhu cầu thật đằng sau câu chữ: 'đúng 100%' thường là 'không đưa thông tin sai', 'cùng câu cùng đáp' thường là 'có bằng chứng đã nói gì'.",
+  "Phần cần chắc chắn (con số, phép tính, trạng thái) chuyển sang tool hay code; phần model còn lại được cam kết bằng tỉ lệ đo được trên bộ eval có version, kèm đường chuyển cho người.",
+  "Độ trễ phải bám số đo p50/p95 ở lưu lượng dự kiến, tách TTFT với thời gian hoàn tất; streaming, bậc model nhanh hơn và ít token là các đòn bẩy kiến trúc.",
+  "Uptime của phần AI không thể hứa cao hơn nền tảng nêu; tách thông tin cốt lõi ra một đường dự phòng không cần model và cam kết riêng cho từng phần.",
+  "Model có vòng đời và sẽ bị retire; thay 'giữ một model nhiều năm' bằng pin model ID, eval lại trước khi đổi và báo trước cho đối tác.",
+  "SLA vận hành được cần đủ bốn phần: chỉ số, ngưỡng, cửa sổ đo, hệ quả khi vi phạm; và cửa sổ đo không được che mất thời điểm quan trọng nhất."
+ ],
+ "choose_table": [
+  {"situation_vi": "Khi đề cho yêu cầu mơ hồ kiểu 'dùng AI nâng trải nghiệm' và hỏi làm gì trước", "choose_vi": "Chọn discovery có cấu trúc: hành trình hỏng, chỉ số, nhóm người dùng, tiêu chí thành công, ràng buộc phi chức năng"},
+  {"situation_vi": "Khi bản nháp hứa 'đúng 100%' hay 'không bao giờ sai'", "choose_vi": "Chọn đưa dữ liệu quan trọng về tool/code, cho phép nói không biết, và viết lại thành tỉ lệ đo được trên bộ eval"},
+  {"situation_vi": "Khi bản nháp hứa 'cùng câu hỏi luôn cùng câu trả lời'", "choose_vi": "Chọn lưu nguyên văn câu trả lời kèm input, version prompt, model ID; phần cần nhất quán làm bằng code hay structured outputs"},
+  {"situation_vi": "Khi ngưỡng độ trễ nằm dưới số đo p50 của prototype", "choose_vi": "Chọn đưa số đo cho stakeholder, streaming và model nhanh hơn cho câu đơn giản, đo lại rồi viết ngưỡng p95"},
+  {"situation_vi": "Khi bản nháp hứa uptime 99,9x% cho riêng trợ lý AI", "choose_vi": "Chọn đường dự phòng không cần model cho thông tin cốt lõi, và chỉ tiêu tỉ lệ trả lời riêng cho phần AI"},
+  {"situation_vi": "Khi hợp đồng nhiều năm đòi giữ nguyên một model", "choose_vi": "Chọn pin model ID, đổi chỉ khi đạt lại ngưỡng eval, báo trước cho đối tác"},
+  {"situation_vi": "Khi điều khoản chỉ có chỉ số và ngưỡng", "choose_vi": "Chọn thêm cửa sổ đo và hệ quả khi vi phạm"},
+  {"situation_vi": "Khi SLA tháng vẫn đạt nhưng đối tác phàn nàn về đợt cao điểm", "choose_vi": "Chọn đưa số đo theo từng khoảng, sửa nguyên nhân từ trace, và thêm ngưỡng riêng cho đợt cao điểm"}
+ ],
+ "traps_vi": [
+  "Giữ nguyên '100%' rồi thêm biện pháp phụ (câu dặn trong prompt, model lớn hơn, ngưỡng confidence tự báo): cam kết vẫn tuyệt đối nên vẫn không giữ được.",
+  "Đặt temperature bằng 0 hay chạy lại câu hỏi để 'tái hiện' câu trả lời: không bảo đảm output giống nhau và không phải bằng chứng về điều đã gửi.",
+  "Giữ con số nhưng định nghĩa lại cách đo để loại trừ thời gian lỗi, hay âm thầm giới hạn người dùng: đó là giấu vi phạm chứ không phải sửa.",
+  "Trả lời đối tác 'SLA tháng vẫn đạt' hay 'độ trễ là giới hạn của LLM' khi số đo theo từng khoảng cho thấy vấn đề thật.",
+  "Hiểu nhầm thời hạn báo trước khi retire model là thời gian model còn được phục vụ."
+ ],
+ "examples": [
+  {
+   "title_vi": "Trợ lý đặt lịch khám thú y hứa 'xác nhận lịch tức thì'",
+   "scenario_vi": "Một chuỗi phòng khám thú y muốn trợ lý Claude nhận yêu cầu đặt lịch qua chat. Bản nháp hợp đồng với nền tảng đặt lịch ghi 'mọi yêu cầu được xác nhận tức thì và lịch đã xác nhận không bao giờ trùng'. Prototype đo được:\n```\nTTFT p50 0,8 s | p95 1,6 s\nhoàn tất p50 3,0 s | p95 6,2 s\ntrùng lịch trong thử nghiệm: 4/1.000 (model tự đọc lịch trống)\n```",
+   "analysis_vi": "Có hai cam kết không đáp ứng được. 'Tức thì' là con số vượt số đo, vì ngay p50 hoàn tất đã 3 s; nhu cầu thật là chủ thú cưng thấy yêu cầu đã được nhận và có xác nhận trong vài giây, nên streaming lời chào nhận yêu cầu rồi viết ngưỡng p95 theo số đo. 'Không bao giờ trùng' đòi tính chất model không có khi model tự đọc lịch; sửa bằng đổi kiến trúc: tool giữ chỗ bằng code có khoá giao dịch, model chỉ đề xuất khung giờ và diễn đạt kết quả của tool. Sau đó cam kết trùng lịch được giữ bởi hệ thống đặt chỗ, không phải bởi model. Phương án 'thêm câu dặn kiểm kỹ lịch' bị loại vì vẫn để quyết định ở model."
+  },
+  {
+   "title_vi": "Ứng dụng học ngoại ngữ: cửa sổ đo theo tháng che mùa thi",
+   "scenario_vi": "Một ứng dụng học ngoại ngữ có trợ lý Claude chấm bài viết. SLA đã ký: p95 trả kết quả dưới 10 s, đo theo tháng. Tháng 6 đạt 8,9 s, nhưng ba ngày trước kỳ thi chứng chỉ p95 lên 16 s và học viên đánh giá thấp hàng loạt. Trace cho thấy hàng đợi nội bộ trước lời gọi model bị nghẽn.",
+   "analysis_vi": "Ràng buộc cứng là trải nghiệm của học viên trong đúng những ngày quan trọng nhất, mà SLA theo tháng không phản ánh. Không nên trả lời 'SLA vẫn đạt' hay đổ cho giới hạn của model khi trace chỉ ra hàng đợi nội bộ. Hướng đúng: đưa số đo theo từng khoảng cho đối tác, sửa hàng đợi (tăng worker, ưu tiên bài sắp tới hạn), và sửa SLA thêm ngưỡng riêng cho các đợt trước kỳ thi. Kèm một buổi thống nhất định kỳ để xem lại giả định mỗi mùa thi."
+  },
+  {
+   "title_vi": "Nhà máy nước giải khát: 'sẵn sàng 99,99%' cho trợ lý đại lý",
+   "scenario_vi": "Một nhà máy nước giải khát làm trợ lý Claude cho đại lý hỏi tồn kho và lịch giao hàng. Phòng kinh doanh muốn hứa 'trợ lý sẵn sàng 99,99%' vì đại lý đặt hàng gấp vào tối thứ Sáu. Hệ thống quản lý kho đang chạy ở 99,9% mỗi tháng; trợ lý gọi Claude API ở standard tier, không có mức uptime công bố.",
+   "analysis_vi": "Con số 99,99% vượt cả hệ thống kho lẫn mức nền tảng nêu, nên không cam kết được cho phần AI. Nhu cầu thật là đại lý vẫn biết tồn kho và lịch giao khi trợ lý lỗi. Đổi kiến trúc: thêm trang tồn kho đọc thẳng hệ thống kho không qua model, cam kết theo mức của hệ thống kho; trợ lý AI có chỉ tiêu tỉ lệ trả lời riêng đặt theo tỉ lệ lỗi đo được, lượt lỗi chuyển sang trang tồn kho. Retry với timeout dài bị loại vì chỉ giảm tần suất lỗi thoáng qua."
+  }
+ ]
+}

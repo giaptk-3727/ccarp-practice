@@ -1,0 +1,269 @@
+[
+ {
+  "id": "D1.4-021",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "multi",
+  "topic": "Reviewing a decomposition",
+  "difficulty": 2,
+  "q_en": "A retail bank wants an overnight multi-agent job to investigate card-fraud alerts before analysts arrive. The proposed design and its requirements are below.\n```\norchestrator: for each alert (~300 per night), sequentially:\n  txn_analyst  prompt: \"Look into alert {id}\"\n               tools: core_banking_read, device_intel, web_search\n  case_writer  receives txn_analyst's prose, writes the case note\n  case notes saved to the case system after all 300 alerts finish\nREQUIREMENTS\n  - a failure must not force the night's run to start over\n  - every \"escalate\" recommendation traceable to its evidence\n```\nWhich THREE elements of this design will fail the stated requirements? (Choose THREE.)",
+  "q_vi": "Một ngân hàng bán lẻ muốn có một job nhiều agent chạy qua đêm để điều tra cảnh báo gian lận thẻ trước khi chuyên viên vào ca. Thiết kế đề xuất và yêu cầu ở artifact phía trên. BA thành phần nào của thiết kế sẽ không đáp ứng các yêu cầu đã nêu? (Chọn BA.)",
+  "options": [
+   {
+    "en": "Giving txn_analyst read-only access to core banking, which is too restrictive for an investigation.",
+    "vi": "Cấp cho txn_analyst quyền chỉ đọc vào core banking, quá hạn chế cho một cuộc điều tra."
+   },
+   {
+    "en": "The one-line brief, which states no objective, output format, source priorities or scope limits.",
+    "vi": "Bản giao việc một dòng, không nêu mục tiêu, định dạng đầu ra, thứ tự ưu tiên nguồn hay giới hạn phạm vi."
+   },
+   {
+    "en": "Handling alerts one at a time instead of loading all 300 alerts into a single agent context.",
+    "vi": "Xử lý từng cảnh báo một thay vì nạp cả 300 cảnh báo vào context của một agent."
+   },
+   {
+    "en": "Saving case notes only after all 300 alerts finish, so a failure loses every completed alert.",
+    "vi": "Chỉ lưu ghi chú hồ sơ sau khi xong cả 300 cảnh báo, nên lỗi một lần là mất mọi cảnh báo đã xong."
+   },
+   {
+    "en": "Passing prose from txn_analyst to case_writer, so the evidence behind each escalation is lost in rewriting.",
+    "vi": "Chuyển văn xuôi từ txn_analyst sang case_writer, nên bằng chứng sau mỗi đề xuất escalate mất khi viết lại."
+   }
+  ],
+  "answer": [
+   1,
+   3,
+   4
+  ],
+  "keywords": [
+   "one-line brief",
+   "only after all 300 alerts finish",
+   "evidence behind each escalation is lost"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D, E — Ba chỗ hỏng: bản giao việc mơ hồ (ranh giới), chỉ lưu ở cuối (luồng điều khiển), văn xuôi chuyển tay (tổng hợp).",
+   "why_correct_vi": "Đọc thiết kế theo ba chỗ hay hỏng. Ranh giới: 'Look into alert {id}' không có mục tiêu, định dạng hay giới hạn. Luồng điều khiển: chỉ lưu khi xong cả 300 nên lỗi lúc 3 giờ sáng là chạy lại từ đầu, vi phạm yêu cầu thứ nhất. Tổng hợp: văn xuôi bị case_writer viết lại làm mất liên kết giữa đề xuất escalate và bằng chứng, vi phạm yêu cầu thứ hai.",
+   "why_wrong_vi": "A: quyền chỉ đọc là đúng nguyên tắc quyền tối thiểu cho việc điều tra; không yêu cầu nào cần quyền ghi. C: xử lý từng cảnh báo trong context riêng là điểm tốt; nạp 300 cảnh báo vào một context mới gây lẫn context.",
+   "concept_vi": "Khung rà soát một cách chia việc: ranh giới việc (bản giao việc), luồng điều khiển (lỗi thì sao, có checkpoint không), tổng hợp kết quả (còn truy được nguồn không).",
+   "tip_vi": "Với câu 'Choose THREE' về rà soát thiết kế, thử gán mỗi đáp án vào một trong ba chỗ hỏng; đáp án không gán được thường là bẫy."
+  }
+ },
+ {
+  "id": "D1.4-022",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Only the final message returns",
+  "difficulty": 3,
+  "q_en": "A wind-farm operator uses an Agent SDK orchestrator to investigate turbine faults. A diagnostics subagent queries vibration and temperature sensors through a telemetry tool, sometimes making 20 tool calls. The orchestrator then writes a maintenance recommendation that must quote the actual readings that justify it. In testing, the subagent's final reply is usually a sentence such as \"Readings were within normal range except gearbox temperature\", and the orchestrator's recommendations contain no numbers. What is the cause, and what is the best fix?",
+  "q_vi": "Một nhà vận hành trang trại điện gió dùng orchestrator Agent SDK để điều tra sự cố tua-bin. Một subagent chẩn đoán truy vấn cảm biến rung và nhiệt độ qua một tool telemetry, có lúc tới 20 lần gọi tool. Sau đó orchestrator viết đề xuất bảo trì, và đề xuất phải trích các số đo thực tế làm căn cứ. Khi chạy thử, câu trả lời cuối của subagent thường chỉ là một câu như \"Số đo trong ngưỡng bình thường trừ nhiệt độ hộp số\", và đề xuất của orchestrator không có con số nào. Nguyên nhân là gì, và cách sửa tốt nhất là gì?",
+  "options": [
+   {
+    "en": "The orchestrator can read the subagent's tool results but ignores them; tell it to look back at the subagent's tool calls.",
+    "vi": "Orchestrator đọc được kết quả tool của subagent nhưng bỏ qua; dặn nó xem lại các lần gọi tool của subagent."
+   },
+   {
+    "en": "Only the subagent's final message returns; define a structured final output that carries the key readings or a reference to them.",
+    "vi": "Chỉ tin nhắn cuối của subagent quay về; định nghĩa đầu ra cuối có cấu trúc mang các số đo chính hoặc tham chiếu tới chúng."
+   },
+   {
+    "en": "Give the orchestrator the same telemetry tool so that it can re-query all the sensors before writing the recommendation.",
+    "vi": "Cấp cho orchestrator cùng tool telemetry để nó tự truy vấn lại mọi cảm biến trước khi viết đề xuất."
+   },
+   {
+    "en": "Raise the subagent's maximum turns so that it has room to describe the readings in more detail.",
+    "vi": "Tăng số turn tối đa của subagent để nó có chỗ mô tả số đo chi tiết hơn."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "final message",
+   "structured final output"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Subagent chạy trong conversation riêng; chỉ tin nhắn cuối về orchestrator, nên đầu ra cuối phải chứa dữ liệu cần tổng hợp.",
+   "why_correct_vi": "Trong Agent SDK, các lần gọi tool và kết quả trung gian ở lại trong conversation của subagent; orchestrator chỉ nhận tin nhắn cuối. Đó là lợi ích (context orchestrator sạch) nhưng cũng có nghĩa bản giao việc phải quy định đầu ra cuối có cấu trúc chứa đúng dữ liệu bước tổng hợp cần, ở đây là các số đo hoặc tham chiếu tới nơi lưu chúng.",
+   "why_wrong_vi": "A: orchestrator không thấy kết quả tool của subagent, nên dặn 'xem lại' không có tác dụng. C: cấp tool cho orchestrator là làm trùng việc của subagent và kéo dữ liệu thô vào context orchestrator, mất lý do tách. D: thêm turn không đổi hình dạng câu trả lời cuối; vấn đề là hợp đồng đầu ra.",
+   "concept_vi": "Cách ly context của subagent: trung gian ở lại, chỉ kết quả cuối quay về. Vì vậy hợp đồng đầu ra (định dạng kết quả) là một phần bắt buộc của bản giao việc.",
+   "tip_vi": "Khi orchestrator 'thiếu dữ liệu mà subagent đã có', lỗi nằm ở hợp đồng đầu ra của subagent."
+  }
+ },
+ {
+  "id": "D1.4-023",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Clean interface boundaries",
+  "difficulty": 1,
+  "q_en": "A mobile-game studio wants to parallelise a feature build with two coding subagents. The tech lead lists four possible ways to split the work and asks which one gives a clean boundary, where the two parts interact only through something agreed in advance.",
+  "q_vi": "Một studio game di động muốn song song hoá việc xây một tính năng bằng hai subagent viết code. Trưởng nhóm kỹ thuật đưa ra bốn cách chia việc và hỏi cách nào tạo ranh giới sạch, tức hai phần chỉ tương tác với nhau qua một thứ đã thống nhất từ trước.",
+  "options": [
+   {
+    "en": "One subagent drafts the new level layout and the other revises that same layout after each playtest.",
+    "vi": "Một subagent phác thảo bố cục màn chơi mới, subagent kia sửa chính bố cục đó sau mỗi lần chơi thử."
+   },
+   {
+    "en": "One subagent writes dialogue lines and the other rewrites the same lines in turns until both are satisfied.",
+    "vi": "Một subagent viết lời thoại, subagent kia viết lại chính những lời thoại đó theo lượt cho tới khi cả hai ưng ý."
+   },
+   {
+    "en": "One subagent builds the game client and the other the matchmaking server, whose API contract has already been agreed.",
+    "vi": "Một subagent làm game client, subagent kia làm máy chủ ghép trận, với hợp đồng API giữa hai bên đã được chốt từ trước."
+   },
+   {
+    "en": "Both subagents change the shared save-game schema as they go, each one adding whatever fields its own part of the feature needs.",
+    "vi": "Cả hai subagent cùng sửa schema lưu game dùng chung trong lúc làm, mỗi bên thêm bất kỳ trường nào phần tính năng của mình cần."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "already been agreed"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Client và server với API đã chốt là ranh giới sạch kinh điển.",
+   "why_correct_vi": "Ranh giới tốt là nơi hai phần chỉ trao đổi qua một chuẩn đã thống nhất sẵn, như frontend và backend đã chốt API. Client và máy chủ ghép trận với hợp đồng API cố định có thể làm song song mà không cần hỏi nhau liên tục.",
+   "why_wrong_vi": "A và B: hai bên làm trên cùng một sản phẩm theo lượt là các giai đoạn nối tiếp, trao đổi liên tục; nên để chung một agent. D: cùng sửa một trạng thái dùng chung (schema) là dấu hiệu ngược với ranh giới sạch, dễ xung đột.",
+   "concept_vi": "Clean interface: hai phần giao tiếp qua hợp đồng đã chốt. Trao đổi qua lại liên tục, chia sẻ trạng thái, hay làm nối tiếp trên cùng sản phẩm thì không nên tách.",
+   "tip_vi": "Tìm cụm 'đã thống nhất/đã chốt' trong đáp án; đó thường là dấu hiệu của ranh giới tốt."
+  }
+ },
+ {
+  "id": "D1.4-024",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "multi",
+  "topic": "Tool scoping per subagent",
+  "difficulty": 3,
+  "q_en": "A news organisation ran a multi-agent fact-check during an election-night broadcast. The postmortem notes are below.\n```\nPOSTMORTEM: election-night fact-check\n- quotes_check tools: web_search, archive_db, publish_cms\n- stats_check  tools: web_search, polling_db, publish_cms\n- quotes_check spent 31 of its 40 calls on polling data (stats_check's area)\n- both subagents published corrections to the CMS; one correction was published twice\n- editors require that only the duty editor publishes corrections\n```\nWhich TWO changes address the failures the postmortem describes? (Choose TWO.)",
+  "q_vi": "Một cơ quan báo chí chạy kiểm chứng thông tin nhiều agent trong buổi tường thuật đêm bầu cử. Ghi chú postmortem ở artifact phía trên. HAI thay đổi nào xử lý đúng các lỗi mà postmortem mô tả? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Raise each subagent's call limit from 40 to 80 so that quotes_check can finish its own work as well.",
+    "vi": "Nâng giới hạn gọi của mỗi subagent từ 40 lên 80 để quotes_check làm xong cả phần việc của mình."
+   },
+   {
+    "en": "Give each subagent only the tools its area needs, and remove publish_cms so that checkers propose corrections.",
+    "vi": "Chỉ cấp cho mỗi subagent đúng tool mảng của nó cần, và bỏ publish_cms để các subagent kiểm chứng chỉ đề xuất đính chính."
+   },
+   {
+    "en": "Merge quotes_check and stats_check into one subagent with a larger context so that they cannot overlap.",
+    "vi": "Gộp quotes_check và stats_check thành một subagent với context lớn hơn để chúng không thể chồng lấn."
+   },
+   {
+    "en": "State in each brief what is out of scope, for example that polling data belongs to stats_check.",
+    "vi": "Ghi trong mỗi bản giao việc phần nằm ngoài phạm vi, ví dụ dữ liệu thăm dò thuộc về stats_check."
+   },
+   {
+    "en": "Give every subagent every tool so that any of them can step in when another one falls behind.",
+    "vi": "Cấp mọi tool cho mọi subagent để subagent nào cũng đỡ được khi subagent khác chậm."
+   }
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "keywords": [
+   "only the tools its area needs",
+   "out of scope"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D — Thu hẹp tool theo mảng (và bỏ quyền đăng) cùng với ghi rõ phần ngoài phạm vi trong bản giao việc.",
+   "why_correct_vi": "Postmortem có hai lỗi: quotes_check lấn sang mảng thăm dò, và cả hai subagent tự đăng đính chính (một lần đăng trùng) trong khi chỉ biên tập viên trực mới được đăng. Bỏ publish_cms và chỉ cấp tool đúng mảng xử lý quyền đăng và làm khó việc lấn mảng; ghi phần ngoài phạm vi trong bản giao việc xử lý ranh giới ở mức chỉ dẫn.",
+   "why_wrong_vi": "A: thêm lượt gọi chỉ cho subagent lấn mảng thêm. C: gộp lại mất song song trong đêm có áp lực thời gian và không xử lý quyền đăng. E: cấp mọi tool làm ranh giới mờ hơn và mở rộng thêm quyền đăng, ngược với yêu cầu của biên tập.",
+   "concept_vi": "Ranh giới subagent được giữ bằng cả bản giao việc (phần làm, phần không làm) và bộ tool riêng chỉ đủ cho mảng đó; hành động có hậu quả như đăng bài giữ ở người có trách nhiệm.",
+   "tip_vi": "Bộ tool là ranh giới cứng, câu trong prompt là ranh giới mềm; đáp án tốt thường dùng cả hai."
+  }
+ },
+ {
+  "id": "D1.4-025",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Overstated multi-agent savings",
+  "difficulty": 3,
+  "q_en": "A commercial insurer's architecture team circulates the draft decision record below for its underwriting-research assistant.\n```\nADR-014 (draft): Split underwriting research into five subagents\nDecision:     orchestrator + 5 parallel subagents (financials, claims\n              history, site risk, sanctions, industry news)\nConsequences: total token spend falls ~40% vs. the current single\n              agent, because each subagent works in a smaller context.\nResidual risk: none identified.\n```\nUnderwriters need research for complex commercial risks in under an hour, and the single agent currently takes about three hours with a degraded, overloaded context. What is the main problem with the draft?",
+  "q_vi": "Đội kiến trúc của một công ty bảo hiểm thương mại gửi bản nháp hồ sơ quyết định ở artifact phía trên cho trợ lý nghiên cứu thẩm định rủi ro. Chuyên viên thẩm định cần kết quả nghiên cứu cho các rủi ro thương mại phức tạp trong dưới một giờ, và agent đơn hiện mất khoảng ba giờ với context quá tải, chất lượng giảm. Vấn đề chính của bản nháp là gì?",
+  "options": [
+   {
+    "en": "Nothing material; five parallel subagents each with a smaller context is exactly why total token spend falls, so the record can be approved.",
+    "vi": "Không có vấn đề lớn; năm subagent song song, mỗi subagent context nhỏ hơn, chính là lý do tổng chi phí token giảm, nên có thể duyệt."
+   },
+   {
+    "en": "Five subagents are too few for complex commercial risks; the record should commit to at least ten subagents.",
+    "vi": "Năm subagent là quá ít cho rủi ro thương mại phức tạp; hồ sơ nên cam kết ít nhất mười subagent."
+   },
+   {
+    "en": "Only the residual-risk line needs work; the token claim is fine, but coordination risks should be listed.",
+    "vi": "Chỉ dòng rủi ro còn lại cần sửa; nhận định về token là ổn, nhưng nên liệt kê rủi ro phối hợp."
+   },
+   {
+    "en": "Multi-agent designs usually cost several times more tokens; accept that for speed and context isolation and name coordination risks.",
+    "vi": "Thiết kế nhiều agent thường tốn gấp nhiều lần token; chấp nhận điều đó để đổi lấy tốc độ và context tách biệt, và nêu các rủi ro phối hợp."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "several times more tokens"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Nhiều agent thường tốn nhiều token hơn, không ít hơn; ADR phải ghi đúng đánh đổi và rủi ro còn lại.",
+   "why_correct_vi": "Lý do đúng để tách ở đây là song song (đạt dưới một giờ) và context tách biệt (hết quá tải), chứ không phải tiết kiệm token. Hệ nhiều agent thường tốn gấp vài tới cả chục lần token so với một agent làm cùng việc. Hồ sơ quyết định phải ghi rõ đánh đổi đó và rủi ro còn lại như bản giao việc mơ hồ, lỗi tổng hợp, subagent chậm.",
+   "why_wrong_vi": "A: chấp nhận nhận định sai về chi phí sẽ làm ngân sách vỡ khi chạy thật. B: số subagent nên theo độ khó từng hồ sơ, không cam kết cứng; và không chạm tới lỗi chính. C: chỉ sửa dòng rủi ro mà giữ con số tiết kiệm 40% vẫn để lại một cam kết sai.",
+   "concept_vi": "Tách subagent đổi token lấy song song và context sạch; 'Residual risk: none' và 'tiết kiệm token' là hai dấu hiệu của ADR thiếu trung thực về đánh đổi.",
+   "tip_vi": "Đáp án đúng thường chấp nhận một đánh đổi; nghi ngờ mọi bản ghi nói vừa nhanh hơn, vừa rẻ hơn, vừa không có rủi ro."
+  }
+ },
+ {
+  "id": "D1.4-026",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "multi",
+  "topic": "Observability for multi-agent runs",
+  "difficulty": 1,
+  "q_en": "A regional planning authority is introducing a multi-agent assistant that reviews building-permit applications against zoning, heritage and environmental rules, with one subagent per rule set. The authority's requirement is that, for any recommendation, staff can see how the system reached it and, when it is wrong, where the error started. Which TWO measures best meet this requirement? (Choose TWO.)",
+  "q_vi": "Một cơ quan quy hoạch vùng đưa vào dùng trợ lý nhiều agent rà soát hồ sơ xin cấp phép xây dựng theo quy định phân vùng, di sản và môi trường, mỗi bộ quy định một subagent. Yêu cầu của cơ quan là với mỗi đề xuất, nhân viên thấy được hệ đã đi tới đề xuất đó thế nào, và khi đề xuất sai thì lỗi bắt đầu từ đâu. HAI biện pháp nào đáp ứng tốt nhất yêu cầu này? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Capture traces in which each subagent's spans are nested under the orchestrator's Agent tool call that started it.",
+    "vi": "Thu trace trong đó các span của mỗi subagent nằm lồng dưới span lần gọi tool Agent của orchestrator đã khởi động nó."
+   },
+   {
+    "en": "Keep only the final recommendation letter, since it is the record that the applicant actually receives.",
+    "vi": "Chỉ lưu thư đề xuất cuối cùng, vì đó là văn bản người nộp hồ sơ thật sự nhận được."
+   },
+   {
+    "en": "Ask each subagent to rate its own confidence so that staff can see which part is most likely wrong.",
+    "vi": "Yêu cầu mỗi subagent tự chấm độ tin cậy để nhân viên thấy phần nào nhiều khả năng sai nhất."
+   },
+   {
+    "en": "Record only the total token cost of each run, since unusual cost usually signals where a run went wrong.",
+    "vi": "Chỉ ghi tổng chi phí token của mỗi lần chạy, vì chi phí bất thường thường cho biết lần chạy hỏng ở đâu."
+   },
+   {
+    "en": "Log the brief that the orchestrator sent to each subagent together with that subagent's trace.",
+    "vi": "Ghi lại bản giao việc orchestrator gửi cho mỗi subagent cùng với trace của subagent đó."
+   }
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "keywords": [
+   "nested under the orchestrator",
+   "Log the brief"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, E — Trace lồng theo cấu trúc giao việc và bản giao việc cho từng subagent là hai mảnh của khả năng quan sát.",
+   "why_correct_vi": "Trace lồng nhau cho thấy chuỗi giao việc từ orchestrator xuống từng subagent và mỗi lần gọi model/tool, trả lời câu 'hệ đã đi tới đó thế nào'. Bản giao việc cho từng subagent trả lời câu 'lỗi bắt đầu ở orchestrator hay ở subagent'. Hai thứ cùng nhau cho biết lỗi bắt đầu từ đâu.",
+   "why_wrong_vi": "B: chỉ lưu thư cuối thì không thấy được các bước ở giữa. C: độ tin cậy model tự chấm không phải dữ liệu quan sát và không chỉ ra lỗi bắt đầu ở đâu. D: chi phí token là metric hữu ích nhưng không giải thích được một đề xuất cụ thể sai vì sao.",
+   "concept_vi": "Quan sát được trong hệ nhiều agent: trace từng subagent (span lồng dưới lần gọi tool Agent) + bản giao việc đã gửi.",
+   "tip_vi": "Đáp án 'tự chấm độ tin cậy' và 'chỉ lưu kết quả cuối' là hai bẫy quen thuộc của câu hỏi về observability."
+  }
+ }
+]

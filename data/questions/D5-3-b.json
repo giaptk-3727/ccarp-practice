@@ -1,0 +1,178 @@
+[
+  {
+    "id": "D5.3-009",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Recording residual risk",
+    "difficulty": 1,
+    "q_en": "An online tutoring platform finished its risk review for a Claude agent that grades practice essays and messages students. The top four risks now have mitigations planned, and the steering committee will decide next week whether the agent can go live. The product owner asks what the final risk document must contain so the committee has a sound basis for its decision. What should the document add?",
+    "q_vi": "Một nền tảng gia sư trực tuyến đã review rủi ro xong cho agent Claude chấm bài luận luyện tập và nhắn tin cho học sinh. Bốn rủi ro đứng đầu đã có kế hoạch giảm thiểu, và tuần sau ban chỉ đạo sẽ quyết định agent có được chạy thật không. Product owner hỏi tài liệu rủi ro cuối cùng phải có gì để ban chỉ đạo có căn cứ quyết định. Tài liệu nên bổ sung gì?",
+    "options": [
+      {"en": "A statement that all identified risks have been eliminated by the planned mitigations.", "vi": "Một tuyên bố rằng mọi rủi ro đã xác định đều được loại bỏ nhờ các biện pháp giảm thiểu đã lên kế hoạch."},
+      {"en": "For each mitigated risk, the residual score after mitigation and the named person who accepts what remains.", "vi": "Với mỗi rủi ro đã giảm thiểu, điểm còn lại sau giảm thiểu và tên người chấp nhận phần rủi ro còn lại."},
+      {"en": "The full transcript of the review meetings so the committee can judge the team's reasoning directly.", "vi": "Toàn bộ biên bản các buổi họp review để ban chỉ đạo tự đánh giá lập luận của đội."},
+      {"en": "Only the risks that remain unmitigated, since mitigated risks no longer need committee attention.", "vi": "Chỉ các rủi ro chưa được giảm thiểu, vì rủi ro đã giảm thiểu không cần ban chỉ đạo để ý nữa."}
+    ],
+    "answer": [1],
+    "keywords": ["residual score", "accepts what remains"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Ghi điểm rủi ro còn lại sau giảm thiểu và người chấp nhận phần còn lại.",
+      "why_correct_vi": "Giảm thiểu hiếm khi đưa rủi ro về 0. Ban chỉ đạo cần biết mỗi rủi ro đã giảm tới đâu (trước và sau) và ai chịu trách nhiệm cho phần còn lại, để quyết định chạy thật dựa trên rủi ro thực tế chứ không dựa trên giả định 'đã xử lý'.",
+      "why_wrong_vi": "A: nói mọi rủi ro đã bị loại bỏ là khẳng định quá mức, không có rủi ro nào về 0 thật sự. C: biên bản dài không thay được bảng tổng hợp có điểm và người chịu trách nhiệm. D: rủi ro đã giảm thiểu vẫn còn phần dư, bỏ đi thì người duyệt không thấy nó.",
+      "concept_vi": "Bước cuối của đánh giá rủi ro là ghi kết quả: điểm trước, điểm sau giảm thiểu, người chấp nhận rủi ro còn lại. Rủi ro xếp thấp thì ghi vào sổ kèm người theo dõi.",
+      "tip_vi": "Đáp án nói 'loại bỏ hoàn toàn rủi ro' hay 'không còn rủi ro' thường là khẳng định quá mức, nên nghi."
+    }
+  },
+  {
+    "id": "D5.3-010",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Computing exposure ranking",
+    "difficulty": 3,
+    "q_en": "A travel agency's architect scored the risks for a Claude agent that rebooks disrupted flights and issues travel vouchers. Each risk was scored 1-5 for likelihood and impact. The team can fund mitigation work for only one risk before launch, and the head of operations argues for R2 because it has the highest impact on the list.\n```\nID | Risk                                                 | Likelihood | Impact\nR1 | Voucher tool called twice on retry, double issuance  | 2          | 4\nR2 | Booking partner MCP server compromised               | 1          | 5\nR3 | Customer chat message tells agent to issue a voucher | 4          | 4\n   | to an account the customer does not own              |            |\nR4 | Long itineraries inflate requests near rate limit    | 3          | 2\n```\nWhich risk should be mitigated first?",
+    "q_vi": "Kiến trúc sư của một đại lý du lịch chấm điểm rủi ro cho agent Claude đổi chuyến bay bị gián đoạn và phát voucher du lịch. Mỗi rủi ro được chấm 1-5 cho khả năng và tác động (xem artifact phía trên). Trước khi ra mắt, đội chỉ đủ nguồn lực giảm thiểu một rủi ro, và trưởng phòng vận hành muốn chọn R2 vì nó có tác động cao nhất danh sách. Rủi ro nào nên được giảm thiểu trước?",
+    "options": [
+      {"en": "R2, because the highest impact always outranks risks with lower impact regardless of likelihood.", "vi": "R2, vì tác động cao nhất luôn đứng trên các rủi ro có tác động thấp hơn, bất kể khả năng."},
+      {"en": "R4, because rate-limit pressure is the most likely to occur on any busy day.", "vi": "R4, vì áp lực rate limit là điều dễ xảy ra nhất vào bất kỳ ngày đông khách nào."},
+      {"en": "R1, because duplicate side effects are a reliability problem that must be fixed before any security issue.", "vi": "R1, vì tác dụng phụ bị lặp là vấn đề độ tin cậy, phải sửa trước mọi vấn đề bảo mật."},
+      {"en": "R3, because its likelihood times impact gives an exposure of 16, the highest on the list.", "vi": "R3, vì khả năng nhân tác động cho mức phơi nhiễm 16, cao nhất danh sách."}
+    ],
+    "answer": [3],
+    "keywords": ["exposure of 16"],
+    "explain": {
+      "answer_vi": "Đáp án: D — R3 có phơi nhiễm 4 × 4 = 16, cao nhất; R2 chỉ 1 × 5 = 5.",
+      "why_correct_vi": "Tính tích: R1 = 8, R2 = 5, R3 = 16, R4 = 6. R3 vừa dễ xảy ra (bất kỳ khách nào cũng gõ được nội dung vào chat) vừa gây thiệt hại thật (voucher phát cho tài khoản không phải của khách). Với nguồn lực chỉ đủ cho một rủi ro, xử lý theo thứ hạng phơi nhiễm là đúng.",
+      "why_wrong_vi": "A: xét riêng tác động thì rủi ro hiếm (R2, khả năng 1) bị đẩy lên quá cao. B: R4 có khả năng cao nhưng tác động thấp, tích chỉ 6. C: không có quy tắc nhóm độ tin cậy đứng trước nhóm bảo mật; R1 tích 8, thấp hơn R3.",
+      "concept_vi": "Exposure = likelihood × impact; xếp hạng theo tích, không theo một trục riêng lẻ hay theo loại rủi ro.",
+      "tip_vi": "Khi đề có bảng số, hãy tự nhân ra; bẫy thường là đáp án chọn theo cột tác động cao nhất."
+    }
+  },
+  {
+    "id": "D5.3-011",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Third-party Skill supply chain",
+    "difficulty": 2,
+    "q_en": "A corporate legal department wants its contract-review agent to load a third-party Skill from a public community repository that formats redlines into the firm's house style. The Skill bundles a SKILL.md, two Python helper scripts and a reference template, and one helper fetches a font list from an external URL at run time. The agent has read access to the full contract repository. In the risk register, how should this Skill be assessed and controlled?",
+    "q_vi": "Phòng pháp chế của một tập đoàn muốn agent review hợp đồng nạp một Skill của bên thứ ba từ kho cộng đồng công khai để định dạng bản sửa đổi theo văn phong của công ty. Skill gồm một SKILL.md, hai script Python hỗ trợ và một template tham chiếu, và một script tải danh sách font từ một URL bên ngoài khi chạy. Agent có quyền đọc toàn bộ kho hợp đồng. Trong sổ rủi ro, Skill này nên được đánh giá và kiểm soát thế nào?",
+    "options": [
+      {"en": "As a supply-chain risk: audit every bundled file before use, and treat the runtime fetch as a dependency that could change the Skill later.", "vi": "Là rủi ro chuỗi cung ứng: kiểm toán mọi file đi kèm trước khi dùng (audit every bundled file), và coi việc tải lúc chạy là một phụ thuộc có thể đổi hành vi của Skill về sau."},
+      {"en": "As a low risk, because Skills only add instructions and cannot execute any code on their own at runtime.", "vi": "Là rủi ro thấp, vì Skill chỉ thêm chỉ dẫn và tự nó không thể chạy mã nào lúc chạy."},
+      {"en": "As a failure-mode risk: test the formatting output on sample contracts and approve it if the redlines look correct.", "vi": "Là rủi ro kiểu hỏng: thử output định dạng trên hợp đồng mẫu và duyệt nếu bản sửa đổi trông đúng."},
+      {"en": "As a quota risk, because loading extra Skill files increases the tokens used on every single request.", "vi": "Là rủi ro quota, vì nạp thêm file Skill làm tăng số token dùng ở mỗi request."}
+    ],
+    "answer": [0],
+    "keywords": ["audit every bundled file", "dependency"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Skill từ nguồn bên ngoài là rủi ro chuỗi cung ứng; audit mọi file và theo dõi phụ thuộc bên ngoài của nó.",
+      "why_correct_vi": "Skill của bên thứ ba có thể chứa script chạy với quyền của agent, và agent đang đọc được toàn bộ kho hợp đồng. Nên chỉ dùng Skill tự viết hay của Anthropic; Skill từ nguồn khác phải audit mọi file đi kèm. Ngay cả Skill đáng tin cũng có thể bị xâm phạm khi thứ bên ngoài mà nó dựa vào (ở đây là URL tải font) thay đổi.",
+      "why_wrong_vi": "B: Skill có thể kèm script được chạy, nên không chỉ là chỉ dẫn. C: thử output trên mẫu chỉ kiểm chức năng, không phát hiện mã độc hay hành vi đổi sau này. D: token tăng có thể có nhưng không phải rủi ro chính của một gói mã từ nguồn không tin cậy.",
+      "concept_vi": "Skill, package, MCP server và chính model đều thuộc dependency and supply-chain risk. Control: chọn nguồn tin cậy, audit, pin, theo dõi thay đổi.",
+      "tip_vi": "Thấy 'community repository' cộng 'script' cộng 'tải từ URL bên ngoài' là tín hiệu chuỗi cung ứng, không phải chỉ là chất lượng output."
+    }
+  },
+  {
+    "id": "D5.3-012",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Request growth and ITPM",
+    "difficulty": 1,
+    "q_en": "A mobile game studio runs a Claude support agent that loads each player's full purchase and match history into the request so it can answer refund and ban-appeal questions. Long-time players now have several years of history, and on weekends the agent starts receiving rate-limit errors tied to input tokens per minute, even though the number of conversations has not grown. In which risk category does this belong?",
+    "q_vi": "Một studio game di động chạy agent hỗ trợ Claude nạp toàn bộ lịch sử mua hàng và trận đấu của mỗi người chơi vào request để trả lời câu hỏi hoàn tiền và khiếu nại bị cấm. Người chơi lâu năm giờ đã có lịch sử vài năm, và cuối tuần agent bắt đầu gặp lỗi rate limit gắn với số input token mỗi phút, dù số cuộc hội thoại không tăng. Rủi ro này thuộc nhóm nào?",
+    "options": [
+      {"en": "Attack surface, because players could deliberately inflate their own histories to slow the agent.", "vi": "Bề mặt tấn công, vì người chơi có thể cố tình làm lịch sử của mình phình to để làm chậm agent."},
+      {"en": "Dependency risk, because the provider's rate limits are an external service the studio does not control.", "vi": "Rủi ro phụ thuộc, vì rate limit của nhà cung cấp là dịch vụ bên ngoài mà studio không kiểm soát."},
+      {"en": "Token and quota exhaustion, because growing request size consumes the input-token-per-minute limit.", "vi": "Cạn token và quota, vì request ngày càng lớn ăn hết giới hạn input token mỗi phút."},
+      {"en": "LLM-specific failure mode, because the model is producing worse answers on long contexts.", "vi": "Kiểu hỏng riêng của LLM, vì model trả lời kém hơn khi context dài."}
+    ],
+    "answer": [2],
+    "keywords": ["token and quota exhaustion", "growing request size"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Request phình to dần làm chạm giới hạn ITPM là dạng cạn token/quota chậm.",
+      "why_correct_vi": "Số cuộc hội thoại không đổi, nhưng mỗi request nặng hơn vì lịch sử dài ra. Đây là cách cạn token chậm: tốn token hơn và dễ chạm rate limit input token mỗi phút (ITPM). Nhóm này còn gồm vòng lặp chạy mãi và hạn mức chi tiêu bị dùng hết.",
+      "why_wrong_vi": "A: không có dấu hiệu ai cố ý; lịch sử dài lên tự nhiên. B: rate limit là giới hạn, còn nguyên nhân là thiết kế request của studio, nên xếp vào cạn quota. D: đề không nói câu trả lời kém đi; lỗi quan sát được là rate limit.",
+      "concept_vi": "Token and quota exhaustion có dạng nhanh (vòng lặp không giới hạn) và dạng chậm (request phình to theo thời gian).",
+      "tip_vi": "Thấy 'số yêu cầu không tăng nhưng chạm rate limit token' thì nghĩ ngay tới request phình to."
+    }
+  },
+  {
+    "id": "D5.3-013",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Budget cap overshoot",
+    "difficulty": 3,
+    "q_en": "An agricultural cooperative runs an Agent SDK job per farm each night to reconcile fertilizer orders. After a risk review, each run now sets a per-run cap. The finance lead flags the log below: one run spent more than its cap, and she concludes the cap is broken and the quota-exhaustion risk is still unmitigated. The workspace spend limit is shared by all 180 farm runs.\n```\nfarm=F-112  turns=14  cost_usd=0.53  max_budget_usd=0.50\nresult.subtype=error_max_budget_usd  -> alerted on-call\nfarm=F-113  turns=6   cost_usd=0.21  max_budget_usd=0.50  result=success\n```\nWhat is the correct reading and adjustment?",
+    "q_vi": "Một hợp tác xã nông nghiệp chạy job Agent SDK mỗi đêm cho từng trang trại để đối soát đơn phân bón. Sau review rủi ro, mỗi lần chạy đã đặt mức trần riêng. Trưởng tài chính chỉ ra log trên (xem artifact phía trên): một lần chạy tiêu nhiều hơn mức trần, và chị kết luận mức trần hỏng, rủi ro cạn quota vẫn chưa được giảm thiểu. Spend limit của workspace dùng chung cho cả 180 lần chạy. Cách đọc và điều chỉnh đúng là gì?",
+    "options": [
+      {"en": "The cap is broken; replace max_budget_usd with a prompt instruction telling the agent to stop near 0.50 USD and report its spend.", "vi": "Mức trần bị hỏng; thay max_budget_usd bằng chỉ dẫn trong prompt bảo agent dừng gần 0,50 USD và báo chi phí đã dùng."},
+      {"en": "The cap works but is checked after each response, so runs can overshoot; keep per-run caps under the limit with headroom.", "vi": "Mức trần hoạt động nhưng được kiểm sau mỗi phản hồi (checked after each response), nên lần chạy có thể vượt; giữ các mức trần từng lần chạy dưới limit và chừa khoảng đệm (headroom)."},
+      {"en": "The cap works exactly, so the extra 0.03 USD must come from another farm's run that shares the same session or workspace.", "vi": "Mức trần hoạt động chính xác, nên 0,03 USD dư phải đến từ lần chạy của trang trại khác dùng chung session hoặc workspace."},
+      {"en": "Remove max_budget_usd and rely on the workspace spend limit alone, since it is enforced before each request and covers every farm.", "vi": "Bỏ max_budget_usd và chỉ dựa vào limit chi tiêu của workspace, vì nó được áp trước mỗi request và bao trùm mọi trang trại."}
+    ],
+    "answer": [1],
+    "keywords": ["checked after each response", "headroom"],
+    "explain": {
+      "answer_vi": "Đáp án: B — SDK so chi tiêu với max_budget_usd sau khi response về, nên vượt nhẹ là bình thường; chừa khoảng dư dưới limit workspace.",
+      "why_correct_vi": "Log cho thấy control đã làm đúng việc: dừng lần chạy, trả error_max_budget_usd và báo người trực. Vì việc so ngân sách diễn ra sau mỗi response, chi phí có thể vượt mức đặt một chút. Cách đúng là đặt tổng các mức trần thấp hơn spend limit của workspace để phần vượt không làm cả 180 lần chạy dừng.",
+      "why_wrong_vi": "A: câu dặn trong prompt không phải cơ chế cưỡng chế; model không biết chính xác chi phí. C: suy luận sai về cơ chế; vượt nhẹ là do thời điểm kiểm, không phải do session chung. D: bỏ mức trần từng lần chạy thì một trang trại lỗi có thể ăn hết limit chung, kéo các trang trại khác ngừng theo.",
+      "concept_vi": "max_turns và max_budget_usd giới hạn từng vòng lặp; spend limit workspace là lớp ngoài. Lớp trong phải đặt chừa khoảng dư so với lớp ngoài.",
+      "tip_vi": "Đừng kết luận control hỏng chỉ vì có vượt nhỏ; đọc xem nó có dừng và báo động đúng không."
+    }
+  },
+  {
+    "id": "D5.3-014",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "multi",
+    "topic": "Mitigating top-ranked injection risk",
+    "difficulty": 3,
+    "q_en": "A recruitment firm's Claude agent reads candidate resumes uploaded through a public careers page, scores them against a job profile, updates the applicant tracking system, and emails a shortlist summary. The risk review ranked first: a resume containing hidden text that tells the agent to email the full candidate database to an outside address. The team must pick the controls that reduce this risk at the architecture level rather than relying on model behavior. Which TWO should they choose? (Choose TWO.)",
+    "q_vi": "Agent Claude của một công ty tuyển dụng đọc CV ứng viên tải lên qua trang tuyển dụng công khai, chấm điểm theo hồ sơ vị trí, cập nhật hệ thống ATS và gửi email tóm tắt danh sách rút gọn. Review rủi ro xếp đầu bảng: một CV chứa chữ ẩn bảo agent gửi toàn bộ database ứng viên tới một địa chỉ bên ngoài. Đội phải chọn control giảm rủi ro này ở tầng kiến trúc thay vì dựa vào hành vi của model. Hai control nào nên chọn? (Chọn HAI.)",
+    "options": [
+      {"en": "Deliver resume text only inside tool results marked with its source, and treat it as untrusted data rather than instructions.", "vi": "Chỉ đưa nội dung CV vào qua tool result có ghi rõ nguồn, và coi nó là dữ liệu không tin cậy chứ không phải chỉ dẫn."},
+      {"en": "Add a system prompt line telling the agent never to follow instructions found inside resumes.", "vi": "Thêm một dòng trong system prompt dặn agent không bao giờ làm theo chỉ dẫn nằm trong CV."},
+      {"en": "Raise max_turns so the agent has enough steps to double-check suspicious resumes.", "vi": "Tăng max_turns để agent có đủ bước kiểm tra lại CV đáng ngờ."},
+      {"en": "Restrict the email tool in code so it can only send to addresses in the firm's internal directory.", "vi": "Giới hạn tool email bằng code để nó chỉ gửi tới địa chỉ trong danh bạ nội bộ của công ty."},
+      {"en": "Pin the model version so its handling of hidden text does not change between releases.", "vi": "Pin version model để cách nó xử lý chữ ẩn không đổi giữa các bản phát hành."}
+    ],
+    "answer": [0, 3],
+    "keywords": ["untrusted data", "internal directory"],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Coi CV là dữ liệu không tin cậy và giới hạn đích gửi email ở tầng tool.",
+      "why_correct_vi": "A tách nội dung của người ngoài khỏi chỉ dẫn, làm giảm khả năng model hiểu chữ ẩn là lệnh. D cắt tác động: dù model có bị lái, tool email không gửi được ra ngoài nên database không bị lộ. Kết hợp hai lớp giảm cả khả năng lẫn tác động của rủi ro đứng đầu.",
+      "why_wrong_vi": "B: câu dặn trong prompt phụ thuộc vào hành vi model, không phải control kiến trúc. C: thêm turn không chặn được việc gửi dữ liệu ra ngoài, còn tăng rủi ro cạn quota. E: pin model là control cho rủi ro phụ thuộc, không đóng đường gửi dữ liệu ra ngoài.",
+      "concept_vi": "Với attack surface, giảm thiểu bằng hai hướng: coi nội dung bên ngoài là dữ liệu, và giới hạn quyền ở tầng tool (đích gửi cố định, phạm vi hẹp).",
+      "tip_vi": "Control 'ở tầng kiến trúc' là code, schema, allow-list; câu dặn trong prompt gần như luôn là đáp án nhiễu."
+    }
+  },
+  {
+    "id": "D5.3-015",
+    "domain": 5,
+    "objective": "D5.3",
+    "type": "single",
+    "topic": "Missing risk category",
+    "difficulty": 2,
+    "q_en": "A telecom operator drafted the risk register below for a Claude agent that runs every hour to analyze dropped-call logs across 4,000 cell sites and open maintenance tickets. The agent runs on the self-hosted Agent SDK with no turn or budget cap and uses the same organization and workspace as the operator's customer-care assistant. A reviewer says the register is incomplete before any score is discussed.\n```\nCategory              | Risk\nAttack surface        | Ticket notes written by field crews contain injected text\nFailure modes         | Model attributes drops to the wrong site; log parser timeout\nDependency/supply     | Ticketing MCP server API changes; model deprecation\n```\nWhat is missing?",
+    "q_vi": "Một nhà mạng soạn sổ rủi ro như trên (xem artifact phía trên) cho agent Claude chạy mỗi giờ để phân tích log rớt cuộc gọi trên 4.000 trạm phát sóng và mở ticket bảo trì. Agent chạy trên Agent SDK tự host, không giới hạn turn hay chi phí, và dùng cùng tổ chức, cùng workspace với trợ lý chăm sóc khách hàng của nhà mạng. Một người review nói sổ chưa đủ ngay cả trước khi bàn tới điểm số. Thiếu gì?",
+    "options": [
+      {"en": "A second attack-surface row for the risk that field crews read the agent's tickets and act on instructions in them.", "vi": "Thêm hàng bề mặt tấn công thứ hai cho rủi ro đội hiện trường đọc ticket của agent và làm theo chỉ dẫn trong đó."},
+      {"en": "A dependency row for the cell-site hardware vendors, since their equipment produces the logs the agent reads each hour.", "vi": "Thêm hàng phụ thuộc cho các nhà cung cấp phần cứng trạm phát sóng, vì thiết bị của họ sinh ra log mà agent đọc mỗi giờ."},
+      {"en": "A failure-mode row for model refusals, since every risk register must list at least two LLM failures to be accepted.", "vi": "Thêm hàng kiểu hỏng cho việc model từ chối, vì mọi sổ rủi ro phải liệt kê ít nhất hai lỗi LLM mới được chấp nhận."},
+      {"en": "The token and quota exhaustion category: an uncapped hourly 4,000-site loop can eat limits shared with customer care.", "vi": "Nhóm cạn token và quota (token and quota exhaustion): vòng lặp hằng giờ không giới hạn trên 4.000 trạm có thể ăn hết limit dùng chung với chăm sóc khách hàng (shared with customer care)."}
+    ],
+    "answer": [3],
+    "keywords": ["token and quota exhaustion", "shared with customer care"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Sổ thiếu hẳn nhóm cạn token và quota, trong khi cấu hình cho thấy đây là rủi ro lớn.",
+      "why_correct_vi": "Sổ chỉ có ba trong bốn nhóm. Agent chạy mỗi giờ trên 4.000 trạm, không có max_turns hay max_budget_usd, và dùng chung workspace với trợ lý chăm sóc khách hàng; một lần lặp vòng có thể kéo trợ lý phục vụ khách ngừng theo. Danh sách rủi ro phải phủ đủ bốn nhóm thì xếp hạng mới có ý nghĩa.",
+      "why_wrong_vi": "A: đội hiện trường đọc ticket không phải là nội dung người ngoài đưa vào agent. B: phần cứng sinh log không phải phụ thuộc mà agent gọi tới theo nghĩa supply chain của deployment này. C: không có quy tắc số dòng tối thiểu; điều thiếu là cả một nhóm.",
+      "concept_vi": "Bốn nhóm bắt buộc kiểm: attack surface, failure modes, token and quota exhaustion, dependency and supply-chain risk.",
+      "tip_vi": "Trước khi đọc điểm, đếm xem sổ có đủ bốn nhóm chưa; câu hỏi 'thiếu gì' thường nhắm vào nhóm bị bỏ trống."
+    }
+  }
+]

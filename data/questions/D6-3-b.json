@@ -1,0 +1,255 @@
+[
+{
+ "id": "D6.3-011",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Platform-specific model lifecycle",
+ "difficulty": 2,
+ "q_en": "A law firm's contract-clause extractor runs on Amazon Bedrock in the firm's own AWS account. The integrator's handoff package contains the dependency entry below. The firm's operations team will be the only group watching model lifecycle after handoff.\n```\nDEPENDENCY: extraction model (dated ID, pinned)\nOWNER AFTER HANDOFF: firm ops team\nLIFECYCLE SOURCE: Anthropic model deprecations page\nACTION: migrate before the retirement date listed there; re-run eval set\n```\nWhat is wrong with this entry?",
+ "q_vi": "Bộ trích điều khoản hợp đồng của một công ty luật chạy trên Amazon Bedrock trong tài khoản AWS của chính công ty. Gói bàn giao của bên tích hợp có mục phụ thuộc như artifact phía trên. Sau bàn giao, đội vận hành của công ty là nhóm duy nhất theo dõi vòng đời model. Mục này sai ở đâu?",
+ "options": [
+  {"en": "Retirement dates on Bedrock follow that platform's own schedule, so the lifecycle source and notification route must point to Bedrock's.", "vi": "Ngày retire trên Bedrock theo lịch riêng của nền tảng đó, nên nguồn vòng đời và đường nhận thông báo phải trỏ về Bedrock."},
+  {"en": "A pinned, dated model ID should never appear in a handoff; the entry should name only the model family to stay flexible.", "vi": "Model ID có ngày đã pin không nên có trong gói bàn giao; mục này chỉ nên ghi họ model cho linh hoạt."},
+  {"en": "The owner should remain the integrator, because lifecycle tracking requires the account that originally enabled the model.", "vi": "Chủ sở hữu nên vẫn là bên tích hợp, vì theo dõi vòng đời cần tài khoản đã bật model ban đầu."},
+  {"en": "The eval re-run is unnecessary, because a model on the same platform keeps identical behavior across versions.", "vi": "Không cần chạy lại eval, vì model trên cùng nền tảng giữ hành vi giống hệt qua các phiên bản."}
+ ],
+ "answer": [0],
+ "keywords": ["platform's own schedule"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Ngày retire do Anthropic công bố áp dụng cho nền tảng Anthropic vận hành; trên Bedrock phải theo lịch của Bedrock.",
+  "why_correct_vi": "Hệ thống chạy trên Amazon Bedrock, nên ngày retire áp dụng là lịch của chính Bedrock chứ không phải trang deprecations của Claude API. Đội vận hành theo dõi sai nguồn có thể bỏ lỡ mốc thật. Danh mục phụ thuộc phải ghi đúng nguồn vòng đời theo surface và đường nhận thông báo tới tài khoản AWS của công ty.",
+  "why_wrong_vi": "B: pin model có ngày là cách làm tốt để hành vi ổn định; bỏ nó không giải quyết chuyện nguồn vòng đời. C: giữ bên tích hợp làm chủ là để lại phụ thuộc chưa chuyển giao. D: đổi model luôn cần chạy lại eval để xác nhận vẫn đạt ngưỡng.",
+  "concept_vi": "Vòng đời model phụ thuộc deployment surface; dependency inventory phải ghi nguồn lịch retire và nơi nhận thông báo đúng với surface đang chạy.",
+  "tip_vi": "Để ý surface trong đề (Claude API, Bedrock, Vertex AI, Foundry); chi tiết vận hành như lịch retire đổi theo surface."
+ }
+},
+{
+ "id": "D6.3-012",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Dry-run acceptance before sign-off",
+ "difficulty": 3,
+ "q_en": "A clinic network will take over an appointment-rescheduling assistant in three weeks. The builder's package has every standard section, and the builder offers three ways to accept it: a two-day walkthrough by their engineers, a signed checklist confirming each section exists, or a longer warranty. The clinic's IT lead suspects that things true in the builder's environment, such as account limits, credentials and notification routes, are not written down anywhere, and wants to find them before the builder leaves. What acceptance step best surfaces those gaps?",
+ "q_vi": "Một chuỗi phòng khám sẽ nhận vận hành trợ lý đổi lịch hẹn sau ba tuần. Gói của bên làm có đủ mọi đầu mục chuẩn, và bên làm đưa ra ba cách nghiệm thu: hai ngày kỹ sư bên làm trình bày, một checklist ký xác nhận từng đầu mục có mặt, hoặc kéo dài bảo hành. Trưởng nhóm CNTT phòng khám nghi rằng những điều đúng ở môi trường bên làm, như giới hạn tài khoản, credential và nơi nhận thông báo, chưa được viết ra ở đâu, và muốn tìm chúng trước khi bên làm rời đi. Bước nghiệm thu nào tìm ra những chỗ thiếu đó tốt nhất?",
+ "options": [
+  {"en": "A signed checklist on which the builder confirms each standard section is present and reviewed by a second builder engineer, with the date of each review.", "vi": "Một checklist ký tên, bên làm xác nhận từng đầu mục chuẩn có mặt và đã được một kỹ sư khác của bên làm soát, kèm ngày của từng lần rà soát."},
+  {"en": "A dry run where the clinic's team deploys on its own accounts and triggers each runbook incident while the builder only observes.", "vi": "Một buổi trực thử: đội phòng khám tự dựng trên tài khoản của mình và gây từng sự cố trong runbook, bên làm chỉ quan sát."},
+  {"en": "A two-day walkthrough in which builder engineers demonstrate the system on their own environment and answer questions live.", "vi": "Hai ngày bên làm trình diễn hệ thống trên môi trường của họ và trả lời câu hỏi trực tiếp."},
+  {"en": "A twelve-month warranty extension under which the builder fixes any gap the clinic discovers in production.", "vi": "Gia hạn bảo hành mười hai tháng, bên làm sửa mọi chỗ thiếu phòng khám phát hiện khi chạy production."}
+ ],
+ "answer": [1],
+ "keywords": ["deploys on its own accounts", "builder only observes"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Trực thử trên tài khoản bên nhận, không ai chỉ dẫn, là cách làm lộ giả định và phụ thuộc chưa viết ra.",
+  "why_correct_vi": "Những chỗ thiếu đáng ngại là điều đúng ở môi trường bên làm mà sai ở môi trường bên nhận. Chỉ khi đội nhận tự dựng trên tài khoản của mình, chạy tải thật và tự xử lý từng sự cố theo runbook mà không được nhắc, thì giới hạn tài khoản, credential hết hạn hay bước runbook mơ hồ mới lộ ra, khi bên làm vẫn còn đó để bổ sung tài liệu.",
+  "why_wrong_vi": "A: checklist chỉ kiểm đầu mục có mặt, đúng cái bẫy 'đủ đầu mục vẫn thiếu'. C: trình diễn trên môi trường bên làm không bao giờ gặp được giới hạn của môi trường bên nhận, và người bên làm sẽ lấp chỗ trống bằng lời. D: bảo hành dài chỉ dời việc phát hiện sang lúc có sự cố thật.",
+  "concept_vi": "Gói bàn giao phải được kiểm bằng mắt của đội nhận, trên môi trường của đội nhận, trước khi ký.",
+  "tip_vi": "Phương án mà bên làm vẫn 'cầm tay' (trình bày, bảo hành) thường không làm lộ chỗ thiếu thật."
+ }
+},
+{
+ "id": "D6.3-013",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "multi",
+ "topic": "Assumptions register entry fields",
+ "difficulty": 2,
+ "q_en": "A grocery-delivery company is reviewing the assumptions register in a handoff package for its substitution-suggestion assistant. The receiving team says the entries below would not help them act if conditions changed after go-live.\n```\nASSUMPTIONS REGISTER (excerpt)\nA1  Peak load ~70 requests/min, Saturdays 09:00-11:00\nA2  Model spend ~2,400 USD/month\nA3  Non-English messages < 8% of traffic\n```\nWhich TWO additions would make each entry usable by the receiving team? (Choose TWO.)",
+ "q_vi": "Một công ty giao hàng tạp hoá đang rà sổ giả định trong gói bàn giao của trợ lý gợi ý hàng thay thế. Đội nhận nói các dòng trong artifact phía trên sẽ không giúp họ hành động được nếu điều kiện thay đổi sau go-live. Bổ sung HAI thông tin nào khiến mỗi dòng dùng được với đội nhận? (Chọn HAI.)",
+ "options": [
+  {"en": "How to re-check each value on the receiving team's own accounts and data before and after go-live.", "vi": "Cách kiểm lại từng giá trị trên tài khoản và dữ liệu của chính đội nhận, trước và sau go-live."},
+  {"en": "The name of the builder engineer who originally measured each value, for follow-up questions later.", "vi": "Tên kỹ sư bên làm đã đo từng giá trị, để hỏi lại sau này."},
+  {"en": "The action to take if an assumption turns out false, such as requesting a limit increase or re-running the eval.", "vi": "Việc phải làm nếu giả định sai, như xin nâng giới hạn hay chạy lại eval."},
+  {"en": "The model's own estimate of how confident it is that each assumption will keep holding.", "vi": "Ước lượng của chính model về mức tin chắc mỗi giả định sẽ còn đúng."},
+  {"en": "A statement that the assumptions were valid during the pilot, signed by the builder's project sponsor.", "vi": "Một tuyên bố rằng các giả định đúng trong giai đoạn pilot, có chữ ký của sponsor bên làm."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["re-check each value", "action to take if an assumption turns out false"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Mỗi giả định cần cách kiểm lại trên môi trường bên nhận và việc phải làm khi nó sai.",
+  "why_correct_vi": "Giá trị đơn thuần chỉ cho biết điều đúng ở môi trường bên làm. Đội nhận cần biết kiểm lại ở đâu, bằng cách nào trên tài khoản và dữ liệu của họ (ví dụ trang rate limit, báo cáo chi phí, log phân loại ngôn ngữ), và khi giá trị vượt thì làm gì (xin nâng giới hạn hay spend cap, chạy lại phần eval liên quan). Có hai phần này thì sổ giả định mới thành công cụ vận hành.",
+  "why_wrong_vi": "B: tên người bên làm tạo phụ thuộc vào người sẽ rời dự án. D: mức tin chắc model tự báo không phải bằng chứng và không chỉ ra hành động. E: chữ ký xác nhận quá khứ không giúp gì khi môi trường đã đổi.",
+  "concept_vi": "Một dòng assumptions register gồm: giả định, giá trị, nơi đo, cách kiểm lại trên môi trường bên nhận, việc phải làm nếu sai.",
+  "tip_vi": "Tài liệu bàn giao tốt trả lời câu 'khi điều này đổi thì tôi làm gì', không chỉ 'điều này từng đúng'."
+ }
+},
+{
+ "id": "D6.3-014",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Runbook triage for overload errors",
+ "difficulty": 2,
+ "q_en": "A bank's internal policy-lookup assistant was handed to its operations team last month. Tonight the on-call engineer sees the errors below and opens the runbook, whose triage for the error-rate alert covers only one case: \"429: wait the number of seconds in retry-after, then check load against tier limits.\" The engineer finds no retry-after header and no matching instruction, and has been waiting for 25 minutes.\n```\n23:41:02 POST /v1/messages 529 overloaded_error request_id=req_7f..\n23:41:09 POST /v1/messages 529 overloaded_error request_id=req_81..\n23:41:15 POST /v1/messages 200\n23:41:20 POST /v1/messages 529 overloaded_error request_id=req_8c..\n```\nWhat should the revised runbook add?",
+ "q_vi": "Trợ lý tra cứu chính sách nội bộ của một ngân hàng được bàn giao cho đội vận hành tháng trước. Tối nay kỹ sư trực thấy các lỗi như artifact phía trên và mở runbook; phần triage cho alert tỉ lệ lỗi chỉ có một trường hợp: \"429: chờ đúng số giây trong retry-after, rồi so tải với giới hạn của tier.\" Kỹ sư không thấy header retry-after, không có hướng dẫn nào khớp, và đã chờ 25 phút. Runbook sửa lại nên bổ sung gì?",
+ "options": [
+  {"en": "A rule to switch to the largest model tier whenever errors appear, since bigger tiers have more capacity reserved.", "vi": "Quy tắc chuyển sang bậc model lớn nhất mỗi khi có lỗi, vì bậc lớn có nhiều năng lực dự trữ hơn."},
+  {"en": "A step to roll back the most recent prompt change first, since any error spike may come from a bad deployment.", "vi": "Bước rollback thay đổi prompt gần nhất trước, vì đợt lỗi nào cũng có thể do deploy hỏng."},
+  {"en": "A 529 branch: check the status page, rely on SDK retries, switch to the documented fallback mode if it persists, and escalate with request IDs.", "vi": "Một nhánh cho 529: xem trang trạng thái, để SDK tự retry, bật chế độ dự phòng đã tài liệu hoá nếu kéo dài, và escalation kèm request ID."},
+  {"en": "A note that 529 errors are the vendor's responsibility, so the on-call engineer should only log the incident for the morning team.", "vi": "Ghi chú rằng lỗi 529 là trách nhiệm của bên cung cấp, kỹ sư trực chỉ ghi lại sự cố cho ca sáng."}
+ ],
+ "answer": [2],
+ "keywords": ["529 branch", "fallback mode", "request IDs"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Triage thiếu nhánh cho 529 overloaded_error, nên người trực kẹt dù runbook 'có' alert.",
+  "why_correct_vi": "529 nghĩa là API đang quá tải, khác 429 do rate limit, nên cách xử lý cũng khác: xem trang trạng thái xem có sự cố chung không, để SDK tự retry, nếu kéo dài thì bật chế độ dự phòng đã mô tả, và báo support kèm request_id. Runbook chỉ có nhánh 429 nên người trực không biết làm gì trong 25 phút.",
+  "why_wrong_vi": "A: đổi bậc model không phải cách xử lý quá tải và có thể đổi chất lượng, chi phí mà chưa qua eval. B: rollback chỉ hợp lý khi lỗi bắt đầu ngay sau một lần deploy; ở đây lỗi là phía API. D: bỏ mặc tới sáng để người dùng chịu lỗi, không có kế hoạch dự phòng.",
+  "concept_vi": "Triage trong runbook phải tách được từng loại lỗi (429 có retry-after, 429 do spend limit, 529, sự cố trên status page) vì mỗi loại một cách xử lý.",
+  "tip_vi": "Đọc kỹ mã lỗi trong log của đề; đáp án đúng thường khớp đúng loại lỗi đó, không phải phản ứng chung chung."
+ }
+},
+{
+ "id": "D6.3-015",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Undocumented known limitation",
+ "difficulty": 1,
+ "q_en": "An agricultural cooperative receives a crop-disease advice assistant that farmers use from a mobile app. During the pilot the builder knew the assistant performs poorly on blurry night-time photos and quietly routed such cases to an agronomist, but this was never written into the handoff. In the first week after handoff, the cooperative's support desk keeps escalating wrong diagnoses on night photos as bugs. What documentation closes this gap?",
+ "q_vi": "Một hợp tác xã nông nghiệp nhận trợ lý tư vấn bệnh cây trồng mà nông dân dùng qua ứng dụng di động. Trong pilot, bên làm biết trợ lý làm kém với ảnh chụp ban đêm bị mờ và âm thầm chuyển các ca đó cho kỹ sư nông học, nhưng điều này chưa bao giờ được ghi vào gói bàn giao. Tuần đầu sau bàn giao, bộ phận hỗ trợ của hợp tác xã liên tục escalation các chẩn đoán sai trên ảnh ban đêm như là bug. Tài liệu nào lấp chỗ thiếu này?",
+ "options": [
+  {"en": "A new ADR recording why the assistant was built on a multimodal model rather than a dedicated image classifier.", "vi": "Một ADR mới ghi lý do trợ lý dùng model đa phương thức thay vì bộ phân loại ảnh chuyên dụng."},
+  {"en": "An on-call rota update adding an agronomist to every night shift for the support desk.", "vi": "Cập nhật lịch trực, thêm một kỹ sư nông học vào mọi ca đêm cho bộ phận hỗ trợ."},
+  {"en": "A component contract change rejecting all photos taken after sunset at the app's upload step.", "vi": "Sửa contract của thành phần để từ chối mọi ảnh chụp sau khi mặt trời lặn ngay ở bước tải lên."},
+  {"en": "A known-limitations entry describing the weakness, how to recognize affected cases and the routing workaround.", "vi": "Một mục giới hạn đã biết mô tả điểm yếu, cách nhận ra ca bị ảnh hưởng và cách chuyển ca tạm thời."}
+ ],
+ "answer": [3],
+ "keywords": ["known-limitations entry", "routing workaround"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Điểm yếu đã biết nhưng chưa ghi phải vào danh sách giới hạn đã biết, kèm cách nhận ra và cách xử lý tạm.",
+  "why_correct_vi": "Bên làm đã biết giới hạn này và có cách xử lý, nhưng kiến thức đó nằm trong đầu họ. Đội nhận coi đó là bug vì không có tài liệu nào nói khác. Mục known limitations mô tả điểm yếu, dấu hiệu nhận ra ca bị ảnh hưởng và cách chuyển ca cho kỹ sư nông học, nhờ đó bộ phận hỗ trợ xử lý đúng mà không escalation nhầm.",
+  "why_wrong_vi": "A: ADR ghi lý do lựa chọn kiến trúc, không hướng dẫn xử lý giới hạn hằng ngày. B: thêm người trực đêm tốn kém và không nói cho bộ phận hỗ trợ biết đây là giới hạn đã biết. C: chặn mọi ảnh ban đêm là làm quá tay, mất cả ảnh đêm rõ nét mà trợ lý xử lý được.",
+  "concept_vi": "Known limitations là một đầu mục bắt buộc của gói bàn giao: nêu điều hệ thống làm kém, cách nhận ra và cách xử lý.",
+  "tip_vi": "Bên làm 'âm thầm xử lý' một việc là dấu hiệu kiến thức chưa được viết ra."
+ }
+},
+{
+ "id": "D6.3-016",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Undocumented fallback mode",
+ "difficulty": 2,
+ "q_en": "A regional bus operator is taking over a journey-disruption assistant. While reviewing the code, the receiving team finds the configuration below. The handoff runbook never mentions it, and the builder explains that they \"used it once or twice when the API was down\". The operator's service charter requires that passengers always get at least a timetable link and a phone number during disruptions.\n```\n# config/runtime.yaml\nfallback_mode: false   # true = skip model, send template T-04 with timetable link + hotline\nfallback_owner: \"\"     # who flips it?\n```\nWhat should be added to the handoff?",
+ "q_vi": "Một công ty xe buýt khu vực đang nhận vận hành trợ lý báo gián đoạn hành trình. Khi rà code, đội nhận thấy cấu hình như artifact phía trên. Runbook bàn giao không hề nhắc tới nó, và bên làm giải thích họ \"dùng nó một hai lần khi API sập\". Cam kết dịch vụ của công ty đòi hành khách luôn nhận ít nhất một link lịch chạy và số điện thoại khi có gián đoạn. Gói bàn giao nên bổ sung gì?",
+ "options": [
+  {"en": "Runbook steps for when to enable fallback mode, who decides, how to switch and how to return to normal, linked from the API-error alert.", "vi": "Các bước trong runbook nêu khi nào bật chế độ dự phòng, ai quyết định, cách bật và cách trở lại bình thường, liên kết từ alert lỗi API."},
+  {"en": "A change that turns fallback mode on permanently, so passengers always receive the template whether or not the API is up, with no further monitoring needed.", "vi": "Sửa để bật chế độ dự phòng vĩnh viễn, hành khách luôn nhận tin mẫu dù API có chạy hay không, và không cần theo dõi thêm."},
+  {"en": "A code comment expanding the explanation of fallback_mode so that future developers understand what the flag does, with a link to the vendor's API documentation.", "vi": "Một comment trong code giải thích kỹ hơn về fallback_mode để lập trình viên sau này hiểu cờ này làm gì, kèm liên kết tới tài liệu API của nhà cung cấp."},
+  {"en": "A known-limitations entry stating that passengers may receive no message at all when the API is unavailable.", "vi": "Một mục giới hạn đã biết ghi rằng hành khách có thể không nhận được tin nào khi API không dùng được."}
+ ],
+ "answer": [0],
+ "keywords": ["when to enable fallback mode", "who decides"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Chế độ dự phòng có trong code nhưng không có trong runbook, nên đội nhận không dùng được nó đúng lúc.",
+  "why_correct_vi": "Cam kết dịch vụ đòi hành khách luôn nhận link lịch và số điện thoại, và cơ chế đáp ứng điều đó đã có sẵn. Chỗ thiếu là phần runbook: điều kiện bật, người quyết định (trường fallback_owner đang trống), cách bật, cách quay lại và liên kết từ alert lỗi API. Không có các bước này thì người trực không biết cơ chế tồn tại.",
+  "why_wrong_vi": "B: bật vĩnh viễn là bỏ luôn giá trị của trợ lý để né một việc tài liệu hoá. C: comment trong code không tới tay người trực lúc sự cố, và không nêu ai quyết định. D: ghi nhận việc không gửi tin vi phạm thẳng cam kết dịch vụ trong khi đã có cách đáp ứng.",
+  "concept_vi": "Mọi cơ chế vận hành (dự phòng, rollback, công tắc tính năng) phải có trong runbook kèm điều kiện, người quyết và cách đảo lại.",
+  "tip_vi": "Câu 'bên làm dùng một hai lần' cho thấy kiến thức vận hành chỉ nằm trong đầu bên làm."
+ }
+},
+{
+ "id": "D6.3-017",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Credential expiry in dependency inventory",
+ "difficulty": 3,
+ "q_en": "A manufacturer is receiving a maintenance-ticket assistant whose MCP server writes work orders into the plant's maintenance system. Handoff is on 1 June. The builder's dependency inventory lists the entry below, and the integration token was issued by the builder's admin account in the maintenance system's vendor portal.\n```\nDEPENDENCY: maintenance-system MCP server\nAUTH: OAuth client \"mx-agent-builder\", token issued 15-Jan\nOWNER AFTER 01-Jun: plant IT\nNOTES: works\n```\nThe maintenance vendor's portal shows the token expires 30 days after handoff. Which correction makes this entry operable?",
+ "q_vi": "Một nhà máy đang nhận trợ lý phiếu bảo trì có MCP server ghi lệnh công việc vào hệ thống bảo trì của nhà máy. Ngày bàn giao là 1/6. Danh mục phụ thuộc của bên làm có mục như artifact phía trên, và token tích hợp được cấp bởi tài khoản admin của bên làm trên cổng của nhà cung cấp hệ thống bảo trì. Cổng cho thấy token hết hạn 30 ngày sau ngày bàn giao. Sửa thế nào để mục này vận hành được?",
+ "options": [
+  {"en": "Ask the builder to renew the token from their admin account each time it expires, under the support contract, and send the plant a copy of each renewal.", "vi": "Nhờ bên làm gia hạn token từ tài khoản admin của họ mỗi lần hết hạn, theo hợp đồng hỗ trợ, và gửi cho nhà máy một bản sao mỗi lần gia hạn."},
+  {"en": "Re-issue the client under a plant-owned account into the plant's secret store, and record expiry date, rotation steps and who gets expiry notices.", "vi": "Cấp lại client dưới tài khoản do nhà máy sở hữu vào secret store của nhà máy, và ghi ngày hết hạn, các bước xoay và người nhận báo hết hạn."},
+  {"en": "Request a non-expiring token from the maintenance vendor so that the dependency no longer needs any tracking, and document the vendor's contact.", "vi": "Xin nhà cung cấp hệ thống bảo trì một token không hết hạn để phụ thuộc này không cần theo dõi nữa, và ghi lại đầu mối liên hệ của nhà cung cấp."},
+  {"en": "Add an alert on MCP authentication failures so the on-call engineer learns about the expiry when it happens.", "vi": "Thêm alert khi MCP xác thực lỗi để kỹ sư trực biết token hết hạn khi chuyện đó xảy ra."}
+ ],
+ "answer": [1],
+ "keywords": ["plant-owned account", "rotation steps"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Credential vẫn thuộc tài khoản bên làm và sắp hết hạn; phải cấp lại dưới tài khoản bên nhận và ghi hạn, cách xoay, nơi nhận thông báo.",
+  "why_correct_vi": "Mục ghi chủ sở hữu là IT nhà máy nhưng credential thật lại do admin bên làm cấp, nên chủ sở hữu trên giấy không làm được gì khi token hết hạn. Danh mục phụ thuộc phải ghi credential nằm ở đâu, khi nào hết hạn, cách xoay và thông báo gửi tới ai, và trước ngày nhận phải cấp lại client dưới tài khoản nhà máy. 'NOTES: works' không phải thông tin vận hành.",
+  "why_wrong_vi": "A: giữ việc gia hạn ở bên làm là để phụ thuộc chưa chuyển giao. C: token không hết hạn với quyền ghi vào hệ thống bảo trì là nới bảo mật để né việc theo dõi. D: alert khi lỗi chỉ báo sự cố sau khi việc ghi lệnh công việc đã dừng; đây là việc biết trước được.",
+  "concept_vi": "Dependency inventory ghi cho mỗi credential: chủ sở hữu thật sau ngày nhận, nơi lưu, ngày hết hạn, cách xoay, người nhận thông báo.",
+  "tip_vi": "So cột 'owner' với tài khoản thật đang cấp credential; lệch nhau là chỗ thiếu."
+ }
+},
+{
+ "id": "D6.3-018",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "multi",
+ "topic": "Blocking gaps in a handoff review",
+ "difficulty": 3,
+ "q_en": "A mobile carrier's fraud-alert explainer is moving from a systems integrator to the carrier's operations team, which must run it alone from day one. The receiving lead's review notes read: (1) API keys are still created under the integrator's organization; (2) the runbook's escalation stops at \"integrator support\" with no internal contact; (3) logs stream to a dashboard in the integrator's cloud tenant; (4) the reference set has 150 cases rather than the 300 the carrier's quality team would prefer; (5) ADR-04 states the residual risk of misleading explanations and is phrased in cautious language. Which THREE items would block the receiving team from operating the system? (Choose THREE.)",
+ "q_vi": "Trợ lý giải thích cảnh báo gian lận của một nhà mạng di động được chuyển từ bên tích hợp hệ thống sang đội vận hành của nhà mạng, và đội này phải tự vận hành ngay từ ngày đầu. Ghi chú rà soát của trưởng nhóm bên nhận: (1) API key vẫn được tạo dưới organization của bên tích hợp; (2) escalation trong runbook dừng ở \"hỗ trợ của bên tích hợp\", không có đầu mối nội bộ; (3) log đổ về dashboard trên tenant cloud của bên tích hợp; (4) reference set có 150 ca thay vì 300 ca mà đội chất lượng của nhà mạng muốn; (5) ADR-04 nêu rủi ro còn lại về lời giải thích gây hiểu nhầm và viết bằng ngôn ngữ thận trọng. Ba mục nào sẽ chặn đội nhận vận hành hệ thống? (Chọn BA.)",
+ "options": [
+  {"en": "Item 1: the API organization and keys remain under the integrator's control.", "vi": "Mục 1: organization API và key vẫn do bên tích hợp kiểm soát."},
+  {"en": "Item 2: the escalation path ends outside the carrier with no internal contact.", "vi": "Mục 2: đường escalation kết thúc ở bên ngoài nhà mạng, không có đầu mối nội bộ."},
+  {"en": "Item 3: monitoring lives in a tenant the carrier will not be able to access.", "vi": "Mục 3: phần giám sát nằm trên tenant mà nhà mạng sẽ không truy cập được."},
+  {"en": "Item 4: the reference set is smaller than the quality team's preferred size.", "vi": "Mục 4: reference set nhỏ hơn kích thước đội chất lượng mong muốn."},
+  {"en": "Item 5: the ADR's residual-risk section uses cautious, hedged wording.", "vi": "Mục 5: phần rủi ro còn lại của ADR dùng lời lẽ thận trọng, có rào đón."}
+ ],
+ "answer": [0, 1, 2],
+ "keywords": ["API organization and keys", "escalation path", "monitoring"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B, C — Ba mục này để tài khoản, đường escalation và giám sát nằm ngoài tầm tay đội nhận.",
+  "why_correct_vi": "Đội nhận phải tự vận hành từ ngày đầu. Key dưới organization bên tích hợp nghĩa là bên tích hợp có thể thu hồi, và giới hạn, chi phí, thông báo model đều đi về họ. Escalation không có đầu mối nội bộ thì người trực không biết gọi ai. Dashboard trên tenant bên tích hợp thì đội nhận mất khả năng thấy hệ thống. Cả ba cần đưa vào dependency inventory và runbook với chủ sở hữu mới.",
+  "why_wrong_vi": "D: reference set 150 ca vẫn dùng được để chặn regression; mở rộng dần qua các vòng là việc iteration, không chặn vận hành. E: ADR nói rõ rủi ro còn lại và không khẳng định quá mức là đúng cách, không phải lỗ hổng.",
+  "concept_vi": "Chỗ thiếu 'chặn' là thứ khiến đội nhận không thể chạy, quan sát hay xử lý sự cố khi bên làm đã rời đi; chỗ 'chưa lý tưởng' thì xử lý trong iteration.",
+  "tip_vi": "Phân biệt 'chặn vận hành' với 'muốn tốt hơn'; đề hay cài một mục chỉ là mong muốn."
+ }
+},
+{
+ "id": "D6.3-019",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Lessons learned as phase input",
+ "difficulty": 2,
+ "q_en": "A property-management firm operates a tenant-maintenance assistant it received last year. During that handoff the dry run revealed that a newly created API organization started at a low rate-limit tier, which the team fixed by requesting an increase a week before go-live. This year a different team is launching the same assistant for a new country on a separate organization, and they hit the same 429 errors on launch day. Nothing from the first handoff was recorded beyond the closed ticket. What practice would have prevented the repeat?",
+ "q_vi": "Một công ty quản lý bất động sản vận hành trợ lý bảo trì cho người thuê mà họ nhận năm ngoái. Trong lần bàn giao đó, buổi trực thử phát hiện organization API mới tạo bắt đầu ở tier rate limit thấp, và đội đã xử lý bằng cách xin nâng giới hạn một tuần trước go-live. Năm nay một đội khác triển khai cùng trợ lý cho một quốc gia mới trên một organization riêng, và gặp đúng lỗi 429 đó vào ngày ra mắt. Ngoài ticket đã đóng, không có gì từ lần bàn giao đầu được ghi lại. Thực hành nào đã ngăn được việc lặp lại?",
+ "options": [
+  {"en": "A higher default retry count in the shared client library so new deployments absorb throttling automatically, and log every retry for later review.", "vi": "Tăng số lần retry mặc định trong thư viện client dùng chung để triển khai mới tự hấp thụ việc bị giới hạn, và ghi lại mọi lần retry để xem lại sau."},
+  {"en": "A policy that every new country deployment reuses the original organization so its tier history carries over, under a single shared billing account.", "vi": "Chính sách mọi triển khai quốc gia mới dùng lại organization gốc để thừa hưởng lịch sử tier, dưới một tài khoản thanh toán chung duy nhất."},
+  {"en": "A lessons-learned record from each phase, used as input to the next phase's assumptions register and launch checklist.", "vi": "Ghi lessons learned ở cuối mỗi giai đoạn và dùng làm input cho sổ giả định và checklist ra mắt của giai đoạn sau."},
+  {"en": "A longer on-call shift on launch days so the team has more engineers available to respond to 429 errors.", "vi": "Kéo dài ca trực ngày ra mắt để có nhiều kỹ sư hơn xử lý lỗi 429."}
+ ],
+ "answer": [2],
+ "keywords": ["lessons-learned record", "input to the next phase"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Bài học không được ghi lại và chuyển thành input cho giai đoạn sau, nên đội mới lặp lại đúng lỗi cũ.",
+  "why_correct_vi": "Cách xử lý đã có từ năm ngoái nhưng chỉ nằm trong một ticket đã đóng. Thực hành giữ liên tục qua vòng đời yêu cầu ghi lessons learned cuối mỗi giai đoạn và đưa chúng vào tài liệu của giai đoạn sau, ở đây là một dòng trong sổ giả định về tier của organization mới và một bước kiểm trong checklist ra mắt.",
+  "why_wrong_vi": "A: retry nhiều hơn không nâng giới hạn của organization, chỉ làm request chờ lâu hơn. B: gộp organization có thể vướng yêu cầu tách tài khoản, chi phí theo quốc gia, và vẫn không giữ được bài học cho những giả định khác. D: thêm người không xử lý được giới hạn của tài khoản.",
+  "concept_vi": "Continuity practices gồm mang eval framework và reference set qua các vòng, và ghi lessons learned làm input cho giai đoạn tiếp theo.",
+  "tip_vi": "Lỗi lặp lại giữa các đội hay các giai đoạn là dấu hiệu thiếu cơ chế chuyển bài học, không phải thiếu người."
+ }
+},
+{
+ "id": "D6.3-020",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "multi",
+ "topic": "Standard handoff package contents",
+ "difficulty": 1,
+ "q_en": "A media company is drafting the table of contents for handing its headline-suggestion assistant from the build team to a newsroom-tools operations team. So far the draft lists an architecture overview, ADRs, an eval framework with its reference set, and known limitations. The operations team will be paged for incidents and will integrate the assistant with two downstream publishing tools. Which TWO items should be added to complete a standard operational handoff package? (Choose TWO.)",
+ "q_vi": "Một công ty truyền thông đang soạn mục lục để bàn giao trợ lý gợi ý tít bài từ đội xây dựng sang đội vận hành công cụ toà soạn. Bản nháp hiện có tổng quan kiến trúc, ADR, eval framework kèm reference set và giới hạn đã biết. Đội vận hành sẽ bị gọi khi có sự cố và sẽ tích hợp trợ lý với hai công cụ xuất bản phía sau. HAI mục nào cần thêm để thành một gói bàn giao vận hành chuẩn? (Chọn HAI.)",
+ "options": [
+  {"en": "Component contracts defining each interface's inputs, outputs and schemas.", "vi": "Contract của từng thành phần, định nghĩa input, output và schema của mỗi giao diện."},
+  {"en": "The build team's internal chat history from the project, exported as one file.", "vi": "Lịch sử chat nội bộ của đội xây dựng trong dự án, xuất thành một file."},
+  {"en": "A runbook and an on-call playbook covering alerts, severity levels and the rota.", "vi": "Runbook và on-call playbook gồm alert, mức độ sự cố và lịch trực."},
+  {"en": "The marketing deck used to secure budget for the assistant last year.", "vi": "Bộ slide marketing đã dùng để xin ngân sách cho trợ lý năm ngoái."},
+  {"en": "Personal API keys of the build engineers, so operations can reproduce their tests.", "vi": "API key cá nhân của kỹ sư đội xây dựng, để đội vận hành chạy lại test của họ."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["Component contracts", "on-call playbook"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Gói chuẩn còn thiếu contract của từng thành phần và runbook kèm on-call playbook.",
+  "why_correct_vi": "Gói bàn giao vận hành chuẩn gồm tổng quan kiến trúc, ADR, contract của từng thành phần, eval framework kèm reference set, runbook, on-call playbook và giới hạn đã biết. Bản nháp thiếu contract (đội nhận cần nó để tích hợp hai công cụ xuất bản) và runbook, on-call playbook (đội nhận bị gọi khi có sự cố).",
+  "why_wrong_vi": "B: lịch sử chat là dữ liệu thô, không phải tài liệu vận hành, và có thể chứa thông tin không nên chuyển. D: slide xin ngân sách không giúp vận hành. E: chuyển key cá nhân là lộ credential và tạo phụ thuộc vào người bên làm; đội nhận phải dùng credential của chính họ.",
+  "concept_vi": "Bảy đầu mục của gói bàn giao: kiến trúc, ADR, component contract, eval framework + reference set, runbook, on-call playbook, known limitations.",
+  "tip_vi": "Credential cá nhân không bao giờ là một phần của gói bàn giao; đáp án đó luôn sai."
+ }
+}
+]

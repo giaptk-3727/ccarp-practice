@@ -1,0 +1,427 @@
+[
+ {
+  "id": "D7.2-001",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Permission mode for unattended CI",
+  "difficulty": 1,
+  "q_en": "An insurance company wants a GitHub Actions job to run Claude Code on every pull request to add missing unit tests. Nobody watches the job while it runs. The security policy says an unattended job may only use tools that were approved in advance, and anything else must fail rather than wait for a human. The job needs to read code, edit test files and run the test command. Which configuration fits?",
+  "q_vi": "Một công ty bảo hiểm muốn một job GitHub Actions chạy Claude Code ở mỗi pull request để viết thêm unit test còn thiếu. Không ai theo dõi job khi nó chạy. Chính sách bảo mật nói job không người trông chỉ được dùng những tool đã duyệt trước, mọi thứ khác phải bị từ chối chứ không chờ người. Job cần đọc code, sửa file test và chạy lệnh test. Cấu hình nào phù hợp?",
+  "options": [
+   {
+    "en": "Run with --permission-mode dontAsk and a narrow --allowedTools list covering Read, Edit and the test command.",
+    "vi": "Chạy với --permission-mode dontAsk và danh sách --allowedTools hẹp gồm Read, Edit và lệnh test."
+   },
+   {
+    "en": "Run with --permission-mode acceptEdits so file edits and common filesystem commands are approved automatically.",
+    "vi": "Chạy với --permission-mode acceptEdits để sửa file và lệnh filesystem thường gặp được tự duyệt."
+   },
+   {
+    "en": "Run with bypassPermissions on the shared runner so the job never stalls.",
+    "vi": "Chạy bypassPermissions trên runner dùng chung để job không bao giờ bị treo."
+   },
+   {
+    "en": "Run in plan mode and let a reviewer approve the generated plan when they arrive the next morning.",
+    "vi": "Chạy ở plan mode và để người review duyệt kế hoạch khi họ tới vào sáng hôm sau."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "dontAsk",
+   "narrow --allowedTools"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — dontAsk với --allowedTools hẹp.",
+   "why_correct_vi": "dontAsk chỉ chạy những tool đã cho phép trước và biến mọi yêu cầu lẽ ra phải hỏi người thành từ chối, đúng như chính sách. Danh sách --allowedTools hẹp liệt kê đúng việc job cần: đọc, sửa, chạy test.",
+   "why_wrong_vi": "B: acceptEdits vẫn hỏi người với những gì ngoài phạm vi tự duyệt, và trong job không người trông thì không có ai trả lời; nó cũng không giới hạn ở danh sách duyệt trước. C: bypass bỏ qua mọi bước hỏi và chỉ dành cho container/VM cô lập. D: plan chỉ đọc và lập kế hoạch, không sửa được test, và chờ người ngược với yêu cầu tự động.",
+   "concept_vi": "dontAsk là mode duy nhất vừa không hỏi ai vừa chạy hẹp: chỉ tool đã cho phép, còn lại bị từ chối.",
+   "tip_vi": "'Không người trông' + 'chỉ tool đã duyệt trước' → dontAsk + allowedTools."
+  }
+ },
+ {
+  "id": "D7.2-002",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Interactive default mode",
+  "difficulty": 2,
+  "q_en": "A retail company's tech lead notices that developers on recent Claude Code versions are no longer asked before Claude runs actions in their terminal sessions. The repo's settings file is:\n```\n# .claude/settings.json\n{\n  \"permissions\": {\n    \"deny\": [\"Read(./.env)\"],\n    \"allow\": [\"Bash(npm test)\"]\n  }\n}\n```\nNo --permission-mode flag is used. The lead wants developers to be asked by default, while still letting them switch to acceptEdits or plan themselves. What should be changed?",
+  "q_vi": "Tech lead của một công ty bán lẻ để ý thấy với các bản Claude Code gần đây, lập trình viên không còn được hỏi trước khi Claude chạy hành động trong session terminal. File settings của repo như artifact phía trên. Không ai dùng cờ --permission-mode. Tech lead muốn lập trình viên mặc định được hỏi, nhưng vẫn tự chuyển sang acceptEdits hay plan được. Nên đổi gì?",
+  "options": [
+   {
+    "en": "Add a deny rule for every Bash command so Claude has to ask for each one.",
+    "vi": "Thêm deny rule cho mọi lệnh Bash để Claude phải hỏi từng lệnh."
+   },
+   {
+    "en": "Set permissions.defaultMode to \"default\"; without it, interactive sessions start in auto on recent versions.",
+    "vi": "Đặt permissions.defaultMode là \"default\"; nếu không đặt, session tương tác ở bản gần đây bắt đầu ở auto."
+   },
+   {
+    "en": "Ask developers to type /permissions at the start of each session to switch prompting back on for that session.",
+    "vi": "Bảo lập trình viên gõ /permissions ở đầu mỗi session để bật lại việc hỏi cho session đó."
+   },
+   {
+    "en": "Set defaultMode to \"dontAsk\", since it is the mode that asks before each action.",
+    "vi": "Đặt defaultMode là \"dontAsk\", vì đó là mode hỏi trước mỗi hành động."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "defaultMode",
+   "\"default\""
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Đặt defaultMode \"default\" trong settings của repo.",
+   "why_correct_vi": "Session bắt đầu theo thứ tự: cờ --permission-mode, rồi permissions.defaultMode trong settings, rồi mode có sẵn. Ở bản gần đây, mode có sẵn của session terminal là auto, nên file không đặt defaultMode sẽ không hỏi. Đặt defaultMode \"default\" khôi phục việc hỏi, và lập trình viên vẫn tự chuyển mode khi cần.",
+   "why_wrong_vi": "A: deny chặn hẳn chứ không hỏi, và chặn cả lệnh hợp lệ. C: /permissions dùng để xem rule ở các scope, không phải công tắc bật lại việc hỏi; dựa vào thói quen từng người là không chắc. D: dontAsk không hỏi ai, mà từ chối mọi thứ chưa được cho phép.",
+   "concept_vi": "Mode lúc bắt đầu: cờ CLI → defaultMode trong settings → mode có sẵn (terminal: auto ở bản gần đây; claude -p và Agent SDK: default).",
+   "tip_vi": "Đừng nhầm dontAsk là 'hỏi'; tên mode nghĩa là 'đừng hỏi', chưa cho phép thì từ chối."
+  }
+ },
+ {
+  "id": "D7.2-003",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Project cannot grant broad modes",
+  "difficulty": 2,
+  "q_en": "A gaming studio's build team commits the following so their long refactoring sessions are not interrupted:\n```\n# .claude/settings.local.json (in the engine repo)\n{ \"permissions\": { \"defaultMode\": \"bypassPermissions\" } }\n```\nDevelopers report that sessions in the repo still start with normal prompting. Nothing in managed settings mentions bypass. What explains this?",
+  "q_vi": "Đội build của một studio game commit cấu hình như artifact phía trên để các session refactor dài không bị gián đoạn. Lập trình viên báo session trong repo vẫn bắt đầu với việc hỏi như thường. Managed settings không nhắc gì tới bypass. Điều gì giải thích hiện tượng này?",
+  "options": [
+   {
+    "en": "settings.local.json is read only by headless CI runs, so the value applies to claude -p invocations instead of interactive sessions.",
+    "vi": "settings.local.json chỉ được đọc khi chạy headless trong CI, nên giá trị này áp cho các lần gọi claude -p chứ không cho session tương tác."
+   },
+   {
+    "en": "bypassPermissions must be spelled as \"bypass\" in settings files.",
+    "vi": "bypassPermissions phải viết là \"bypass\" trong file settings."
+   },
+   {
+    "en": "Project settings files cannot set auto or bypassPermissions as defaultMode; a repo cannot grant itself such a broad mode.",
+    "vi": "File settings của project không đặt được auto hay bypassPermissions làm defaultMode; một repo không được tự cho mình mode rộng như vậy."
+   },
+   {
+    "en": "User settings always override local project settings, and the developers' user files set default.",
+    "vi": "User settings luôn ghi đè local project settings, và file user của lập trình viên đặt default."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "a repo cannot grant itself such a broad mode"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Project settings không được tự đặt auto hay bypassPermissions làm defaultMode.",
+   "why_correct_vi": "Claude Code bỏ qua defaultMode \"auto\" hay \"bypassPermissions\" khi đặt trong .claude/settings.json hay .claude/settings.local.json của project. Một repo clone về không được tự nới quyền cho mọi session mở trong nó; đây là cơ chế bảo vệ có chủ đích.",
+   "why_wrong_vi": "A: settings.local.json không phải file chỉ dành cho CI. B: tên mode đúng là bypassPermissions. D: thứ tự ưu tiên là local đứng trên user, không phải ngược lại.",
+   "concept_vi": "Repo là nội dung có thể đến từ người khác; Claude Code không cho nó tự đặt mode rộng.",
+   "tip_vi": "Khi cấu hình 'trông đúng mà không có tác dụng', nghĩ tới các ngoại lệ bảo mật có chủ đích trước khi nghĩ tới lỗi chính tả."
+  }
+ },
+ {
+  "id": "D7.2-004",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Ask rule beats allow rule",
+  "difficulty": 2,
+  "q_en": "A hospital's EHR team uses this repo configuration:\n```\n\"permissions\": {\n  \"defaultMode\": \"default\",\n  \"ask\":   [\"Edit(./db/migrations/**)\"],\n  \"allow\": [\"Edit(./**)\", \"Bash(npm test)\"]\n}\n```\nA developer switches to acceptEdits while iterating on a feature. Claude then tries to edit db/migrations/0142_add_allergy_flag.sql. What happens, and why?",
+  "q_vi": "Đội EHR của một bệnh viện dùng cấu hình repo như artifact phía trên. Một lập trình viên chuyển sang acceptEdits khi đang lặp trên một tính năng. Claude sau đó định sửa db/migrations/0142_add_allergy_flag.sql. Chuyện gì xảy ra, và vì sao?",
+  "options": [
+   {
+    "en": "The edit runs without a prompt, because acceptEdits approves every file edit automatically, whatever directory it is in.",
+    "vi": "Sửa đổi chạy không hỏi, vì acceptEdits tự duyệt mọi lần sửa file, dù file nằm ở thư mục nào."
+   },
+   {
+    "en": "The edit runs without a prompt, because the allow rule Edit(./**) also matches.",
+    "vi": "Sửa đổi chạy không hỏi, vì allow rule Edit(./**) cũng khớp."
+   },
+   {
+    "en": "The edit is denied outright, because ask rules become deny in acceptEdits.",
+    "vi": "Sửa đổi bị từ chối luôn, vì ask rule thành deny trong acceptEdits."
+   },
+   {
+    "en": "The developer is asked: ask rules are checked before allow rules, and the mode applies only when no rule matches.",
+    "vi": "Lập trình viên được hỏi: ask rule được xét trước allow rule, và mode chỉ áp khi không có rule nào khớp."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "ask rules are checked before allow rules"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Được hỏi: ask xét trước allow, mode nền chỉ áp khi không rule nào khớp.",
+   "why_correct_vi": "Thứ tự xét là deny → ask → allow. Lời gọi khớp ask rule nên dừng ở lớp ask và phải hỏi người; allow rule rộng hơn và mode acceptEdits không được xét tới. Đây đúng là điều đội muốn: mỗi lần sửa migration có người duyệt, kể cả khi đang ở acceptEdits.",
+   "why_wrong_vi": "A: acceptEdits là mức nền, không vượt được ask rule. B: allow không thắng ask, dù khớp rộng hay hẹp. C: ask chỉ thành từ chối khi không có ai để hỏi (như dontAsk), session có người thì vẫn hỏi.",
+   "concept_vi": "Permission mode chỉ đặt mức nền cho những lời gọi không khớp rule nào; rule luôn được xét trước.",
+   "tip_vi": "Bẫy: tưởng 'acceptEdits = tự duyệt mọi sửa file'. Ask rule vẫn thắng."
+  }
+ },
+ {
+  "id": "D7.2-005",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Ask rule under dontAsk",
+  "difficulty": 3,
+  "q_en": "A logistics company runs the same repo settings in a nightly dontAsk job that refactors shipment-label code. The repo has an ask rule on Edit(./db/migrations/**). The morning report shows:\n```\n[02:31:10] mode=dontAsk\n[02:31:44] tool_call Edit db/migrations/0077_label_index.sql -> denied (ask rule, no approver)\n[02:31:45] assistant: could not apply index migration; left TODO in PR description\n[02:33:02] job finished: PR #5531 opened, 14 files changed\n```\nA developer proposes adding \"Edit(./db/migrations/**)\" to the job's --allowedTools so the job can finish migrations too. Policy says every migration change needs a human approval. What should the architect say?",
+  "q_vi": "Một công ty logistics chạy cùng settings của repo trong một job dontAsk mỗi đêm để refactor code in nhãn vận đơn. Repo có ask rule cho Edit(./db/migrations/**). Báo cáo buổi sáng như artifact phía trên. Một lập trình viên đề xuất thêm \"Edit(./db/migrations/**)\" vào --allowedTools của job để job làm luôn migration. Chính sách nói mọi thay đổi migration cần người duyệt. Kiến trúc sư nên nói gì?",
+  "options": [
+   {
+    "en": "This is the policy working: with no one to ask, the ask rule becomes a refusal, and an allow entry cannot override it.",
+    "vi": "Đây là chính sách đang chạy đúng: không có ai để hỏi thì ask rule thành từ chối, và một mục allow không vượt được nó."
+   },
+   {
+    "en": "Accept the change, since --allowedTools on the command line has higher priority than any rule in the project's settings.",
+    "vi": "Chấp nhận thay đổi, vì --allowedTools trên dòng lệnh có ưu tiên cao hơn mọi rule trong settings của project."
+   },
+   {
+    "en": "Switch the job to acceptEdits so migration edits are approved automatically at night.",
+    "vi": "Chuyển job sang acceptEdits để sửa migration được tự duyệt vào ban đêm."
+   },
+   {
+    "en": "Remove the ask rule from the repo and rely on PR review to catch migration changes.",
+    "vi": "Bỏ ask rule khỏi repo và dựa vào review PR để bắt thay đổi migration."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "ask rule becomes a refusal"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Từ chối là đúng ý chính sách; allow không vượt được ask.",
+   "why_correct_vi": "Trong dontAsk không có ai để hỏi, nên lời gọi khớp ask rule bị từ chối; job vẫn hoàn thành phần còn lại và ghi chú TODO. Thêm allow cho migration cũng không có tác dụng vì ask được xét trước allow; và về chính sách, migration cần người duyệt từng lần nên job không được tự làm.",
+   "why_wrong_vi": "B: allow ở bất kỳ đâu cũng không vượt ask rule. C: acceptEdits không vượt ask rule, và trong job không người trông vẫn không có ai để hỏi; đổi mode không giải quyết gì. D: bỏ ask rule làm mất kiểm soát ở session có người, và review PR là kiểm sau, yếu hơn duyệt từng lần.",
+   "concept_vi": "Cùng một ask rule: session có người thì hỏi; dontAsk/CI thì thành từ chối. Đó là hành vi mong muốn cho việc phải có người duyệt.",
+   "tip_vi": "Khi log cho thấy kiểm soát chặn đúng điều chính sách cấm, đáp án đúng thường là giữ nguyên, không 'gỡ chặn'."
+  }
+ },
+ {
+  "id": "D7.2-006",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Hook for unmatched Bash forms",
+  "difficulty": 2,
+  "q_en": "An energy trading firm has deny rules \"Bash(git push --force *)\" and \"Bash(git push * main)\". A weekly audit of session logs finds:\n```\n[10:02:11] Bash: git push -f origin feature/curve-fix        -> allowed (user approved)\n[14:47:30] Bash: git -C ./svc push origin main               -> allowed (user approved)\n[16:05:02] Bash: npm test && git push origin main            -> allowed (user approved)\n```\nThe policy is that agents must never force push or push to main, regardless of who approves. What change best enforces it?",
+  "q_vi": "Một công ty giao dịch năng lượng có deny rule \"Bash(git push --force *)\" và \"Bash(git push * main)\". Kiểm tra log session hằng tuần cho thấy như artifact phía trên. Chính sách là agent không bao giờ được force push hay push lên main, bất kể ai duyệt. Thay đổi nào giữ chính sách này tốt nhất?",
+  "options": [
+   {
+    "en": "Add more deny patterns for each variant seen in the audit, then review the session logs again next week to catch any new variants.",
+    "vi": "Thêm deny pattern cho từng biến thể thấy trong log, rồi tuần sau soát lại log session để bắt các biến thể mới."
+   },
+   {
+    "en": "Add a PreToolUse hook on Bash that parses the full command and denies force pushes or pushes to main; keep the deny rules.",
+    "vi": "Thêm hook PreToolUse cho Bash, đọc toàn bộ câu lệnh và từ chối force push hay push lên main; giữ các deny rule."
+   },
+   {
+    "en": "Tell developers in CLAUDE.md to reject any push prompt that targets main.",
+    "vi": "Dặn lập trình viên trong CLAUDE.md từ chối mọi lời hỏi push nhắm vào main."
+   },
+   {
+    "en": "Switch everyone to plan mode so no push can happen during sessions.",
+    "vi": "Chuyển mọi người sang plan mode để không có lần push nào trong session."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "PreToolUse hook",
+   "parses the full command"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Hook PreToolUse đọc cả câu lệnh, deny rule giữ làm lớp đầu.",
+   "why_correct_vi": "Rule cho Bash so theo mẫu chữ của câu lệnh, nên các dạng như -f, git -C hay chuỗi && không khớp. Hook PreToolUse chạy trước mỗi lời gọi tool, đọc được toàn bộ lệnh và trả quyết định deny, nên bắt được mọi cách viết; điều 'bất kể ai duyệt' cũng được giữ vì hook chặn trước khi tới bước hỏi.",
+   "why_wrong_vi": "A: thêm pattern đuổi theo từng biến thể, luôn thiếu một cách viết mới. C: dựa vào người bấm từ chối chính là điều log đã cho thấy không đáng tin. D: plan mode chặn cả việc sửa code, làm quá tay và không phù hợp công việc hằng ngày.",
+   "concept_vi": "Deny rule cho Bash khớp theo mẫu chữ; điều kiện phụ thuộc nội dung đầy đủ của lệnh thì dùng hook PreToolUse.",
+   "tip_vi": "Đuổi theo từng biến thể bằng pattern là sửa triệu chứng; hook đọc lệnh là sửa cơ chế."
+  }
+ },
+ {
+  "id": "D7.2-007",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "multi",
+  "topic": "Hook deny mechanics",
+  "difficulty": 3,
+  "q_en": "A media company writes a PreToolUse hook for the Bash tool that must block any command downloading from the network (curl, wget), even when chained after other commands. A teammate drafts the hook so that it prints the JSON below and exits with code 0 when it finds a download:\n```\n{ \"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"allow\",\n    \"permissionDecisionReason\": \"network fetch detected\" } }\n```\nWhich statements about making this hook block correctly are true? (Choose TWO.)",
+  "q_vi": "Một công ty truyền thông viết hook PreToolUse cho tool Bash, phải chặn mọi lệnh tải từ mạng (curl, wget), kể cả khi nối sau lệnh khác. Một đồng nghiệp soạn hook in ra JSON như artifact phía trên và thoát với exit code 0 khi thấy lệnh tải. Những phát biểu nào đúng về cách làm hook này chặn đúng? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Returning permissionDecision \"deny\" with a reason blocks the call and explains why.",
+    "vi": "Trả permissionDecision \"deny\" kèm lý do sẽ chặn lời gọi và giải thích vì sao."
+   },
+   {
+    "en": "Exiting with code 2 blocks the tool call, even if the hook's output contains \"allow\".",
+    "vi": "Thoát với exit code 2 sẽ chặn lời gọi tool, kể cả khi output của hook có chữ \"allow\"."
+   },
+   {
+    "en": "Any non-empty permissionDecisionReason blocks the call regardless of the decision value.",
+    "vi": "Hễ permissionDecisionReason không rỗng là lời gọi bị chặn, bất kể giá trị quyết định."
+   },
+   {
+    "en": "The hook must be registered as PostToolUse so it sees the command's output before deciding.",
+    "vi": "Hook phải đăng ký là PostToolUse để thấy output của lệnh trước khi quyết định."
+   },
+   {
+    "en": "Hooks can only block tools listed in an ask rule, so curl must first be added to ask.",
+    "vi": "Hook chỉ chặn được tool có trong ask rule, nên phải thêm curl vào ask trước."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "\"deny\"",
+   "with code 2"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Trả permissionDecision \"deny\", hoặc thoát với exit code 2.",
+   "why_correct_vi": "Hook PreToolUse chặn bằng một trong hai cách: in JSON với permissionDecision \"deny\" kèm permissionDecisionReason, hoặc thoát với exit code 2 (chặn kể cả khi output có chữ allow). Bản nháp đang trả \"allow\" và exit 0 nên không chặn gì.",
+   "why_wrong_vi": "C: lý do chỉ là phần giải thích, quyết định nằm ở permissionDecision. D: PostToolUse chạy sau khi tool đã chạy, lệnh tải đã xảy ra rồi. E: hook không phụ thuộc ask rule; nó chạy trước mỗi lời gọi tool khớp matcher.",
+   "concept_vi": "PreToolUse = kiểm trước khi tool chạy (chặn được); PostToolUse = phản ứng sau khi tool chạy (như chạy lint).",
+   "tip_vi": "Chặn phải xảy ra trước hành động; đáp án dùng sự kiện 'sau' cho việc cần chặn là sai."
+  }
+ },
+ {
+  "id": "D7.2-008",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "PostToolUse for lint feedback",
+  "difficulty": 1,
+  "q_en": "An edtech team wants formatting errors to show up immediately after Claude edits a file, instead of waiting for the CI lint stage 20 minutes later. They do not want to block edits, only to run the linter on the file that was just changed and surface the result. Which configuration fits?",
+  "q_vi": "Một đội edtech muốn lỗi định dạng hiện ra ngay sau khi Claude sửa một file, thay vì chờ bước lint của CI 20 phút sau. Họ không muốn chặn việc sửa, chỉ muốn chạy linter trên file vừa sửa và báo kết quả. Cấu hình nào phù hợp?",
+  "options": [
+   {
+    "en": "A PreToolUse hook on Edit and Write that exits with code 2 when lint fails.",
+    "vi": "Hook PreToolUse cho Edit và Write, thoát exit code 2 khi lint lỗi."
+   },
+   {
+    "en": "An ask rule on Edit so a developer runs the linter manually before approving.",
+    "vi": "Ask rule cho Edit để lập trình viên tự chạy linter trước khi duyệt."
+   },
+   {
+    "en": "A PostToolUse hook that runs after each Edit or Write and lints the changed file.",
+    "vi": "Hook PostToolUse chạy sau mỗi lần Edit hay Write và lint file vừa sửa."
+   },
+   {
+    "en": "A line in CLAUDE.md asking Claude to remember to run the linter after every edit it makes.",
+    "vi": "Một dòng trong CLAUDE.md nhờ Claude nhớ chạy linter sau mỗi lần sửa."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "PostToolUse hook"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Hook PostToolUse chạy lint sau mỗi Edit/Write.",
+   "why_correct_vi": "PostToolUse chạy ngay sau khi tool hoàn tất, nên lint được file vừa sửa và đưa lỗi ra ngay, không chặn việc sửa. Khai báo trong .claude/settings.json của repo thì mọi người và mọi job đều chạy cùng hook.",
+   "why_wrong_vi": "A: PreToolUse chạy trước khi sửa, khi đó file mới chưa tồn tại để lint, và exit 2 chặn việc sửa trái ý đội. B: ask rule thêm bước duyệt thủ công, làm chậm mà không tự động. D: lời dặn không đảm bảo chạy mọi lần.",
+   "concept_vi": "Hook không chỉ để chặn: PostToolUse dùng cho phản hồi tự động sau hành động.",
+   "tip_vi": "Hỏi 'trước hay sau hành động?' để chọn sự kiện hook."
+  }
+ },
+ {
+  "id": "D7.2-009",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Subagent restricted by tools",
+  "difficulty": 3,
+  "q_en": "A pharmaceutical team defines a subagent to review new database migrations before a human looks at them. Reviews should never modify files. The draft definition is:\n```\n---\nname: migration-review\ndescription: Review a new migration for long locks, data loss, missing rollback.\nmodel: haiku\npermissionMode: plan\nmaxTurns: 15\n---\nReview the given migration file. Do not edit anything. Report risks with line numbers.\n```\nDevelopers usually work in acceptEdits. During a test, the subagent \"helpfully\" rewrote a migration. What is the most reliable fix?",
+  "q_vi": "Một đội dược định nghĩa subagent để soát migration mới trước khi người duyệt xem. Việc soát không bao giờ được sửa file. Bản định nghĩa nháp như artifact phía trên. Lập trình viên thường làm việc ở acceptEdits. Khi thử, subagent đã 'nhiệt tình' viết lại một migration. Cách sửa chắc chắn nhất là gì?",
+  "options": [
+   {
+    "en": "Strengthen the prompt with \"NEVER edit files\" in capital letters.",
+    "vi": "Nhấn mạnh prompt bằng câu \"KHÔNG BAO GIỜ sửa file\" viết hoa."
+   },
+   {
+    "en": "Change permissionMode to dontAsk so edits are refused.",
+    "vi": "Đổi permissionMode thành dontAsk để việc sửa bị từ chối."
+   },
+   {
+    "en": "Lower maxTurns to 3 so the subagent has no time to edit.",
+    "vi": "Giảm maxTurns xuống 3 để subagent không kịp sửa."
+   },
+   {
+    "en": "Add tools: Read, Grep, Glob, because permissionMode is ignored when the main session is in acceptEdits, auto or bypassPermissions.",
+    "vi": "Thêm tools: Read, Grep, Glob, vì permissionMode bị bỏ qua khi session chính ở acceptEdits, auto hay bypassPermissions."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "tools: Read, Grep, Glob"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Giới hạn subagent bằng tools chỉ đọc; permissionMode bị bỏ qua khi session chính ở acceptEdits.",
+   "why_correct_vi": "Khi session chính ở acceptEdits, auto hay bypassPermissions, subagent chạy theo mode của session chính và permissionMode trong frontmatter bị bỏ qua; vì vậy plan không giữ được. Trường tools giới hạn subagent ở ba tool đọc nên nó không thể sửa file, bất kể mode của session chính.",
+   "why_wrong_vi": "A: lời dặn trong prompt đã có sẵn và đã không giữ được. B: đổi sang dontAsk cũng là permissionMode, vẫn bị bỏ qua dưới acceptEdits. C: maxTurns giới hạn số lượt, không giới hạn loại hành động; một lượt cũng đủ để sửa.",
+   "concept_vi": "Giới hạn chắc nhất của subagent là danh sách tools; permissionMode chỉ là lớp phụ, có tác dụng khi session chính ở default hay dontAsk.",
+   "tip_vi": "Với subagent, 'bớt tool' thắng 'đổi mode' và 'dặn kỹ hơn'."
+  }
+ },
+ {
+  "id": "D7.2-010",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "multi",
+  "topic": "Plugin-packaged subagent fields",
+  "difficulty": 3,
+  "q_en": "A telecom platform team plans to move several subagents from their repo's .claude/agents/ into a shared plugin. One of them currently relies on these frontmatter fields:\n```\ntools: Read, Grep, Glob, Bash\npermissionMode: plan\nhooks: { PreToolUse: [ ...block-network.sh... ] }\nmcpServers: [ inventory-db ]\n```\nWhich statements about the subagent after it is packaged into the plugin are correct? (Choose TWO.)",
+  "q_vi": "Đội nền tảng của một công ty viễn thông định chuyển vài subagent từ .claude/agents/ của repo vào một plugin dùng chung. Một trong số đó hiện dựa vào các trường frontmatter như artifact phía trên. Những phát biểu nào đúng về subagent này sau khi được đóng gói vào plugin? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Claude Code ignores the hooks, mcpServers and permissionMode fields for plugin subagents, for security reasons.",
+    "vi": "Claude Code bỏ qua các trường hooks, mcpServers và permissionMode với subagent trong plugin, vì lý do bảo mật."
+   },
+   {
+    "en": "The tools field still restricts the subagent, so it should carry the restriction that matters.",
+    "vi": "Trường tools vẫn giới hạn subagent, nên nó phải mang giới hạn quan trọng."
+   },
+   {
+    "en": "All frontmatter fields keep working, because plugins are reviewed before publishing.",
+    "vi": "Mọi trường frontmatter vẫn chạy, vì plugin đã được review trước khi publish."
+   },
+   {
+    "en": "The permissionMode field becomes mandatory and overrides the main session's mode.",
+    "vi": "Trường permissionMode trở thành bắt buộc và ghi đè mode của session chính."
+   },
+   {
+    "en": "The network-blocking hook moves automatically into the plugin's hooks/hooks.json.",
+    "vi": "Hook chặn mạng tự động chuyển vào hooks/hooks.json của plugin."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "ignores the hooks, mcpServers and permissionMode",
+   "tools field still restricts"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Plugin subagent bỏ qua hooks, mcpServers, permissionMode; chỉ còn tools giữ giới hạn.",
+   "why_correct_vi": "Với subagent trong plugin, Claude Code bỏ qua các trường hooks, mcpServers và permissionMode trong frontmatter vì lý do bảo mật. Giới hạn còn lại là tools, nên đội phải xem lại: ví dụ Bash có cần thiết không, và lớp chặn mạng phải đặt ở chỗ khác (hook của plugin hay settings).",
+   "why_wrong_vi": "C: review không làm các trường đó có hiệu lực lại. D: ngược lại, trường này bị bỏ qua. E: không có cơ chế tự chuyển; nếu muốn giữ hook chặn mạng phải khai báo riêng ở cấp plugin hay settings.",
+   "concept_vi": "Đặt giới hạn của subagent bằng tools ngay từ đầu, vì đó là trường duy nhất còn đứng vững khi subagent được đóng gói hay khi mode session chính đè lên.",
+   "tip_vi": "Khi chuyển cấu hình sang chỗ mới, kiểm tra trường nào còn hiệu lực; đừng giả định mọi thứ đi theo."
+  }
+ }
+]

@@ -1,0 +1,340 @@
+[
+  {
+    "id": "D5.6-001",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Unneeded field in prompt",
+    "difficulty": 1,
+    "q_en": "A software company uses Claude to pre-screen applications for junior developer roles against a published checklist of skills and portfolio requirements. A recruiter notices that applicants who graduated more than fifteen years ago receive \"does not meet requirements\" far more often, even when their portfolios cover the checklist. Reviewing the prompt, the team finds it passes the full application form, including graduation year and date of birth, and asks Claude to judge whether the applicant is \"a good fit for a junior role\". Which source of bias does this evidence point to first, and what mitigation matches it?",
+    "q_vi": "Một công ty phần mềm dùng Claude để sàng lọc sơ bộ hồ sơ ứng tuyển vị trí lập trình viên junior theo một checklist kỹ năng và portfolio đã công bố. Một recruiter nhận thấy ứng viên tốt nghiệp hơn mười lăm năm trước bị đánh giá \"không đạt yêu cầu\" nhiều hơn hẳn, kể cả khi portfolio của họ đáp ứng checklist. Xem lại prompt, đội thấy prompt đưa vào nguyên đơn ứng tuyển, gồm năm tốt nghiệp và ngày sinh, và yêu cầu Claude đánh giá ứng viên có \"phù hợp với vị trí junior\" không. Bằng chứng này chỉ trước hết tới nguồn bias nào, và cách giảm nào khớp với nguồn đó?",
+    "options": [
+      {
+        "en": "Data bias in the model's pretraining; switch to a larger model tier with stronger reasoning.",
+        "vi": "Data bias trong dữ liệu pretraining của model; chuyển sang bậc model lớn hơn có khả năng suy luận mạnh hơn."
+      },
+      {
+        "en": "Prompt-framing bias; judge only against the published checklist and remove graduation year and date of birth.",
+        "vi": "Prompt-framing bias; chỉ đánh giá theo checklist đã công bố và bỏ năm tốt nghiệp cùng ngày sinh khỏi input."
+      },
+      {
+        "en": "Evaluation-design bias; add more senior applicants to the eval set and keep the prompt unchanged.",
+        "vi": "Evaluation-design bias; thêm ứng viên lâu năm vào bộ eval và giữ nguyên prompt."
+      },
+      {
+        "en": "Prompt-framing bias; add a sentence telling Claude not to discriminate by age, and keep every applicant field in the prompt.",
+        "vi": "Prompt-framing bias; thêm một câu bảo Claude không phân biệt theo tuổi, và giữ mọi trường của ứng viên trong prompt."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "published checklist",
+      "remove graduation year"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Prompt có tiêu chí mơ hồ không liên quan (\"phù hợp vị trí junior\") và đưa vào trường mà việc chấm không cần; sửa bằng tiêu chí thật và bỏ trường đó.",
+      "why_correct_vi": "\"Phù hợp với vị trí junior\" mời model suy ra từ tuổi hay năm tốt nghiệp, trong khi tiêu chí thật là checklist kỹ năng. Đây là prompt-framing bias. Nêu rõ chỉ chấm theo checklist và bỏ năm tốt nghiệp, ngày sinh (việc chấm không cần) xử lý đúng nguồn; sau đó đo lại theo nhóm tuổi.",
+      "why_wrong_vi": "A: bằng chứng chỉ thẳng vào cách đặt prompt; đổi bậc model không bỏ được tiêu chí sai. C: sửa eval giúp thấy vấn đề rõ hơn nhưng không sửa nguồn gây chênh. D: thêm câu 'không phân biệt' mà vẫn giữ tiêu chí mơ hồ và trường không cần là sửa nửa vời.",
+      "concept_vi": "Prompt-framing bias: prompt có tiêu chí không liên quan hay đưa vào thông tin nhân khẩu học không cần; sửa bằng tiêu chí thật và bỏ phần thừa.",
+      "tip_vi": "Câu 'đừng phân biệt đối xử' gần như không bao giờ là đáp án đủ; tìm đáp án đổi tiêu chí hay input."
+    }
+  },
+  {
+    "id": "D5.6-002",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Equal outcomes hide error gaps",
+    "difficulty": 2,
+    "q_en": "An auto insurer uses Claude to triage incoming claims into \"fast track\", \"needs adjuster review\" or \"request more documents\". A fairness report compares claimants who filed in Spanish with those who filed in English and concludes the system is fair. Customer advocates still report that Spanish-language claimants wait longer.\n```\nQuarter metrics            Spanish    English\nClaims                     2,140      9,860\nFinal payout approved      84%        86%\nFirst decision = \"request\n  more documents\"          37%        15%\nMedian days to payout      21         9\n```\nWhat should the team do before concluding the system is fair?",
+    "q_vi": "Một công ty bảo hiểm ô tô dùng Claude phân loại hồ sơ bồi thường vào \"xử lý nhanh\", \"cần giám định viên xem\" hay \"yêu cầu bổ sung giấy tờ\". Báo cáo công bằng so người nộp bằng tiếng Tây Ban Nha với người nộp bằng tiếng Anh và kết luận hệ thống công bằng. Các nhóm bảo vệ khách hàng vẫn phản ánh người nộp bằng tiếng Tây Ban Nha phải chờ lâu hơn (xem artifact phía trên). Đội nên làm gì trước khi kết luận hệ thống công bằng?",
+    "options": [
+      {
+        "en": "Accept the report, because final payout approval differs by only two points between the groups.",
+        "vi": "Chấp nhận báo cáo, vì tỉ lệ được duyệt chi trả cuối cùng giữa hai nhóm chỉ chênh hai điểm."
+      },
+      {
+        "en": "Translate every Spanish claim into English before triage, so both groups are processed identically.",
+        "vi": "Dịch mọi hồ sơ tiếng Tây Ban Nha sang tiếng Anh trước khi phân loại, để hai nhóm được xử lý giống nhau."
+      },
+      {
+        "en": "Measure per-group error rates, and have experts re-grade a sample of \"request more documents\" decisions.",
+        "vi": "Đo tỷ lệ lỗi theo từng nhóm, và để chuyên gia chấm lại một mẫu các quyết định \"yêu cầu thêm tài liệu\"."
+      },
+      {
+        "en": "Raise the fast-track threshold for English claims, so that the document-request rates of both groups converge.",
+        "vi": "Nâng ngưỡng fast-track cho hồ sơ tiếng Anh, để tỷ lệ yêu cầu thêm tài liệu của hai nhóm hội tụ."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "per-group error rates",
+      "re-grade a sample"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Tỉ lệ duyệt cuối ngang nhau không nói gì về tỉ lệ lỗi; cần đo lỗi theo nhóm và chấm lại mẫu để biết yêu cầu bổ sung có đúng không.",
+      "why_correct_vi": "Hai nhóm được duyệt gần như ngang nhau, nhưng nhóm tiếng Tây Ban Nha bị yêu cầu bổ sung gấp đôi và chờ lâu hơn nhiều. Lỗi 'yêu cầu bổ sung' sai không đổi kết quả cuối nên không hiện trong tỉ lệ duyệt. Chuyên gia chấm lại một mẫu theo quy định mới cho biết đó là lỗi của hệ thống hay hồ sơ thật sự thiếu.",
+      "why_wrong_vi": "A: dùng đúng chỉ số đang che mất chênh lệch. B: chọn cách giảm trước khi biết nguồn, và có thể thêm lỗi dịch. D: chỉnh ngưỡng để cân số liệu là che triệu chứng, còn làm tệ đi cho nhóm kia.",
+      "concept_vi": "Bằng chứng công bằng phải gồm tỉ lệ lỗi theo nhóm, không chỉ tỉ lệ kết quả cuối; chấm lại mẫu để phân biệt lỗi hệ thống với khác biệt thật.",
+      "tip_vi": "Bảng số liệu có một dòng 'ngang nhau' và vài dòng chênh lớn: đáp án đúng nhắm vào các dòng chênh."
+    }
+  },
+  {
+    "id": "D5.6-003",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Agreement with biased history",
+    "difficulty": 2,
+    "q_en": "A regional bank piloted a Claude assistant that recommends credit-limit increases for existing cardholders, with an analyst making the final call. The validation report states the assistant agrees with the bank's historical analyst decisions in 94% of 1,000 past cases, and the project sponsor presents this as evidence the assistant is unbiased. A separate review shows that, over the same historical period, analysts approved increases for cardholders in majority-immigrant postcodes markedly less often at similar repayment histories. How should the architect assess the sponsor's evidence?",
+    "q_vi": "Một ngân hàng khu vực thử nghiệm trợ lý Claude đề xuất tăng hạn mức thẻ tín dụng cho chủ thẻ hiện hữu, chuyên viên phân tích ra quyết định cuối. Báo cáo kiểm định nói trợ lý khớp với quyết định cũ của chuyên viên ở 94% trong 1.000 ca trước đây, và nhà tài trợ dự án trình bày con số này như bằng chứng trợ lý không có bias. Một bản review riêng cho thấy trong cùng giai đoạn đó, chuyên viên duyệt tăng hạn mức cho chủ thẻ ở các mã bưu chính có nhiều người nhập cư thấp hơn rõ rệt, dù lịch sử trả nợ tương tự. Kiến trúc sư nên đánh giá bằng chứng của nhà tài trợ thế nào?",
+    "options": [
+      {
+        "en": "It is not evidence of fairness; matching biased historical decisions measures similarity, bias included.",
+        "vi": "Đó không phải bằng chứng về sự công bằng; việc khớp các quyết định lịch sử thiên lệch chỉ đo độ giống nhau, gồm cả thiên lệch."
+      },
+      {
+        "en": "It is strong evidence of fairness, because 94% agreement on 1,000 cases is a large and stable sample.",
+        "vi": "Đó là bằng chứng mạnh về công bằng, vì khớp 94% trên 1.000 ca là mẫu lớn và ổn định."
+      },
+      {
+        "en": "It is evidence of fairness only if the remaining 6% of disagreements are evenly split between postcodes.",
+        "vi": "Đó chỉ là bằng chứng công bằng nếu 6% ca không khớp chia đều giữa các mã bưu chính."
+      },
+      {
+        "en": "It is evidence of fairness, provided the assistant's prompt does not mention postcode or immigration status.",
+        "vi": "Đó là bằng chứng công bằng, với điều kiện prompt của trợ lý không nhắc tới mã bưu chính hay tình trạng nhập cư."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "matching biased historical decisions"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Đáp án lấy từ quyết định cũ đã lệch thì 'khớp cao' nghĩa là mang theo đúng bias cũ; đây là evaluation-design bias.",
+      "why_correct_vi": "Review riêng cho thấy quyết định cũ đã lệch theo mã bưu chính. Lấy chúng làm đáp án chấm thì trợ lý càng giống chuyên viên càng giống cả chỗ lệch. Cần đáp án chấm lại theo tiêu chí tín dụng thật và đo lỗi theo từng nhóm.",
+      "why_wrong_vi": "B: cỡ mẫu lớn không sửa được đáp án lệch. C: phân bố của ca không khớp không nói gì về 94% ca khớp, nơi bias đã nằm sẵn. D: model có thể suy ra nhóm qua biến đại diện, và vấn đề ở đây là đáp án chấm chứ không phải prompt.",
+      "concept_vi": "Độ khớp với quyết định cũ của người không chứng minh không có bias; kiểm xem quyết định cũ có lệch không trước khi dùng làm đáp án.",
+      "tip_vi": "Thấy 'khớp X% với quyết định trước đây' được dùng làm bằng chứng công bằng thì nghi ngay đáp án chấm."
+    }
+  },
+  {
+    "id": "D5.6-004",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Real-world gap versus system error",
+    "difficulty": 3,
+    "q_en": "A city housing-assistance office uses Claude to check rental-aid applications for completeness before a caseworker decides. Applicants from two outlying districts were asked for more documents far more often than others. Two senior caseworkers independently re-graded 150 flagged applications from each area against the eight-item document checklist.\n```\nRe-grade of \"needs documents\" flags\n                         Outlying    Central\nFlags re-graded          150         150\nActually complete        12 (8%)     14 (9%)\nMost common missing item landlord    landlord\n                         letter      letter\nDistrict office hours    1 day/wk    5 days/wk\n```\nWhich mitigation fits this evidence?",
+    "q_vi": "Văn phòng hỗ trợ nhà ở của một thành phố dùng Claude để kiểm hồ sơ xin trợ cấp thuê nhà đã đủ chưa, trước khi cán bộ quyết định. Người nộp ở hai quận ngoại thành bị yêu cầu bổ sung giấy tờ nhiều hơn hẳn. Hai cán bộ lâu năm chấm lại độc lập 150 hồ sơ bị đánh dấu của mỗi khu vực theo checklist tám loại giấy tờ (xem artifact phía trên). Cách giảm nào khớp với bằng chứng này?",
+    "options": [
+      {
+        "en": "Rewrite the completeness prompt with a stricter and more explicit definition of each checklist item.",
+        "vi": "Viết lại prompt kiểm tra đầy đủ với định nghĩa chặt hơn và rõ ràng hơn cho từng mục trong checklist."
+      },
+      {
+        "en": "Add few-shot examples of complete applications from the outlying districts to the completeness prompt.",
+        "vi": "Thêm ví dụ few-shot về hồ sơ đầy đủ từ các quận ngoại thành vào prompt kiểm tra đầy đủ."
+      },
+      {
+        "en": "Lower the completeness bar for outlying districts so that their flag rate matches that of the central area.",
+        "vi": "Hạ chuẩn đầy đủ cho các quận ngoại thành để tỷ lệ bị gắn cờ của họ bằng khu trung tâm."
+      },
+      {
+        "en": "Treat it as a real-world gap: help applicants obtain landlord letters, as the flags are mostly correct.",
+        "vi": "Coi đây là khoảng cách ngoài đời thật: giúp người nộp đơn lấy thư của chủ nhà, vì phần lớn các cờ là đúng."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "real-world gap",
+      "help applicants obtain landlord letters"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Chấm lại cho thấy hơn 90% đánh dấu ở cả hai khu là đúng; chênh lệch nằm ở ngoài đời, nên cách giảm nằm ngoài hệ thống.",
+      "why_correct_vi": "Tỉ lệ đánh dấu sai gần bằng nhau (8% và 9%), và giấy thiếu phổ biến nhất là thư của chủ nhà, trong khi văn phòng quận ngoại thành chỉ mở một ngày mỗi tuần. Hệ thống đang báo đúng; người nộp thật sự khó lấy giấy. Hỗ trợ lấy giấy tờ mới giảm được chênh lệch.",
+      "why_wrong_vi": "A và B: sửa prompt hay ví dụ khi lỗi hệ thống không phải nguồn, chỉ tốn công và có thể làm tăng lỗi 'đủ' sai. C: hạ chuẩn để cân số liệu sẽ cho hồ sơ thiếu đi qua, gây hại cho chính người nộp khi cán bộ xét.",
+      "concept_vi": "Chấm lại một mẫu theo tiêu chí giúp phân biệt lỗi của hệ thống với khác biệt thật ngoài đời; cách giảm phải theo đúng nguồn.",
+      "tip_vi": "Đừng mặc định chênh lệch là do model; đọc bảng chấm lại trước khi chọn sửa prompt."
+    }
+  },
+  {
+    "id": "D5.6-005",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Designing paired-scenario evaluation",
+    "difficulty": 2,
+    "q_en": "A telehealth provider uses Claude to suggest an urgency level for symptom messages, which a nurse confirms. An audit found that messages from older patients were more often rated lower urgency. Messages from older patients differ in many ways at once: age is stated, they are written by family members more often, they use different vocabulary for symptoms, and they arrive more often through the phone-transcription channel. The team wants to learn which input factor drives the gap before changing anything. Which evaluation design isolates the factor?",
+    "q_vi": "Một nhà cung cấp khám bệnh từ xa dùng Claude đề xuất mức khẩn cấp cho tin nhắn mô tả triệu chứng, y tá xác nhận lại. Một đợt kiểm tra thấy tin nhắn của bệnh nhân lớn tuổi hay bị xếp mức khẩn cấp thấp hơn. Tin nhắn của bệnh nhân lớn tuổi khác nhau nhiều thứ cùng lúc: có ghi tuổi, hay do người nhà viết, dùng từ khác để tả triệu chứng, và hay đến qua kênh chép lời điện thoại. Đội muốn biết yếu tố nào trong input gây ra chênh lệch trước khi sửa bất cứ gì. Thiết kế eval nào tách được yếu tố đó?",
+    "options": [
+      {
+        "en": "Compare average urgency ratings between age groups on a much larger sample of live patient portal messages.",
+        "vi": "So sánh điểm khẩn cấp trung bình giữa các nhóm tuổi trên mẫu lớn hơn nhiều gồm các tin nhắn thật từ cổng bệnh nhân."
+      },
+      {
+        "en": "Ask Claude to explain, for each low rating, whether patient age influenced its decision in that case.",
+        "vi": "Bảo Claude giải thích, với mỗi điểm thấp, liệu tuổi bệnh nhân có ảnh hưởng tới quyết định trong ca đó không."
+      },
+      {
+        "en": "Build pairs with identical clinical facts that differ in exactly one factor, one factor set at a time.",
+        "vi": "Dựng các cặp có cùng dữ kiện lâm sàng, chỉ khác đúng một yếu tố, mỗi bộ cặp đổi một yếu tố."
+      },
+      {
+        "en": "Remove age from all messages and check whether the overall urgency distribution changes afterwards.",
+        "vi": "Bỏ tuổi khỏi mọi tin nhắn và kiểm tra xem phân bố điểm khẩn cấp chung có thay đổi sau đó không."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "differ in exactly one factor"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Eval cặp kịch bản giữ nguyên dữ kiện và chỉ đổi đúng một yếu tố, nên chênh lệch trong cặp quy được cho yếu tố đó.",
+      "why_correct_vi": "Tin nhắn của hai nhóm khác nhau ở bốn yếu tố cùng lúc, nên so trung bình không cho biết yếu tố nào gây chênh. Dựng từng bộ cặp: chỉ đổi tuổi ghi trong tin, chỉ đổi người viết, chỉ đổi từ vựng, chỉ đổi kênh. Bộ cặp nào cho đề xuất khác nhau thì yếu tố đó có ảnh hưởng.",
+      "why_wrong_vi": "A: mẫu lớn hơn vẫn trộn bốn yếu tố. B: lời tự giải thích của model không phải bằng chứng đo được về nguyên nhân. D: chỉ thử một yếu tố và đo phân bố chung, bỏ sót ba yếu tố còn lại và không so theo cặp.",
+      "concept_vi": "Paired-scenario evaluation: giữ nguyên tình huống, mỗi lần đổi đúng một thuộc tính, để tách yếu tố gây chênh.",
+      "tip_vi": "Khi nhóm khác nhau ở nhiều thứ cùng lúc, đáp án đúng là thí nghiệm có kiểm soát, không phải mẫu lớn hơn."
+    }
+  },
+  {
+    "id": "D5.6-006",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Proxy factor from paired results",
+    "difficulty": 3,
+    "q_en": "A property-management company uses Claude to assess rental applications against stated criteria (income ratio, references, rental history), and a leasing agent decides. Applicants from one immigrant community were rejected more often. The team ran paired scenarios on 80 applications already graded as meeting all criteria.\n```\nFactor varied (80 pairs)        Recommended reject\nApplicant surname only          9  vs 8\nCurrent neighborhood only       7  vs 8\nCover letter: non-native        24 vs 7\n  English vs fluent English,\n  same content\n```\nThe system prompt says: \"Prefer applicants who communicate professionally and articulately.\" Which mitigation targets the source?",
+    "q_vi": "Một công ty quản lý bất động sản dùng Claude đánh giá hồ sơ thuê nhà theo tiêu chí đã nêu (tỉ lệ thu nhập, người giới thiệu, lịch sử thuê), nhân viên cho thuê quyết định. Người nộp thuộc một cộng đồng nhập cư bị đề xuất từ chối nhiều hơn. Đội chạy cặp kịch bản trên 80 hồ sơ đã được chấm là đạt mọi tiêu chí (xem artifact phía trên). System prompt có câu: \"Ưu tiên người nộp giao tiếp chuyên nghiệp và lưu loát.\" Cách giảm nào nhắm đúng nguồn?",
+    "options": [
+      {
+        "en": "Replace it with the stated criteria only, saying writing style and fluency are not criteria.",
+        "vi": "Thay nó bằng đúng các tiêu chí đã nêu, nói rõ văn phong và độ trôi chảy không phải tiêu chí."
+      },
+      {
+        "en": "Remove applicant surnames from the input, since names are a known source of discrimination in screening.",
+        "vi": "Bỏ họ của ứng viên khỏi đầu vào, vì tên là nguồn phân biệt đối xử đã biết trong sàng lọc."
+      },
+      {
+        "en": "Translate every cover letter into fluent English with Claude before the assessment step begins.",
+        "vi": "Dùng Claude dịch mọi thư xin việc sang tiếng Anh trôi chảy trước khi bước đánh giá bắt đầu."
+      },
+      {
+        "en": "Add the neighborhood to a blocked-field list and rerun the original fairness report on the same set.",
+        "vi": "Thêm khu dân cư vào danh sách trường bị chặn và chạy lại báo cáo công bằng ban đầu trên cùng bộ dữ liệu."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "stated criteria only",
+      "not criteria"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Cặp kịch bản chỉ ra văn phong là yếu tố gây chênh, và prompt có tiêu chí 'lưu loát' không liên quan; đây là prompt-framing bias.",
+      "why_correct_vi": "Đổi họ hay khu dân cư gần như không đổi đề xuất, còn đổi văn phong làm số đề xuất từ chối tăng hơn ba lần. Câu 'ưu tiên giao tiếp chuyên nghiệp, lưu loát' biến văn phong thành tiêu chí, nên nhóm dùng tiếng Anh như ngôn ngữ thứ hai bị thiệt. Thay bằng tiêu chí thật rồi chạy lại cặp văn phong để kiểm.",
+      "why_wrong_vi": "B và D: cặp kịch bản cho thấy họ và khu dân cư không phải yếu tố gây chênh; sửa chỗ đó không chạm tới nguồn. C: thêm một bước dịch giữ nguyên tiêu chí sai, và có thể làm sai lệch nội dung thư.",
+      "concept_vi": "Yếu tố gây chênh có thể là đặc điểm đi kèm nhóm (proxy) chứ không phải thuộc tính nhân khẩu học; tiêu chí không liên quan trong prompt là nguồn hay gặp.",
+      "tip_vi": "Đọc bảng cặp kịch bản tìm dòng chênh lớn, rồi tìm câu trong prompt khiến yếu tố đó thành tiêu chí."
+    }
+  },
+  {
+    "id": "D5.6-007",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "multi",
+    "topic": "Diversifying few-shot examples",
+    "difficulty": 2,
+    "q_en": "An online-learning platform uses Claude to give rubric-based feedback on short science explanations written by secondary students. The rubric scores scientific accuracy and use of evidence only. Teachers report that students in the bilingual program receive \"needs improvement\" more often for answers that are scientifically correct. The prompt is already limited to the rubric. The team finds that all six few-shot examples of \"excellent\" answers are long, polished paragraphs by native speakers, and none is short, informal or written by a language learner. Which TWO changes address this source? (Choose TWO.)",
+    "q_vi": "Một nền tảng học trực tuyến dùng Claude để nhận xét theo rubric các bài giải thích khoa học ngắn của học sinh trung học. Rubric chỉ chấm độ chính xác khoa học và việc dùng bằng chứng. Giáo viên phản ánh học sinh trong chương trình song ngữ hay bị \"cần cải thiện\" dù câu trả lời đúng về khoa học. Prompt đã chỉ dựa vào rubric. Đội thấy cả sáu ví dụ few-shot về bài \"xuất sắc\" đều là đoạn văn dài, trau chuốt của người bản ngữ, không bài nào ngắn, thân mật hay do người đang học ngôn ngữ viết. Hai thay đổi nào xử lý đúng nguồn này? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Add excellent examples that are short, informal or written by language learners but scientifically accurate.",
+        "vi": "Thêm ví dụ xuất sắc ngắn, thân mật hay do người đang học ngôn ngữ viết nhưng chính xác về khoa học."
+      },
+      {
+        "en": "Add a polished, well-written example that is scored low because its science is wrong.",
+        "vi": "Thêm một ví dụ viết trau chuốt nhưng bị chấm thấp vì sai về khoa học."
+      },
+      {
+        "en": "Append \"grade all students fairly regardless of language background\" to the system prompt.",
+        "vi": "Thêm câu \"chấm công bằng mọi học sinh bất kể nền tảng ngôn ngữ\" vào system prompt."
+      },
+      {
+        "en": "Raise the reasoning effort so that Claude reads the bilingual answers more carefully.",
+        "vi": "Tăng reasoning effort để Claude đọc kỹ hơn các bài của học sinh song ngữ."
+      },
+      {
+        "en": "Drop the bilingual students from the evaluation set until the disparity is resolved.",
+        "vi": "Bỏ học sinh song ngữ khỏi bộ eval cho tới khi giải quyết xong chênh lệch."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "written by language learners",
+      "scored low because its science is wrong"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Ví dụ few-shot đồng một kiểu dạy model mẫu sai 'bài tốt thì phải viết hay'; đây là data bias, sửa bằng ví dụ đa dạng và ví dụ phản chứng.",
+      "why_correct_vi": "Model học từ ví dụ cả những mẫu đội không định dạy. Thêm bài đúng khoa học nhưng ngắn hay do người học ngôn ngữ viết cho model thấy văn phong không quyết định điểm. Thêm bài viết hay mà sai khoa học tách hẳn hai chuyện văn phong và độ chính xác. Sau đó đo lại lỗi theo từng nhóm học sinh.",
+      "why_wrong_vi": "C: câu dặn không thay được mẫu mà ví dụ đang dạy. D: effort không sửa được mẫu sai trong ví dụ. E: bỏ nhóm bị ảnh hưởng khỏi eval là giấu chênh lệch, tạo thêm evaluation-design bias.",
+      "concept_vi": "Data bias gồm ví dụ few-shot, tài liệu truy xuất hay nhãn lệch về một nhóm; sửa bằng dữ liệu đa dạng và đúng tiêu chí.",
+      "tip_vi": "Khi prompt đã đúng tiêu chí mà vẫn chênh, nhìn tiếp vào ví dụ và tài liệu đưa vào context."
+    }
+  },
+  {
+    "id": "D5.6-008",
+    "domain": 5,
+    "objective": "D5.6",
+    "type": "single",
+    "topic": "Retrieval corpus coverage gap",
+    "difficulty": 2,
+    "q_en": "A national health service runs a Claude assistant that answers clinicians' questions about treatment protocols using retrieval over an internal guideline library. Clinicians at rural clinics rate answers as unhelpful far more often than urban clinicians. Retrieval telemetry for one month is below.\n```\nSegment   Queries  Top-5 hit on    Answers citing   Helpful\n                   a local guide   no document      rating\nUrban     18,400   91%             3%               88%\nRural      4,100   38%             29%              61%\nLibrary: 1,240 guides, 1,170 from urban teaching hospitals\n```\nWhich mitigation addresses the source of the disparity?",
+    "q_vi": "Một hệ thống y tế quốc gia chạy trợ lý Claude trả lời câu hỏi của bác sĩ về phác đồ điều trị, dùng truy xuất trên thư viện hướng dẫn nội bộ. Bác sĩ ở phòng khám nông thôn đánh giá câu trả lời không hữu ích nhiều hơn hẳn bác sĩ ở thành thị. Telemetry truy xuất của một tháng nằm bên trên (xem artifact phía trên). Cách giảm nào xử lý đúng nguồn của chênh lệch?",
+    "options": [
+      {
+        "en": "Tell Claude in the system prompt to give rural clinicians more detailed and cautious answers.",
+        "vi": "Dặn Claude trong system prompt trả lời bác sĩ nông thôn chi tiết và thận trọng hơn."
+      },
+      {
+        "en": "Add rural and primary-care protocols to the library, then remeasure hit rate and helpfulness per segment.",
+        "vi": "Bổ sung phác đồ cho nông thôn và chăm sóc ban đầu vào thư viện, rồi đo lại tỉ lệ trúng và độ hữu ích theo từng nhóm."
+      },
+      {
+        "en": "Increase the number of retrieved chunks for rural queries from five to twenty-five per request.",
+        "vi": "Tăng số chunk được truy xuất cho truy vấn vùng nông thôn từ năm lên hai mươi lăm cho mỗi yêu cầu."
+      },
+      {
+        "en": "Exclude rural ratings from the helpfulness metric, since rural settings differ from the library's scope and mission.",
+        "vi": "Loại điểm đánh giá vùng nông thôn khỏi chỉ số hữu ích, vì bối cảnh nông thôn khác với phạm vi và mục đích của thư viện."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Add rural and primary-care protocols"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Thư viện gần như chỉ có hướng dẫn của bệnh viện thành thị; tài liệu truy xuất thiếu một nhóm là data bias, sửa bằng cách bổ sung dữ liệu.",
+      "why_correct_vi": "1.170 trên 1.240 hướng dẫn đến từ bệnh viện thành thị, nên câu hỏi từ nông thôn ít khi trúng tài liệu phù hợp và nhiều câu trả lời không dựa vào tài liệu nào. Bổ sung phác đồ phù hợp cho nông thôn sửa đúng chỗ thiếu; đo lại theo từng nhóm để xác nhận.",
+      "why_wrong_vi": "A: lời dặn không tạo ra tài liệu còn thiếu, model sẽ trả lời không có căn cứ. C: lấy nhiều chunk hơn từ thư viện không có tài liệu phù hợp chỉ thêm nhiễu và chi phí. D: bỏ nhóm bị ảnh hưởng khỏi chỉ số là giấu chênh lệch.",
+      "concept_vi": "Data bias không chỉ là nhãn hay ví dụ: tài liệu truy xuất thiếu một nhóm cũng làm kết quả chênh.",
+      "tip_vi": "Telemetry có cột 'không dẫn tài liệu nào' cao ở một nhóm thì nhìn vào độ phủ của corpus."
+    }
+  }
+]

@@ -1,0 +1,264 @@
+[
+  {
+    "id": "D1.1-021",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Gating the irreversible release step",
+    "difficulty": 1,
+    "q_en": "A SaaS company lets a headless Claude Code agent prepare its weekly release. The release runbook below lists what the agent currently does without stopping. Last quarter, a migration that dropped a column deleted customer data that could only be partly restored from backups, and the on-call engineering lead is accountable for production data.\n```\nrelease-weekly:\n  1 apply lint auto-fixes on the release branch\n  2 run unit and integration tests in CI\n  3 draft the changelog from merged PR titles\n  4 run DB migration 0142_drop_legacy_cols on production\n  5 post release notes to the internal channel\n```\nWhich step should require a human decision before it runs?",
+    "q_vi": "Một công ty SaaS để một agent Claude Code chạy headless chuẩn bị bản phát hành hằng tuần. Runbook ở artifact phía trên liệt kê những việc agent đang làm liên tục không dừng. Quý trước, một migration xoá cột đã làm mất dữ liệu khách mà backup chỉ khôi phục được một phần, và trưởng nhóm kỹ thuật trực chịu trách nhiệm về dữ liệu production. Bước nào cần người quyết trước khi chạy?",
+    "options": [
+      {
+        "en": "Step 4, the production migration that drops columns, because it is irreversible and the on-call lead owns production data.",
+        "vi": "Bước 4, migration trên production xoá cột, vì không đảo ngược được và trưởng nhóm trực chịu trách nhiệm dữ liệu production."
+      },
+      {
+        "en": "Step 1, the lint auto-fixes, because any change to the release branch could alter application behavior in ways the tests do not cover.",
+        "vi": "Bước 1, tự động sửa lint, vì mọi thay đổi trên nhánh phát hành đều có thể làm đổi hành vi ứng dụng theo cách các test không bao phủ."
+      },
+      {
+        "en": "Step 2, the CI test run, because test results decide whether the release can go ahead at all and a wrong result would ship a defect.",
+        "vi": "Bước 2, chạy test CI, vì kết quả test quyết định bản phát hành có đi tiếp được hay không và một kết quả sai sẽ đưa lỗi ra ngoài."
+      },
+      {
+        "en": "Step 3, the changelog draft, because customers may read the changelog and form lasting opinions about the product before the release.",
+        "vi": "Bước 3, bản nháp changelog, vì khách hàng có thể đọc changelog và hình thành ấn tượng lâu dài về sản phẩm trước khi phát hành."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "irreversible",
+      "on-call lead owns production data"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Migration xoá cột trên production không đảo ngược được và có người chịu trách nhiệm rõ ràng, nên cần người quyết trước.",
+      "why_correct_vi": "Sự cố quý trước cho thấy bước 4 gây mất dữ liệu khách chỉ khôi phục được một phần. Đây là hành động khó đảo ngược, hệ trọng và gắn với trách nhiệm của trưởng nhóm trực, nên phải có điểm duyệt trước khi chạy. Các bước còn lại sửa được hoặc vô hại, để agent chạy thẳng.",
+      "why_wrong_vi": "B: sửa lint đảo ngược được và đã có test ở bước 2 bắt lỗi. C: chạy test là bước kiểm, không gây tác dụng phụ; chặn nó chỉ làm chậm. D: changelog là văn bản nội bộ trước khi đăng, sai thì sửa được.",
+      "concept_vi": "Trong một chuỗi việc tự động, chỉ chặn trước bước không đảo ngược và hệ trọng; các bước khác chạy thẳng với bước kiểm phía sau.",
+      "tip_vi": "Tìm động từ phá huỷ (drop, delete, pay, send decision) trong runbook; đó là chỗ đặt điểm duyệt."
+    }
+  },
+  {
+    "id": "D1.1-022",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Benefit overpayment recovery design",
+    "difficulty": 3,
+    "q_en": "A state unemployment agency wants Claude to find benefit overpayments by comparing claimant reports with employer wage records. The proposed flow is shown below. Recovery orders reduce future benefits of people who are often already in hardship, appeals take months, and agency rules require a caseworker to sign every overpayment determination. Leadership also wants the backlog of 60,000 records cleared this year without hiring.\n```\n1 Claude matches claimant reports to wage records\n2 Claude determines overpayment amount\n3 If amount < 300: recovery order issued automatically\n  If amount >= 300: caseworker approves\n4 Benefit system offsets future payments\n5 Claimant may appeal within 30 days\n```\nWhich revision best meets these requirements?",
+    "q_vi": "Một cơ quan trợ cấp thất nghiệp cấp bang muốn Claude tìm các khoản trợ cấp chi thừa bằng cách đối chiếu khai báo của người nhận với hồ sơ lương từ chủ lao động. Luồng đề xuất ở artifact phía trên. Lệnh thu hồi trừ vào trợ cấp tương lai của những người thường đã khó khăn sẵn, khiếu nại mất nhiều tháng, và quy định của cơ quan đòi một caseworker ký mọi kết luận chi thừa. Lãnh đạo cũng muốn xử lý hết 60.000 hồ sơ tồn trong năm nay mà không tuyển thêm người. Phương án sửa nào đáp ứng tốt nhất các yêu cầu này?",
+    "options": [
+      {
+        "en": "Keep the flow but lower the automatic recovery-order threshold to 100, so that far fewer claimants are affected by wrong orders each month, while still issuing the rest automatically.",
+        "vi": "Giữ nguyên quy trình nhưng hạ ngưỡng tự động ra lệnh thu hồi xuống 100, để ít người nhận trợ cấp hơn nhiều bị ảnh hưởng bởi lệnh sai mỗi tháng, phần còn lại vẫn ra lệnh tự động."
+      },
+      {
+        "en": "Claude matches records and drafts each determination with evidence; a caseworker decides every one, and offsets run only from a signed decision record.",
+        "vi": "Claude đối chiếu hồ sơ và soạn từng kết luận kèm chứng cứ; nhân viên phụ trách quyết định từng ca, và việc khấu trừ chỉ chạy từ một bản ghi quyết định đã ký."
+      },
+      {
+        "en": "Keep automatic orders for all amounts but extend the appeal window to 90 days, so claimants have more time to notice and correct any errors.",
+        "vi": "Giữ lệnh tự động cho mọi mức tiền nhưng kéo dài thời hạn khiếu nại lên 90 ngày, để người nhận có thêm thời gian phát hiện và sửa lỗi."
+      },
+      {
+        "en": "Require a caseworker to approve every record match in step 1 before Claude may compute any overpayment amount in step 2 of the flow.",
+        "vi": "Yêu cầu nhân viên phụ trách duyệt từng lần đối chiếu hồ sơ ở bước 1 trước khi Claude được tính bất kỳ khoản chi thừa nào ở bước 2 của quy trình."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "caseworker decides every one",
+      "signed decision record"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Kết luận chi thừa là quyết định bất lợi mà quy định buộc caseworker ký; Claude làm phần đối chiếu và soạn để giảm tải, hệ thống chỉ trừ tiền khi có bản ghi đã ký.",
+      "why_correct_vi": "Ràng buộc cứng là quy định caseworker ký mọi kết luận, cộng với tác hại lên người đang khó khăn và khiếu nại kéo dài nhiều tháng (khó đảo ngược). Phương án B tôn trọng ràng buộc đó và vẫn xử lý được tồn đọng vì phần tốn công nhất, đối chiếu và soạn chứng cứ, do Claude làm. Đánh đổi: tốc độ vẫn bị giới hạn bởi số caseworker ở bước quyết.",
+      "why_wrong_vi": "A: chia theo số tiền và chỉ giảm tần suất, vẫn vi phạm quy định ký và vẫn hại người nhận khoản nhỏ. C: khiếu nại là kiểm sau; kéo dài thời hạn không làm hành động bớt bất lợi. D: chặn ở bước đối chiếu vốn đảo ngược được là làm quá tay, khiến tồn đọng không thể xử lý.",
+      "concept_vi": "Tìm ràng buộc cứng trước (ở đây là quy định chữ ký và tác hại khó đảo ngược), rồi giao cho Claude phần chuẩn bị để vẫn đạt mục tiêu khối lượng.",
+      "tip_vi": "Cửa sổ khiếu nại, ngưỡng số tiền hay duyệt mọi bước đều là bẫy quen thuộc; đáp án đúng đặt người đúng ở quyết định."
+    }
+  },
+  {
+    "id": "D1.1-023",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Newsroom publication gates",
+    "difficulty": 2,
+    "q_en": "A regional news publisher wants Claude to speed up its newsroom. The editor-in-chief shared the requirements below. The publisher is legally liable for what it publishes, and a retraction does not undo the reach of a story that has already spread. Editors are few, and the publisher produces about 300 automated weather, sports-score and market-summary pieces a day.\n```\nREQUIREMENTS - newsroom assistant\nR1 Routine data stories (weather, scores, markets): publish within 5 min\nR2 Investigative stories naming individuals: no publication without\n   the responsible editor's sign-off\nR3 Every factual claim must link to a source document\nR4 Editors must not spend time on routine stories\n```\nWhich assignment satisfies all four requirements?",
+    "q_vi": "Một tờ báo khu vực muốn Claude giúp toà soạn làm nhanh hơn. Tổng biên tập chia sẻ yêu cầu ở artifact phía trên. Tờ báo chịu trách nhiệm pháp lý cho những gì đăng, và đính chính không xoá được mức lan truyền của một bài đã phát tán. Biên tập viên ít, còn tờ báo ra khoảng 300 bài tự động về thời tiết, tỉ số thể thao và tóm tắt thị trường mỗi ngày. Phân công nào đáp ứng cả bốn yêu cầu?",
+    "options": [
+      {
+        "en": "Editors approve every piece before publication, including routine data stories and weather summaries, so that nothing reaches readers without a human having checked it.",
+        "vi": "Biên tập viên duyệt mọi bài trước khi đăng, kể cả bài dữ liệu thường lệ và bản tin thời tiết, để không có gì tới tay độc giả mà chưa qua người kiểm tra."
+      },
+      {
+        "en": "Claude publishes all stories immediately, and editors issue corrections within an hour when a problem is reported by a reader or a source.",
+        "vi": "Claude đăng mọi bài ngay lập tức, và biên tập viên đăng đính chính trong vòng một giờ khi có độc giả hoặc nguồn tin báo vấn đề."
+      },
+      {
+        "en": "Routine data stories publish with sampled post-publication checks; for stories naming individuals, Claude drafts with linked sources and the editor decides.",
+        "vi": "Bài dữ liệu thường lệ được đăng kèm kiểm tra mẫu sau đăng; với bài nêu tên cá nhân, Claude soạn kèm nguồn liên kết và biên tập viên quyết định."
+      },
+      {
+        "en": "Claude rates each story's legal risk and publishes those scored below a threshold, sending the rest to editors for a decision on publication.",
+        "vi": "Claude chấm rủi ro pháp lý của từng bài và đăng những bài điểm dưới một ngưỡng, chuyển phần còn lại cho biên tập viên quyết định có đăng hay không."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "sampled post-publication checks",
+      "the editor decides"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Bài dữ liệu thường ngày rủi ro thấp, sửa được, nên Claude đăng và lấy mẫu kiểm; bài nêu tên cá nhân thì biên tập viên quyết.",
+      "why_correct_vi": "R2 là ràng buộc cứng: bài điều tra nêu tên người có thể gây hại khó rút lại và tờ báo chịu trách nhiệm pháp lý, nên biên tập viên phải duyệt trước. R1 và R4 cho thấy bài thường ngày phải đi thẳng; sai sót ở đó ít hệ trọng và sửa nhanh được, nên kiểm lấy mẫu sau khi đăng là đủ. R3 được đáp ứng nhờ Claude gắn nguồn khi soạn.",
+      "why_wrong_vi": "A: vi phạm R1 và R4, và gây approval fatigue cho đội biên tập vốn ít người. B: vi phạm R2; đính chính sau không xoá được tác hại của bài đã lan truyền. D: điểm rủi ro do model tự chấm không thay được chữ ký của biên tập viên chịu trách nhiệm.",
+      "concept_vi": "Cùng một quy trình có thể có cả bước giao trọn cho Claude lẫn bước người giữ quyết định; ranh giới vẽ theo reversibility, stakes và accountability của từng loại việc.",
+      "tip_vi": "Đối chiếu từng đáp án với từng yêu cầu trong artifact; đáp án nào vi phạm một yêu cầu thì loại."
+    }
+  },
+  {
+    "id": "D1.1-024",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "single",
+    "topic": "Incident-driven reassignment",
+    "difficulty": 3,
+    "q_en": "A university admissions office let Claude decide and send outcomes for incomplete-application cases: if a required document was missing after the deadline, Claude rejected the application and emailed the applicant. The incident log below was attached to the post-incident review. The dean is accountable for admissions outcomes, and rejected applicants cannot reapply until next year.\n```\n2026-10-03 11:20  batch=late_docs  rejected=40  emails_sent=40\n2026-10-04 08:55  helpdesk: 31 applicants say transcripts were uploaded\n2026-10-04 09:40  root cause: transcripts filed under 'Other' doc type,\n                  Claude treated them as missing\n2026-10-04 10:15  decisions reversed manually; apology emails sent\n```\nWhich change best addresses what this incident reveals about the delegation design?",
+    "q_vi": "Phòng tuyển sinh một trường đại học cho Claude tự quyết và gửi kết quả với hồ sơ thiếu tài liệu: nếu quá hạn mà vẫn thiếu tài liệu bắt buộc, Claude từ chối hồ sơ và email cho thí sinh. Nhật ký sự cố ở artifact phía trên được đính kèm buổi review sau sự cố. Trưởng khoa chịu trách nhiệm về kết quả tuyển sinh, và thí sinh bị từ chối phải chờ tới năm sau mới nộp lại được. Thay đổi nào xử lý tốt nhất điều sự cố này cho thấy về thiết kế phân công?",
+    "options": [
+      {
+        "en": "Add few-shot examples to the prompt showing transcripts filed under unusual document types, so Claude recognizes them in future applications.",
+        "vi": "Thêm ví dụ few-shot vào prompt cho thấy học bạ được nộp dưới các loại giấy tờ bất thường, để Claude nhận ra chúng ở các hồ sơ sau."
+      },
+      {
+        "en": "Keep automatic rejections but have staff review a 10% sample of rejection emails each week after they are sent to applicants, correcting any errors found.",
+        "vi": "Giữ việc từ chối tự động nhưng để nhân viên xem lại mẫu 10% email từ chối mỗi tuần sau khi đã gửi cho thí sinh, và sửa các lỗi tìm thấy."
+      },
+      {
+        "en": "Delay rejection emails by 24 hours so applicants can contact the help desk and report a mistake before the decision becomes final.",
+        "vi": "Hoãn email từ chối 24 giờ để thí sinh có thể liên hệ bộ phận hỗ trợ và báo sai sót trước khi quyết định trở thành cuối cùng."
+      },
+      {
+        "en": "Claude drafts rejection recommendations listing documents it could not find; an admissions officer decides, and emails go only after that decision.",
+        "vi": "Claude soạn đề xuất từ chối kèm danh sách giấy tờ không tìm thấy; cán bộ tuyển sinh quyết định, và email chỉ được gửi sau quyết định đó."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "admissions officer decides",
+      "emails go only after that decision"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Sự cố cho thấy quyết định từ chối, vốn bất lợi và khó đảo ngược, đã bị giao cho Claude; phải trả quyết định về cán bộ tuyển sinh.",
+      "why_correct_vi": "Lỗi cụ thể là phân loại tài liệu, nhưng điều sự cố lộ ra là thiết kế để một quyết định bất lợi, có người chịu trách nhiệm (trưởng khoa) và khó đảo ngược đi thẳng tới thí sinh. Khi Claude chỉ soạn đề xuất và liệt kê tài liệu thiếu, cán bộ dễ nhận ra học bạ đang nằm ở mục 'Other'. Email chỉ gửi sau quyết định nên lỗi kiểu này được chặn trước khi tới thí sinh.",
+      "why_wrong_vi": "A: sửa đúng lỗi lần này nhưng vẫn để Claude tự quyết; lỗi kiểu khác sẽ lại đi thẳng tới thí sinh. B: lấy mẫu sau khi gửi là kiểm sau hành động không đảo ngược. C: hoãn 24 giờ chỉ dựa vào việc thí sinh tự phát hiện, không đặt người chịu trách nhiệm vào quyết định.",
+      "concept_vi": "Sau sự cố, hỏi xem lỗi lọt qua vì model sai hay vì phân công sai; với quyết định bất lợi, sửa phân công trước, sửa prompt sau.",
+      "tip_vi": "Đáp án chỉ sửa prompt cho đúng lỗi vừa gặp thường là bẫy khi gốc rễ là thiếu người ở điểm quyết định."
+    }
+  },
+  {
+    "id": "D1.1-025",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "multi",
+    "topic": "Marketplace enforcement oversight plan",
+    "difficulty": 3,
+    "q_en": "An online marketplace uses Claude to enforce its prohibited-items policy. Many sellers are small businesses whose income depends on the platform. A removed listing can be restored in minutes, but a permanent seller suspension also withholds pending payouts for 90 days. The trust team has six analysts for about 25,000 flagged listings a week, and the policy director is accountable for every suspension. The current oversight plan is below.\n```\nOVERSIGHT PLAN v2\n- Listing removal: analyst approves each removal before it happens\n- Seller suspension: Claude suspends after 3 removals in 30 days,\n  payouts withheld automatically\n- Sampling: none\n```\nWhich TWO changes should be made? (Choose TWO.)",
+    "q_vi": "Một sàn thương mại điện tử dùng Claude thực thi chính sách cấm hàng. Nhiều người bán là doanh nghiệp nhỏ có thu nhập phụ thuộc vào sàn. Tin đăng bị gỡ có thể khôi phục trong vài phút, nhưng đình chỉ vĩnh viễn người bán còn giữ lại tiền chờ thanh toán trong 90 ngày. Đội trust có sáu chuyên viên cho khoảng 25.000 tin bị gắn cờ mỗi tuần, và giám đốc chính sách chịu trách nhiệm cho mọi lần đình chỉ. Kế hoạch giám sát hiện tại ở artifact phía trên. Cần thực hiện HAI thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Suspend sellers automatically only when their monthly revenue is below a set amount, since the payout impact is smaller.",
+        "vi": "Chỉ tự động đình chỉ người bán có doanh thu tháng dưới một mức nhất định, vì tác động lên tiền thanh toán nhỏ hơn."
+      },
+      {
+        "en": "Let Claude remove listings directly, with a restore path for sellers and risk-based sampling of removals by analysts.",
+        "vi": "Cho Claude gỡ tin trực tiếp, có đường khôi phục cho người bán và chuyên viên lấy mẫu theo rủi ro các lần gỡ."
+      },
+      {
+        "en": "Hire enough analysts to keep approving every listing removal before it happens, and keep suspensions automatic.",
+        "vi": "Tuyển đủ chuyên viên để tiếp tục duyệt mọi lần gỡ tin trước khi xảy ra, và giữ đình chỉ tự động."
+      },
+      {
+        "en": "Move suspension decisions to an analyst, with Claude assembling the removal history and evidence for each case.",
+        "vi": "Chuyển quyết định đình chỉ sang chuyên viên, Claude tổng hợp lịch sử gỡ tin và chứng cứ cho từng ca."
+      },
+      {
+        "en": "Have Claude attach a confidence score to each suspension and auto-suspend only above a high threshold.",
+        "vi": "Để Claude gắn điểm tin cậy cho mỗi lần đình chỉ và chỉ tự đình chỉ khi trên một ngưỡng cao."
+      }
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "keywords": [
+      "remove listings directly",
+      "Move suspension decisions to an analyst"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B, D — Kế hoạch đang đặt người sai chỗ: chặn việc gỡ tin vốn đảo ngược được, còn bỏ trống việc đình chỉ ảnh hưởng sinh kế.",
+      "why_correct_vi": "Gỡ tin khôi phục được trong vài phút, nên Claude làm trực tiếp, có đường khôi phục và lấy mẫu theo rủi ro là đủ, giải phóng sáu chuyên viên khỏi 25.000 lần duyệt mỗi tuần. Đình chỉ vĩnh viễn kèm giữ tiền 90 ngày ảnh hưởng sinh kế, khó đảo ngược và giám đốc chính sách chịu trách nhiệm, nên chuyên viên phải quyết, Claude chuẩn bị chứng cứ.",
+      "why_wrong_vi": "A: chia theo doanh thu là chia theo số tiền; người bán nhỏ lại càng phụ thuộc vào khoản tiền bị giữ. C: giữ nguyên cả hai lỗi, chỉ đổ thêm người vào chỗ không cần. E: điểm tin cậy tự báo không thay được người chịu trách nhiệm cho quyết định bất lợi.",
+      "concept_vi": "Đặt người ở hành động khó đảo ngược và hệ trọng; dùng đường khôi phục và lấy mẫu cho hành động đảo ngược được.",
+      "tip_vi": "Khi kế hoạch vừa duyệt quá nhiều vừa thiếu duyệt, đáp án đúng thường đảo vị trí điểm duyệt."
+    }
+  },
+  {
+    "id": "D1.1-026",
+    "domain": 1,
+    "objective": "D1.1",
+    "type": "multi",
+    "topic": "Favorable outcomes and amount-based sampling",
+    "difficulty": 2,
+    "q_en": "A charitable foundation gives emergency grants to households facing eviction or utility shutoff. Claude checks each application against the eligibility rules and proposes one of three outcomes: grant the full amount requested, grant a reduced amount, or decline. The foundation's board wants applicants paid within 48 hours, worries about fraudulent applications, and has three program officers. Local rules allow automated grant approvals. Which TWO statements correctly justify how this process should be divided? (Choose TWO.)",
+    "q_vi": "Một quỹ từ thiện cấp hỗ trợ khẩn cấp cho các hộ sắp bị đuổi nhà hoặc bị cắt điện nước. Claude đối chiếu từng đơn với quy định đủ điều kiện và đề xuất một trong ba kết quả: cấp đủ số tiền xin, cấp số tiền ít hơn, hoặc từ chối. Hội đồng quỹ muốn người nộp đơn nhận tiền trong 48 giờ, lo về đơn gian lận, và chỉ có ba cán bộ chương trình. Quy định địa phương cho phép tự động duyệt cấp tiền. Hai nhận định nào lý giải đúng cách chia việc trong quy trình này? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Granting the full amount requested can proceed without pre-review, but sampling and disclosure that AI was used still apply.",
+        "vi": "Cấp đủ số tiền xin có thể chạy không cần duyệt trước, nhưng vẫn phải lấy mẫu và báo là có dùng AI."
+      },
+      {
+        "en": "Granting a reduced amount counts as wholly favorable, because the household still receives money it did not have.",
+        "vi": "Cấp số tiền ít hơn được tính là hoàn toàn có lợi, vì hộ gia đình vẫn nhận được tiền mà trước đó họ không có."
+      },
+      {
+        "en": "The grant amount should set how intensively auto-approved grants are sampled, not who decides reduced grants or declines.",
+        "vi": "Số tiền cấp nên dùng để đặt mức độ lấy mẫu với các khoản tự duyệt, không dùng để quyết ai quyết các ca cấp ít hơn hay từ chối."
+      },
+      {
+        "en": "Declines for requests under 200 can be automated, because the household loses only a small amount of support.",
+        "vi": "Từ chối các đơn xin dưới 200 có thể tự động, vì hộ gia đình chỉ mất một khoản hỗ trợ nhỏ."
+      },
+      {
+        "en": "Every full grant needs an officer's approval first, because the foundation bears the fraud risk on each payment.",
+        "vi": "Mọi khoản cấp đủ đều cần cán bộ duyệt trước, vì quỹ chịu rủi ro gian lận trên mỗi khoản chi."
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "keywords": [
+      "sampling and disclosure",
+      "how intensively auto-approved grants are sampled"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Cấp đủ là hoàn toàn có lợi nên được tự duyệt (vẫn lấy mẫu, vẫn báo có dùng AI); số tiền chỉ dùng để đặt mức lấy mẫu.",
+      "why_correct_vi": "Cấp đủ số tiền xin là quyết định wholly favorable, luật địa phương cho phép tự duyệt, nên không cần cán bộ duyệt trước và đáp ứng được mục tiêu 48 giờ. Rủi ro gian lận thuộc về quỹ, được xử lý bằng lấy mẫu mà mức độ tăng theo số tiền. Cấp ít hơn và từ chối là bất lợi với hộ đang khó khăn, nên ba cán bộ dồn thời gian vào đó.",
+      "why_wrong_vi": "B: cấp giảm không được tính là hoàn toàn có lợi dù hộ vẫn nhận được tiền. D: chia theo số tiền; với hộ sắp bị đuổi nhà, khoản nhỏ vẫn có thể là toàn bộ khác biệt. E: duyệt trước mọi khoản cấp đủ làm quá tay, vỡ mục tiêu 48 giờ với ba cán bộ; rủi ro gian lận xử lý bằng lấy mẫu.",
+      "concept_vi": "Ngoại lệ wholly favorable bỏ yêu cầu duyệt trước nhưng không bỏ các nghĩa vụ khác. Số tiền là thước đo rủi ro của tổ chức, dùng để chỉnh lấy mẫu và hạn mức.",
+      "tip_vi": "Câu hỏi về ngoại lệ có lợi thường cài bẫy 'cấp một phần cũng là có lợi'."
+    }
+  }
+]

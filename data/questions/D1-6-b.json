@@ -1,0 +1,432 @@
+[
+ {
+  "id": "D1.6-011",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Container pattern latency trade-off",
+  "difficulty": 3,
+  "q_en": "An architecture firm runs a building-code assistant on a self-hosted Agent SDK using the hybrid pattern: short-lived containers that reload sessions from a SessionStore. Architects work in bursts, asking follow-up questions every few minutes, and they complain about waiting. The platform team shares this telemetry:\n```\nmetric                              | value\nsandbox cold start (current vendor) | ~7 s\nresumes per user per hour (median)  | 9\np50 resume latency                  | 8.4 s\nSessionStore read time (p50)        | 0.3 s\nconcurrent sessions at peak         | 40\nchange sandbox vendor               | not possible this year\n```\nWhich change best addresses the complaint within these constraints?",
+  "q_vi": "Một công ty kiến trúc chạy trợ lý tra quy chuẩn xây dựng trên Agent SDK tự host theo kiểu hybrid: container ngắn hạn, nạp lại session từ SessionStore. Kiến trúc sư làm việc theo từng đợt, hỏi tiếp vài phút một lần, và phàn nàn vì phải chờ. Nhóm nền tảng gửi số liệu như artifact phía trên. Thay đổi nào xử lý tốt nhất lời phàn nàn trong các ràng buộc này?",
+  "options": [
+   {
+    "en": "Move the SessionStore to a faster storage class so that stored sessions reload sooner.",
+    "vi": "Chuyển SessionStore sang lớp lưu trữ nhanh hơn để các session đã lưu được nạp lại sớm hơn."
+   },
+   {
+    "en": "Keep active sessions in long-running containers, which tolerate slow sandbox startup, accepting the idle cost.",
+    "vi": "Giữ các session đang hoạt động trong container chạy lâu, vốn chịu được sandbox khởi động chậm, chấp nhận chi phí container rảnh."
+   },
+   {
+    "en": "Ask architects to batch their questions together so that fewer resumes happen each hour.",
+    "vi": "Đề nghị kiến trúc sư gom các câu hỏi lại để mỗi giờ có ít lần quay lại hơn."
+   },
+   {
+    "en": "Switch to the ephemeral pattern, starting a fresh container for every single question asked.",
+    "vi": "Chuyển sang kiểu ephemeral, khởi động một container mới cho mỗi câu hỏi được đặt ra."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "long-running containers"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Độ trễ gần như toàn bộ do sandbox khởi động 7 giây; không đổi được vendor thì giữ container chạy lâu cho session đang hoạt động.",
+   "why_correct_vi": "Số liệu cho thấy SessionStore chỉ tốn 0,3 giây, còn cold start khoảng 7 giây chiếm phần lớn 8,4 giây. Kiểu hybrid và ephemeral cần sandbox khởi động dưới một giây; kiểu long-running chịu được khởi động chậm vì không khởi động lại mỗi lần. Đánh đổi là trả tiền cho container rảnh và tự vận hành chúng.",
+   "why_wrong_vi": "A: tối ưu phần chỉ chiếm 0,3 giây. C: đẩy vấn đề sang người dùng, không sửa cơ chế. D: ephemeral khởi động container nhiều lần hơn nữa, làm chậm thêm.",
+   "concept_vi": "Ba kiểu bố trí container của Agent SDK đổi chi phí lấy độ trễ: ephemeral và hybrid rẻ khi rảnh nhưng cần khởi động nhanh, long-running nhanh khi quay lại nhưng tốn tài nguyên.",
+   "tip_vi": "Đọc bảng số liệu để tìm phần chiếm nhiều thời gian nhất trước khi chọn chỗ tối ưu."
+  }
+ },
+ {
+  "id": "D1.6-012",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "multi",
+  "topic": "Self-hosted sandbox data flow",
+  "difficulty": 2,
+  "q_en": "A city permits office runs Claude Managed Agents on the Anthropic API so it does not have to operate the agent loop. Because the agent must read scanned permit files from an internal file share that is not reachable from the Internet, the office switched from the cloud environment to a self-hosted sandbox: a worker on the city's own servers executes bash commands and file operations for each session. The city's privacy officer asks the architect to state precisely what the switch changed. Which statements are accurate? (Choose TWO.)",
+  "q_vi": "Văn phòng cấp phép xây dựng của một thành phố chạy Claude Managed Agents trên Anthropic API để khỏi phải vận hành vòng lặp agent. Vì agent cần đọc file giấy phép đã scan trên thư mục chia sẻ nội bộ không truy cập được từ Internet, văn phòng chuyển từ cloud environment sang self-hosted sandbox: một worker trên máy chủ của thành phố chạy lệnh bash và thao tác file cho từng session. Cán bộ phụ trách quyền riêng tư yêu cầu kiến trúc sư nói chính xác việc chuyển này thay đổi gì. Những phát biểu nào chính xác? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Because the sandbox is self-hosted, the conversation history now stays inside the city network.",
+    "vi": "Vì sandbox tự host, lịch sử hội thoại giờ nằm trong mạng của thành phố."
+   },
+   {
+    "en": "Files and processes the agent works with stay on the city's worker infrastructure.",
+    "vi": "File và tiến trình agent làm việc cùng nằm trên hạ tầng worker của thành phố."
+   },
+   {
+    "en": "The self-hosted sandbox lets the same Managed Agents setup run on Microsoft Foundry.",
+    "vi": "Self-hosted sandbox cho phép cùng cấu hình Managed Agents chạy trên Microsoft Foundry."
+   },
+   {
+    "en": "Session transcripts are now deleted automatically when each session ends.",
+    "vi": "Transcript của session giờ tự bị xoá khi mỗi session kết thúc."
+   },
+   {
+    "en": "Tool results produced by the worker are still sent to the Managed Agents service operated by Anthropic.",
+    "vi": "Kết quả tool do worker tạo ra vẫn được gửi tới dịch vụ Managed Agents do Anthropic vận hành."
+   }
+  ],
+  "answer": [
+   1,
+   4
+  ],
+  "keywords": [
+   "stay on the city's worker",
+   "still sent to the Managed Agents service"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, E — Self-hosted sandbox giữ file và tiến trình ở phía thành phố, nhưng kết quả tool và hội thoại vẫn đi tới dịch vụ Managed Agents.",
+   "why_correct_vi": "Worker chạy lệnh và thao tác file trên hạ tầng của thành phố, nên file và tiến trình ở lại đó. Nhưng model chỉ nhận được kết quả tool khi kết quả đó được gửi về dịch vụ Managed Agents, nên nội dung file được đọc vẫn qua ranh giới tới Anthropic. Cán bộ quyền riêng tư cần biết cả hai điều này.",
+   "why_wrong_vi": "A: lịch sử hội thoại vẫn do dịch vụ Managed Agents giữ. C: Foundry không có Managed Agents, kiểu sandbox không đổi điều đó. D: session là tài nguyên có trạng thái, transcript còn tới khi đội tự xoá.",
+   "concept_vi": "Hai kiểu môi trường của Managed Agents chỉ khác nơi chạy tool; ở cả hai kiểu, hội thoại và kết quả tool đều đi tới Anthropic.",
+   "tip_vi": "Câu nào nói self-hosted sandbox 'giữ toàn bộ dữ liệu trong mạng nội bộ' là bẫy về data custody."
+  }
+ },
+ {
+  "id": "D1.6-013",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Data custody in an ADR",
+  "difficulty": 3,
+  "q_en": "A pharmaceutical company's research group drafted the ADR below for an assistant that reads internal lab notebooks. The company's data policy allows lab notebook content to be sent to an approved model provider, but every ADR must state accurately where such content flows. The architect is asked to review the draft before the architecture board meets.\n```\nADR-031  Research assistant runtime\nDecision     : Claude Managed Agents, self-hosted sandbox on our VPC worker\nRationale    : lab notebook content never leaves our network, because\n               the worker reads notebooks locally\nConsequences : no platform ops for the agent loop; beta header required\n```\nWhich flaw must be corrected before approval?",
+  "q_vi": "Nhóm nghiên cứu của một công ty dược soạn ADR (xem artifact phía trên) cho trợ lý đọc sổ thí nghiệm nội bộ. Chính sách dữ liệu cho phép gửi nội dung sổ thí nghiệm tới nhà cung cấp model đã được duyệt, nhưng mọi ADR phải ghi chính xác nội dung đó đi đâu. Kiến trúc sư được nhờ review bản nháp trước cuộc họp hội đồng kiến trúc. Lỗi nào phải sửa trước khi duyệt?",
+  "options": [
+   {
+    "en": "The beta header requirement disqualifies Managed Agents for production use, so the decision itself must be changed.",
+    "vi": "Việc phải gửi header beta khiến Managed Agents không dùng được cho production, nên phải đổi chính quyết định."
+   },
+   {
+    "en": "The decision should use the cloud environment instead, because self-hosted sandboxes cannot read local files.",
+    "vi": "Quyết định nên dùng cloud environment, vì self-hosted sandbox không đọc được file cục bộ."
+   },
+   {
+    "en": "The rationale overstates custody: notebook content returned as tool results still reaches Anthropic's service.",
+    "vi": "Phần lý do nói quá về data custody: nội dung sổ thí nghiệm trả về dưới dạng kết quả tool vẫn tới dịch vụ của Anthropic."
+   },
+   {
+    "en": "The ADR should name Amazon Bedrock as the fallback surface for the same Managed Agents setup if needed.",
+    "vi": "ADR nên ghi Amazon Bedrock là surface dự phòng, nếu cần, cho cùng cấu hình Managed Agents."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "tool results"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Worker đọc file tại chỗ, nhưng nội dung đọc được đi về Managed Agents dưới dạng kết quả tool; câu 'không rời mạng' là sai.",
+   "why_correct_vi": "Chính sách cho phép gửi nội dung tới nhà cung cấp, nên quyết định có thể giữ nguyên; điều phải sửa là ADR khẳng định sai về nơi dữ liệu đi. Với self-hosted sandbox, file và tiến trình nằm ở VPC, nhưng mọi kết quả tool vẫn tới dịch vụ Managed Agents để model đọc. ADR phải ghi đúng đường đi đó như một đánh đổi về data custody.",
+   "why_wrong_vi": "A: beta là đánh đổi cần ghi, không tự động loại quyết định. B: self-hosted sandbox chính là để đọc tài nguyên nội bộ. D: Bedrock không có Managed Agents nên không thể làm dự phòng cho cấu hình này.",
+   "concept_vi": "ADR phải nêu đánh đổi và rủi ro còn lại đúng sự thật; data custody là một trong sáu mặt đánh đổi phải ghi rõ khi chọn runtime.",
+   "tip_vi": "Khi chính sách không cấm, lỗi thường nằm ở lời khẳng định quá mức trong ADR chứ không phải ở quyết định."
+  }
+ },
+ {
+  "id": "D1.6-014",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Hosted runtime for long jobs",
+  "difficulty": 1,
+  "q_en": "A digital media publisher wants an agent that reads public websites and industry reports twice a week and writes a trend briefing for editors. Each run takes several hours. The data is all public, there is no data-location or retention requirement, and the two-person platform team says it will not take on running containers or storing agent sessions. Which runtime and surface should the architect choose?",
+  "q_vi": "Một nhà xuất bản truyền thông số muốn có agent đọc các trang web công khai và báo cáo ngành hai lần một tuần rồi viết bản tóm tắt xu hướng cho biên tập viên. Mỗi lần chạy mất vài giờ. Dữ liệu đều công khai, không có yêu cầu về vị trí hay lưu giữ dữ liệu, và nhóm nền tảng hai người nói sẽ không nhận việc chạy container hay lưu session của agent. Kiến trúc sư nên chọn runtime và surface nào?",
+  "options": [
+   {
+    "en": "A self-hosted Agent SDK in long-running containers on the publisher's own cloud account, run by the team.",
+    "vi": "Agent SDK tự host trong container chạy lâu trên tài khoản cloud riêng của nhà xuất bản, do đội vận hành."
+   },
+   {
+    "en": "Headless Claude Code on a scheduled virtual machine that the platform team patches and maintains itself.",
+    "vi": "Headless Claude Code trên một máy ảo chạy theo lịch do chính nhóm nền tảng vá lỗi và bảo trì."
+   },
+   {
+    "en": "A Messages API loop inside a serverless function that is triggered twice a week by a schedule.",
+    "vi": "Vòng lặp Messages API trong một hàm serverless được lịch kích hoạt hai lần mỗi tuần."
+   },
+   {
+    "en": "Claude Managed Agents with a cloud environment, accepting its beta status and retained transcripts.",
+    "vi": "Claude Managed Agents với cloud environment, chấp nhận trạng thái beta và transcript được giữ lại."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "Claude Managed Agents"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Không có ràng buộc dữ liệu, việc chạy dài, đội không vận hành container: Managed Agents với cloud environment.",
+   "why_correct_vi": "Khi không có ràng buộc cứng về dữ liệu, chọn theo việc và ai vận hành. Managed Agents để Anthropic chạy vòng lặp, giữ session và chạy container cho từng session, đúng với việc kéo dài nhiều giờ mà đội không muốn vận hành. Đánh đổi: bản beta cần header beta, transcript giữ tới khi đội xoá, không đủ điều kiện ZDR.",
+   "why_wrong_vi": "A: đội phải vận hành container và session, trái điều kiện đề. B: vẫn là máy đội phải bảo trì, và claude -p hợp việc ngắn hơn. C: đội tự viết vòng lặp, tự lưu lịch sử, và hàm serverless khó chạy liền nhiều giờ.",
+   "concept_vi": "Operational-ownership là một ràng buộc thật: khi đội không nhận vận hành, runtime do Anthropic host là lựa chọn, kèm đánh đổi về beta, transcript và ZDR.",
+   "tip_vi": "Đáp án đúng cho Managed Agents thường đi kèm câu chấp nhận đánh đổi; đáp án hứa không đánh đổi gì thì nên nghi."
+  }
+ },
+ {
+  "id": "D1.6-015",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "ZDR requirement versus hosted runtime",
+  "difficulty": 3,
+  "q_en": "An HR software vendor is building an agent that drafts structured summaries from recorded interview notes over multi-step sessions. Its enterprise customer contracts require zero data retention (ZDR) for all candidate data sent to the model provider, and legal has confirmed this obligation cannot be waived. The platform team would prefer a hosted agent loop so it does not have to manage containers or session storage. There is no data-location requirement. Which design should the architect choose?",
+  "q_vi": "Một nhà cung cấp phần mềm nhân sự xây agent soạn bản tóm tắt có cấu trúc từ ghi chú phỏng vấn qua các session nhiều bước. Hợp đồng với khách hàng doanh nghiệp đòi ZDR cho mọi dữ liệu ứng viên gửi tới nhà cung cấp model, và bộ phận pháp lý xác nhận không thể miễn nghĩa vụ này. Nhóm nền tảng thích vòng lặp agent được host sẵn để khỏi quản container hay kho lưu session. Không có yêu cầu về vị trí dữ liệu. Kiến trúc sư nên chọn thiết kế nào?",
+  "options": [
+   {
+    "en": "A self-hosted Agent SDK on the Anthropic API under ZDR, with the team owning containers and session state.",
+    "vi": "Agent SDK tự host trên Anthropic API theo ZDR, đội tự lo container và session state."
+   },
+   {
+    "en": "Claude Managed Agents with a cloud environment, deleting each transcript through the API when the session ends.",
+    "vi": "Claude Managed Agents với cloud environment, xoá transcript qua API khi mỗi session kết thúc."
+   },
+   {
+    "en": "Claude Managed Agents, since a ZDR agreement automatically covers every feature that Anthropic hosts.",
+    "vi": "Claude Managed Agents, vì thoả thuận ZDR tự động áp dụng cho mọi tính năng mà Anthropic host."
+   },
+   {
+    "en": "Claude Managed Agents on Amazon Bedrock, combining AWS retention controls with a hosted agent loop.",
+    "vi": "Claude Managed Agents trên Amazon Bedrock, kết hợp kiểm soát lưu giữ của AWS với vòng lặp agent được host."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "self-hosted Agent SDK"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — ZDR là ràng buộc cứng, mà Managed Agents (bản host) không đủ điều kiện ZDR, nên phải tự host runtime.",
+   "why_correct_vi": "Nghĩa vụ ZDR không miễn được nên nó quyết định trước mong muốn có vòng lặp được host. Managed Agents giữ session là tài nguyên có trạng thái, transcript còn tới khi xoá, và không đủ điều kiện ZDR. Agent SDK tự host gọi model theo ZDR, còn đội nhận phần vận hành container, session state và sandbox.",
+   "why_wrong_vi": "B: xoá sau khi dùng không phải là không lưu; dữ liệu vẫn đã được giữ trong thời gian session. C: sai, Managed Agents không đủ điều kiện ZDR. D: Bedrock không có Managed Agents.",
+   "concept_vi": "Retention cũng là ràng buộc chọn runtime: runtime giữ session phía nhà cung cấp có thể không đáp ứng ZDR.",
+   "tip_vi": "Xoá thủ công sau mỗi session không tương đương ZDR; đó là bẫy hay gặp."
+  }
+ },
+ {
+  "id": "D1.6-016",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Foundry US data zone",
+  "difficulty": 2,
+  "q_en": "A US state benefits agency uses Microsoft Foundry for a Claude assistant that answers caseworker questions about eligibility rules. A new state policy requires that AI inference on case data stay within the United States. The architect finds the deployment definition below in the infrastructure repository.\n```yaml\ndeployment:\n  name: benefits-faq-claude\n  platform: microsoft-foundry\n  hosting: azure\n  deployment_type: GlobalStandard\n  resource_region: eastus2\n```\nWhich change brings the deployment in line with the policy?",
+  "q_vi": "Một cơ quan trợ cấp cấp bang ở Mỹ dùng Microsoft Foundry cho trợ lý Claude trả lời câu hỏi của cán bộ về quy định đủ điều kiện. Chính sách mới của bang đòi inference AI trên dữ liệu hồ sơ phải ở trong lãnh thổ Mỹ. Kiến trúc sư thấy định nghĩa triển khai như artifact phía trên trong repo hạ tầng. Thay đổi nào làm triển khai đáp ứng chính sách?",
+  "options": [
+   {
+    "en": "Keep GlobalStandard, because the eastus2 resource region already keeps inference in the US.",
+    "vi": "Giữ GlobalStandard, vì vùng tài nguyên eastus2 đã giữ inference ở Mỹ."
+   },
+   {
+    "en": "Change the deployment type to US Data Zone Standard, which keeps inference in the US.",
+    "vi": "Đổi loại triển khai sang US Data Zone Standard, loại giữ inference ở Mỹ."
+   },
+   {
+    "en": "Enable zero data retention on the deployment so case data is not stored abroad.",
+    "vi": "Bật ZDR cho triển khai để dữ liệu hồ sơ không bị lưu ở nước ngoài."
+   },
+   {
+    "en": "Move the assistant to Claude Managed Agents on Foundry to gain per-region controls.",
+    "vi": "Chuyển trợ lý sang Claude Managed Agents trên Foundry để có kiểm soát theo vùng."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "US Data Zone Standard"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Global Standard có thể xử lý ở ngoài Mỹ; US Data Zone Standard giữ inference trong Mỹ.",
+   "why_correct_vi": "Trên Foundry, loại triển khai quyết định nơi inference chạy. Global Standard định tuyến toàn cầu dù tài nguyên đặt ở eastus2. US Data Zone Standard giữ inference ở Mỹ, đáp ứng đúng chính sách.",
+   "why_wrong_vi": "A: nhầm vùng đặt tài nguyên với nơi xử lý inference. C: ZDR quy định việc lưu, không quy định nơi xử lý. D: Foundry không có Managed Agents.",
+   "concept_vi": "Mỗi surface có cơ chế kiểm soát vùng riêng: Foundry có Global Standard và US Data Zone Standard.",
+   "tip_vi": "Đọc kỹ trường nào thật sự quyết định nơi xử lý trong config; vùng tài nguyên thường là mồi nhử."
+  }
+ },
+ {
+  "id": "D1.6-017",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Foundry feature trade-offs",
+  "difficulty": 3,
+  "q_en": "A heavy-equipment manufacturer's security office has approved only Microsoft Foundry hosted on Azure infrastructure for Claude; any other surface would need a new review that will not happen this year. The maintenance team wants two things: a nightly job that classifies about 200,000 service tickets, which they planned to submit through Message Batches, and a long-running troubleshooting agent whose loop they hoped Anthropic would host with Claude Managed Agents. Which plan should the architect propose?",
+  "q_vi": "Văn phòng bảo mật của một hãng sản xuất thiết bị hạng nặng chỉ duyệt Microsoft Foundry chạy trên hạ tầng Azure cho Claude; surface khác cần một đợt review mới, không thể diễn ra trong năm nay. Đội bảo trì muốn hai thứ: job hằng đêm phân loại khoảng 200.000 phiếu bảo trì, định gửi qua Message Batches, và một agent xử lý sự cố chạy dài mà họ mong Anthropic host vòng lặp bằng Claude Managed Agents. Kiến trúc sư nên đề xuất kế hoạch nào?",
+  "options": [
+   {
+    "en": "Send the nightly batch through the Anthropic API and keep the troubleshooting agent itself on Foundry.",
+    "vi": "Gửi job hằng đêm qua Anthropic API, còn bản thân agent xử lý sự cố giữ trên Foundry."
+   },
+   {
+    "en": "Use Foundry with Claude Managed Agents for the agent and Message Batches for the nightly batch job.",
+    "vi": "Dùng Foundry với Claude Managed Agents cho agent và Message Batches cho job batch hằng đêm."
+   },
+   {
+    "en": "Stay on Foundry: run the nightly job as rate-limited standard requests and the agent on a self-hosted Agent SDK.",
+    "vi": "Giữ Foundry: chạy job hằng đêm bằng request thường có giới hạn tốc độ, và chạy agent trên Agent SDK tự host."
+   },
+   {
+    "en": "Move the Foundry deployment to Anthropic's infrastructure to get Message Batches and Managed Agents.",
+    "vi": "Chuyển triển khai Foundry sang hạ tầng của Anthropic để có Message Batches và Managed Agents."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "self-hosted Agent SDK"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Surface bị khoá vào Foundry trên Azure; Foundry không có Batches và Managed Agents nên đội tự làm hàng đợi và tự host runtime.",
+   "why_correct_vi": "Phê duyệt bảo mật là ràng buộc cứng, khoá surface vào Foundry trên Azure. Foundry không có Message Batches lẫn Managed Agents, nên job hằng đêm chạy bằng request thường qua hàng đợi do đội quản (có giới hạn tốc độ), còn agent chạy trên Agent SDK tự host. Đánh đổi: đội tự vận hành hàng đợi, vòng lặp, session state và sandbox.",
+   "why_wrong_vi": "A: Anthropic API chưa được duyệt, vi phạm ràng buộc cứng. B: hai tính năng này không có trên Foundry. D: Foundry ở cả hai kiểu hạ tầng đều không có Managed Agents và Batches, và hạ tầng của Anthropic cũng chưa được duyệt.",
+   "concept_vi": "Surface khoá cả tính năng có sẵn lẫn runtime; tính năng nào thiếu thì chuyển thành việc đội tự làm và phải ghi là đánh đổi.",
+   "tip_vi": "Phương án 'đổi một cấu hình là có lại tính năng' cần kiểm tra kỹ, thường là bẫy."
+  }
+ },
+ {
+  "id": "D1.6-018",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "multi",
+  "topic": "Recording trade-offs in the ADR",
+  "difficulty": 2,
+  "q_en": "A retail bank must keep card-dispute data inside its AWS account in EU regions. The architect has chosen Amazon Bedrock with the EU geographic inference profile and a self-hosted Agent SDK in containers in the same account; dispute cases often stay open for several days. The ADR template the review board uses looks like this:\n```\nADR-114  Card-dispute agent: surface and runtime\nBinding constraint : dispute data stays in our AWS account, EU regions\nDecision           : Bedrock (EU profile) + self-hosted Agent SDK\nTrade-offs accepted: ____\nResidual risks     : ____\n```\nWhich trade-offs belong in the 'Trade-offs accepted' field? (Choose THREE.)",
+  "q_vi": "Một ngân hàng bán lẻ phải giữ dữ liệu khiếu nại thẻ trong tài khoản AWS của mình ở các vùng EU. Kiến trúc sư đã chọn Amazon Bedrock với inference profile EU và Agent SDK tự host trong container ở cùng tài khoản; các ca khiếu nại thường mở nhiều ngày. Mẫu ADR của hội đồng review như artifact phía trên. Những đánh đổi nào nên ghi vào mục 'Trade-offs accepted'? (Chọn BA.)",
+  "options": [
+   {
+    "en": "Features lag the Anthropic API; there is no server-side code execution or Files API on this surface.",
+    "vi": "Tính năng đi sau Anthropic API; surface này không có code execution phía server và Files API."
+   },
+   {
+    "en": "Anthropic keeps session transcripts until the bank deletes them.",
+    "vi": "Anthropic giữ transcript của session tới khi ngân hàng xoá."
+   },
+   {
+    "en": "The team owns session state, for example a SessionStore in the bank's own account for multi-day cases.",
+    "vi": "Đội tự giữ session state, ví dụ SessionStore trong tài khoản của ngân hàng cho các ca kéo dài nhiều ngày."
+   },
+   {
+    "en": "Availability is identical to the global endpoint, because the EU profile spans several regions.",
+    "vi": "Độ sẵn sàng y như endpoint global, vì profile EU trải trên nhiều vùng."
+   },
+   {
+    "en": "The team owns the sandbox: container image, outbound network limits and isolation between sessions.",
+    "vi": "Đội tự lo sandbox: image container, giới hạn mạng ra ngoài và cách ly giữa các session."
+   }
+  ],
+  "answer": [
+   0,
+   2,
+   4
+  ],
+  "keywords": [
+   "Features lag",
+   "owns session state",
+   "owns the sandbox"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, C, E — Tính năng đi sau, đội tự giữ session state, đội tự lo sandbox là ba đánh đổi trực tiếp của Bedrock cộng Agent SDK tự host.",
+   "why_correct_vi": "Bedrock thiếu một số tính năng phía server như code execution và Files API. Agent SDK tự host nghĩa là session nằm ở phía ngân hàng; ca kéo dài nhiều ngày nên cần SessionStore trong cùng tài khoản. Sandbox cũng thuộc đội: image, giới hạn egress, cách ly session.",
+   "why_wrong_vi": "B: đó là đặc điểm của Managed Agents, không áp dụng khi tự host Agent SDK trên Bedrock. D: sai, profile EU chỉ định tuyến trong EU nên ít dư địa hơn endpoint global; đây là rủi ro cần ghi, không phải 'y như'.",
+   "concept_vi": "Sáu mặt đánh đổi cần nêu khi chọn surface và runtime: latency, feature availability, hosting, session state, sandboxing, data custody.",
+   "tip_vi": "Loại các đánh đổi thuộc về runtime khác với runtime đã chọn; đề hay trộn đặc điểm của Managed Agents vào."
+  }
+ },
+ {
+  "id": "D1.6-019",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Agent SDK reaching provider endpoint",
+  "difficulty": 2,
+  "q_en": "A precision-agriculture company is contractually bound to Google Vertex AI with EU processing, and runs a self-hosted Agent SDK in containers in its Google Cloud project. The containers have a strict egress allow-list set by the security team. After deployment, every session fails:\n```\n[agent-sdk] provider=vertex  endpoint=eu multi-region\n[net] CONNECT <vertex-ai eu endpoint>:443 -> denied by egress policy\n[net] egress allow-list: api.anthropic.com, storage.googleapis.com\n[agent-sdk] session s-204 failed: model endpoint unreachable\n```\nWhich fix should the architect approve?",
+  "q_vi": "Một công ty nông nghiệp chính xác bị ràng buộc hợp đồng phải dùng Google Vertex AI với xử lý trong EU, và chạy Agent SDK tự host trong container ở project Google Cloud của mình. Container có danh sách egress cho phép rất chặt do đội bảo mật đặt. Sau khi triển khai, mọi session đều lỗi như artifact phía trên. Kiến trúc sư nên duyệt cách sửa nào?",
+  "options": [
+   {
+    "en": "Point the SDK at the Anthropic API directly, since that host is already on the egress allow-list.",
+    "vi": "Trỏ SDK thẳng sang Anthropic API, vì host đó đã có trong danh sách egress cho phép."
+   },
+   {
+    "en": "Remove the egress policy from the agent containers so that the SDK can reach any endpoint it needs.",
+    "vi": "Bỏ chính sách egress khỏi container agent để SDK gọi được bất kỳ endpoint nào nó cần."
+   },
+   {
+    "en": "Switch to Claude Managed Agents on Vertex AI so that Anthropic handles the networking for the agents.",
+    "vi": "Chuyển sang Claude Managed Agents trên Vertex AI để Anthropic lo phần mạng cho các agent."
+   },
+   {
+    "en": "Add the Vertex AI EU endpoint to the egress allow-list and keep all other egress blocked.",
+    "vi": "Thêm endpoint EU của Vertex AI vào danh sách egress cho phép và giữ chặn mọi egress khác."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "egress allow-list"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Agent SDK dùng được Vertex AI miễn container gọi ra được endpoint theo vùng của provider; chỉ cần mở đúng endpoint đó.",
+   "why_correct_vi": "Log cho thấy lỗi do chính sách egress chặn endpoint EU của Vertex AI, trong khi lại cho phép api.anthropic.com vốn không được dùng. Thêm đúng endpoint provider vào allow-list sửa lỗi mà vẫn giữ sandbox chặt, và vẫn tôn trọng ràng buộc xử lý trong EU.",
+   "why_wrong_vi": "A: đổi surface phá ràng buộc hợp đồng. B: bỏ hết egress là quá tay, mất kiểm soát sandbox. C: Vertex AI (Google managed) không có Managed Agents.",
+   "concept_vi": "Khi surface là một cloud không có Managed Agents, runtime thường là Agent SDK tự host trong chính cloud đó, và đội phải cấu hình mạng để container tới được endpoint của provider.",
+   "tip_vi": "Sửa đúng chỗ hẹp nhất mà log chỉ ra; đáp án 'mở hết' hay 'đổi surface' đều là làm quá tay."
+  }
+ },
+ {
+  "id": "D1.6-020",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "multi",
+  "topic": "Headless Claude Code on Bedrock",
+  "difficulty": 2,
+  "q_en": "A telecom operator's security policy requires all model calls from its build infrastructure to go through Amazon Bedrock in its AWS account. The network team wants a nightly CI job that uses headless Claude Code to compare router configuration templates against a golden baseline and report drift. The job's output is consumed by a dashboard parser, and each night's run should be independent of the previous night's. Which configuration choices fit these requirements? (Choose TWO.)",
+  "q_vi": "Chính sách bảo mật của một nhà mạng đòi mọi lời gọi model từ hạ tầng build phải đi qua Amazon Bedrock trong tài khoản AWS của họ. Đội mạng muốn job CI hằng đêm dùng headless Claude Code so mẫu cấu hình router với bản chuẩn và báo chỗ lệch. Output của job được một bộ phân tích của dashboard đọc, và mỗi lần chạy phải độc lập với đêm trước. Những lựa chọn cấu hình nào phù hợp? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Run the job inside a Claude Managed Agents session to avoid setting up AWS credentials.",
+    "vi": "Chạy job trong một session Claude Managed Agents để khỏi phải cấu hình thông tin đăng nhập AWS."
+   },
+   {
+    "en": "Set CLAUDE_CODE_USE_BEDROCK=1 and supply AWS credentials from the CI role so claude -p calls Bedrock.",
+    "vi": "Đặt CLAUDE_CODE_USE_BEDROCK=1 và cấp thông tin đăng nhập AWS từ role của CI để claude -p gọi Bedrock."
+   },
+   {
+    "en": "Use --continue on every nightly run so the agent builds on the previous night's context.",
+    "vi": "Dùng --continue mỗi đêm để agent dựa trên context của đêm trước."
+   },
+   {
+    "en": "Request structured results with --output-format so the dashboard parser receives machine-readable output.",
+    "vi": "Yêu cầu kết quả có cấu trúc bằng --output-format để bộ phân tích dashboard nhận output máy đọc được."
+   },
+   {
+    "en": "Add a CLAUDE.md line asking Claude to always reply in JSON instead of setting any output flag.",
+    "vi": "Thêm một dòng trong CLAUDE.md yêu cầu Claude luôn trả lời bằng JSON thay vì đặt cờ output."
+   }
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "keywords": [
+   "CLAUDE_CODE_USE_BEDROCK=1",
+   "--output-format"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D — Headless Claude Code đọc thông tin đăng nhập Bedrock qua biến môi trường, và --output-format cho output có cấu trúc.",
+   "why_correct_vi": "Headless Claude Code chạy được trên Bedrock bằng cách bật CLAUDE_CODE_USE_BEDROCK=1 và dùng thông tin đăng nhập AWS sẵn có của CI, nên đáp ứng chính sách bảo mật. Cờ --output-format cho kết quả có cấu trúc mà bộ phân tích dashboard đọc được một cách ổn định.",
+   "why_wrong_vi": "A: Managed Agents không có trên Bedrock, và chính sách bắt mọi lời gọi qua Bedrock. C: trái yêu cầu mỗi đêm chạy độc lập; mặc định mỗi lần chạy đã là một session riêng. E: lời dặn trong CLAUDE.md không bảo đảm định dạng như cờ của CLI.",
+   "concept_vi": "Runtime tự host (headless Claude Code, Agent SDK) vẫn chạy trên các cloud không có Managed Agents bằng cách đọc thông tin đăng nhập của provider.",
+   "tip_vi": "Muốn output phải đúng mọi lần thì chọn cờ hay schema, không chọn câu dặn."
+  }
+ }
+]

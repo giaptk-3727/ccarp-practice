@@ -1,0 +1,304 @@
+[
+  {
+    "id": "D5.5-009",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "multi",
+    "topic": "Shared components across tenants",
+    "difficulty": 3,
+    "q_en": "An HR software vendor offers a Claude-based assistant that drafts responses to employee policy questions. It has three enterprise tenants: a US hospital group whose questions include PHI (HIPAA, own BAA-covered organization), a German manufacturer whose data must be processed in the EU (served through Bedrock in an EU region), and a US retailer on the vendor's main Claude API organization. The architecture review flagged the shared components below.\n```\nShared components (design v3)\n1. analytics_log table: full prompt + output, all tenants, us-east\n2. one Claude API workspace + one API key for all API tenants\n3. per-tenant retention setting on stored drafts\n4. role-based access to drafts inside each tenant\n5. redaction of home address before drafting\n```\nWhich TWO components must change to keep the stated obligations? (Choose TWO.)",
+    "q_vi": "Một nhà cung cấp phần mềm nhân sự có trợ lý dùng Claude soạn câu trả lời cho câu hỏi về chính sách của nhân viên. Họ có ba tenant doanh nghiệp: một tập đoàn bệnh viện ở Mỹ có câu hỏi chứa PHI (HIPAA, tổ chức riêng có BAA), một nhà sản xuất ở Đức có dữ liệu phải xử lý trong EU (chạy qua Bedrock ở vùng EU), và một nhà bán lẻ ở Mỹ dùng tổ chức Claude API chính của nhà cung cấp. Buổi review kiến trúc đánh dấu các thành phần dùng chung bên trên (xem artifact phía trên). Hai thành phần nào phải đổi để giữ đúng các nghĩa vụ đã nêu? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Component 1, because one log holding full prompts and outputs of every tenant in a US region mixes PHI and EU data outside their controls.",
+        "vi": "Thành phần 1, vì một bảng log chứa đủ prompt và output của mọi tenant ở vùng Mỹ trộn PHI và dữ liệu EU ra ngoài control của chúng."
+      },
+      {
+        "en": "Component 2, because a single workspace and key lets any API tenant's credentials reach every other API tenant's files.",
+        "vi": "Thành phần 2, vì một workspace và một key dùng chung khiến credential của tenant API này với tới file của mọi tenant API khác."
+      },
+      {
+        "en": "Component 3, because retention must be set once at the vendor level rather than per tenant.",
+        "vi": "Thành phần 3, vì thời hạn lưu phải đặt một lần ở cấp nhà cung cấp thay vì theo từng tenant."
+      },
+      {
+        "en": "Component 4, because role-based access inside a tenant is redundant once tenants are isolated.",
+        "vi": "Thành phần 4, vì phân quyền theo vai trò trong tenant là thừa khi các tenant đã được cách ly."
+      },
+      {
+        "en": "Component 5, because redacting addresses changes the drafts and therefore breaks the audit trail.",
+        "vi": "Thành phần 5, vì che địa chỉ làm thay đổi bản nháp và do đó phá vỡ dấu vết kiểm toán."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "one log holding full prompts",
+      "single workspace and key"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Bảng log chung phá cùng lúc nhiều nghĩa vụ, và một workspace/key chung xoá ranh giới cách ly giữa các tenant API.",
+      "why_correct_vi": "Bảng log ghi nguyên prompt và output của mọi tenant ở us-east vừa chứa PHI ngoài phạm vi tổ chức HIPAA, vừa đưa dữ liệu của tenant Đức ra ngoài EU; log phải tách theo tenant, che dữ liệu và lưu ở đúng chỗ. Với Files API, workspace là ranh giới cách ly và mọi key truy cập workspace đọc được mọi file trong đó, nên mỗi tenant API cần workspace và key riêng.",
+      "why_wrong_vi": "C: thời hạn lưu theo tenant là đúng, vì mỗi tenant có nghĩa vụ khác nhau. D: phân quyền trong tenant vẫn cần, cách ly tenant không thay được nó. E: che địa chỉ là giảm thiểu dữ liệu đúng hướng; audit log ghi bản đã gửi chứ không cần địa chỉ gốc.",
+      "concept_vi": "Một chỗ lưu log đặt sai có thể phá nhiều nghĩa vụ cùng lúc; cách ly tenant trên Claude API dựa vào workspace và API key riêng.",
+      "tip_vi": "Khi review thiết kế đa tenant, tìm thành phần 'dùng chung cho mọi tenant' chứa dữ liệu thô; đó thường là chỗ hỏng."
+    }
+  },
+  {
+    "id": "D5.5-010",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "File ID tenant isolation",
+    "difficulty": 2,
+    "q_en": "An edtech platform lets each partner university upload course syllabi, which the platform stores through the Files API and uses when a student asks Claude about course requirements. Each university is a tenant, and contracts forbid one university's documents from being readable by another. A penetration tester submitted the request below with a file ID copied from another university's network traffic and received a summary of that university's unpublished syllabus.\n```js\napp.post('/ask', async (req, res) => {\n  const { question, file_id } = req.body;\n  const reply = await claude.messages.create({\n    model: MID_TIER,\n    messages: [{ role: 'user', content: [\n      { type: 'document', source: { type: 'file', file_id } },\n      { type: 'text', text: question } ] }] });\n```\nWhich control fixes the isolation failure?",
+    "q_vi": "Một nền tảng edtech cho mỗi trường đại học đối tác tải đề cương môn học lên; nền tảng lưu qua Files API và dùng khi sinh viên hỏi Claude về yêu cầu của môn. Mỗi trường là một tenant, và hợp đồng cấm tài liệu của trường này bị trường khác đọc được. Một chuyên viên kiểm thử xâm nhập gửi request bên trên với file ID chép từ lưu lượng mạng của trường khác, và nhận được bản tóm tắt đề cương chưa công bố của trường đó (xem artifact phía trên). Control nào sửa được lỗi cách ly?",
+    "options": [
+      {
+        "en": "Never accept file IDs from clients; resolve them server-side from the session's tenant, with a workspace and key per tenant.",
+        "vi": "Không bao giờ nhận file ID từ client; phân giải ở phía server từ tenant của phiên, với một workspace và key riêng cho mỗi tenant."
+      },
+      {
+        "en": "Add a system prompt instruction telling Claude to answer only about documents belonging to the student's university, never others.",
+        "vi": "Thêm chỉ dẫn trong system prompt bảo Claude chỉ trả lời về tài liệu thuộc trường đại học của sinh viên, không bao giờ về tài liệu của trường khác."
+      },
+      {
+        "en": "Move all syllabi to the Default Workspace, which applies per-user access checks to every uploaded file.",
+        "vi": "Chuyển mọi đề cương vào Default Workspace, nơi kiểm quyền truy cập theo từng người dùng cho mọi file tải lên."
+      },
+      {
+        "en": "Encrypt file IDs in network traffic with TLS pinning, so they cannot be copied from another tenant's sessions.",
+        "vi": "Mã hoá file ID trên đường truyền bằng TLS pinning, để không thể chép chúng từ session của tenant khác."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Never accept file IDs from clients",
+      "workspace and key per tenant"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — File không gắn với người dùng hay session; key nào vào được workspace thì đọc được mọi file trong đó, nên cách ly phải nằm ở workspace và ở phía server.",
+      "why_correct_vi": "Handler đang nhận file_id thẳng từ body request rồi dùng một key chung, nên ai biết ID là đọc được file. Cách đúng là server tự tra file thuộc tenant của người đang đăng nhập, và mỗi tenant có workspace cùng API key riêng để key của tenant này không với tới file của tenant khác.",
+      "why_wrong_vi": "B: lời dặn trong prompt không ngăn được việc tài liệu đã được nạp vào context. C: mọi service account và người có quyền API đều dùng được Default Workspace, không có kiểm quyền theo người dùng. D: giấu ID chỉ làm khó chép hơn; ID đoán hay lộ bằng đường khác vẫn đọc được.",
+      "concept_vi": "Với Files API, workspace là ranh giới cách ly; không đặt file tenant ở Default Workspace và không nhận file_id từ nguồn không tin cậy.",
+      "tip_vi": "Đáp án 'giấu ID cho khó lấy' là sửa tần suất; đáp án đúng loại bỏ khả năng dùng ID của người khác."
+    }
+  },
+  {
+    "id": "D5.5-011",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Applicability before data mapping",
+    "difficulty": 1,
+    "q_en": "A logistics company is extending its shipment-exception assistant, built on Claude, to two new business lines: temperature-controlled delivery of prescription medicines for US pharmacies, and parcel delivery for consumers in France and Italy. The compliance lead has a workshop next week to decide which architectural controls are needed. A consultant suggests opening the workshop by drawing the end-to-end data-flow diagram and mapping each flow to regulation clauses. What should the team establish before mapping data flows to clauses?",
+    "q_vi": "Một công ty logistics mở rộng trợ lý xử lý sự cố giao hàng chạy Claude sang hai mảng mới: giao thuốc kê đơn cần giữ nhiệt cho các nhà thuốc ở Mỹ, và giao bưu kiện cho người tiêu dùng ở Pháp và Ý. Trưởng bộ phận tuân thủ có buổi workshop tuần sau để quyết định cần những control kiến trúc nào. Một tư vấn viên đề xuất mở đầu bằng việc vẽ sơ đồ luồng dữ liệu đầu cuối và ánh xạ từng luồng vào điều khoản quy định. Đội nên xác định điều gì trước khi ánh xạ luồng dữ liệu vào điều khoản?",
+    "options": [
+      {
+        "en": "Which controls competitors in each business line advertise, so the design matches industry practice.",
+        "vi": "Đối thủ trong từng mảng quảng bá những control nào, để thiết kế khớp với thông lệ ngành."
+      },
+      {
+        "en": "Which obligations apply by data type, jurisdiction and data subjects, and which vendor compliance tools exist.",
+        "vi": "Nghĩa vụ nào áp dụng theo loại dữ liệu, thẩm quyền pháp lý và chủ thể dữ liệu, và nhà cung cấp có những công cụ tuân thủ nào."
+      },
+      {
+        "en": "Which model tier each business line needs, since the tier determines which compliance controls can be enabled.",
+        "vi": "Mỗi mảng cần bậc model nào, vì bậc model quyết định control tuân thủ nào bật được."
+      },
+      {
+        "en": "Which runbook steps operators follow when a compliance incident is reported in production.",
+        "vi": "Người vận hành làm theo các bước runbook nào khi có sự cố tuân thủ được báo trong lúc chạy thật."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "data type, jurisdiction and data subjects"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Trước hết xác định nghĩa vụ nào áp dụng và kiểm kê công cụ tuân thủ có sẵn, rồi mới ánh xạ luồng dữ liệu.",
+      "why_correct_vi": "Hai mảng mới mang hai loại nghĩa vụ khác nhau: thông tin thuốc kê đơn gắn với bệnh nhân ở Mỹ có thể là PHI, còn khách hàng ở Pháp và Ý là chủ thể dữ liệu theo GDPR. Biết nghĩa vụ nào áp dụng và nhà cung cấp có BAA, DPA, ZDR, workspace hay endpoint theo vùng nào thì việc ánh xạ luồng dữ liệu mới có cái để so.",
+      "why_wrong_vi": "A: thông lệ của đối thủ không phải căn cứ pháp lý. C: bậc model không quyết định control tuân thủ nào áp dụng. D: runbook sự cố là bước sau, khi đã có bộ control.",
+      "concept_vi": "Trình tự: xác định nghĩa vụ áp dụng → kiểm kê công cụ của nhà cung cấp → ánh xạ luồng dữ liệu → tìm chỗ hổng → sửa và ghi rủi ro còn lại.",
+      "tip_vi": "Câu hỏi 'trước khi…' thường có đáp án là xác định yêu cầu và phạm vi, không phải sơ đồ hay runbook."
+    }
+  },
+  {
+    "id": "D5.5-012",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "GDPR processing agreement on Bedrock",
+    "difficulty": 3,
+    "q_en": "A Dutch online retailer runs its returns assistant on Claude through Amazon Bedrock in an EU region, chosen because customer data must be processed in the EU. Ahead of a GDPR audit, the privacy officer drafted the evidence table below and asked the architect to confirm it before submission.\n```\nObligation               Control                      Evidence\nEU processing            Bedrock eu-central-1         endpoint config, invoice\nProcessing agreement     Anthropic DPA with SCCs      Anthropic Commercial Terms\nStorage limitation       90-day retention on drafts   retention policy config\nData subject erasure     delete-by-customer job       job runbook + test log\n```\nWhich row needs correcting, and how?",
+    "q_vi": "Một nhà bán lẻ trực tuyến ở Hà Lan chạy trợ lý xử lý đổi trả bằng Claude qua Amazon Bedrock ở vùng EU, vì dữ liệu khách hàng phải được xử lý trong EU. Trước đợt kiểm toán GDPR, cán bộ bảo vệ dữ liệu soạn bảng bằng chứng bên trên và nhờ kiến trúc sư xác nhận trước khi nộp (xem artifact phía trên). Dòng nào cần sửa, và sửa thế nào?",
+    "options": [
+      {
+        "en": "EU processing: an invoice is not evidence, so replace it with a design document stating the EU requirement for the platform.",
+        "vi": "Xử lý tại EU: hoá đơn không phải bằng chứng, nên thay bằng tài liệu thiết kế nêu yêu cầu EU cho nền tảng."
+      },
+      {
+        "en": "Storage limitation: GDPR forbids storing drafts at all, so the retention row should state zero days.",
+        "vi": "Storage limitation: GDPR cấm lưu bản nháp, nên dòng thời hạn lưu phải ghi là không ngày."
+      },
+      {
+        "en": "Processing agreement: on Bedrock the platform's terms apply, so the evidence is the data processing agreement with AWS.",
+        "vi": "Processing agreement: trên Bedrock điều khoản của nền tảng áp dụng, nên bằng chứng là thoả thuận xử lý dữ liệu với AWS."
+      },
+      {
+        "en": "Data subject erasure: erasure is handled by the model provider, so the row should cite the provider's deletion policy.",
+        "vi": "Data subject erasure: việc xoá do nhà cung cấp model lo, nên dòng này nên dẫn chính sách xoá của nhà cung cấp."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "data processing agreement with AWS"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Khi dùng Claude qua nền tảng bên thứ ba, điều khoản của nền tảng đó áp dụng; DPA của Anthropic gắn với việc dùng Claude API trực tiếp.",
+      "why_correct_vi": "DPA kèm Standard Contractual Clauses của Anthropic nằm trong Commercial Terms khi dùng Claude API trực tiếp. Nhà bán lẻ này đi qua Bedrock, nên thoả thuận xử lý dữ liệu cần đưa ra là thoả thuận với AWS. Dẫn sai hợp đồng thì dòng bằng chứng không đứng vững khi kiểm toán.",
+      "why_wrong_vi": "A: cấu hình endpoint và hoá đơn theo vùng là bằng chứng kiểm tra được; ý định trong tài liệu thiết kế mới là chưa đủ. B: GDPR đòi thời hạn lưu rõ ràng, không cấm lưu. D: bản nháp và log nằm trong hệ thống của nhà bán lẻ, nên nhà bán lẻ phải tự tìm và xoá dữ liệu của đúng người đó.",
+      "concept_vi": "Mỗi nghĩa vụ cần một control đúng chiều và một bằng chứng đúng nguồn: hợp đồng đã ký, cấu hình kiểm tra được, hay log.",
+      "tip_vi": "Đổi surface là đổi luôn hợp đồng áp dụng; đề hay giấu lỗi ở dòng hợp đồng trong bảng bằng chứng."
+    }
+  },
+  {
+    "id": "D5.5-013",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "multi",
+    "topic": "Evidence for no-retention obligation",
+    "difficulty": 2,
+    "q_en": "An online brokerage's contract with an institutional client states that the AI model provider must not retain the content of client trade instructions processed by the brokerage's Claude-based order-annotation assistant. The brokerage created a dedicated Claude API organization for this client and asked sales to enable zero data retention. The client's auditor will visit next month and asks what the brokerage will show to evidence the obligation. Which TWO items are acceptable evidence? (Choose TWO.)",
+    "q_vi": "Hợp đồng của một công ty môi giới chứng khoán trực tuyến với một khách hàng tổ chức quy định nhà cung cấp model AI không được lưu nội dung lệnh giao dịch của khách, được xử lý bởi trợ lý chú thích lệnh chạy Claude của công ty. Công ty đã lập một tổ chức Claude API riêng cho khách hàng này và nhờ đội sales bật zero data retention. Kiểm toán viên của khách sẽ tới vào tháng sau và hỏi công ty sẽ đưa ra gì để chứng minh nghĩa vụ này. Hai thứ nào là bằng chứng chấp nhận được? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Written confirmation that ZDR is enabled for the dedicated organization.",
+        "vi": "Văn bản xác nhận ZDR đã được bật cho tổ chức riêng đó."
+      },
+      {
+        "en": "The architecture document's sentence stating that the team intends to use ZDR.",
+        "vi": "Câu trong tài liệu kiến trúc nói rằng đội dự định dùng ZDR."
+      },
+      {
+        "en": "A feature allow-list for that organization, with code review records showing it is enforced.",
+        "vi": "Allow-list tính năng cho tổ chức đó, kèm hồ sơ code review cho thấy nó được thực thi."
+      },
+      {
+        "en": "A screenshot of the Console playground used to test prompts with real trade instructions.",
+        "vi": "Ảnh chụp Console playground dùng để thử prompt với lệnh giao dịch thật."
+      },
+      {
+        "en": "A latency dashboard showing that requests complete without storage-related delays.",
+        "vi": "Dashboard độ trễ cho thấy request hoàn tất mà không có độ trễ liên quan tới lưu trữ."
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "keywords": [
+      "Written confirmation that ZDR is enabled",
+      "feature allow-list"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Bằng chứng là thứ đưa ra được khi kiểm toán: xác nhận ZDR cho đúng tổ chức, và allow-list tính năng được thực thi để không lọt tính năng bị lưu.",
+      "why_correct_vi": "ZDR được bật theo từng tổ chức, nên văn bản xác nhận cho đúng tổ chức riêng là bằng chứng trực tiếp. Dưới ZDR, tính năng không đủ điều kiện vẫn lưu dữ liệu mà API không báo lỗi, nên cần thêm allow-list có hồ sơ code review để chứng minh đội không gọi những tính năng đó.",
+      "why_wrong_vi": "B: ý định trong tài liệu chưa phải bằng chứng. D: Console playground nằm ngoài ZDR, ảnh chụp này lại chứng minh có vi phạm. E: độ trễ không nói gì về việc dữ liệu có bị giữ hay không.",
+      "concept_vi": "Chứng minh nghĩa vụ = hợp đồng/xác nhận đã ký, cấu hình kiểm tra được, hay log; không phải ý định hay số liệu gián tiếp.",
+      "tip_vi": "Loại các lựa chọn là 'ý định', 'dự định' hay số liệu không liên quan tới chiều của nghĩa vụ."
+    }
+  },
+  {
+    "id": "D5.5-014",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Console playground outside ZDR",
+    "difficulty": 2,
+    "q_en": "A game publisher handles player support tickets through a Claude-based assistant running in a Claude API organization with ZDR, because its contract with a platform partner says the model provider must not retain ticket content. Support engineers debugging a misclassification habit copy real tickets, including player emails and purchase histories, into the Claude Console to try prompt variants. The tickets are deleted from the Console afterwards. The engineers argue this is covered because the organization has ZDR. What should the architect require?",
+    "q_vi": "Một nhà phát hành game xử lý ticket hỗ trợ người chơi qua trợ lý chạy Claude, trong tổ chức Claude API có ZDR, vì hợp đồng với một đối tác nền tảng quy định nhà cung cấp model không được lưu nội dung ticket. Kỹ sư hỗ trợ khi gỡ lỗi phân loại sai thường chép ticket thật, gồm email và lịch sử mua của người chơi, vào Claude Console để thử các phiên bản prompt. Sau đó ticket được xoá khỏi Console. Các kỹ sư cho rằng việc này được bao phủ vì tổ chức đã có ZDR. Kiến trúc sư nên yêu cầu gì?",
+    "options": [
+      {
+        "en": "Allow it, provided the engineers delete each conversation from the Console within the same working day and keep no copies.",
+        "vi": "Cho phép, miễn là kỹ sư xoá từng cuộc hội thoại khỏi Console trong cùng ngày làm việc và không giữ bản sao nào."
+      },
+      {
+        "en": "Allow it, because ZDR applies to all activity in an organization, including Console usage.",
+        "vi": "Cho phép, vì ZDR áp cho mọi hoạt động trong tổ chức, kể cả việc dùng Console."
+      },
+      {
+        "en": "Allow it only for the largest model tier, whose outputs are excluded from provider retention.",
+        "vi": "Chỉ cho phép với bậc model lớn nhất, vì output của nó không thuộc diện nhà cung cấp lưu."
+      },
+      {
+        "en": "Prohibit real tickets in the Console, since it falls outside ZDR, and debug with synthetic or redacted samples.",
+        "vi": "Cấm đưa ticket thật vào Console vì Console nằm ngoài ZDR, và gỡ lỗi bằng mẫu tổng hợp hoặc đã che."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "falls outside ZDR",
+      "synthetic or redacted samples"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Việc dùng thử prompt trong Claude Console nằm ngoài ZDR, nên dữ liệu thật dán vào đó không được bảo vệ theo hợp đồng.",
+      "why_correct_vi": "ZDR bao phủ lưu lượng API đủ điều kiện của tổ chức, không bao phủ playground trong Console. Dán ticket thật vào đó là đưa nội dung ra ngoài phạm vi cam kết với đối tác. Đội vẫn gỡ lỗi được bằng ticket tổng hợp hay đã che, chấp nhận mất chút độ sát với dữ liệu thật.",
+      "why_wrong_vi": "A: tự xoá sau đó không thay đổi việc lần dùng đó nằm ngoài ZDR. B: sai phạm vi của ZDR. C: bậc model không quyết định chính sách lưu.",
+      "concept_vi": "ZDR có ranh giới: Console playground, sản phẩm consumer và giao diện Teams/Enterprise nằm ngoài; tính năng không đủ điều kiện vẫn lưu.",
+      "tip_vi": "Đề hay cài một hoạt động 'phụ' như gỡ lỗi hay góp ý; hỏi xem hoạt động đó có nằm trong phạm vi control hay không."
+    }
+  },
+  {
+    "id": "D5.5-015",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Overstated retention commitment",
+    "difficulty": 3,
+    "q_en": "A streaming media company processes subscriber complaints with Claude in a ZDR-enabled Claude API organization. Legal drafted the contract appendix below for a corporate customer whose employees use the service. The architect is asked to confirm that the appendix accurately describes what the architecture can evidence.\n```\nAppendix C - AI Processing\nC.1 Complaint content is processed by the AI provider under\n    zero data retention.\nC.2 The AI provider will never retain any complaint content\n    under any circumstances.\nC.3 Complaint records are retained by the Company for 3 years.\n```\nWhat should the architect recommend?",
+    "q_vi": "Một công ty truyền thông streaming xử lý khiếu nại của thuê bao bằng Claude trong tổ chức Claude API đã bật ZDR. Bộ phận pháp chế soạn phụ lục hợp đồng bên trên cho một khách hàng doanh nghiệp có nhân viên dùng dịch vụ (xem artifact phía trên). Kiến trúc sư được nhờ xác nhận phụ lục mô tả đúng những gì kiến trúc chứng minh được. Kiến trúc sư nên đề xuất gì?",
+    "options": [
+      {
+        "en": "Rewrite C.2 to state that content may still be retained where law requires or when flagged by trust and safety.",
+        "vi": "Viết lại C.2 để nêu rằng nội dung vẫn có thể bị giữ khi luật yêu cầu hoặc khi bị hệ thống trust and safety gắn cờ."
+      },
+      {
+        "en": "Delete C.3, because retaining complaint records for three years conflicts with zero data retention.",
+        "vi": "Xoá C.3, vì lưu hồ sơ khiếu nại ba năm mâu thuẫn với zero data retention."
+      },
+      {
+        "en": "Keep the appendix as drafted, because ZDR means the provider stores nothing after the response.",
+        "vi": "Giữ nguyên phụ lục như bản nháp, vì ZDR nghĩa là nhà cung cấp không lưu gì sau khi trả response."
+      },
+      {
+        "en": "Strengthen C.2 by adding that the provider will also process all content inside the customer's own country of residence.",
+        "vi": "Củng cố C.2 bằng cách thêm cam kết rằng nhà cung cấp cũng xử lý mọi nội dung ngay trong nước cư trú của khách hàng."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "where law requires",
+      "flagged by trust and safety"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Kể cả có ZDR, Anthropic vẫn có thể giữ dữ liệu khi luật yêu cầu, và nội dung bị gắn cờ có thể bị giữ tới hai năm; 'không bao giờ' là cam kết không chứng minh được.",
+      "why_correct_vi": "C.2 hứa tuyệt đối điều mà ZDR không bảo đảm. Phụ lục phải mô tả đúng phạm vi: không lưu prompt và response sau khi trả response, trừ các ngoại lệ do luật hay trust and safety. Ghi rõ ngoại lệ giúp khách biết rủi ro còn lại thay vì phát hiện ra sau.",
+      "why_wrong_vi": "B: ZDR nói về nhà cung cấp model; hồ sơ do chính công ty giữ là chuyện khác và có thể là nghĩa vụ riêng. C: bỏ qua các ngoại lệ của ZDR. D: thêm cam kết về vùng xử lý mà kiến trúc không có control nào chứng minh được.",
+      "concept_vi": "ZDR có ngoại lệ (luật yêu cầu, nội dung bị gắn cờ); cam kết hợp đồng phải khớp đúng phạm vi đó.",
+      "tip_vi": "Từ 'never', 'under any circumstances' trong văn bản cam kết là tín hiệu của cam kết vượt quá điều kiến trúc chứng minh được."
+    }
+  }
+]

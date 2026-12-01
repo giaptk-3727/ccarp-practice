@@ -1,0 +1,346 @@
+[
+ {
+  "id": "D3.5-001",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Small static corpus",
+  "difficulty": 1,
+  "q_en": "A regional motor insurer wants Claude to help 80 claims handlers answer coverage questions. The only source is the current policy wording plus the handler manual: together about 120,000 tokens, revised once a year. Handlers ask roughly 1,500 questions a day, the p95 target is 7 seconds, and every answer must quote the exact policy sentence because customers dispute denials. A vendor proposes a vector database with 300-token chunks and top-10 retrieval. Which retrieval architecture best fits these constraints?",
+  "q_vi": "Một hãng bảo hiểm xe cơ giới muốn Claude giúp 80 nhân viên bồi thường trả lời câu hỏi về phạm vi bảo hiểm. Nguồn duy nhất là điều khoản hợp đồng hiện hành và sổ tay nghiệp vụ: tổng khoảng 120.000 token, sửa mỗi năm một lần. Nhân viên hỏi khoảng 1.500 câu mỗi ngày, mục tiêu p95 là 7 giây, và mỗi câu trả lời phải trích đúng câu trong hợp đồng vì khách hay khiếu nại khi bị từ chối. Một nhà cung cấp đề xuất vector database với đoạn 300 token và lấy 10 đoạn đầu. Kiến trúc truy xuất nào hợp nhất với các ràng buộc này?",
+  "options": [
+   {
+    "en": "Put the whole corpus in the prompt as documents with citations enabled, using prompt caching for the shared text.",
+    "vi": "Đưa toàn bộ bộ tài liệu vào prompt dưới dạng document bật citations, dùng prompt caching cho phần văn bản dùng chung."
+   },
+   {
+    "en": "Build the vendor's vector index, but raise retrieval to the top 50 chunks so the quoted sentence is less likely to be missed.",
+    "vi": "Dựng vector index như đề xuất, nhưng tăng lên 50 đoạn đầu để ít bỏ sót câu cần trích."
+   },
+   {
+    "en": "Give an agent keyword-search and file-read tools so it can search the policy wording at run time for each question.",
+    "vi": "Cho một agent tool tìm theo từ khoá và đọc file để tự tìm trong điều khoản hợp đồng lúc chạy cho từng câu hỏi."
+   },
+   {
+    "en": "Fine-tune a model on the policy wording so it answers from memory without any retrieval step at query time.",
+    "vi": "Fine-tune model trên điều khoản hợp đồng để nó trả lời từ trí nhớ, không cần bước truy xuất lúc hỏi."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "citations enabled",
+   "prompt caching"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Bộ tài liệu khoảng 120.000 token, ít đổi, nên nạp nguyên vào prompt kèm prompt caching và citations.",
+   "why_correct_vi": "Bộ tài liệu dưới mức khoảng 200.000 token và chỉ đổi mỗi năm, nên dựng index chỉ thêm việc và thêm rủi ro bước tìm bỏ sót đúng câu cần trích. Nạp cả bộ kèm prompt caching giữ chi phí và độ trễ thấp cho 1.500 câu mỗi ngày, còn citations cho phép trích nguyên văn câu trong hợp đồng. Vẫn nên đo trên bộ câu hỏi mẫu để chắc context dài không làm giảm độ chính xác.",
+   "why_wrong_vi": "B: index với bộ tài liệu nhỏ là thừa, và tăng lên 50 đoạn chỉ giảm tần suất bỏ sót chứ không bỏ được rủi ro tìm hụt. C: agent tự tìm hợp với tài liệu đổi liên tục và người hỏi chờ được; ở đây tài liệu tĩnh, cần nhanh, tìm từng bước chỉ làm chậm. D: fine-tune không trích được nguyên văn câu có nguồn và vẫn có thể bịa.",
+   "concept_vi": "Full-corpus context là lựa chọn đầu tiên cần xét khi bộ tài liệu nhỏ (dưới khoảng 200.000 token) và ít đổi; prompt caching làm nó rẻ và nhanh, citations cho trích đúng câu.",
+   "tip_vi": "Thấy bộ tài liệu nhỏ, tĩnh mà đáp án lại dựng vector DB thì nghi ngay: đó là thêm việc không có lợi."
+  }
+ },
+ {
+  "id": "D3.5-002",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Large corpus fast answers",
+  "difficulty": 2,
+  "q_en": "A national rail operator is designing an assistant for depot technicians. The data inventory and requirements are below.\n```\nsource                 size              change rate\nrolling-stock manuals  ~32M tokens       a few revisions per month\nfault-code catalogue   ~4,000 codes      quarterly\nrequirement: answer on a tablet in the depot, p95 <= 6 s\nquery style: fault codes (e.g. TCMS-4471), part numbers, symptoms in plain words\n```\nThe team lead suggests skipping indexing and letting an agent grep through the manuals for each question, because indexes go stale. Which architecture fits the constraints?",
+  "q_vi": "Một hãng đường sắt quốc gia thiết kế trợ lý cho kỹ thuật viên ở depot. Danh mục dữ liệu và yêu cầu nằm trong artifact (xem artifact phía trên). Trưởng nhóm đề xuất bỏ qua việc dựng index, để agent grep trong sổ tay cho mỗi câu hỏi, vì index hay bị cũ. Kiến trúc nào hợp với các ràng buộc?",
+  "options": [
+   {
+    "en": "Agentic search over the manuals with grep and file-read tools, because it never serves stale content from an index.",
+    "vi": "Agentic search trên các tài liệu bằng công cụ grep và đọc file, vì nó không bao giờ phục vụ nội dung cũ từ index."
+   },
+   {
+    "en": "Full-corpus context with prompt caching, since the largest context windows can hold most of the manuals at once.",
+    "vi": "Đưa toàn bộ kho vào context kèm prompt caching, vì cửa sổ context lớn nhất chứa được phần lớn tài liệu cùng lúc."
+   },
+   {
+    "en": "A pre-built index with hybrid retrieval (embeddings plus BM25), re-indexed when revisions publish.",
+    "vi": "Một index dựng sẵn với truy xuất lai (embedding cộng BM25), dựng lại khi có bản sửa đổi được phát hành."
+   },
+   {
+    "en": "A pre-built index using embeddings only, since technicians mostly describe symptoms in plain words rather than codes.",
+    "vi": "Index dựng sẵn chỉ dùng embedding, vì kỹ thuật viên chủ yếu mô tả triệu chứng bằng lời thường chứ không bằng mã."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "hybrid retrieval",
+   "BM25"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Kho 32 triệu token, cần trả lời trong 6 giây, câu hỏi có mã lỗi: dựng index với tìm lai.",
+   "why_correct_vi": "Ràng buộc cứng là p95 6 giây trên một kho quá lớn để nạp vào context, nên cần index dựng sẵn để lúc hỏi chỉ còn một bước tìm. Tài liệu đổi vài lần mỗi tháng, đủ chậm để dựng lại index theo bản sửa. Câu hỏi có cả mã lỗi, mã linh kiện (BM25 bắt tốt) lẫn mô tả bằng lời (embedding bắt tốt), nên dùng tìm lai.",
+   "why_wrong_vi": "A: agent grep nhiều bước trên 32 triệu token không kịp 6 giây; tài liệu cũng không đổi từng giờ nên lo index cũ là quá mức. B: 32 triệu token vượt xa mọi context window, và context dài còn làm giảm độ chính xác. D: chỉ dùng embedding dễ bỏ sót đúng đoạn chứa mã như TCMS-4471.",
+   "concept_vi": "Pre-built RAG hợp với kho lớn, cần trả lời nhanh, nội dung không đổi từng giờ. Câu hỏi có mã, số hiệu, từ hiếm thì thêm BM25 cạnh embedding.",
+   "tip_vi": "Đọc kỹ tốc độ thay đổi: 'vài lần mỗi tháng' không phải lý do bỏ index; 'hàng chục commit mỗi ngày' mới là."
+  }
+ },
+ {
+  "id": "D3.5-003",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "multi",
+  "topic": "When to prefer agentic search",
+  "difficulty": 2,
+  "q_en": "An architect at a cloud-hosting company is choosing how an internal assistant will answer questions about the company's infrastructure-as-code repository and its on-call runbooks. Several facts have been gathered from the platform team, and the architect must decide whether to build a pre-built index or let an agent search with tools such as grep, file listing and file reading at run time. Which TWO facts most strongly favor agentic search with tools over a pre-built index? (Choose TWO.)",
+  "q_vi": "Kiến trúc sư của một công ty cloud hosting đang chọn cách để trợ lý nội bộ trả lời câu hỏi về repo infrastructure-as-code và runbook trực sự cố. Đã thu thập vài dữ kiện từ đội platform, và kiến trúc sư phải chọn giữa dựng index sẵn hay để agent tự tìm bằng tool như grep, liệt kê file, đọc file lúc chạy. HAI dữ kiện nào ủng hộ mạnh nhất việc dùng agent tự tìm thay vì index dựng sẵn? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The repository receives about 60 merged changes a day, so any snapshot is out of date within hours.",
+    "vi": "Repo nhận khoảng 60 thay đổi được merge mỗi ngày, nên mọi bản chụp đều cũ sau vài giờ."
+   },
+   {
+    "en": "Engineers ask how a setting propagates across several modules and accept waiting a couple of minutes.",
+    "vi": "Kỹ sư hỏi một thiết lập lan qua nhiều module thế nào và chấp nhận chờ vài phút."
+   },
+   {
+    "en": "Answers must appear in under two seconds because they are shown inline in a chat tool.",
+    "vi": "Câu trả lời phải hiện trong dưới hai giây vì hiển thị ngay trong công cụ chat."
+   },
+   {
+    "en": "The runbooks total about 90,000 tokens and are revised twice a year.",
+    "vi": "Bộ runbook tổng khoảng 90.000 token và được sửa hai lần mỗi năm."
+   },
+   {
+    "en": "Most questions ask how many incidents per region breached the error budget last month.",
+    "vi": "Phần lớn câu hỏi là tháng trước mỗi vùng có bao nhiêu sự cố vượt error budget."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "60 merged changes a day",
+   "accept waiting a couple of minutes"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Repo đổi liên tục và câu hỏi cần lần theo nhiều file, người hỏi chờ được: đúng điều kiện của agentic search.",
+   "why_correct_vi": "Agent tự tìm không cần index nên không có chuyện index cũ hơn code thật (A). Câu hỏi kiểu lần theo thiết lập qua nhiều module cần đọc nhiều file theo chuỗi, và người hỏi chấp nhận chờ vài phút, nên cái giá chậm hơn của agentic search là chấp nhận được (B).",
+   "why_wrong_vi": "C: yêu cầu dưới hai giây ủng hộ index dựng sẵn hoặc full-corpus, không phải agent tìm nhiều bước. D: bộ runbook nhỏ, ít đổi hợp với nạp cả bộ kèm prompt caching. E: câu hỏi đếm, tổng hợp theo vùng là việc của structured query qua tool trên dữ liệu có schema.",
+   "concept_vi": "Agentic search đổi tốc độ lấy độ mới và khả năng lần theo nhiều nguồn: hợp khi dữ liệu đổi liên tục và người dùng chờ được.",
+   "tip_vi": "Mỗi dữ kiện thường trỏ tới một kiến trúc riêng; gán từng dữ kiện vào kiến trúc của nó trước khi chọn."
+  }
+ },
+ {
+  "id": "D3.5-004",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Agentic search tool set",
+  "difficulty": 2,
+  "q_en": "A newsroom's investigations desk maintains a shared folder of working notes, transcripts and draft timelines that reporters edit dozens of times an hour during a breaking story. Editors want Claude to answer questions such as 'which sources confirmed the second meeting date', and they are fine waiting one to three minutes for a careful answer. The current prototype configuration is below.\n```\nretrieval:\n  mode: vector_index\n  reindex_schedule: nightly 02:00\n  top_k: 8\ncomplaints: answers cite notes that were rewritten hours ago\n```\nWhat should the architect change?",
+  "q_vi": "Ban điều tra của một toà soạn có thư mục chung gồm ghi chép, bản ghi phỏng vấn và dòng thời gian nháp mà phóng viên sửa hàng chục lần mỗi giờ khi có tin nóng. Biên tập viên muốn Claude trả lời những câu như 'nguồn nào đã xác nhận ngày của cuộc gặp thứ hai', và chấp nhận chờ một tới ba phút để có câu trả lời cẩn thận. Cấu hình prototype hiện tại nằm trong artifact (xem artifact phía trên). Kiến trúc sư nên đổi gì?",
+  "options": [
+   {
+    "en": "Keep the vector index and move re-indexing from nightly to every hour so answers are fresher.",
+    "vi": "Giữ vector index và dựng lại index mỗi giờ thay vì mỗi đêm để câu trả lời mới hơn."
+   },
+   {
+    "en": "Raise top_k from 8 to 40 so the newer versions of each note are more likely to be retrieved.",
+    "vi": "Tăng top_k từ 8 lên 40 để bản mới của mỗi ghi chép dễ được lấy ra hơn."
+   },
+   {
+    "en": "Add a system-prompt instruction telling Claude to prefer the most recently modified notes.",
+    "vi": "Thêm chỉ dẫn trong system prompt bảo Claude ưu tiên các ghi chép sửa gần nhất."
+   },
+   {
+    "en": "Replace the index with an agent that uses search, list and read tools on the live folder at question time.",
+    "vi": "Thay index bằng một agent dùng tool tìm, liệt kê và đọc trực tiếp trên thư mục đang sống lúc hỏi."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "search, list and read tools on the live folder"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Tài liệu đổi hàng chục lần mỗi giờ và người hỏi chờ được vài phút, nên để agent tự tìm trên dữ liệu sống.",
+   "why_correct_vi": "Lỗi gốc là index luôn cũ hơn dữ liệu, vì ghi chép đổi nhanh hơn mọi lịch dựng index. Agent tìm lúc hỏi trên thư mục thật thì luôn thấy bản mới nhất. Cái giá là chậm hơn, nhưng biên tập viên đã chấp nhận chờ một tới ba phút.",
+   "why_wrong_vi": "A: dựng lại mỗi giờ vẫn cũ trong khi ghi chép đổi hàng chục lần mỗi giờ, chỉ giảm tần suất lỗi. B: tăng top_k không làm index có bản mới; bản mới chưa từng được index. C: lời dặn trong prompt không thể ưu tiên nội dung không có trong kết quả truy xuất.",
+   "concept_vi": "Agentic search giữ định danh nhẹ (đường dẫn, câu truy vấn) và nạp dữ liệu đúng lúc cần, nên không có vấn đề index cũ.",
+   "tip_vi": "Sửa cơ chế gây cũ (index) chứ không chỉ chạy index thường hơn hay lấy nhiều đoạn hơn."
+  }
+ },
+ {
+  "id": "D3.5-005",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Structured query not RAG",
+  "difficulty": 1,
+  "q_en": "An online fashion retailer already uses a RAG assistant over its product descriptions and return policy. Merchandisers now want it to answer questions like 'how many returns of size-M jackets were flagged as wrong fit in the northern warehouses this quarter'. The returns data lives in a relational database with a clear schema and indexes. A developer proposes exporting each return record as text and adding it to the existing vector index. What is the better design for this kind of question?",
+  "q_vi": "Một nhà bán lẻ thời trang trực tuyến đã có trợ lý RAG trên mô tả sản phẩm và chính sách đổi trả. Bộ phận merchandising giờ muốn hỏi những câu như 'quý này có bao nhiêu áo khoác size M bị trả vì sai dáng ở các kho miền Bắc'. Dữ liệu đổi trả nằm trong CSDL quan hệ có schema rõ ràng và có index. Một lập trình viên đề xuất xuất mỗi bản ghi đổi trả thành văn bản rồi thêm vào vector index hiện có. Thiết kế nào tốt hơn cho loại câu hỏi này?",
+  "options": [
+   {
+    "en": "Export the records to text and add them to the vector index, retrieving the top 100 matches per question.",
+    "vi": "Xuất bản ghi thành văn bản rồi thêm vào vector index, lấy 100 kết quả đầu cho mỗi câu hỏi."
+   },
+   {
+    "en": "Give Claude a tool that runs a parameterized query against the returns database and returns the aggregate.",
+    "vi": "Cho Claude một tool chạy truy vấn có tham số trên CSDL đổi trả và trả về con số tổng hợp."
+   },
+   {
+    "en": "Load the full quarterly returns table into the prompt so Claude can count the matching rows itself.",
+    "vi": "Nạp cả bảng đổi trả của quý vào prompt để Claude tự đếm các dòng khớp."
+   },
+   {
+    "en": "Add contextual retrieval to the existing index so each return record carries its warehouse and quarter.",
+    "vi": "Thêm contextual retrieval vào index hiện có để mỗi bản ghi đổi trả mang theo kho và quý."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "parameterized query",
+   "returns the aggregate"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Câu hỏi lọc, đếm trên dữ liệu có schema thì dùng structured query qua tool, không dùng RAG.",
+   "why_correct_vi": "Câu hỏi là lọc theo size, lý do, kho, quý rồi đếm. Câu trả lời đúng đến từ một truy vấn chạy trên CSDL có schema và index, mà Claude gọi qua tool. Kết quả chính xác và rẻ, không phụ thuộc việc tìm đúng đoạn văn.",
+   "why_wrong_vi": "A: truy xuất top 100 đoạn không thể đếm đủ mọi bản ghi khớp; con số sẽ sai. C: nạp cả bảng tốn token, chậm, và để model đếm hàng nghìn dòng dễ sai. D: contextual retrieval cải thiện việc tìm đoạn, không biến việc tìm đoạn thành phép đếm chính xác.",
+   "concept_vi": "Lọc, đếm, tổng hợp trên dữ liệu có cấu trúc không thuộc ba kiến trúc đọc văn bản; đó là structured query mà agent gọi qua tool.",
+   "tip_vi": "Thấy 'bao nhiêu', 'tổng', 'theo vùng, theo quý' trên dữ liệu có schema thì chọn tool truy vấn, loại mọi đáp án RAG."
+  }
+ },
+ {
+  "id": "D3.5-006",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Dense misses exact codes",
+  "difficulty": 2,
+  "q_en": "A hospital pharmacy runs a RAG assistant over drug monographs and internal compounding procedures. An evaluation on 250 labeled pharmacist questions produced the results below.\n```\nquery type                       n    correct chunk in top 20\nnatural-language symptom/use     140  95%\ncontains product code (e.g. NDC) 70   61%\ncontains rare drug name          40   68%\nretriever: dense embeddings only\n```\nThe p95 latency is 3.1 s against a 6 s limit. Which change most directly addresses the weak rows?",
+  "q_vi": "Khoa dược của một bệnh viện chạy trợ lý RAG trên chuyên luận thuốc và quy trình pha chế nội bộ. Bài đánh giá trên 250 câu hỏi của dược sĩ đã gán nhãn cho kết quả trong artifact (xem artifact phía trên). p95 độ trễ là 3,1 giây so với giới hạn 6 giây. Thay đổi nào xử lý trực tiếp nhất các dòng yếu?",
+  "options": [
+   {
+    "en": "Switch the answering model to the largest tier so it can reason better about drug codes.",
+    "vi": "Đổi model trả lời lên bậc lớn nhất để nó suy luận tốt hơn về mã thuốc."
+   },
+   {
+    "en": "Add BM25 keyword retrieval alongside the embeddings and merge both result lists with rank fusion.",
+    "vi": "Thêm tìm theo từ khoá BM25 bên cạnh embedding và gộp hai danh sách kết quả bằng rank fusion."
+   },
+   {
+    "en": "Increase the chunk size from 400 to 1,500 tokens so each code appears in more of the retrieved text.",
+    "vi": "Tăng cỡ đoạn từ 400 lên 1.500 token để mỗi mã xuất hiện trong nhiều văn bản truy xuất hơn."
+   },
+   {
+    "en": "Replace the embedding provider with one that ranks higher on a public general-purpose leaderboard.",
+    "vi": "Đổi sang nhà cung cấp embedding xếp hạng cao hơn trên một bảng xếp hạng công khai đa mục đích."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "BM25",
+   "rank fusion"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Embedding hụt ở mã sản phẩm và tên hiếm; thêm BM25 và gộp bằng rank fusion (hybrid retrieval).",
+   "why_correct_vi": "Artifact cho thấy câu hỏi diễn đạt bằng lời đã tốt (95%), còn câu có mã và tên hiếm thì hụt. Đây đúng là điểm yếu của dense retrieval và điểm mạnh của BM25 khớp chính xác. Chạy cả hai rồi gộp bằng rank fusion bù cho nhau, và còn dư nhiều ngân sách độ trễ.",
+   "why_wrong_vi": "A: đoạn đúng không có trong prompt thì model lớn hơn cũng không trả lời đúng. C: đoạn to hơn làm embedding loãng hơn, không giúp khớp chính xác mã. D: bảng xếp hạng chung không phản ánh dữ liệu dược của bệnh viện; phải thử trên dữ liệu của mình, và vấn đề ở đây là loại truy xuất chứ không phải nhà cung cấp.",
+   "concept_vi": "Dense retrieval bắt câu diễn đạt khác chữ; sparse (BM25) bắt mã, số hiệu, từ hiếm. Hai cách hụt ở chỗ khác nhau nên tìm lai bù cho nhau.",
+   "tip_vi": "Chia kết quả eval theo loại câu hỏi; dòng yếu là câu có mã hay từ hiếm thì đáp án là BM25/hybrid."
+  }
+ },
+ {
+  "id": "D3.5-007",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "multi",
+  "topic": "Diagnose retrieval trace",
+  "difficulty": 3,
+  "q_en": "A solar-inverter manufacturer's support assistant retrieves from 6,000 installation guides covering 140 inverter models. A failed interaction was traced as follows.\n```\nquery: \"SG-36K shows ISO-FAULT 0x2B after rain, what to check?\"\nretriever: dense only, top_k=20\nhit 1  score .81  \"Insulation faults are commonly caused by moisture...\" (generic FAQ)\nhit 2  score .79  \"Check the DC cables for damage...\" (doc: SG-8K guide, no model named in chunk)\n...\nexpected chunk: \"If 0x2B persists, measure PV+ to ground ...\" (doc: SG-36K guide, ch.7)\n  -> not in top 20; the chunk text itself names neither the model nor the code family\n```\nWhich TWO changes target the causes visible in this trace? (Choose TWO.)",
+  "q_vi": "Trợ lý hỗ trợ của một hãng sản xuất inverter năng lượng mặt trời truy xuất từ 6.000 hướng dẫn lắp đặt cho 140 dòng inverter. Một lượt trả lời sai được ghi trace như trong artifact (xem artifact phía trên). HAI thay đổi nào nhắm đúng các nguyên nhân thấy trong trace này? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Add BM25 alongside dense retrieval so exact tokens such as 0x2B and SG-36K can match.",
+    "vi": "Thêm BM25 cạnh dense retrieval để các chuỗi chính xác như 0x2B và SG-36K khớp được."
+   },
+   {
+    "en": "Use contextual retrieval: prepend a short generated context naming the document and model to each chunk before embedding and BM25 indexing.",
+    "vi": "Dùng contextual retrieval: thêm vào đầu mỗi đoạn một đoạn ngữ cảnh ngắn nêu tài liệu và dòng máy trước khi tạo embedding và index BM25."
+   },
+   {
+    "en": "Move the answering model up one tier so it can infer which inverter guide the generic chunks belong to.",
+    "vi": "Nâng model trả lời lên một bậc để nó suy ra các đoạn chung chung thuộc hướng dẫn của dòng inverter nào."
+   },
+   {
+    "en": "Lower top_k from 20 to 5 so the generic FAQ chunks stop crowding the prompt.",
+    "vi": "Giảm top_k từ 20 xuống 5 để các đoạn FAQ chung chung không chiếm chỗ trong prompt."
+   },
+   {
+    "en": "Instruct the model in the system prompt to say it is unsure whenever the score is below 0.85.",
+    "vi": "Dặn model trong system prompt nói là không chắc mỗi khi điểm dưới 0,85."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "BM25",
+   "contextual retrieval"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Trace cho thấy hai nguyên nhân: dense hụt mã chính xác, và đoạn đúng đứng riêng không nêu dòng máy.",
+   "why_correct_vi": "Câu hỏi chứa mã lỗi 0x2B và mã model SG-36K; dense retrieval trả về đoạn chung chung, nên cần BM25 để khớp chính xác (A). Đoạn đúng không tự nêu dòng máy hay họ mã lỗi, nên dù có BM25 vẫn khó tìm; contextual retrieval thêm ngữ cảnh tài liệu vào đầu đoạn trước khi tạo embedding và index BM25 (B).",
+   "why_wrong_vi": "C: đoạn đúng không có trong prompt thì model mạnh hơn cũng không có dữ kiện để trả lời. D: giảm top_k chỉ làm đoạn đúng càng khó lọt vào. E: ngưỡng điểm do lời dặn trong prompt không sửa được việc truy xuất hụt; đó là việc của đường dự phòng trong code.",
+   "concept_vi": "Contextual embeddings và contextual BM25 giải quyết đoạn mất ngữ cảnh khi bị cắt khỏi tài liệu; BM25 giải quyết mã và từ hiếm.",
+   "tip_vi": "Đọc trace tìm 'đoạn đúng không có trong top k' trước; khi đó sửa truy xuất, không sửa model hay prompt."
+  }
+ },
+ {
+  "id": "D3.5-008",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Chunks missing document context",
+  "difficulty": 3,
+  "q_en": "A contract research organization indexes 2,400 clinical-trial protocols (each 40-120 pages) so study coordinators can ask eligibility and dosing questions; answers are needed within 8 seconds. Hybrid retrieval is already in place. Review of misses shows chunks like the one below.\n```\nchunk_id: P-1187#c042\ntext: \"Participants in this arm receive a reduced starting dose of 50%\n       if baseline eGFR is below 45. Escalate after cycle 2 per Section 9.\"\n```\nCoordinators ask questions naming the trial and arm, such as 'renal dosing for arm B of the ORCHID-2 study', and this chunk is not retrieved. Which change best fixes this class of miss?",
+  "q_vi": "Một tổ chức nghiên cứu lâm sàng (CRO) dựng index cho 2.400 đề cương thử nghiệm lâm sàng (mỗi bản 40-120 trang) để điều phối viên hỏi về tiêu chí tham gia và liều dùng; cần trả lời trong 8 giây. Tìm lai đã có sẵn. Rà các lần tìm hụt thấy các đoạn như trong artifact (xem artifact phía trên). Điều phối viên hỏi kèm tên thử nghiệm và nhánh, ví dụ 'liều theo chức năng thận cho nhánh B của nghiên cứu ORCHID-2', và đoạn này không được lấy ra. Thay đổi nào sửa tốt nhất loại tìm hụt này?",
+  "options": [
+   {
+    "en": "Double the chunk size so neighbouring paragraphs that mention the trial name are usually included in each chunk.",
+    "vi": "Tăng gấp đôi kích thước đoạn để các đoạn văn lân cận có nhắc tên thử nghiệm thường được đưa vào trong mỗi đoạn."
+   },
+   {
+    "en": "Ask coordinators to phrase questions without trial names so that they match the chunk wording more closely.",
+    "vi": "Yêu cầu điều phối viên đặt câu hỏi không kèm tên thử nghiệm để khớp với cách diễn đạt của đoạn hơn."
+   },
+   {
+    "en": "Filter retrieval by protocol ID only after the model has drafted an answer from the top retrieved chunks.",
+    "vi": "Chỉ lọc truy xuất theo mã đề cương sau khi model đã soạn câu trả lời từ các đoạn đầu bảng được truy xuất."
+   },
+   {
+    "en": "Have Claude write a context per chunk from its protocol and prepend it before both embedding and BM25 indexing.",
+    "vi": "Để Claude viết một đoạn ngữ cảnh ngắn cho mỗi chunk từ đề cương của nó và gắn vào trước khi lập chỉ mục cả embedding lẫn BM25."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "prepend it before both embedding and BM25 indexing"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Đoạn mất ngữ cảnh (không nêu tên thử nghiệm, nhánh), nên dùng contextual retrieval cho cả embedding lẫn BM25.",
+   "why_correct_vi": "Đoạn chỉ nói 'nhánh này', không nêu thử nghiệm hay nhánh nào, nên câu hỏi có tên ORCHID-2 và nhánh B không khớp. Contextual retrieval nhờ Claude đọc cả tài liệu rồi viết 50-100 token ngữ cảnh cho mỗi đoạn, thêm vào đầu đoạn trước khi tạo embedding và dựng BM25. Việc này làm một lần lúc dựng index, nhờ prompt caching mỗi đề cương chỉ nạp vào cache một lần, nên không thêm độ trễ lúc hỏi.",
+   "why_wrong_vi": "A: đoạn to hơn chỉ đôi khi kéo được tên thử nghiệm vào và làm embedding loãng; không sửa có hệ thống. B: đẩy việc sang người dùng và câu hỏi không tên thử nghiệm lại dễ lấy nhầm đề cương khác, rủi ro trong bối cảnh liều thuốc. C: lọc sau khi đã soạn câu trả lời là sai thứ tự, đoạn đúng vẫn không được lấy.",
+   "concept_vi": "Contextual retrieval = contextual embeddings + contextual BM25: mỗi đoạn mang theo ngữ cảnh tài liệu của nó, giải quyết việc đoạn đứng riêng thiếu nghĩa.",
+   "tip_vi": "Thấy đoạn có 'this arm', 'this section', 'the unit' mà không nêu tên thì nghĩ ngay tới contextual retrieval."
+  }
+ }
+]

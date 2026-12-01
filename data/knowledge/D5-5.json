@@ -1,0 +1,48 @@
+{
+  "objective": "D5.5",
+  "title_vi": "Control kiến trúc cho nghĩa vụ tuân thủ",
+  "summary_vi": "Mục tiêu này cho một nghĩa vụ tuân thủ (xử lý trong vùng, không lưu nội dung, HIPAA, GDPR, lưu log kiểm toán, tách dữ liệu khách hàng) và một danh sách control đề xuất; bạn phải chọn bộ control đúng chiều và đưa ra được bằng chứng. Đề hay cài control 'đúng tên mà sai chiều', như dùng ZDR để giải yêu cầu về vùng xử lý.",
+  "key_points_vi": [
+    "Năm nhóm control trả lời năm câu hỏi khác nhau: residency/surface (xử lý ở đâu), retention/ZDR (giữ bao lâu), che PII (gì được gửi tới model), audit log (ai làm gì, lúc nào), cách ly tenant (ai đọc được dữ liệu nào). Control của nhóm này không thay được nhóm kia.",
+    "Trước khi ánh xạ luồng dữ liệu: xác định nghĩa vụ nào áp dụng theo loại dữ liệu, vùng pháp lý, chủ thể dữ liệu; kiểm kê công cụ nhà cung cấp có sẵn (BAA, DPA, ZDR, inference_geo, workspace, Compliance API).",
+    "Claude API: inference_geo có \"us\" và \"global\", nên yêu cầu chạy trong Mỹ đáp ứng tại chỗ, còn yêu cầu xử lý trong EU phải sang Bedrock endpoint theo vùng; đổi lại mất Managed Agents, Message Batches, Files API và tính năng mới lên chậm hơn.",
+    "PHI trên Claude API: BAA đã ký + HIPAA readiness ở cấp tổ chức (không tắt được, không cần thêm ZDR). Tính năng không đủ điều kiện (Message Batches, Files API, code execution) bị chặn bằng lỗi 400; PHI không được nằm trong JSON schema của structured outputs.",
+    "ZDR bật theo từng tổ chức, không chặn tính năng không đủ điều kiện (nội dung bị lưu âm thầm), không áp cho Console playground hay sản phẩm consumer, và vẫn có ngoại lệ khi luật yêu cầu hay nội dung bị gắn cờ.",
+    "Che PII chạy trong code trước mọi lời gọi model, kể cả lời gọi phân loại bằng model nhỏ; audit log nghiệp vụ nằm ở tầng ứng dụng; cách ly tenant bằng workspace và API key riêng cộng lọc theo tenant trong code.",
+    "Bằng chứng là thứ đưa ra được khi kiểm toán: hợp đồng đã ký, cấu hình kiểm tra được, log, kết quả test. Câu ý định trong tài liệu thiết kế chưa phải bằng chứng."
+  ],
+  "choose_table": [
+    {"situation_vi": "Dữ liệu phải được xử lý trong EU", "choose_vi": "Bedrock (hoặc surface khác) với endpoint theo vùng EU, ghi rõ đánh đổi về tính năng và runtime; không dùng ZDR thay"},
+    {"situation_vi": "Dữ liệu phải được xử lý trong Mỹ, muốn giữ Claude API", "choose_vi": "Đặt inference_geo \"us\" và lưu cấu hình làm bằng chứng"},
+    {"situation_vi": "Dữ liệu có PHI đi qua Claude API", "choose_vi": "BAA đã ký + HIPAA readiness ở tổ chức riêng, chỉ dùng tính năng đủ điều kiện, không đưa PHI vào schema"},
+    {"situation_vi": "Hợp đồng cấm nhà cung cấp model lưu nội dung", "choose_vi": "Tổ chức riêng có ZDR + allow-list tính năng đủ điều kiện kiểm trong review/CI + cấm dán dữ liệu thật vào Console"},
+    {"situation_vi": "Một loại dữ liệu (số thẻ, số tài khoản, địa chỉ) không được tới model", "choose_vi": "Che bằng code trước mọi lời gọi model, điền lại sau nếu cần"},
+    {"situation_vi": "Phải lưu bản đã gửi, người duyệt, thời điểm trong nhiều năm", "choose_vi": "Audit log ở tầng ứng dụng, lưu phía tổ chức đúng thời hạn; không dựa vào audit log Enterprise hay Compliance API"},
+    {"situation_vi": "Dữ liệu khách hàng này không được khách hàng khác đọc", "choose_vi": "Workspace và API key riêng mỗi tenant, không nhận file_id từ client, lọc theo tenant trong mọi truy vấn"},
+    {"situation_vi": "GDPR qua nền tảng đám mây", "choose_vi": "Thoả thuận xử lý dữ liệu của nền tảng đó, thời hạn lưu cho mọi kho, quy trình xoá theo người"}
+  ],
+  "traps_vi": [
+    "Bật ZDR để giải yêu cầu 'xử lý trong EU': ZDR lo thời gian lưu, không lo nơi xử lý.",
+    "Bật thêm ZDR cho tổ chức HIPAA: HIPAA readiness đã rộng hơn, ZDR không cần và không làm batch hay Files API đủ điều kiện.",
+    "Tin rằng tổ chức ZDR sẽ báo lỗi khi dùng tính năng không đủ điều kiện: ZDR để lọt âm thầm, chỉ HIPAA readiness trả lỗi 400.",
+    "Dựa vào câu dặn trong prompt (không nhắc số thẻ, chỉ dùng file của khách X) thay cho che trong code hay workspace riêng.",
+    "Cho rằng BAA với Anthropic phủ cả tài khoản consumer, Console hay công cụ analytics bên thứ ba."
+  ],
+  "examples": [
+    {
+      "title_vi": "Chuỗi khách sạn ở Ý: vùng xử lý và kế hoạch batch",
+      "scenario_vi": "Một chuỗi khách sạn ở Ý muốn Claude đọc đánh giá của khách và soạn thư phản hồi. Hợp đồng với tập đoàn mẹ yêu cầu dữ liệu khách lưu trú được xử lý trong EU. Đội định dùng Claude API với ZDR, và chạy phân loại đánh giá hằng đêm bằng Message Batches để rẻ hơn.",
+      "analysis_vi": "Ràng buộc cứng là nơi xử lý trong EU. Claude API chỉ có inference_geo us và global nên không đạt, dù bật ZDR, vì ZDR chỉ lo thời gian lưu. Chọn Bedrock với endpoint theo vùng EU. Đánh đổi: Bedrock không có Message Batches nên phân loại đêm chuyển sang lời gọi thường với chi phí cao hơn, không có Managed Agents nên đội tự giữ agent loop, và tính năng mới đến chậm hơn. Thoả thuận xử lý dữ liệu cần đưa ra là của AWS, và mọi đánh đổi được ghi vào ADR."
+    },
+    {
+      "title_vi": "Hãng kế toán: số định danh không được tới model",
+      "scenario_vi": "Một hãng kế toán dùng Claude tóm tắt hồ sơ thuế của khách hàng cá nhân. Hợp đồng ghi: số định danh cá nhân không được gửi cho model, và nhà cung cấp model không được lưu nội dung. Pipeline hiện tại cho model nhỏ đọc hồ sơ gốc để phân loại trước, sau đó mới che số định danh rồi gửi cho model giữa để tóm tắt; tổ chức đã có ZDR.\n```\nclassify(raw_doc) -> redact_ids(raw_doc) -> summarize(redacted)\n```",
+      "analysis_vi": "Hai điều khoản thuộc hai nhóm control. Điều khoản 'không gửi' là việc của tầng ứng dụng: bước che phải chạy trước mọi lời gọi model, kể cả bước phân loại, nên đổi thứ tự pipeline. Điều khoản 'không lưu' dùng ZDR, nhưng ZDR không chặn tính năng không đủ điều kiện, nên đội cần allow-list tính năng kiểm trong code review và cấm dán hồ sơ thật vào Console. Bằng chứng là test của bước che, xác nhận ZDR và lịch sử review của allow-list."
+    },
+    {
+      "title_vi": "SaaS quản lý bất động sản: cách ly tenant trên Files API",
+      "scenario_vi": "Một SaaS cho các công ty quản lý toà nhà tải hợp đồng thuê lên Files API để Claude trả lời câu hỏi của nhân viên. Mọi khách hàng dùng chung Default Workspace và một API key; frontend gửi file_id lên server để hỏi.",
+      "analysis_vi": "Nghĩa vụ là dữ liệu của khách này không bị khách khác đọc. Với Files API, workspace là ranh giới: key nào vào được workspace thì đọc được mọi file trong đó, và Default Workspace mở cho mọi service account. Control đúng là workspace và key riêng mỗi khách, server tự tra file theo tenant của phiên đăng nhập thay vì nhận file_id từ client, và lọc theo tenant ở mọi truy vấn. Lời dặn trong system prompt không phải ranh giới nên bị loại. Bằng chứng là danh sách workspace và key cùng kết quả test truy cập chéo."
+    }
+  ]
+}

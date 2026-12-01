@@ -1,0 +1,179 @@
+[
+  {
+    "id": "D3.7-016",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "multi",
+    "topic": "Making deferred tools findable",
+    "difficulty": 3,
+    "q_en": "A property-management company enabled tool search (regex variant) for an agent that combines four MCP servers. Evals show the agent often loads the wrong tool or several near-identical ones. An excerpt of the deferred tool list:\n```\nname: get        description: Get record.        (leasing server)\nname: get        description: Get record.        (maintenance server)\nname: list       description: List items.        (billing server)\nname: update     description: Update item.       (maintenance server)\nname: list       description: List items.        (vendors server)\n```\nThe team controls all four servers and can rename tools. Which two changes most improve discovery? (Choose TWO.)",
+    "q_vi": "Một công ty quản lý bất động sản bật tool search (biến thể regex) cho một agent gộp bốn MCP server. Eval cho thấy agent thường nạp sai tool hoặc nạp nhiều tool gần như giống nhau. Trích đoạn danh sách tool bị hoãn ở trên (xem artifact phía trên). Đội quản lý cả bốn server và đổi tên tool được. Hai thay đổi nào cải thiện việc tìm tool nhiều nhất? (Chọn HAI.)",
+    "options": [
+      {"en": "Prefix tool names with their server namespace, such as leasing_ or maintenance_, so one search can match a whole group.", "vi": "Thêm tiền tố theo server vào tên tool, như leasing_ hay maintenance_, để một lần tìm khớp được cả nhóm."},
+      {"en": "Rewrite descriptions and parameter descriptions to state what each tool does in the words users actually use.", "vi": "Viết lại mô tả tool và mô tả tham số, nói rõ tool làm gì bằng đúng từ người dùng hay dùng."},
+      {"en": "Shorten all descriptions further to reduce the tokens each deferred definition costs.", "vi": "Rút ngắn mọi mô tả hơn nữa để giảm token mỗi định nghĩa bị hoãn tốn."},
+      {"en": "Set every tool to load up front so search is no longer needed to find them.", "vi": "Cho mọi tool nạp sẵn để không cần tìm chúng nữa."},
+      {"en": "Give each tool a random unique ID as its name so names never collide.", "vi": "Đặt tên mỗi tool bằng một ID ngẫu nhiên duy nhất để tên không bao giờ trùng."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["Prefix tool names", "Rewrite descriptions"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Tool search tìm trong tên, mô tả và mô tả tham số; tên có tiền tố server và mô tả rõ nghĩa giúp tìm đúng.",
+      "why_correct_vi": "Regex và BM25 đều dựa trên chữ trong tên, mô tả, tên và mô tả tham số. Tên trùng 'get', 'list' và mô tả chung chung khiến mọi lần tìm khớp lung tung. Tiền tố theo server cho phép một mẫu khớp cả nhóm tool liên quan, còn mô tả dùng đúng từ của người dùng giúp khớp đúng tool.",
+      "why_wrong_vi": "C: mô tả ngắn hơn càng khó khớp; định nghĩa bị hoãn vốn không chiếm context cho tới khi được tìm ra. D: quay về nạp hết, bỏ toàn bộ lợi ích về token và chọn tool mà tool search mang lại. E: ID ngẫu nhiên không mang nghĩa, càng không ai tìm ra.",
+      "concept_vi": "Nạp dần chỉ hiệu quả khi tool có tên và mô tả đủ rõ để agent tìm đúng; đây là đánh đổi đi kèm progressive discovery.",
+      "tip_vi": "Loại đáp án làm mô tả ngắn hơn để 'tiết kiệm token' khi tool đã được hoãn nạp."
+    }
+  },
+  {
+    "id": "D3.7-017",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Why deferred tools stay in the array",
+    "difficulty": 1,
+    "q_en": "An airline's crew-scheduling agent uses tool search on the Messages API. During a code review, a developer proposes an optimization: since deferred tools are not loaded into context anyway, the request builder should stop sending their definitions in the tools array and only send the search tool plus the four tools marked as loaded up front. This would make each request body much smaller. How should the reviewer respond?",
+    "q_vi": "Agent xếp lịch tổ bay của một hãng hàng không dùng tool search trên Messages API. Trong buổi review code, một lập trình viên đề xuất tối ưu: vì tool bị hoãn vốn không vào context, bộ dựng request nên ngừng gửi định nghĩa của chúng trong mảng tools, chỉ gửi tool tìm kiếm và bốn tool nạp sẵn. Như vậy thân mỗi request sẽ nhỏ hơn nhiều. Người review nên phản hồi thế nào?",
+    "options": [
+      {"en": "Accept it, because deferred definitions are billed as input tokens even when they are never loaded into context.", "vi": "Chấp nhận, vì định nghĩa bị hoãn vẫn bị tính tiền như input token dù không bao giờ được nạp vào context."},
+      {"en": "Reject it, because the API needs every definition in the tools array to search them and expand matches.", "vi": "Từ chối, vì API cần mọi định nghĩa trong mảng tools để tìm và mở rộng các kết quả khớp."},
+      {"en": "Accept it, but register the omitted tools in a Skill so Claude can still discover them when they are needed.", "vi": "Chấp nhận, nhưng khai báo các tool bị bỏ trong một Skill để Claude vẫn tìm ra được khi cần đến chúng."},
+      {"en": "Reject it, because removing tools from the array invalidates the prompt cache on every request.", "vi": "Từ chối, vì bỏ tool khỏi mảng sẽ làm mất cache của prompt ở mọi request."}
+    ],
+    "answer": [1],
+    "keywords": ["needs every definition in the tools array"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Tool bị hoãn vẫn phải gửi trong mảng tools; API dùng chúng để tìm và mở rộng tool_reference thành định nghĩa đầy đủ.",
+      "why_correct_vi": "defer_loading: true nghĩa là định nghĩa không vào context cho tới khi Claude tìm ra, chứ không phải không gửi. Tool search tìm trong tên và mô tả của các định nghĩa đó, rồi API mở rộng kết quả. Bỏ chúng khỏi mảng thì không có gì để tìm, agent chỉ còn bốn tool nạp sẵn.",
+      "why_wrong_vi": "A: lý do sai và kết luận cũng sai; mục đích của hoãn nạp là để định nghĩa không chiếm context. C: Skill chứa chỉ dẫn, không thay được định nghĩa tool mà API cần để gọi tool. D: định nghĩa bị hoãn không nằm trong prefix cache, nên lý do về cache là sai dù kết luận từ chối là đúng.",
+      "concept_vi": "Hoãn nạp khác với không khai báo: tool bị hoãn vẫn được khai báo đầy đủ, chỉ không vào context cho tới khi được tìm ra.",
+      "tip_vi": "Đáp án đúng phải đúng cả kết luận lẫn lý do; D có kết luận đúng nhưng lý do sai."
+    }
+  },
+  {
+    "id": "D3.7-018",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Selective always-loaded server",
+    "difficulty": 2,
+    "q_en": "A biotech company's research engineers use Claude Code with tool search enabled across ten MCP servers. Telemetry shows that nearly every turn starts with a tool search that loads the same three tools from the small 'lab-notebook' server (read entry, append entry, search entries), adding a search round trip to most turns. The other nine servers are used occasionally. What is the best adjustment?",
+    "q_vi": "Kỹ sư nghiên cứu của một công ty công nghệ sinh học dùng Claude Code với tool search bật trên mười MCP server. Telemetry cho thấy gần như lượt nào cũng mở đầu bằng một lần tìm tool nạp đúng ba tool của server nhỏ 'lab-notebook' (đọc mục, thêm mục, tìm mục), khiến hầu hết các lượt thêm một vòng tìm. Chín server còn lại chỉ thỉnh thoảng mới dùng. Điều chỉnh tốt nhất là gì?",
+    "options": [
+      {"en": "Disable tool search with ENABLE_TOOL_SEARCH=false so that no turn ever needs a search round trip for any tool.", "vi": "Tắt tool search bằng ENABLE_TOOL_SEARCH=false để không lượt nào phải tìm thêm một vòng cho bất kỳ tool nào."},
+      {"en": "Set alwaysLoad: true on all ten servers so that all of their tools are available immediately in every session.", "vi": "Đặt alwaysLoad: true cho cả mười server để mọi tool của chúng có sẵn ngay ở mọi session."},
+      {"en": "Set alwaysLoad: true only on the lab-notebook server and keep tool search for the other nine.", "vi": "Chỉ đặt alwaysLoad: true cho server lab-notebook và giữ tool search cho chín server còn lại."},
+      {"en": "Merge the lab-notebook tools into the system prompt as plain text instructions that Claude follows.", "vi": "Gộp tool lab-notebook vào system prompt dưới dạng chỉ dẫn bằng chữ để Claude làm theo."}
+    ],
+    "answer": [2],
+    "keywords": ["only on the lab-notebook server"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Nạp sẵn đúng vài tool mà lượt nào cũng cần, giữ tool search cho phần ít dùng.",
+      "why_correct_vi": "Ba tool của lab-notebook được dùng gần như mọi lượt, nên trả một vòng tìm cho chúng mỗi lượt là lãng phí; nạp sẵn chúng chỉ tốn ít context. Chín server còn lại hiếm dùng nên vẫn đáng hoãn. alwaysLoad: true ở cấp server đúng là cơ chế để giữ tool của một server luôn trong context bất kể tool search.",
+      "why_wrong_vi": "A: tắt tool search kéo định nghĩa của cả mười server vào mọi lượt. B: alwaysLoad cho tất cả cũng tương đương nạp hết. D: chỉ dẫn bằng chữ không thay được định nghĩa tool; Claude không gọi được tool không có định nghĩa.",
+      "concept_vi": "Cấu hình lai: vài tool lượt nào cũng dùng thì nạp sẵn, phần còn lại hoãn nạp; mỗi tool nạp sẵn chiếm chỗ của hội thoại nên chỉ dùng cho rất ít tool.",
+      "tip_vi": "Tránh đáp án 'tất cả hoặc không gì'; đáp án đúng thường là áp cơ chế cho đúng phần cần."
+    }
+  },
+  {
+    "id": "D3.7-019",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Hybrid under latency constraint",
+    "difficulty": 3,
+    "q_en": "A telecom operator's voice agent handles plan changes and billing questions. It has 34 tools totaling about 15,000 tokens. Six core tools (identify customer, read plan, read bill, quote change, apply change, transfer) are used on almost every call; the other 28 are niche (roaming disputes, device unlocks, legacy plans) and each appears in fewer than 2% of calls. The latency requirement is p95 1.2 seconds to first audio for normal turns, and the business accepts that rare edge cases may be slower. Tool selection accuracy has slipped since the niche tools were added. Which design best fits?",
+    "q_vi": "Agent giọng nói của một nhà mạng xử lý đổi gói cước và câu hỏi hoá đơn. Agent có 34 tool, tổng khoảng 15.000 token. Sáu tool lõi (xác định khách hàng, đọc gói, đọc hoá đơn, báo giá thay đổi, áp dụng thay đổi, chuyển máy) dùng ở gần như mọi cuộc gọi; 28 tool còn lại là tool hiếm (khiếu nại roaming, mở khoá máy, gói cũ), mỗi tool xuất hiện trong dưới 2% cuộc gọi. Yêu cầu độ trễ là p95 1,2 giây tới âm thanh đầu tiên cho lượt bình thường, và doanh nghiệp chấp nhận các trường hợp hiếm có thể chậm hơn. Độ chính xác chọn tool đã giảm từ khi thêm các tool hiếm. Thiết kế nào hợp nhất?",
+    "options": [
+      {"en": "Load all 34 tools up front with a cache breakpoint, because any search round trip risks the 1.2-second target.", "vi": "Nạp sẵn cả 34 tool kèm cache breakpoint, vì bất kỳ vòng tìm nào cũng đe doạ mục tiêu 1,2 giây."},
+      {"en": "Defer all 34 tools so the context stays minimal, selection accuracy recovers, and no tool stays in the prefix.", "vi": "Hoãn nạp cả 34 tool để context tối thiểu, độ chính xác chọn tool phục hồi, và không tool nào nằm trong prefix."},
+      {"en": "Keep the six core tools loaded with a cache breakpoint and defer the 28 niche tools behind tool search, accepting slower rare turns.", "vi": "Giữ nạp sẵn sáu tool lõi kèm cache breakpoint, hoãn 28 tool hiếm sau tool search, chấp nhận lượt hiếm chậm hơn."},
+      {"en": "Move the 28 niche tools into a separate agent and hand off the whole call whenever one might be needed.", "vi": "Chuyển 28 tool hiếm sang một agent riêng và chuyển cả cuộc gọi sang đó mỗi khi có thể cần một tool hiếm."}
+    ],
+    "answer": [2],
+    "keywords": ["six core tools loaded", "defer the 28 niche tools"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Cấu hình lai: đường chính không phải tìm nên giữ được 1,2 giây, đường hiếm trả thêm vòng tìm như doanh nghiệp đã chấp nhận.",
+      "why_correct_vi": "Ràng buộc cứng là độ trễ của lượt bình thường, và lượt bình thường chỉ dùng sáu tool lõi; nạp sẵn chúng thì không bao giờ phải tìm. 28 tool hiếm đang làm Claude chọn kém và chiếm phần lớn 15.000 token, nên hoãn chúng gỡ đúng vấn đề chính xác. Đánh đổi được nêu rõ: các lượt hiếm chậm hơn, mà đề đã nói chấp nhận được.",
+      "why_wrong_vi": "A: giữ nguyên vấn đề chọn tool kém và tốn token, chỉ bảo vệ độ trễ. B: hoãn cả tool lõi khiến gần như mọi lượt phải tìm, phá mục tiêu 1,2 giây. D: handoff cả cuộc gọi thêm độ trễ và độ phức tạp, mà 'có thể cần' khó xác định trước.",
+      "concept_vi": "Không phải chọn một trong hai: nạp sẵn 3-6 tool hay dùng, hoãn phần còn lại; cache breakpoint đặt trên tool không bị hoãn.",
+      "tip_vi": "Khi đề nói rõ phần nào được phép chậm, đáp án đúng thường đặt đánh đổi đúng vào phần đó."
+    }
+  },
+  {
+    "id": "D3.7-020",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Tool search and cache prefix",
+    "difficulty": 2,
+    "q_en": "An e-commerce marketplace is reviewing an ADR draft for its seller-support agent, which has a large, stable system prompt that is heavily cached.\n```\nADR-031: Do not adopt tool search for seller-support agent\nContext: 140 tools, ~52k tokens of definitions; selection accuracy 79%.\nDecision: Keep all tools loaded.\nRationale: When Claude searches and loads a deferred tool mid-conversation,\n  the system prompt prefix changes and the cache is invalidated, so our\n  current 88% cache hit rate would collapse.\n```\nWhat is wrong with the rationale?",
+    "q_vi": "Một sàn thương mại điện tử đang review bản nháp ADR cho agent hỗ trợ người bán, agent này có system prompt lớn, ổn định và được cache rất nhiều (xem artifact phía trên). Lập luận trong ADR sai ở đâu?",
+    "options": [
+      {"en": "Nothing; loading deferred tools does rewrite the prefix on each discovery, so keeping all tools loaded is the safer choice.", "vi": "Không sai gì; nạp tool bị hoãn có viết lại prefix ở mỗi lần tìm ra tool, nên giữ nạp hết là lựa chọn an toàn hơn."},
+      {"en": "The cache hit rate does not matter at all, because tool search makes every request free of input cost.", "vi": "Tỉ lệ cache hit không quan trọng chút nào vì tool search khiến mọi request không còn tốn chi phí input."},
+      {"en": "The rationale is fine, but the team should move the system prompt after the tool list so that the cache is protected.", "vi": "Lập luận ổn, nhưng đội nên chuyển system prompt ra sau danh sách tool để cache được bảo vệ."},
+      {"en": "Deferred definitions are not part of the cached prefix, so discovering tools does not invalidate it; the breakpoint goes on a non-deferred tool.", "vi": "Định nghĩa bị hoãn không thuộc prefix được cache, nên tìm thêm tool không làm mất cache; breakpoint đặt trên tool không bị hoãn."}
+    ],
+    "answer": [3],
+    "keywords": ["not part of the cached prefix", "non-deferred tool"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Định nghĩa bị hoãn không nằm trong prefix của system prompt, nên tool search không phá cache của phần đó.",
+      "why_correct_vi": "ADR loại tool search dựa trên một giả định sai về caching. Tool bị hoãn không thuộc prefix được cache, nên Claude tìm và nạp thêm tool giữa hội thoại không làm mất cache của system prompt. Quy tắc cần ghi vào ADR là cache_control chỉ đặt trên tool không bị hoãn. Với 140 tool, 52.000 token và chọn đúng 79%, lý do để giữ nạp hết đã không còn.",
+      "why_wrong_vi": "A: chấp nhận giả định sai, và bỏ qua vấn đề chọn tool kém đang có. B: tool search không làm input miễn phí; caching vẫn có ích cho phần ổn định. C: đổi thứ tự không cần thiết và không xuất phát từ cơ chế thật; giả định gốc mới là chỗ sai.",
+      "concept_vi": "Tool search và prompt caching dùng chung được: phần ổn định nạp sẵn được cache, phần bị hoãn nạp ngoài prefix.",
+      "tip_vi": "Với câu hỏi ADR, kiểm từng giả định trong phần Rationale; một giả định sai về cơ chế là đủ để lật quyết định."
+    }
+  },
+  {
+    "id": "D3.7-021",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "multi",
+    "topic": "Skill loading levels",
+    "difficulty": 2,
+    "q_en": "An HR-services firm is moving three long playbooks (international relocation, disciplinary process, payroll corrections) out of its onboarding agent's system prompt into Skills. Each Skill has a short SKILL.md, several reference files, and one script that validates payroll spreadsheets. In the design review, a manager asks what will actually occupy the agent's context for a typical onboarding question that touches none of the three topics, and what happens when one does apply. Which two statements are accurate? (Choose TWO.)",
+    "q_vi": "Một công ty dịch vụ nhân sự đang chuyển ba playbook dài (chuyển công tác quốc tế, quy trình kỷ luật, điều chỉnh bảng lương) từ system prompt của agent hội nhập nhân viên mới sang Skill. Mỗi Skill có SKILL.md ngắn, vài file tham khảo, và một script kiểm tra bảng tính lương. Trong buổi review thiết kế, một quản lý hỏi thứ gì thật sự chiếm context của agent với một câu hỏi hội nhập thông thường không đụng tới ba chủ đề, và chuyện gì xảy ra khi có một chủ đề áp dụng. Hai nhận định nào chính xác? (Chọn HAI.)",
+    "options": [
+      {"en": "For unrelated questions, only each Skill's name and description sit in the system prompt.", "vi": "Với câu hỏi không liên quan, chỉ tên và mô tả của mỗi Skill nằm trong system prompt."},
+      {"en": "When the validation script runs, only its output enters the context, not the script's code.", "vi": "Khi script kiểm tra chạy, chỉ output của nó vào context, không phải code của script."},
+      {"en": "All three SKILL.md bodies are loaded at session start so Claude can decide which one applies.", "vi": "Cả ba thân SKILL.md được nạp lúc bắt đầu session để Claude quyết định cái nào áp dụng."},
+      {"en": "Reference files are loaded together with SKILL.md whenever a Skill is triggered.", "vi": "File tham khảo được nạp cùng SKILL.md mỗi khi một Skill được kích hoạt."},
+      {"en": "Moving the playbooks into Skills also reduces the token cost of the agent's tool definitions.", "vi": "Chuyển playbook sang Skill cũng giảm token của phần định nghĩa tool của agent."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["name and description", "only its output"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Metadata luôn có; script chạy qua bash nên chỉ output vào context.",
+      "why_correct_vi": "Skill nạp theo ba mức: metadata (tên, mô tả, khoảng 100 token mỗi Skill) luôn nằm trong system prompt; thân SKILL.md chỉ đọc khi việc khớp mô tả; file tham khảo vào context khi Claude đọc tới, còn script được chạy nên chỉ output của nó vào context. Vì vậy câu hỏi thông thường chỉ tốn vài trăm token cho ba Skill.",
+      "why_wrong_vi": "C: Claude quyết định dựa trên metadata; thân SKILL.md chỉ đọc khi việc khớp. D: file tham khảo không tự nạp cùng SKILL.md, chỉ vào khi Claude đọc tới. E: Skill giảm chỉ dẫn dài trong system prompt, không đụng tới định nghĩa tool; định nghĩa tool là việc của tool search.",
+      "concept_vi": "Progressive disclosure của Skill: metadata → SKILL.md → file tham khảo/script, mỗi mức chỉ vào context khi cần.",
+      "tip_vi": "Phân biệt rõ: tool search cho định nghĩa tool, Skill cho chỉ dẫn và quy trình."
+    }
+  },
+  {
+    "id": "D3.7-022",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Stating the trade-off in an ADR",
+    "difficulty": 1,
+    "q_en": "A logistics software vendor has decided to move its dispatcher assistant from loading 120 tool definitions up front to progressive discovery with tool search. The architect is writing the Consequences section of the ADR and wants it to state the trade-off honestly rather than present the change as a pure win. Dispatchers have confirmed that a few extra seconds per step is acceptable. Which consequence statement is most accurate?",
+    "q_vi": "Một nhà cung cấp phần mềm logistics đã quyết định chuyển trợ lý điều phối từ nạp sẵn 120 định nghĩa tool sang nạp dần với tool search. Kiến trúc sư đang viết phần Consequences của ADR và muốn nêu đánh đổi một cách trung thực thay vì trình bày thay đổi như thể chỉ có lợi. Điều phối viên đã xác nhận chờ thêm vài giây mỗi bước là chấp nhận được. Câu nêu hệ quả nào chính xác nhất?",
+    "options": [
+      {"en": "Context per turn shrinks and tool selection should improve, but a step that needs an unloaded tool pays an extra search round trip and discovery depends on clear tool names and descriptions.", "vi": "Context mỗi lượt giảm và việc chọn tool sẽ tốt hơn, nhưng bước nào cần tool chưa nạp phải trả thêm một vòng tìm, và việc tìm phụ thuộc vào tên và mô tả tool rõ ràng."},
+      {"en": "Context per turn shrinks, tool selection improves, and latency drops because fewer tokens are processed on every turn, with no extra steps anywhere.", "vi": "Context mỗi lượt giảm, chọn tool tốt hơn, và độ trễ giảm vì mỗi lượt xử lý ít token hơn, mà không phát sinh thêm bước nào."},
+      {"en": "Prompt caching is no longer possible once tools are deferred, so per-request cost may rise even though the context shrinks.", "vi": "Không còn dùng được prompt caching khi tool bị hoãn, nên chi phí mỗi request có thể tăng dù context giảm."},
+      {"en": "Tool permissions are reduced because deferred tools cannot be called until a human reviewer approves loading them into context.", "vi": "Quyền của tool giảm đi vì tool bị hoãn không gọi được cho tới khi một người duyệt việc nạp chúng vào context."}
+    ],
+    "answer": [0],
+    "keywords": ["extra search round trip", "clear tool names and descriptions"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Nạp dần giảm context và cải thiện chọn tool, đổi lại thêm vòng tìm khi cần và phụ thuộc vào chất lượng tên/mô tả.",
+      "why_correct_vi": "ADR tốt nêu cả lợi ích lẫn cái giá. Lợi ích là bớt khoản cố định ở mọi lượt và ít lựa chọn gây nhiễu hơn. Cái giá là mỗi lần cần tool chưa có thì thêm một vòng gọi, và tool phải được đặt tên, mô tả đủ rõ để tìm đúng; điều phối viên đã chấp nhận phần độ trễ thêm.",
+      "why_wrong_vi": "B: trình bày như chỉ có lợi và bỏ qua vòng tìm thêm; độ trễ tổng không chắc giảm. C: caching vẫn dùng được cho phần nạp sẵn, định nghĩa bị hoãn nằm ngoài prefix. D: tool search giảm token, không giảm quyền và không có bước người duyệt việc nạp.",
+      "concept_vi": "Progressive discovery đổi khoản cố định mỗi lượt lấy khoản trả khi cần (vòng tìm), và cần tool dễ tìm.",
+      "tip_vi": "Hệ quả 'chỉ có lợi, không mất gì' là dấu hiệu đáp án sai; tìm câu có đánh đổi rõ ràng."
+    }
+  }
+]

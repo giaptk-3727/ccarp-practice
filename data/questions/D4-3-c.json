@@ -1,0 +1,299 @@
+[
+  {
+    "id": "D4.3-015",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Pinned model ID and anchor rescoring",
+    "difficulty": 2,
+    "q_en": "After a judge-drift incident, an agricultural-advisory startup now references its LLM judge by an explicit Claude model ID and versions its rubric. To save reviewer time, the data lead proposes dropping the monthly rescoring of the frozen anchor set: 'The model ID is a fixed snapshot, so the judge cannot change unless we change the ID.' The architect must respond before the change is merged. Which statement is accurate?",
+    "q_vi": "Sau một sự cố judge drift, một startup tư vấn nông nghiệp giờ ghi thẳng model ID của Claude cho LLM judge và đánh version cho rubric. Để tiết kiệm thời gian người duyệt, trưởng nhóm dữ liệu đề xuất bỏ việc chấm lại bộ neo cố định hằng tháng: 'Model ID là bản chụp cố định, nên judge không thể đổi trừ khi mình đổi ID.' Kiến trúc sư phải phản hồi trước khi thay đổi được merge. Phát biểu nào chính xác?",
+    "options": [
+      {
+        "en": "The proposal is safe, because a pinned ID plus a versioned rubric fully determines every score the judge produces on any input.",
+        "vi": "Đề xuất an toàn, vì ID được ghim cộng rubric có phiên bản xác định hoàn toàn mọi điểm judge tạo ra trên mọi đầu vào."
+      },
+      {
+        "en": "The proposal is unsafe, because the weights behind a model ID are refreshed periodically by the provider without notice.",
+        "vi": "Đề xuất không an toàn, vì weights đằng sau một model ID được nhà cung cấp làm mới định kỳ mà không báo trước."
+      },
+      {
+        "en": "The proposal is safe only if the judge is also moved to the largest model tier, which does not vary between runs.",
+        "vi": "Đề xuất chỉ an toàn nếu judge cũng được chuyển sang bậc model lớn nhất, bậc này không dao động giữa các lần chạy."
+      },
+      {
+        "en": "The ID does pin the weights, but serving infrastructure can still shift scores, so keep periodic anchor rescoring.",
+        "vi": "ID có ghim weights, nhưng hạ tầng phục vụ vẫn có thể làm điểm lệch đi, nên cần giữ việc chấm lại bộ neo định kỳ."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "pin the weights",
+      "periodic anchor rescoring"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Model ID cố định weights, nhưng điểm vẫn có thể chênh nhẹ do hạ tầng; bộ neo vẫn cần chấm lại định kỳ.",
+      "why_correct_vi": "Model đứng sau một ID không đổi trong suốt vòng đời ID; bản mới luôn ra dưới ID mới. Tuy vậy, hạ tầng chạy model vẫn có thể gây chênh lệch nhỏ, và bộ neo là cách duy nhất để thấy chính judge có đổi hay không. Bỏ bộ neo là bỏ tín hiệu kiểm tra judge.",
+      "why_wrong_vi": "A: bỏ qua phần chênh do hạ tầng và mất luôn cách phát hiện thay đổi ngoài dự kiến. B: sai sự thật — weights sau một ID không bị làm mới; bản mới ra dưới ID mới. C: kích thước model không liên quan tới việc điểm có trôi hay không.",
+      "concept_vi": "Model ID của Claude là snapshot cố định; pin ID là điều kiện cần để judge ổn định, còn bộ neo chấm lại định kỳ là cách kiểm chứng.",
+      "tip_vi": "Cảnh giác với đáp án nói một biện pháp 'đảm bảo hoàn toàn' — đáp án đúng thường giữ thêm một lớp kiểm chứng."
+    }
+  },
+  {
+    "id": "D4.3-016",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Naming the bias from data",
+    "difficulty": 1,
+    "q_en": "A game studio uses an LLM judge to choose which of two Claude-written quest descriptions better fits the game's lore. The two descriptions come from two prompt variants run on a model family different from the judge's, and they are about the same length. The judge's model ID and rubric have not changed. A sample of judge decisions shows:\n```\norder shown              judge picks it   designers pick it\nSlot 2 (shown second)    66%              49%\nSlot 1 (shown first)     34%              51%\n```\nWhich bias best explains the judge's disagreement with the designers?",
+    "q_vi": "Một studio game dùng LLM judge chọn bản mô tả nhiệm vụ nào (trong hai bản do Claude viết) hợp với cốt truyện game hơn. Hai bản đến từ hai biến thể prompt chạy trên một dòng model khác với judge, và có độ dài tương đương. Model ID và rubric của judge không đổi. Mẫu quyết định của judge như artifact phía trên. Kiểu bias nào giải thích tốt nhất việc judge lệch với nhóm thiết kế?",
+    "options": [
+      {
+        "en": "Verbosity bias, because the judge rewards the description that contains more lore detail and longer sentences.",
+        "vi": "Verbosity bias, vì judge thưởng cho bản mô tả chứa nhiều chi tiết cốt truyện và câu dài hơn."
+      },
+      {
+        "en": "Self-preference, because the judge favors text written by a Claude model over text written by the designers.",
+        "vi": "Self-preference, vì judge ưu ái văn bản do model Claude viết hơn văn bản do nhà thiết kế viết."
+      },
+      {
+        "en": "Position bias, because the judge favors whichever description appears second regardless of content.",
+        "vi": "Position bias, vì judge thiên về bản đứng thứ hai bất kể nội dung."
+      },
+      {
+        "en": "Judge drift, because the judge's preferences have shifted since the rubric was written.",
+        "vi": "Judge drift, vì sở thích của judge đã dịch chuyển kể từ khi rubric được viết."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "position bias",
+      "appears second"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Judge chọn bản ở vị trí 2 tới 66% trong khi nhà thiết kế chia đều: position bias.",
+      "why_correct_vi": "Dữ liệu chỉ phân theo vị trí và cho thấy judge nghiêng hẳn về bản đứng sau, trong khi người chấm gần 50/50. Position bias không nhất thiết là thiên về câu đứng trước; vị trí nào cũng có thể bị ưu ái.",
+      "why_wrong_vi": "A: hai bản có độ dài tương đương, không có dấu hiệu độ dài. B: cả hai bản đều do model viết, trên dòng model khác judge, nên không có tình huống self-preference. D: model ID và rubric không đổi, và dữ liệu không có chiều thời gian.",
+      "concept_vi": "Bốn kiểu bias và dấu hiệu: vị trí (chọn theo chỗ đứng), độ dài (điểm tăng theo độ dài), tự thiên vị (judge trùng model tác giả), drift (cùng output mà điểm đổi theo thời gian).",
+      "tip_vi": "Đừng mặc định position bias là 'thích câu đầu' — đọc đúng cột trong artifact."
+    }
+  },
+  {
+    "id": "D4.3-017",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Suspending judge release authority",
+    "difficulty": 3,
+    "q_en": "A property-management firm auto-promotes a new tenant-communication prompt every week when its LLM judge win rate is at least 55%. An audit has just shown the judge agrees with leasing managers on 58% of pairs (managers agree with each other on 82%) and has strong position bias. The fix (order swapping and re-measurement) will take about three weeks. Tenant messages include rent-reminder and lease-renewal notices, and the business wants prompt improvements to keep shipping. What should happen to releases in the meantime?",
+    "q_vi": "Một công ty quản lý bất động sản tự động phát hành prompt giao tiếp với người thuê mới mỗi tuần khi tỉ lệ thắng của LLM judge đạt ít nhất 55%. Một đợt kiểm tra vừa cho thấy judge chỉ khớp với quản lý cho thuê ở 58% số cặp (hai quản lý khớp nhau 82%) và có position bias mạnh. Việc sửa (đảo thứ tự và đo lại) mất khoảng ba tuần. Tin nhắn cho người thuê gồm nhắc tiền thuê và thông báo gia hạn hợp đồng, và công ty muốn tiếp tục phát hành cải tiến prompt. Trong thời gian chờ, việc phát hành nên thế nào?",
+    "options": [
+      {
+        "en": "Keep auto-promotion but raise the win-rate threshold to 70% until the judge is fixed.",
+        "vi": "Giữ tự động phát hành nhưng nâng ngưỡng tỉ lệ thắng lên 70% cho tới khi sửa xong judge."
+      },
+      {
+        "en": "Remove the judge's blocking authority; ship a new prompt only after leasing managers review a labeled sample of pairs.",
+        "vi": "Rút quyền chặn phát hành của judge; chỉ phát hành prompt mới sau khi quản lý cho thuê duyệt một mẫu cặp có nhãn."
+      },
+      {
+        "en": "Freeze all prompt changes and stop running the eval until the corrected judge is ready.",
+        "vi": "Dừng mọi thay đổi prompt và ngừng chạy eval cho tới khi judge đã sửa sẵn sàng."
+      },
+      {
+        "en": "Keep auto-promotion unchanged, since releases are reversible and the audit log records each one.",
+        "vi": "Giữ nguyên tự động phát hành, vì việc phát hành đảo ngược được và audit log ghi lại từng lần."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Remove the judge's blocking authority",
+      "review a labeled sample"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Judge chưa hiệu chỉnh thì không giữ quyền chặn/cho qua; tạm dùng người duyệt một mẫu nhỏ để vẫn phát hành được.",
+      "why_correct_vi": "Judge khớp 58% so với trần 82% và có bias đã biết, nên kết quả của nó không đủ tin để tự quyết phát hành. Rút quyền và cho người duyệt một mẫu cặp giữ được nhịp phát hành mà không để judge lệch quyết định. Khi mức khớp đạt lại gần trần thì trả quyền cho judge.",
+      "why_wrong_vi": "A: nâng ngưỡng chỉ giảm tần suất qua cổng sai; position bias vẫn cộng điểm cho ứng viên. C: làm quá tay — chặn hết cải tiến trong khi có cách kiểm bằng người rẻ. D: tin nhắn đã gửi cho người thuê (nhắc tiền, gia hạn) không thu hồi được, nên audit log sau sự việc không đủ.",
+      "concept_vi": "Chỉ giao quyền chặn phát hành cho judge đã được hiệu chỉnh với người; trong lúc sửa, rút quyền và dùng người kiểm mẫu.",
+      "tip_vi": "Bộ ba bẫy quen thuộc: nâng ngưỡng (giảm tần suất), dừng hết (quá tay), audit log (sai với tác động không đảo ngược)."
+    }
+  },
+  {
+    "id": "D4.3-018",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Verifying a verbosity fix",
+    "difficulty": 2,
+    "q_en": "A recruitment-marketing agency revised its LLM judge's rubric to stop rewarding length in job-ad copy. To confirm the fix worked, an analyst reports the summary below on the 300-item human-labeled calibration sample.\n```\n                    before fix   after fix\noverall judge mean  4.02         3.88\noverall human mean  3.85         3.85\nmean gap            +0.17        +0.03\n```\nThe account director says the fix is done. What should the architect ask for before agreeing?",
+    "q_vi": "Một agency marketing tuyển dụng đã sửa rubric của LLM judge để ngừng thưởng cho độ dài trong nội dung tin tuyển dụng. Để xác nhận việc sửa có hiệu quả, analyst báo cáo bảng tóm tắt trên mẫu hiệu chỉnh 300 mục có nhãn người như artifact phía trên. Giám đốc khách hàng nói việc sửa đã xong. Kiến trúc sư nên yêu cầu gì trước khi đồng ý?",
+    "options": [
+      {
+        "en": "Compare judge and human scores within each length bucket, not only the overall means.",
+        "vi": "So điểm judge và điểm người trong từng nhóm độ dài, không chỉ trên điểm trung bình chung."
+      },
+      {
+        "en": "Rerun the judge on the same sample with the largest model tier and confirm the means match.",
+        "vi": "Chạy lại judge trên cùng mẫu bằng bậc model lớn nhất và xác nhận trung bình khớp."
+      },
+      {
+        "en": "Double the calibration sample to 600 items so the overall mean gap is more precise.",
+        "vi": "Tăng gấp đôi mẫu hiệu chỉnh lên 600 mục để độ chênh trung bình chung chính xác hơn."
+      },
+      {
+        "en": "Ask the judge to explain in each response whether length influenced its score.",
+        "vi": "Yêu cầu judge giải thích trong mỗi câu trả lời liệu độ dài có ảnh hưởng tới điểm của nó không."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "within each length bucket"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Trung bình chung có thể khớp trong khi bản dài vẫn được cộng và bản ngắn vẫn bị trừ; phải so theo từng nhóm độ dài.",
+      "why_correct_vi": "Verbosity bias thể hiện ở chỗ chênh lệch judge trừ người đổi dấu theo độ dài. Các chênh lệch dương ở bản dài và âm ở bản ngắn có thể bù trừ, làm trung bình chung trông ổn. Chỉ so theo nhóm độ dài mới cho biết bias đã hết hay chưa.",
+      "why_wrong_vi": "B: model lớn hơn không phải phép kiểm việc sửa rubric, và khớp trung bình vẫn che được bias. C: mẫu lớn hơn làm trung bình chính xác hơn nhưng vẫn là con số gộp che mất bias. D: lời tự giải thích của judge không phải bằng chứng đo được.",
+      "concept_vi": "Kiểm một bản sửa bias bằng đúng chiều đã tạo ra bias đó (độ dài, vị trí, tác giả, thời điểm), không bằng con số gộp.",
+      "tip_vi": "Trung bình gộp là bẫy kinh điển: luôn hỏi 'theo lát cắt nào?'."
+    }
+  },
+  {
+    "id": "D4.3-019",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "multi",
+    "topic": "Self-preference and drift together",
+    "difficulty": 3,
+    "q_en": "A city transit authority grades rider-alert rewrites with a pairwise LLM judge. Order is swapped on every pair and a code check enforces length. The ops team gathered the evidence below from the labeled sample and config history.\n```\nJun 03  generator model and judge model both set via ${ALERTS_MODEL}\nJun 03  anchor set (frozen outputs) judge mean 3.6\nAug 20  ${ALERTS_MODEL} repointed to newer model by platform team\nSep 10  anchor set (same outputs) judge mean 4.0\nSep 10  pairs model-rewrite vs dispatcher-rewrite:\n        judge prefers model 69%, dispatchers prefer model 46%\n```\nWhich TWO corrective actions does this evidence support? (Choose TWO.)",
+    "q_vi": "Một cơ quan giao thông công cộng của thành phố chấm các bản viết lại thông báo cho hành khách bằng một LLM judge so cặp. Mọi cặp đều được đảo thứ tự và một bước kiểm bằng code ép độ dài. Đội vận hành thu thập bằng chứng từ mẫu có nhãn và lịch sử cấu hình như artifact phía trên. Bằng chứng này ủng hộ HAI hành động sửa nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Run the judge on a different model from the generator so it no longer grades its own model's rewrites.",
+        "vi": "Chạy judge trên model khác với generator để nó không còn chấm bản viết lại của chính model mình."
+      },
+      {
+        "en": "Give the judge its own explicit model ID instead of the shared variable, then rescore the anchor set and re-measure agreement.",
+        "vi": "Ghi model ID riêng, cố định cho judge thay vì biến dùng chung, rồi chấm lại bộ neo và đo lại mức khớp."
+      },
+      {
+        "en": "Add a second order-swap pass, since a 69% preference indicates residual position bias.",
+        "vi": "Thêm một lượt đảo thứ tự nữa, vì tỉ lệ ưu tiên 69% cho thấy position bias còn sót."
+      },
+      {
+        "en": "Tighten the length check from the current limit, since longer model rewrites are inflating scores.",
+        "vi": "Siết bước kiểm độ dài chặt hơn, vì bản viết lại dài của model đang đẩy điểm lên."
+      },
+      {
+        "en": "Report the Sep anchor mean of 4.0 as evidence that the newer generator writes better alerts.",
+        "vi": "Báo cáo điểm bộ neo 4,0 tháng 9 như bằng chứng rằng generator mới viết thông báo tốt hơn."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "different model from the generator",
+      "explicit model ID"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Bằng chứng cho thấy self-preference (judge trùng model generator) và judge drift (biến dùng chung bị đổi, bộ neo tăng 0,4).",
+      "why_correct_vi": "Judge và generator cùng lấy model từ một biến nên judge chấm văn của chính nó, ưu tiên bản của model 69% so với 46% của người điều phối: cần judge khác model. Biến bị đổi vào tháng 8 và bộ neo với output cố định tăng từ 3,6 lên 4,0: judge drift, cần model ID riêng, cố định, rồi chấm lại bộ neo và đo lại mức khớp.",
+      "why_wrong_vi": "C: thứ tự đã được đảo trên mọi cặp; 69% đến từ tác giả của bản viết, không phải vị trí. D: độ dài đã được code kiểm, không có dấu hiệu độ dài trong bằng chứng. E: output của bộ neo không đổi, nên điểm tăng phản ánh judge đổi chứ không phải generator tốt hơn.",
+      "concept_vi": "Dùng chung một biến model cho cả generator và judge có thể cùng lúc gây self-preference và judge drift khi biến đó bị đổi.",
+      "tip_vi": "Ghép từng dòng bằng chứng với một kiểu bias; đáp án sửa bias đã được kiểm soát sẵn (thứ tự, độ dài) là bẫy."
+    }
+  },
+  {
+    "id": "D4.3-020",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Role of human labels",
+    "difficulty": 1,
+    "q_en": "A regional newspaper has calibrated an LLM judge for its article-summary eval: judge agreement with editors is close to the agreement between two editors. The finance manager now proposes ending the editors' monthly labeling of 150 summaries to save cost, since 'the judge is accurate now.' The judge runs on about 9,000 summaries per month. What should the architect recommend?",
+    "q_vi": "Một tờ báo địa phương đã hiệu chỉnh LLM judge cho eval tóm tắt bài báo: mức khớp của judge với biên tập viên đã gần mức khớp giữa hai biên tập viên. Trưởng phòng tài chính giờ đề xuất dừng việc biên tập viên gán nhãn 150 bản tóm tắt mỗi tháng để tiết kiệm, vì 'judge giờ đã chính xác'. Judge chạy trên khoảng 9.000 bản tóm tắt mỗi tháng. Kiến trúc sư nên khuyến nghị gì?",
+    "options": [
+      {
+        "en": "End the labeling, because a calibrated judge stays calibrated as long as its prompt is not edited by the team.",
+        "vi": "Dừng gán nhãn, vì judge đã hiệu chỉnh sẽ vẫn đúng chừng nào đội không sửa prompt của nó."
+      },
+      {
+        "en": "Replace the judge with editor review of all 9,000 summaries, because human review is the ground truth for quality.",
+        "vi": "Thay judge bằng việc biên tập viên xem toàn bộ 9.000 bản tóm tắt, vì chấm bằng người là chuẩn thật về chất lượng."
+      },
+      {
+        "en": "End the labeling but have the judge rescore its own past outputs each month so drift shows up as a score change.",
+        "vi": "Dừng gán nhãn nhưng cho judge chấm lại các đầu ra cũ của chính nó mỗi tháng để drift hiện ra thành thay đổi điểm."
+      },
+      {
+        "en": "Keep a small recurring human-labeled sample to re-check agreement while the judge grades at scale.",
+        "vi": "Giữ một mẫu nhỏ gán nhãn bằng người lặp lại định kỳ để kiểm tra lại mức khớp trong khi judge chấm ở quy mô lớn."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "small recurring human-labeled sample"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Người chấm chậm và đắt nên không thay judge, nhưng vẫn cần một mẫu nhỏ định kỳ để kiểm judge còn khớp với người.",
+      "why_correct_vi": "Judge giúp eval chạy ở quy mô 9.000 bản/tháng; nhãn người dùng để hiệu chỉnh và kiểm định kỳ. Judge, rubric hay loại bài có thể thay đổi; không có nhãn người thì không ai biết mức khớp đã tụt. 150 nhãn/tháng là chi phí nhỏ cho tín hiệu đó.",
+      "why_wrong_vi": "A: judge có thể lệch vì nhiều lý do ngoài prompt (rubric, model, loại nội dung mới). B: 9.000 bản/tháng vượt xa năng lực chấm tay; làm quá tay. C: chấm lại bộ neo phát hiện judge drift nhưng không đo được mức khớp với người khi loại bài thay đổi.",
+      "concept_vi": "Người chấm linh hoạt nhưng chậm, đắt: dùng để hiệu chỉnh và kiểm định kỳ judge, không thay judge và cũng không bỏ hẳn.",
+      "tip_vi": "Đáp án 'bỏ hẳn người' và 'người chấm hết' đều là hai cực sai; chọn phương án giữ người ở vai trò kiểm định."
+    }
+  },
+  {
+    "id": "D4.3-021",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Judge lacks reference material",
+    "difficulty": 2,
+    "q_en": "A pet-insurance company's claims assistant answers 'is this treatment covered?' using the customer's policy wording. The LLM judge receives only the customer question and the assistant's answer, and is asked to grade correctness 1-5. Claims auditors find the judge gives confident 4s and 5s to answers that contradict the actual policy, especially for less common breeds and add-on riders. Order, length and author effects have been ruled out. Which change most directly fixes the judge design?",
+    "q_vi": "Trợ lý bồi thường của một công ty bảo hiểm thú cưng trả lời câu 'điều trị này có được chi trả không?' dựa trên điều khoản hợp đồng của khách. LLM judge chỉ nhận câu hỏi của khách và câu trả lời của trợ lý, rồi chấm độ đúng từ 1 tới 5. Kiểm toán viên bồi thường thấy judge tự tin cho 4 và 5 điểm cho những câu trả lời trái với hợp đồng thật, nhất là với giống ít gặp và điều khoản bổ sung. Ảnh hưởng của thứ tự, độ dài và tác giả đã được loại trừ. Thay đổi nào sửa thiết kế judge trực tiếp nhất?",
+    "options": [
+      {
+        "en": "Switch the judge to pairwise mode so it compares two answers instead of grading one in isolation.",
+        "vi": "Chuyển judge sang chế độ so cặp để nó so hai câu trả lời thay vì chấm riêng từng câu."
+      },
+      {
+        "en": "Add more breed and rider examples to the assistant's system prompt so its answers become more accurate.",
+        "vi": "Thêm ví dụ về giống và điều khoản bổ sung vào system prompt của trợ lý để câu trả lời chính xác hơn."
+      },
+      {
+        "en": "Give the judge the relevant policy wording, let it reason before scoring, and allow an Unknown verdict when it cannot decide.",
+        "vi": "Đưa cho judge điều khoản hợp đồng liên quan, cho nó suy luận trước khi chấm, và cho phép kết luận Unknown khi không quyết được."
+      },
+      {
+        "en": "Average the judge's score with a second judge from another model family to cancel out its errors.",
+        "vi": "Lấy trung bình điểm judge với một judge thứ hai từ dòng model khác để triệt tiêu sai số."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "policy wording",
+      "Unknown verdict"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Judge không có hợp đồng để đối chiếu nên phải đoán; cung cấp nguồn, cho suy luận và lối thoát Unknown.",
+      "why_correct_vi": "Muốn chấm 'đúng theo hợp đồng' thì judge phải thấy hợp đồng. Thiếu nguồn, judge chấm theo cảm giác câu trả lời nghe hợp lý, nên tự tin sai ở ca hiếm. Đưa điều khoản liên quan, cho suy luận trước khi cho điểm và cho phép Unknown thay vì ép đoán là sửa đúng thiết kế judge.",
+      "why_wrong_vi": "A: so cặp không cho judge thêm thông tin để biết câu nào đúng với hợp đồng. B: đó là sửa hệ thống được chấm, không sửa judge; judge vẫn không phát hiện được câu sai. D: hai judge cùng thiếu nguồn thì trung bình hai lần đoán vẫn là đoán.",
+      "concept_vi": "Judge chấm theo rubric cần đủ thông tin tham chiếu (nguồn, đáp án mẫu) và được phép nói 'không đủ thông tin' thay vì bị ép cho điểm.",
+      "tip_vi": "Khi đã loại trừ bốn kiểu bias, hãy xem judge có được cung cấp đủ dữ liệu để chấm hay không."
+    }
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "D3.1-021",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Unused MCP servers",
+    "difficulty": 2,
+    "q_en": "A manufacturer's quality agent investigates defect reports. Telemetry from 30 days of production traffic:\n```\nMCP server  tools exposed  tools called (30d)  definition tokens / request\nmes         61             2                   24,800\nplm         44             1                   17,300\nhr_portal   18             0                    6,100\ntotal       123            3 (+1 local tool)   48,200\n```\nThe agent's task needs exactly the three MCP tools it calls plus one local tool. The mes and plm servers include write tools such as release_lot and change_bom. Leadership asks for lower cost and fewer wrong-tool errors. Which recommendation best fits?",
+    "q_vi": "Agent chất lượng của một nhà sản xuất điều tra các báo cáo lỗi sản phẩm. Telemetry 30 ngày chạy thật ở artifact phía trên. Việc của agent cần đúng ba tool MCP nó đang gọi cộng một tool cục bộ. Server mes và plm có cả tool ghi như release_lot và change_bom. Ban lãnh đạo muốn giảm chi phí và giảm lỗi chọn nhầm tool. Đề xuất nào phù hợp nhất?",
+    "options": [
+      {"en": "Add prompt caching on the tool definitions so the 48,200 tokens are billed at the cached rate.", "vi": "Bật prompt caching cho phần định nghĩa tool để 48.200 token được tính giá cache."},
+      {"en": "Detach hr_portal and replace mes and plm with scoped servers exposing only the three tools in use.", "vi": "Gỡ hr_portal và thay mes, plm bằng các server đã thu hẹp chỉ có ba tool đang dùng."},
+      {"en": "Enable tool search on all 123 tools so only a handful of definitions load per request.", "vi": "Bật tool search cho cả 123 tool để mỗi request chỉ nạp vài định nghĩa."},
+      {"en": "Upgrade to the largest model tier so tool choice stays accurate across 123 tools.", "vi": "Nâng lên bậc model lớn nhất để chọn tool chính xác với 123 tool."}
+    ],
+    "answer": [1],
+    "keywords": ["Detach hr_portal"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Bỏ server không liên quan, thu hẹp hai server còn lại về đúng tool cần: giảm token, giảm nhầm và bỏ luôn quyền ghi thừa.",
+      "why_correct_vi": "hr_portal không có lần gọi nào và không liên quan tới điều tra lỗi; bỏ. mes và plm chỉ dùng ba trên 105 tool, phần còn lại có cả release_lot và change_bom là quyền ghi agent không cần. Thu hẹp về ba tool đưa định nghĩa từ 48.200 xuống vài nghìn token, bớt lựa chọn gây nhầm, và đóng luôn đường ghi vào hệ thống sản xuất.",
+      "why_wrong_vi": "A: caching làm rẻ phần định nghĩa nhưng không bớt nhầm lẫn và không bỏ quyền ghi. C: tool search giảm token nhưng 120 tool thừa, kể cả release_lot, vẫn gọi được. D: tốn hơn mà không sửa nguyên nhân là quá nhiều tool không cần.",
+      "concept_vi": "Telemetry 'tools called' so với 'tools exposed' là cách nhanh nhất để tìm tool và server nên bỏ hay thu hẹp.",
+      "tip_vi": "Khi mọi tool đều cần thì tool search hợp lý; khi phần lớn tool không được dùng thì bỏ hay thu hẹp mới đúng."
+    }
+  },
+  {
+    "id": "D3.1-022",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Scoping a calendar server",
+    "difficulty": 3,
+    "q_en": "A recruiting agent schedules candidate interviews. It must see when interviewers are free and create interview events on their calendars; it must not read the content of interviewers' other meetings, and it must not change or delete existing events. The calendar MCP server offers list_events (full details), get_free_busy, create_event, update_event and delete_event. A teammate proposes detaching the calendar server entirely and having coordinators book every interview by hand. What is the best configuration?",
+    "q_vi": "Một agent tuyển dụng xếp lịch phỏng vấn ứng viên. Nó phải biết khi nào người phỏng vấn rảnh và tạo sự kiện phỏng vấn trên lịch của họ; nó không được đọc nội dung các cuộc họp khác của người phỏng vấn, cũng không được sửa hay xoá sự kiện có sẵn. MCP server lịch có list_events (đầy đủ chi tiết), get_free_busy, create_event, update_event và delete_event. Một đồng nghiệp đề xuất gỡ hẳn server lịch và để điều phối viên tự đặt mọi buổi phỏng vấn. Cấu hình nào tốt nhất?",
+    "options": [
+      {"en": "Keep the full server and add a system prompt rule telling the agent not to open meeting details or delete any events.", "vi": "Giữ cả server và thêm luật trong system prompt dặn agent không mở chi tiết cuộc họp và không xoá sự kiện nào."},
+      {"en": "Detach the calendar server entirely and have the coordinators book every interview manually.", "vi": "Gỡ hẳn server lịch và để các điều phối viên tự đặt mọi buổi phỏng vấn."},
+      {"en": "Allow only get_free_busy and create_event by exact name, and deny list_events, update_event and delete_event.", "vi": "Chỉ cho phép get_free_busy và create_event theo đúng tên, chặn list_events, update_event và delete_event."},
+      {"en": "Allow list_events and create_event, since a coordinator's availability can be derived from the full event listings.", "vi": "Cho phép list_events và create_event, vì có thể suy ra lịch rảnh của điều phối viên từ danh sách sự kiện đầy đủ."}
+    ],
+    "answer": [2],
+    "keywords": ["get_free_busy and create_event"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Thu hẹp server về đúng hai thao tác cần, chặn phần còn lại bằng deny rule.",
+      "why_correct_vi": "Server cần cho việc nhưng rộng hơn mức cần. get_free_busy cho biết lịch rảnh mà không lộ nội dung cuộc họp, create_event là quyền ghi hẹp nhất đủ để đặt lịch. Liệt kê đúng tên trong allow rule để tool mới thêm vào không tự được duyệt, và deny ba tool còn lại để chặn bất kể permission mode.",
+      "why_wrong_vi": "A: lời dặn không chặn được lệnh gọi, mọi quyền đọc và xoá vẫn còn. B: bỏ tool cần cho việc là làm quá tay, đẩy toàn bộ việc về cho người. D: list_events đọc nội dung cuộc họp khác, đúng thứ bị cấm; có tool hẹp hơn đủ cho việc.",
+      "concept_vi": "Thu hẹp (scope down) khi tool hay server cần cho việc nhưng mở rộng hơn mức cần: giữ đúng thao tác cần, chọn biến thể trả ít dữ liệu nhất.",
+      "tip_vi": "Giữa 'bỏ hẳn' và 'giữ nguyên' thường có đáp án thu hẹp; đó hay là đáp án đúng khi tool thật sự cần."
+    }
+  },
+  {
+    "id": "D3.1-023",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "multi",
+    "topic": "Tool categories to remove",
+    "difficulty": 1,
+    "q_en": "During a least-privilege review of a retail returns agent, the architect sorts every tool by how it relates to the agent's defined task of checking return eligibility and issuing return labels. Each tool lands in one of four categories, plus a separate list for tools that let the agent act beyond its role. Tools in which TWO of the categories below should be removed? (Choose TWO.)",
+    "q_vi": "Trong đợt rà quyền tối thiểu của một agent xử lý hàng trả lại trong bán lẻ, kiến trúc sư xếp từng tool theo quan hệ với việc được giao là kiểm điều kiện trả hàng và cấp nhãn gửi trả. Mỗi tool rơi vào một trong bốn nhóm, cộng một danh sách riêng cho tool cho agent làm vượt vai trò. Tool thuộc HAI nhóm nào dưới đây nên bị bỏ? (Chọn HAI.)",
+    "options": [
+      {"en": "Required to complete the defined task.", "vi": "Cần để làm xong việc được giao."},
+      {"en": "Frequently used and reduces handoffs to staff.", "vi": "Dùng thường xuyên và giúp bớt chuyển việc cho nhân viên."},
+      {"en": "Occasionally useful for unrelated work.", "vi": "Thỉnh thoảng có ích cho việc khác không liên quan."},
+      {"en": "Kept for speculative future utility.", "vi": "Giữ để dành cho công dụng trong tương lai."},
+      {"en": "Read-only tools that cannot change any record.", "vi": "Tool chỉ đọc, không sửa được bản ghi nào."}
+    ],
+    "answer": [2, 3],
+    "keywords": ["unrelated work", "speculative future utility"],
+    "explain": {
+      "answer_vi": "Đáp án: C, D — Bỏ tool chỉ có ích cho việc khác và tool để dành cho tương lai.",
+      "why_correct_vi": "Hai nhóm này không phục vụ bước nào của việc kiểm điều kiện và cấp nhãn, nhưng vẫn mang quyền, tốn token định nghĩa và làm agent chọn tool kém đi. Tool vượt vai trò (như gửi thẳng ra ngoài hay quản trị hệ thống không liên quan) thì bỏ luôn mà không cần xếp nhóm.",
+      "why_wrong_vi": "A: tool cần cho việc thì giữ. B: tool dùng thường xuyên giúp bớt chuyển tay cũng giữ, có thể thu hẹp hay thay cách truy cập. E: chỉ đọc không phải tiêu chí giữ hay bỏ; tool đọc không liên quan vẫn nên bỏ, tool đọc cần thiết thì giữ.",
+      "concept_vi": "Bốn nhóm của Exam Guide: required to complete defined tasks; frequently used and reduces handoffs; occasionally useful for unrelated work; speculative future utility.",
+      "tip_vi": "'Chỉ đọc nên vô hại' là một bẫy: tool đọc vẫn có thể lộ dữ liệu và làm loãng danh sách tool."
+    }
+  }
+]

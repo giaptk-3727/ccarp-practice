@@ -1,0 +1,308 @@
+[
+  {
+    "id": "D5.5-016",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "US-only inference location",
+    "difficulty": 2,
+    "q_en": "A US state workforce agency uses Claude through the Claude API to summarize unemployment appeal files. A new state data policy requires that model inference on claimant data run only in the United States. The agency's request wrapper currently sends the configuration below. The team wants to keep using the Claude API, its existing workspace and the features it already relies on, and to change as little as possible.\n```json\n{\n  \"model\": \"<mid-tier>\",\n  \"inference_geo\": \"global\",\n  \"max_tokens\": 2000,\n  \"metadata\": {\"workspace\": \"appeals-prod\"}\n}\n```\nWhich change satisfies the policy with the least disruption?",
+    "q_vi": "Một cơ quan lao động cấp bang ở Mỹ dùng Claude qua Claude API để tóm tắt hồ sơ khiếu nại trợ cấp thất nghiệp. Chính sách dữ liệu mới của bang yêu cầu việc chạy model trên dữ liệu người nộp đơn chỉ diễn ra ở Mỹ. Wrapper gửi request của cơ quan hiện dùng cấu hình bên trên (xem artifact phía trên). Đội muốn tiếp tục dùng Claude API, workspace hiện có và các tính năng đang dùng, và thay đổi ít nhất có thể. Thay đổi nào đáp ứng chính sách mà ít xáo trộn nhất?",
+    "options": [
+      {
+        "en": "Enable ZDR on the organization, so that no claimant data remains outside the United States after processing.",
+        "vi": "Bật ZDR cho tổ chức, để không dữ liệu người nộp đơn nào còn nằm ngoài nước Mỹ sau khi xử lý."
+      },
+      {
+        "en": "Set inference_geo to \"us\" on every request, and record the setting as the evidence for the policy.",
+        "vi": "Đặt inference_geo là \"us\" cho mọi request, và ghi cấu hình này làm bằng chứng cho chính sách."
+      },
+      {
+        "en": "Migrate to Amazon Bedrock in a US region, since only a cloud platform can pin inference to one country.",
+        "vi": "Chuyển sang Amazon Bedrock ở một vùng của Mỹ, vì chỉ nền tảng đám mây mới ghim được việc chạy model vào một quốc gia."
+      },
+      {
+        "en": "Redact claimant names and Social Security numbers, so the remaining text is not claimant data.",
+        "vi": "Che tên và số an sinh xã hội của người nộp đơn, để phần văn bản còn lại không còn là dữ liệu người nộp đơn."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "inference_geo to \"us\""
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Trên Claude API, inference_geo chọn nơi model chạy và có giá trị \"us\", nên chỉ cần đổi tham số này.",
+      "why_correct_vi": "Ràng buộc là nơi chạy model, và Claude API đáp ứng được trực tiếp bằng inference_geo \"us\". Đội giữ được surface, workspace và tính năng đang dùng; cấu hình request là bằng chứng kiểm tra được. Không phải mọi yêu cầu residency đều buộc đổi surface, chỉ khi vùng cần có không được Claude API hỗ trợ.",
+      "why_wrong_vi": "A: ZDR quyết định thời gian lưu, không quyết định nơi chạy. C: Bedrock cũng đạt nhưng kéo theo chuyển surface và mất tính năng, trái với yêu cầu ít xáo trộn. D: hồ sơ khiếu nại vẫn là dữ liệu người nộp đơn dù bỏ vài trường.",
+      "concept_vi": "Claude API: inference_geo có \"us\" và \"global\"; yêu cầu chạy trong Mỹ đáp ứng được tại chỗ, yêu cầu chạy trong EU thì không.",
+      "tip_vi": "Xem vùng mà nghĩa vụ đòi có được surface hiện tại hỗ trợ không trước khi chọn đáp án 'chuyển nền tảng'."
+    }
+  },
+  {
+    "id": "D5.5-017",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "multi",
+    "topic": "Tenant isolation control set",
+    "difficulty": 2,
+    "q_en": "A marketing-analytics SaaS runs a Claude assistant that reads each client's campaign briefs and performance exports, which are uploaded through the Files API. All clients are served from one Claude API organization. Client contracts require that no client's data can be read by another client, and that the vendor be able to show an auditor how this is enforced. A recent design proposal keeps a single workspace for simplicity and relies on the assistant's system prompt, which names the current client and instructs Claude to use only that client's files. Which TWO controls should replace the proposal? (Choose TWO.)",
+    "q_vi": "Một SaaS phân tích marketing chạy trợ lý Claude đọc brief chiến dịch và file xuất số liệu của từng khách hàng, được tải lên qua Files API. Mọi khách hàng chạy chung một tổ chức Claude API. Hợp đồng yêu cầu dữ liệu của khách này không bị khách khác đọc được, và nhà cung cấp phải chỉ cho kiểm toán viên thấy điều đó được thực thi thế nào. Một đề xuất thiết kế gần đây giữ một workspace cho đơn giản và dựa vào system prompt, trong đó ghi tên khách hàng hiện tại và dặn Claude chỉ dùng file của khách đó. Hai control nào nên thay đề xuất này? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "A separate workspace per client, with API keys scoped to that workspace's resources.",
+        "vi": "Một workspace riêng cho mỗi khách hàng, với API key giới hạn trong tài nguyên của workspace đó."
+      },
+      {
+        "en": "Uploading all files to the Default Workspace and tagging each file name with the client identifier.",
+        "vi": "Tải mọi file lên Default Workspace và gắn mã khách hàng vào tên mỗi file."
+      },
+      {
+        "en": "A stronger system prompt that repeats the client restriction before and after the file list.",
+        "vi": "Một system prompt chặt hơn, nhắc lại giới hạn khách hàng trước và sau danh sách file."
+      },
+      {
+        "en": "Filtering every application query by the tenant of the authenticated user, with a cross-tenant access test.",
+        "vi": "Lọc mọi truy vấn của ứng dụng theo tenant của người dùng đã đăng nhập, kèm test truy cập chéo giữa các tenant."
+      },
+      {
+        "en": "Enabling ZDR, so that one client's files are not kept where another client could reach them.",
+        "vi": "Bật ZDR, để file của khách này không bị giữ ở chỗ khách khác với tới được."
+      }
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "keywords": [
+      "separate workspace per client",
+      "Filtering every application query"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Cách ly tenant cần ranh giới ở hạ tầng (workspace, key riêng) và ở code ứng dụng (lọc theo tenant), kèm test làm bằng chứng.",
+      "why_correct_vi": "Với Files API, workspace là ranh giới cách ly: key nào vào được workspace thì đọc được mọi file trong đó. Workspace và key riêng cho mỗi khách chặn truy cập chéo ở tầng API, còn lọc theo tenant ở mọi truy vấn chặn ở tầng ứng dụng. Danh sách workspace, key và kết quả test truy cập chéo là thứ đưa cho kiểm toán viên.",
+      "why_wrong_vi": "B: Default Workspace dùng được bởi mọi service account và người có quyền API, gắn tên file không phải kiểm soát truy cập. C: lời dặn trong prompt không phải ranh giới, model vẫn đọc được mọi thứ trong context. E: ZDR là chuyện nhà cung cấp lưu bao lâu, không liên quan tới ai đọc được file.",
+      "concept_vi": "Cách ly tenant: workspace và API key riêng trên Claude API (kèm spend/rate limit riêng), cột tenant và lọc theo tenant trong code.",
+      "tip_vi": "Control 'phải đúng mọi lần' thì chọn ranh giới trong hạ tầng và code, không chọn lời dặn model."
+    }
+  },
+  {
+    "id": "D5.5-018",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "BAA scope and consumer plans",
+    "difficulty": 1,
+    "q_en": "A home-health agency has a signed BAA with Anthropic and a HIPAA-ready Claude API organization that powers its visit-note summarizer. Several nurses find the summarizer slow to reach from the field, so they have started pasting visit notes, with patient names and medications, into their personal Claude Pro accounts on their phones to get quick summaries. The clinical director says this is fine because the agency already has a BAA with Anthropic. How should the architect respond?",
+    "q_vi": "Một đơn vị chăm sóc sức khoẻ tại nhà đã ký BAA với Anthropic và có tổ chức Claude API đã bật HIPAA readiness, chạy công cụ tóm tắt ghi chú thăm khám. Một số y tá thấy công cụ khó truy cập khi đi thực địa, nên bắt đầu dán ghi chú thăm khám, có tên bệnh nhân và thuốc đang dùng, vào tài khoản Claude Pro cá nhân trên điện thoại để tóm tắt nhanh. Giám đốc lâm sàng cho rằng việc này ổn vì đơn vị đã có BAA với Anthropic. Kiến trúc sư nên trả lời thế nào?",
+    "options": [
+      {
+        "en": "It is acceptable, as long as nurses delete each conversation after copying the summary into the record.",
+        "vi": "Chấp nhận được, miễn là y tá xoá từng cuộc hội thoại sau khi chép bản tóm tắt vào hồ sơ."
+      },
+      {
+        "en": "It is acceptable, because a BAA covers every Anthropic product used by the agency's staff, including consumer plans.",
+        "vi": "Chấp nhận được, vì BAA bao phủ mọi sản phẩm Anthropic mà nhân viên cơ quan sử dụng, kể cả gói consumer."
+      },
+      {
+        "en": "It must stop, since the BAA does not cover consumer plans; make the BAA-covered summarizer reachable from the field.",
+        "vi": "Phải dừng, vì BAA không bao phủ gói consumer; làm cho công cụ tóm tắt có BAA truy cập được khi đi thực địa."
+      },
+      {
+        "en": "It must stop until ZDR is enabled on the nurses' personal accounts through the agency's sales contact.",
+        "vi": "Phải dừng cho tới khi bật ZDR cho tài khoản cá nhân của y tá qua đầu mối sales của đơn vị."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "BAA does not cover consumer plans"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — BAA không áp cho sản phẩm consumer như Claude Free, Pro hay Max, nên PHI dán vào đó nằm ngoài phạm vi bảo vệ.",
+      "why_correct_vi": "BAA chỉ có hiệu lực với dịch vụ được bao phủ, ở đây là tổ chức Claude API đã bật HIPAA readiness. Tài khoản Pro cá nhân không nằm trong đó. Cách bền là sửa nguyên nhân khiến y tá đi đường vòng: cho công cụ có BAA truy cập được từ thực địa.",
+      "why_wrong_vi": "A: xoá sau đó không đưa lần xử lý trước vào phạm vi BAA. B: sai phạm vi của BAA. D: ZDR không áp cho sản phẩm consumer, và cũng không thay BAA cho PHI.",
+      "concept_vi": "BAA không áp cho sản phẩm consumer, cho việc xử lý PHI trong giao diện Console, và cho công cụ bên thứ ba mà ứng dụng kết nối.",
+      "tip_vi": "Hỏi 'dữ liệu đi qua đường nào' trước khi hỏi 'đã có hợp đồng chưa'; hợp đồng chỉ phủ đúng dịch vụ ghi trong đó."
+    }
+  },
+  {
+    "id": "D5.5-019",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "multi",
+    "topic": "Recording residency trade-offs",
+    "difficulty": 3,
+    "q_en": "A French energy utility must process customer meter disputes in the EU, so its architects chose Claude on Amazon Bedrock through an EU regional endpoint instead of the Claude API. The original design assumed Claude Managed Agents for the dispute workflow and a nightly Message Batches run that re-scores open disputes. The ADR draft below is up for review.\n```\nADR-021 Deployment surface for dispute assistant\nDecision: Claude on Amazon Bedrock, eu-west-3 regional endpoint\nRationale: satisfies EU processing obligation\nConsequences: none; all original requirements remain met\n```\nWhich TWO consequences must the ADR record? (Choose TWO.)",
+    "q_vi": "Một công ty năng lượng ở Pháp phải xử lý khiếu nại về chỉ số công tơ của khách hàng trong EU, nên kiến trúc sư chọn Claude trên Amazon Bedrock qua endpoint theo vùng ở EU thay vì Claude API. Thiết kế ban đầu giả định dùng Claude Managed Agents cho quy trình khiếu nại, và một lượt Message Batches chạy đêm để chấm lại các khiếu nại đang mở. Bản nháp ADR bên trên đang chờ review (xem artifact phía trên). ADR phải ghi hai hệ quả nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "The team must run its own agent loop and session state, because Managed Agents are not available on Bedrock.",
+        "vi": "Đội phải tự chạy agent loop và giữ session state, vì Bedrock không có Managed Agents."
+      },
+      {
+        "en": "The nightly re-scoring must be redesigned, because the Message Batches API is not available on Bedrock.",
+        "vi": "Lượt chấm lại ban đêm phải thiết kế lại, vì Bedrock không có Message Batches API."
+      },
+      {
+        "en": "ZDR must now be enabled, because Bedrock requires it for any regional endpoint.",
+        "vi": "Giờ phải bật ZDR, vì Bedrock đòi điều đó với mọi endpoint theo vùng."
+      },
+      {
+        "en": "A data processing agreement is no longer needed, because the processing stays inside the EU.",
+        "vi": "Không còn cần thoả thuận xử lý dữ liệu, vì việc xử lý nằm trong EU."
+      },
+      {
+        "en": "Response latency will be lower than on the Claude API, so the dispute SLA can be tightened.",
+        "vi": "Độ trễ phản hồi sẽ thấp hơn Claude API, nên có thể siết SLA xử lý khiếu nại."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "own agent loop and session state",
+      "nightly re-scoring must be redesigned"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Chọn Bedrock vì residency là chấp nhận mất Managed Agents và Message Batches; ADR phải nói rõ thay vì ghi 'không có hệ quả'.",
+      "why_correct_vi": "Bedrock không có Claude Managed Agents, nên đội tự giữ agent loop và session state. Bedrock cũng không có Message Batches API và Files API, nên lượt chấm lại ban đêm phải đổi sang cách khác với chi phí cao hơn. Tính năng mới cũng thường lên Bedrock chậm hơn. Ghi rõ các đánh đổi này mới là ADR trung thực.",
+      "why_wrong_vi": "C: không có yêu cầu như vậy; ZDR và vùng xử lý là hai chiều khác nhau. D: GDPR vẫn đòi thoả thuận xử lý dữ liệu, ở đây là với AWS. E: không có cơ sở cho rằng độ trễ thấp hơn, đây là cam kết không chứng minh được.",
+      "concept_vi": "Chọn surface theo residency luôn kèm đánh đổi về tính năng và phần runtime phải tự giữ; ADR phải ghi ra.",
+      "tip_vi": "'Consequences: none' hay 'mọi yêu cầu vẫn đạt' là dấu hiệu của đáp án sai trong câu về đánh đổi."
+    }
+  },
+  {
+    "id": "D5.5-020",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Data minimization by placeholders",
+    "difficulty": 2,
+    "q_en": "A Spanish airline uses Claude, deployed through an EU-region surface, to draft replies to baggage-delay claims. Each claim email carries the passenger's full name, home address, phone number, passport number, flight number and bag tag. The drafted reply needs only the flight number, bag tag and a greeting with the passenger's first name, and the final letter is mailed to the home address on file. The data protection officer asks for a control that limits personal data sent to the model to what drafting needs, without degrading reply quality. Which control fits?",
+    "q_vi": "Một hãng hàng không ở Tây Ban Nha dùng Claude, triển khai qua surface ở vùng EU, để soạn thư trả lời khiếu nại chậm hành lý. Mỗi email khiếu nại có họ tên đầy đủ, địa chỉ nhà, số điện thoại, số hộ chiếu, số hiệu chuyến bay và mã thẻ hành lý. Thư trả lời chỉ cần số hiệu chuyến bay, mã thẻ hành lý và lời chào có tên gọi của hành khách, còn thư cuối cùng được gửi tới địa chỉ nhà đã lưu. Cán bộ bảo vệ dữ liệu cần một control giới hạn dữ liệu cá nhân gửi cho model ở mức việc soạn thư cần, mà không làm giảm chất lượng thư. Control nào phù hợp?",
+    "options": [
+      {
+        "en": "Replace address, phone and passport number with placeholders in code before the call, and fill in fields afterwards if needed.",
+        "vi": "Thay địa chỉ, số điện thoại và số hộ chiếu bằng placeholder trong code trước lời gọi, rồi điền lại sau nếu cần."
+      },
+      {
+        "en": "Instruct the model in the system prompt not to repeat addresses, phone numbers or passport numbers in drafts.",
+        "vi": "Dặn model trong system prompt không nhắc lại địa chỉ, số điện thoại hay số hộ chiếu trong bản nháp."
+      },
+      {
+        "en": "Enable ZDR, so that the full claim email is not retained by the provider after the draft has been returned.",
+        "vi": "Bật ZDR, để toàn bộ email khiếu nại không bị nhà cung cấp lưu lại sau khi bản nháp đã được trả về."
+      },
+      {
+        "en": "Send only the flight number and bag tag, and drop the passenger's name from the greeting entirely, using a generic one.",
+        "vi": "Chỉ gửi số chuyến bay và mã hành lý, và bỏ hẳn tên hành khách khỏi lời chào, dùng lời chào chung."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "placeholders in code before the call"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Che trong code phần dữ liệu cá nhân mà việc soạn thư không cần, rồi điền lại sau; model chỉ thấy đủ dữ liệu để làm việc.",
+      "why_correct_vi": "Nghĩa vụ là giảm thiểu dữ liệu gửi tới model. Địa chỉ, số điện thoại và số hộ chiếu không cần cho nội dung thư, nên code thay bằng placeholder trước lời gọi; địa chỉ gửi thư lấy từ hồ sơ trong hệ thống. Tên gọi được giữ vì lời chào cần, nên chất lượng thư không giảm.",
+      "why_wrong_vi": "B: lời dặn không ngăn dữ liệu tới model, chỉ ảnh hưởng tới output. C: ZDR lo thời gian lưu, không giảm lượng dữ liệu gửi đi. D: bỏ cả tên là làm quá tay, giảm chất lượng thư mà nghĩa vụ không đòi.",
+      "concept_vi": "Che PII ở tầng ứng dụng: chỉ bỏ phần việc đang làm không cần, chạy trong code trước lời gọi model, điền lại sau.",
+      "tip_vi": "Đáp án đúng giữ đúng phần dữ liệu cần cho use case; bỏ hết hay không bỏ gì đều là bẫy."
+    }
+  },
+  {
+    "id": "D5.5-021",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "multi",
+    "topic": "Evidencing data subject erasure",
+    "difficulty": 3,
+    "q_en": "A Polish job board uses Claude to draft feedback messages to candidates. Candidate CVs, drafted messages and request logs are stored in the job board's own systems in the EU, and Claude runs on an EU regional endpoint. Under GDPR, a candidate submitted an erasure request, and the regulator asked the job board to show how it guarantees deletion of that person's data across the AI feature. Today, CVs are deleted on request, but drafts live in a separate store with no retention setting, and request logs record full prompts keyed only by request ID. Which TWO controls should the job board add? (Choose TWO.)",
+    "q_vi": "Một trang tuyển dụng ở Ba Lan dùng Claude để soạn thư phản hồi cho ứng viên. CV, thư đã soạn và log request được lưu trong hệ thống của chính trang tuyển dụng ở EU, và Claude chạy qua endpoint theo vùng ở EU. Theo GDPR, một ứng viên gửi yêu cầu xoá dữ liệu, và cơ quan quản lý yêu cầu trang tuyển dụng chỉ ra cách bảo đảm xoá dữ liệu của người đó trong toàn bộ tính năng AI. Hiện CV được xoá theo yêu cầu, nhưng thư nháp nằm ở một kho riêng không có cấu hình thời hạn lưu, còn log request ghi nguyên prompt và chỉ đánh khoá theo request ID. Trang tuyển dụng nên thêm hai control nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Key drafts and request logs by candidate so one erasure job finds and deletes every record, with a test log as evidence.",
+        "vi": "Đánh khoá thư nháp và log request theo ứng viên, để một job xoá tìm và xoá được mọi bản ghi, kèm log test làm bằng chứng."
+      },
+      {
+        "en": "Configure an explicit retention period for the drafts store and the request logs, not only for CVs.",
+        "vi": "Cấu hình thời hạn lưu rõ ràng cho kho thư nháp và log request, không chỉ cho CV."
+      },
+      {
+        "en": "Enable ZDR on the model provider side, which removes the candidate's data from all of the job board's stores.",
+        "vi": "Bật ZDR ở phía nhà cung cấp model, việc này xoá dữ liệu ứng viên khỏi mọi kho của trang tuyển dụng."
+      },
+      {
+        "en": "Add a system prompt instruction telling Claude to forget candidates who have requested erasure.",
+        "vi": "Thêm câu dặn trong system prompt yêu cầu Claude quên những ứng viên đã yêu cầu xoá."
+      },
+      {
+        "en": "Move the model to a different EU region, so that earlier processing records no longer apply.",
+        "vi": "Chuyển model sang một vùng EU khác, để các bản ghi xử lý trước đó không còn áp dụng."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "Key drafts and request logs by candidate",
+      "explicit retention period"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Quyền xoá phải được thực thi trên mọi chỗ nền tảng giữ dữ liệu, và mọi chỗ đó cần thời hạn lưu rõ ràng.",
+      "why_correct_vi": "Thư nháp và log nằm trong hệ thống của trang tuyển dụng, nên chính trang phải tìm và xoá được chúng theo từng người; log chỉ đánh khoá theo request ID thì không tìm được. Thời hạn lưu rõ ràng cho mọi kho là phần riêng của bộ control GDPR. Bằng chứng là job xoá có log test và cấu hình thời hạn lưu.",
+      "why_wrong_vi": "C: ZDR chỉ áp cho phía nhà cung cấp model, không chạm tới kho của trang tuyển dụng. D: model không lưu ứng viên giữa các lời gọi; dữ liệu nằm trong kho, lời dặn không xoá được gì. E: đổi vùng không xoá dữ liệu đã lưu.",
+      "concept_vi": "Bộ control GDPR: thoả thuận xử lý dữ liệu, thời hạn lưu cho mọi chỗ lưu, giảm thiểu dữ liệu gửi đi, quy trình xử lý quyền của chủ thể dữ liệu.",
+      "tip_vi": "Dữ liệu nằm trong hệ thống của bạn thì control phải nằm trong hệ thống của bạn; đừng đẩy sang nhà cung cấp model."
+    }
+  },
+  {
+    "id": "D5.5-022",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Feedback loop outside BAA",
+    "difficulty": 2,
+    "q_en": "A behavioral-health app uses a HIPAA-ready Claude API organization, under a signed BAA, to draft therapist follow-up notes. A product manager added a \"rate this draft\" button that posts the full draft and the client's message to a third-party product-analytics tool, so the team can study weak drafts. The analytics vendor has no BAA with the app, and the drafts routinely mention diagnoses. The product manager notes that the model traffic itself is fully covered by the BAA. What should the architect require?",
+    "q_vi": "Một ứng dụng sức khoẻ tâm thần dùng tổ chức Claude API đã bật HIPAA readiness, có BAA đã ký, để soạn ghi chú theo dõi cho nhà trị liệu. Một quản lý sản phẩm thêm nút \"đánh giá bản nháp\" gửi nguyên bản nháp và tin nhắn của khách hàng sang một công cụ phân tích sản phẩm của bên thứ ba, để đội nghiên cứu các bản nháp kém. Nhà cung cấp công cụ phân tích không có BAA với ứng dụng, và bản nháp thường nhắc tới chẩn đoán. Quản lý sản phẩm lưu ý rằng lưu lượng tới model đã được BAA bao phủ đầy đủ. Kiến trúc sư nên yêu cầu gì?",
+    "options": [
+      {
+        "en": "Keep the button, because the Anthropic BAA extends to tools connected to a HIPAA-ready organization.",
+        "vi": "Giữ nút, vì BAA với Anthropic mở rộng sang các công cụ kết nối với tổ chức đã bật HIPAA readiness."
+      },
+      {
+        "en": "Keep the button and enable ZDR on the organization, so that drafts sent to the analytics tool are not retained.",
+        "vi": "Giữ nút này và bật ZDR cho tổ chức, để các bản nháp gửi tới công cụ phân tích không bị lưu lại."
+      },
+      {
+        "en": "Keep the button but have the model rewrite each draft without diagnoses before it is sent to the analytics tool.",
+        "vi": "Giữ nút này nhưng cho model viết lại từng bản nháp không kèm chẩn đoán trước khi gửi tới công cụ phân tích."
+      },
+      {
+        "en": "Stop sending PHI to the analytics tool, since the BAA does not cover third-party tools; send only a rating and draft ID.",
+        "vi": "Dừng gửi PHI sang công cụ phân tích, vì BAA không bao phủ công cụ bên thứ ba; chỉ gửi điểm đánh giá và ID bản nháp."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "BAA does not cover third-party tools",
+      "rating and draft ID"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — BAA với Anthropic không áp cho dữ liệu đi qua công cụ bên thứ ba; phần đó công ty phải tự lo.",
+      "why_correct_vi": "Nút đánh giá tạo một luồng PHI mới sang nhà cung cấp không có BAA. Lưu lượng tới model có được bảo vệ cũng không cứu được luồng này. Chỉ gửi điểm và ID vẫn giữ được mục đích phân tích; đội xem nội dung bản nháp trong hệ thống nội bộ có phân quyền khi cần.",
+      "why_wrong_vi": "A: sai phạm vi BAA. B: ZDR áp cho phía Anthropic, không ảnh hưởng tới công cụ của bên thứ ba. C: dựa vào model tự bỏ chẩn đoán là lời dặn không bảo đảm mọi lần, và tin nhắn của khách vẫn chứa PHI.",
+      "concept_vi": "Phạm vi BAA dừng ở dịch vụ được bao phủ; mọi vòng phản hồi, analytics hay tool kết nối ngoài đó cần control riêng.",
+      "tip_vi": "Tìm luồng dữ liệu 'phụ' như nút góp ý hay analytics; đề hay giấu vi phạm ở đó chứ không ở lời gọi model."
+    }
+  }
+]

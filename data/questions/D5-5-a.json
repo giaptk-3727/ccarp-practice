@@ -1,0 +1,338 @@
+[
+  {
+    "id": "D5.5-001",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Residency versus ZDR",
+    "difficulty": 1,
+    "q_en": "An insurer based in Austria is building a claims-intake assistant that reads policyholder letters and drafts acknowledgement replies. Its data protection officer has written one binding requirement into the project charter: policyholder data and every model input must be processed inside the EU. The engineering lead prefers the Claude API because the team already has an organization there, and proposes enabling zero data retention (ZDR) on it, arguing that if nothing is stored, nothing has effectively left the EU. The team can accept slower access to new features if necessary. Which control set satisfies the charter requirement?",
+    "q_vi": "Một công ty bảo hiểm ở Áo xây trợ lý tiếp nhận hồ sơ bồi thường, đọc thư của khách hàng và soạn thư xác nhận. Cán bộ bảo vệ dữ liệu ghi một yêu cầu bắt buộc vào điều lệ dự án: dữ liệu khách hàng và mọi input của model phải được xử lý trong EU. Trưởng nhóm kỹ thuật muốn dùng Claude API vì đội đã có sẵn tổ chức ở đó, và đề xuất bật zero data retention (ZDR), lập luận rằng không lưu gì thì cũng như dữ liệu chưa rời EU. Đội chấp nhận được việc dùng tính năng mới chậm hơn nếu cần. Bộ control nào đáp ứng yêu cầu trong điều lệ?",
+    "options": [
+      {
+        "en": "Run Claude on Amazon Bedrock through an EU regional endpoint, and record the feature lag and runtime ownership that this surface brings.",
+        "vi": "Chạy Claude trên Amazon Bedrock qua endpoint theo vùng ở EU, và ghi lại việc tính năng lên chậm hơn cùng phần runtime đội phải tự giữ."
+      },
+      {
+        "en": "Keep the Claude API and enable ZDR on the organization, so that no prompt or output is stored after the response returns.",
+        "vi": "Giữ Claude API và bật ZDR cho tổ chức, để không prompt hay output nào bị lưu sau khi trả response."
+      },
+      {
+        "en": "Keep the Claude API, store all letters and drafts in an EU database, and send only the current letter to the model.",
+        "vi": "Giữ Claude API, lưu mọi thư và bản nháp trong database ở EU, và chỉ gửi bức thư đang xử lý cho model."
+      },
+      {
+        "en": "Keep the Claude API and redact policyholder names before each call, since anonymised text is no longer policyholder data.",
+        "vi": "Giữ Claude API và che tên khách hàng trước mỗi lời gọi, vì văn bản đã ẩn danh không còn là dữ liệu khách hàng."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "EU regional endpoint"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Ràng buộc là nơi xử lý, nên phải chọn surface có endpoint chạy trong EU và chấp nhận đánh đổi đi kèm.",
+      "why_correct_vi": "Yêu cầu nói rõ mọi input của model phải được xử lý trong EU, tức là ràng buộc về vị trí xử lý. Trên Claude API, inference_geo chỉ có lựa chọn us và global, nên không đáp ứng được. Bedrock có endpoint theo vùng chỉ chạy trong vùng AWS đã chọn ở EU; đổi lại tính năng mới lên chậm hơn và đội tự giữ agent loop, phải ghi rõ các đánh đổi này.",
+      "why_wrong_vi": "B: ZDR chỉ quyết định giữ dữ liệu bao lâu, request không lưu vẫn được xử lý ngoài EU. C: lưu trữ ở EU không làm thay đổi nơi model xử lý input. D: che tên không biến thư bồi thường thành dữ liệu ẩn danh, và nghĩa vụ áp cho mọi input chứ không chỉ tên.",
+      "concept_vi": "Residency (xử lý ở đâu) và retention (giữ bao lâu) là hai chiều khác nhau; mỗi chiều cần control riêng.",
+      "tip_vi": "Thấy ZDR được đưa ra để giải yêu cầu về vùng xử lý thì loại ngay: đúng tên mà sai chiều."
+    }
+  },
+  {
+    "id": "D5.5-002",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "HIPAA readiness versus ZDR",
+    "difficulty": 2,
+    "q_en": "A chain of US dental clinics will use the Claude API to summarize patient intake forms that contain treatment history and insurance details. The compliance analyst drafted the checklist below for the go-live review. The architect must sign off on the control set that evidences HIPAA compliance for the API traffic, without adding controls that create no additional protection.\n```\nHIPAA go-live checklist (draft v2)\n[ ] Business Associate Agreement signed with Anthropic\n[ ] HIPAA readiness enabled on the API organization\n[ ] Zero data retention requested from sales for the same org\n[ ] Intake summaries stored in clinic EHR with role-based access\n```\nWhich change should the architect make to the checklist?",
+    "q_vi": "Một chuỗi phòng khám nha khoa ở Mỹ dùng Claude API để tóm tắt phiếu tiếp nhận bệnh nhân, có tiền sử điều trị và thông tin bảo hiểm. Chuyên viên tuân thủ soạn checklist bên trên cho buổi review trước khi chạy thật. Kiến trúc sư phải ký duyệt bộ control chứng minh tuân thủ HIPAA cho lưu lượng API, mà không thêm control không đem lại bảo vệ gì thêm. Kiến trúc sư nên sửa checklist thế nào?",
+    "options": [
+      {
+        "en": "Keep every item, because ZDR is what makes the BAA enforceable for prompts and outputs on the API.",
+        "vi": "Giữ nguyên mọi mục, vì ZDR là thứ làm BAA có hiệu lực với prompt và output trên API."
+      },
+      {
+        "en": "Remove the ZDR item, because HIPAA readiness already applies broader protections for PHI on the API.",
+        "vi": "Bỏ mục ZDR, vì HIPAA readiness đã áp bộ bảo vệ rộng hơn cho PHI trên API."
+      },
+      {
+        "en": "Remove the BAA item, because HIPAA readiness and ZDR together cover PHI without a signed agreement.",
+        "vi": "Bỏ mục BAA, vì HIPAA readiness cùng ZDR đã bao phủ PHI mà không cần thoả thuận đã ký."
+      },
+      {
+        "en": "Replace HIPAA readiness with ZDR, because not retaining PHI is the core requirement of HIPAA for any API user.",
+        "vi": "Thay HIPAA readiness bằng ZDR, vì không lưu PHI là yêu cầu cốt lõi của HIPAA đối với mọi người dùng API."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Remove the ZDR item",
+      "broader protections"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Với PHI trên Claude API, BAA đã ký cùng HIPAA readiness là bộ control; ZDR không cần thêm.",
+      "why_correct_vi": "HIPAA readiness áp bộ bảo vệ rộng hơn ZDR, gồm mã hoá, kiểm soát truy cập và audit logging cho PHI trong suốt vòng đời. Vì vậy tổ chức xử lý PHI qua Claude API không cần bật thêm ZDR. Bằng chứng cần đưa ra là BAA đã ký và trạng thái HIPAA readiness của tổ chức.",
+      "why_wrong_vi": "A: ZDR không phải điều kiện để BAA có hiệu lực, giữ nó chỉ thêm việc. C: thiếu BAA đã ký thì không có cơ sở pháp lý để bên khác xử lý PHI. D: HIPAA không chỉ là không lưu; ZDR không thay được bộ bảo vệ của HIPAA readiness.",
+      "concept_vi": "PHI trên Claude API: ký BAA, bật HIPAA readiness ở cấp tổ chức; ZDR là control cho nghĩa vụ 'không lưu nội dung', không phải cho HIPAA.",
+      "tip_vi": "Đề cũ hay ghép 'Enterprise + ZDR cho HIPAA'; theo cách hiện nay, có PHI trên API thì chọn HIPAA readiness."
+    }
+  },
+  {
+    "id": "D5.5-003",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "multi",
+    "topic": "HIPAA readiness design consequences",
+    "difficulty": 2,
+    "q_en": "A telehealth provider signed a BAA and will enable HIPAA readiness on its Claude API organization to process visit transcripts containing PHI. The current design has three parts: the same organization also serves an internal marketing copy tool that needs features outside HIPAA readiness; a nightly job summarizes all of the day's visits through the Message Batches API to save cost; and lab reports are uploaded once through the Files API and referenced by file ID. The compliance team wants the design changed before HIPAA readiness is switched on, so nothing breaks or falls outside the BAA. Which TWO changes are required? (Choose TWO.)",
+    "q_vi": "Một nhà cung cấp khám bệnh từ xa đã ký BAA và sẽ bật HIPAA readiness cho tổ chức Claude API để xử lý bản ghi buổi khám có PHI. Thiết kế hiện tại có ba phần: cùng tổ chức đó còn phục vụ một công cụ viết nội dung marketing nội bộ cần các tính năng ngoài HIPAA readiness; một job chạy đêm tóm tắt mọi buổi khám trong ngày qua Message Batches API để giảm chi phí; và kết quả xét nghiệm được tải lên một lần qua Files API rồi tham chiếu bằng file ID. Đội tuân thủ muốn sửa thiết kế trước khi bật HIPAA readiness, để không có gì hỏng hay nằm ngoài BAA. Cần hai thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Move the marketing tool to a separate organization, because HIPAA readiness applies to the whole organization and cannot be switched off.",
+        "vi": "Chuyển công cụ marketing sang một tổ chức riêng, vì HIPAA readiness áp cho cả tổ chức và không tắt được."
+      },
+      {
+        "en": "Replace the nightly batch with synchronous calls and send lab reports directly in the request instead of through the Files API.",
+        "vi": "Thay job batch ban đêm bằng lời gọi đồng bộ, và gửi kết quả xét nghiệm thẳng trong request thay vì qua Files API."
+      },
+      {
+        "en": "Enable ZDR on the organization as well, so that the batch results and uploaded files are not retained.",
+        "vi": "Bật thêm ZDR cho tổ chức, để kết quả batch và file đã tải lên không bị lưu."
+      },
+      {
+        "en": "Keep one organization and tag each request with a header marking it as PHI or non-PHI traffic.",
+        "vi": "Giữ một tổ chức và gắn header cho mỗi request để đánh dấu là lưu lượng có PHI hay không."
+      },
+      {
+        "en": "Keep the batch job but strip patient names first, since batches are only restricted for identified data.",
+        "vi": "Giữ job batch nhưng bỏ tên bệnh nhân trước, vì batch chỉ bị hạn chế với dữ liệu nhận diện được."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "separate organization",
+      "synchronous calls"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — HIPAA readiness áp ở cấp tổ chức và chặn tính năng không đủ điều kiện như Message Batches và Files API.",
+      "why_correct_vi": "HIPAA readiness đã bật thì áp cho cả tổ chức và không admin nào tắt được, nên phần lưu lượng cần tính năng khác phải sang tổ chức riêng. Message Batches API và Files API không đủ điều kiện, request dùng chúng sẽ bị lỗi 400; đội phải chạy đồng bộ và gửi file thẳng trong request. Đổi lại chi phí tóm tắt ban đêm sẽ cao hơn.",
+      "why_wrong_vi": "C: ZDR không làm batch hay Files API đủ điều kiện, và HIPAA readiness đã rộng hơn ZDR. D: header tự gắn không thay được ranh giới cấp tổ chức của HIPAA readiness. E: transcript vẫn chứa PHI dù bỏ tên, và giới hạn tính năng không phụ thuộc vào việc có tên hay không.",
+      "concept_vi": "HIPAA readiness: cấp tổ chức, không tắt được, chỉ dùng tính năng đủ điều kiện; Message Batches, Files API, code execution nằm ngoài.",
+      "tip_vi": "Câu hỏi về HIPAA readiness thường giấu một tính năng không đủ điều kiện (batch, Files API) trong thiết kế; tìm nó trước."
+    }
+  },
+  {
+    "id": "D5.5-004",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "PHI in structured output schemas",
+    "difficulty": 3,
+    "q_en": "A pharmacy benefits manager runs a HIPAA-ready Claude API organization under a signed BAA. To make prior-authorization extraction reliable, an engineer added structured outputs with the schema below, generated each morning from the member roster so the model can only return known members.\n```json\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"member\": {\"enum\": [\"Dana Whitfield 1984-03-02\", \"Luis Ortega 1971-11-19\", \"...\"]},\n    \"drug_code\": {\"type\": \"string\", \"pattern\": \"^[0-9]{11}$\"},\n    \"approved\": {\"type\": \"boolean\"}\n  },\n  \"required\": [\"member\", \"drug_code\", \"approved\"]\n}\n```\nPrompts and outputs are within HIPAA readiness. What is the compliance problem, and what fixes it?",
+    "q_vi": "Một công ty quản lý quyền lợi thuốc chạy tổ chức Claude API đã bật HIPAA readiness với BAA đã ký. Để trích xuất yêu cầu phê duyệt trước ổn định hơn, một kỹ sư thêm structured outputs với schema bên trên, sinh mỗi sáng từ danh sách thành viên để model chỉ trả về thành viên có thật (xem artifact phía trên). Prompt và output nằm trong phạm vi HIPAA readiness. Vấn đề tuân thủ là gì, và sửa thế nào?",
+    "options": [
+      {
+        "en": "Boolean fields are not eligible under HIPAA readiness, so return the decision as a free-text string that code then parses.",
+        "vi": "Trường boolean không đủ điều kiện theo HIPAA readiness, nên trả quyết định dưới dạng chuỗi văn bản tự do để code phân tích sau."
+      },
+      {
+        "en": "The schema forces the model to guess members, so add a prompt instruction to return null when unsure.",
+        "vi": "Schema ép model đoán thành viên, nên thêm câu dặn trong prompt trả về null khi không chắc."
+      },
+      {
+        "en": "Compiled schemas are cached outside PHI protections, so keep member identity out of the schema and match it in code.",
+        "vi": "Schema đã biên dịch được cache ngoài phạm vi bảo vệ PHI, nên đưa danh tính thành viên ra khỏi schema và đối chiếu trong code."
+      },
+      {
+        "en": "The roster changes daily, so enable ZDR to prevent yesterday's schema from being retained.",
+        "vi": "Danh sách đổi mỗi ngày, nên bật ZDR để schema hôm trước không bị lưu."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "keep member identity out of the schema"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — JSON schema được biên dịch thành grammar và cache riêng, phần cache này không được bảo vệ như prompt và output, nên PHI không được nằm trong schema.",
+      "why_correct_vi": "Tên kèm ngày sinh của thành viên trong enum là PHI. API biên dịch schema thành grammar rồi cache riêng, và cache này không nằm trong bộ bảo vệ áp cho prompt và output. Cách sửa là để schema chỉ mô tả cấu trúc (ví dụ một trường member_ref dạng chuỗi), còn việc khớp với danh sách thành viên làm trong code của công ty.",
+      "why_wrong_vi": "A: kiểu boolean không liên quan tới điều kiện HIPAA. B: lời dặn trong prompt không giải quyết việc PHI nằm trong schema được cache. D: ZDR không phải control cho tổ chức HIPAA và không đổi cách cache schema.",
+      "concept_vi": "Với structured outputs, PHI không được xuất hiện trong định nghĩa schema: tên thuộc tính, giá trị enum hay pattern.",
+      "tip_vi": "Khi đề cho một schema, đọc kỹ enum và pattern; dữ liệu thật nằm ở đó là dấu hiệu của chỗ rò ngoài phạm vi bảo vệ."
+    }
+  },
+  {
+    "id": "D5.5-005",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "ZDR ineligible feature leak",
+    "difficulty": 2,
+    "q_en": "A payroll provider's client contract says the model provider must not retain payslip content. The provider set up a dedicated Claude API organization with ZDR enabled through sales. During a cost review, a developer opened the pull request below. CI passed, and no API error appeared in staging.\n```diff\n- for slip in todays_payslips:\n-     client.messages.create(model=MID_TIER, messages=build(slip))\n+ batch = client.messages.batches.create(\n+     requests=[to_request(s) for s in todays_payslips])\n+ # 50% cheaper, results polled hourly\n```\nWhat should the architect require?",
+    "q_vi": "Hợp đồng với khách hàng của một nhà cung cấp dịch vụ tính lương ghi rằng nhà cung cấp model không được lưu nội dung phiếu lương. Công ty đã lập một tổ chức Claude API riêng và bật ZDR qua đội sales. Trong đợt rà chi phí, một developer mở pull request bên trên. CI chạy qua, và staging không báo lỗi API nào. Kiến trúc sư nên yêu cầu gì?",
+    "options": [
+      {
+        "en": "Approve the change, because the organization has ZDR and the API would reject any request that breaks it.",
+        "vi": "Duyệt thay đổi, vì tổ chức đã có ZDR và API sẽ từ chối mọi request vi phạm nó."
+      },
+      {
+        "en": "Approve the change and shorten the polling interval, so batch results are fetched and deleted sooner.",
+        "vi": "Duyệt thay đổi và rút ngắn chu kỳ lấy kết quả, để kết quả batch được lấy về và xoá sớm hơn."
+      },
+      {
+        "en": "Approve the change after adding a prompt instruction telling the model not to memorize payslip details.",
+        "vi": "Duyệt thay đổi sau khi thêm câu dặn trong prompt yêu cầu model không ghi nhớ chi tiết phiếu lương."
+      },
+      {
+        "en": "Reject it, and keep an allow-list of ZDR-eligible features that code review and CI check against.",
+        "vi": "Từ chối, và giữ một allow-list các tính năng đủ điều kiện ZDR để code review và CI đối chiếu."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "allow-list of ZDR-eligible features"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Dưới ZDR, API không chặn tính năng không đủ điều kiện; Message Batches lưu dữ liệu theo chính sách riêng, nên đội phải tự canh bằng allow-list.",
+      "why_correct_vi": "Khác HIPAA readiness, ZDR không trả lỗi khi request dùng tính năng không đủ điều kiện: nội dung bị lưu theo chính sách của tính năng đó (Message Batches giữ dữ liệu 29 ngày) và hợp đồng bị vi phạm mà không ai biết. Vì vậy cần danh sách tính năng được phép, kiểm trong code review và CI, và chấp nhận chi phí cao hơn của lời gọi đồng bộ.",
+      "why_wrong_vi": "A: sai về hành vi của ZDR, API không chặn nên staging không báo lỗi. B: rút ngắn chu kỳ không đổi chính sách lưu của batch. C: model không 'ghi nhớ' dữ liệu; vấn đề là lưu trữ phía nền tảng, câu dặn không có tác dụng.",
+      "concept_vi": "HIPAA readiness chặn tính năng không đủ điều kiện bằng lỗi 400; ZDR để lọt mà không báo gì, nên cần control trong code.",
+      "tip_vi": "Thấy 'CI pass, không có lỗi' trong tổ chức ZDR thì nghĩ ngay tới tính năng không đủ điều kiện bị lưu âm thầm."
+    }
+  },
+  {
+    "id": "D5.5-006",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Ineligible tool in HIPAA organization",
+    "difficulty": 3,
+    "q_en": "A hospital laboratory moved its result-interpretation assistant into a new Claude API organization with a signed BAA and HIPAA readiness enabled. The assistant previously used a code execution tool to compute trends across a patient's lab values. After the move, every request fails, as shown in the trace. The lab director needs trend calculations to keep working, and all patient data must stay within BAA coverage.\n```\n09:12:04 POST /v1/messages org=lab-hipaa tools=[code_execution]\n09:12:04 400 invalid_request_error: feature not available\n         for this organization\n09:12:05 retry 1/3 ... 400\n09:12:07 retry 2/3 ... 400\n```\nWhat should the team do?",
+    "q_vi": "Phòng xét nghiệm của một bệnh viện chuyển trợ lý diễn giải kết quả sang tổ chức Claude API mới, có BAA đã ký và đã bật HIPAA readiness. Trước đây trợ lý dùng tool code execution để tính xu hướng các chỉ số xét nghiệm của bệnh nhân. Sau khi chuyển, mọi request đều lỗi như trong trace (xem artifact phía trên). Trưởng phòng xét nghiệm cần phép tính xu hướng tiếp tục chạy, và mọi dữ liệu bệnh nhân phải nằm trong phạm vi BAA. Đội nên làm gì?",
+    "options": [
+      {
+        "en": "Increase the retry count with exponential backoff, because the 400 response indicates the feature is temporarily unavailable.",
+        "vi": "Tăng số lần retry với exponential backoff, vì lỗi 400 cho thấy tính năng tạm thời không dùng được."
+      },
+      {
+        "en": "Remove code execution from this organization and compute trends in the lab's own service, passing the results to Claude.",
+        "vi": "Bỏ code execution khỏi tổ chức này và tính xu hướng trong service của chính phòng xét nghiệm, rồi đưa kết quả cho Claude."
+      },
+      {
+        "en": "Route only the trend step to the old non-HIPAA organization, which still has code execution enabled.",
+        "vi": "Chỉ chuyển bước tính xu hướng sang tổ chức cũ không có HIPAA, nơi code execution vẫn bật."
+      },
+      {
+        "en": "Enable ZDR on the HIPAA organization, so that code execution containers no longer retain patient data.",
+        "vi": "Bật ZDR cho tổ chức HIPAA, để container của code execution không còn giữ dữ liệu bệnh nhân."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "Remove code execution",
+      "lab's own service"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Code execution không đủ điều kiện dưới HIPAA readiness; tính toán phải chuyển về hệ thống của bệnh viện.",
+      "why_correct_vi": "Lỗi 400 là cách HIPAA readiness chặn tính năng không đủ điều kiện, và code execution là một trong số đó. Phép tính xu hướng vẫn cần chạy, nên đưa nó về service do bệnh viện kiểm soát rồi gửi kết quả vào prompt. Đổi lại đội phải tự viết và kiểm thử phần tính toán.",
+      "why_wrong_vi": "A: đây là lỗi do tính năng không đủ điều kiện, retry không bao giờ thành công. C: gửi dữ liệu bệnh nhân sang tổ chức không có HIPAA readiness là đưa PHI ra ngoài phạm vi bảo vệ. D: ZDR không làm code execution đủ điều kiện, và không phải control của tổ chức HIPAA.",
+      "concept_vi": "Trong tổ chức HIPAA readiness, chỉ dùng tính năng đủ điều kiện; phần việc cần tính năng khác phải làm trong hệ thống của mình.",
+      "tip_vi": "Lỗi 400 lặp lại giống hệt nhau thì không phải lỗi tạm thời; đáp án 'retry' là bẫy sửa tần suất."
+    }
+  },
+  {
+    "id": "D5.5-007",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Application-level audit logging",
+    "difficulty": 1,
+    "q_en": "A litigation-support firm uses Claude to draft responses to discovery requests, and an associate approves each draft before it is sent to opposing counsel. A client engagement letter requires that every response actually sent be retained for seven years, together with who approved it and when, for later audit. The firm's attorneys also use Claude Enterprise for research. The IT manager suggests relying on Anthropic's logging rather than building anything new. Which control evidences the retention obligation?",
+    "q_vi": "Một công ty hỗ trợ tố tụng dùng Claude để soạn trả lời yêu cầu cung cấp chứng cứ, và một luật sư cộng sự duyệt từng bản trước khi gửi cho luật sư bên kia. Thư cam kết với một khách hàng yêu cầu lưu mọi bản trả lời đã gửi trong bảy năm, kèm người duyệt và thời điểm duyệt, để kiểm toán sau này. Luật sư của công ty cũng dùng Claude Enterprise để nghiên cứu. Trưởng IT đề xuất dựa vào log của Anthropic thay vì xây thêm gì. Control nào chứng minh được nghĩa vụ lưu trữ này?",
+    "options": [
+      {
+        "en": "Export the Claude Enterprise audit logs each month and archive them in the firm's document store.",
+        "vi": "Xuất audit log của Claude Enterprise mỗi tháng và lưu vào kho tài liệu của công ty."
+      },
+      {
+        "en": "Read the organization's Activity Feed through the Compliance API and archive the events for seven years.",
+        "vi": "Đọc Activity Feed của tổ chức qua Compliance API và lưu các sự kiện trong bảy năm."
+      },
+      {
+        "en": "Write an application audit log of each sent response, approver, timestamp and prompt version, kept seven years.",
+        "vi": "Ghi audit log ở tầng ứng dụng cho mỗi bản trả lời đã gửi, người duyệt, thời điểm và version prompt, lưu bảy năm."
+      },
+      {
+        "en": "Disable ZDR for the firm's organization, so that Anthropic keeps the prompts and outputs available for the audit trail.",
+        "vi": "Tắt ZDR cho tổ chức của công ty, để Anthropic giữ lại prompt và output phục vụ audit trail."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "application audit log"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Bản trả lời đã gửi là dữ liệu của chính hệ thống, nên hệ thống phải tự ghi và giữ.",
+      "why_correct_vi": "Nghĩa vụ là giữ bản đã gửi cùng người duyệt và thời điểm trong bảy năm. Chỉ tầng ứng dụng biết bản nào thật sự được gửi và ai duyệt, nên audit log phải nằm ở đó, lưu trong hệ thống của công ty với thời hạn đúng nghĩa vụ.",
+      "why_wrong_vi": "A: audit log của Claude Enterprise ghi hoạt động trong tổ chức Claude (ai tạo chat, đổi cài đặt), không ghi bản đã gửi và chỉ xuất được 180 ngày gần nhất. B: Activity Feed chứa sự kiện như tải lên hay xoá file, không chứa bản trả lời. D: dữ liệu nhà cung cấp giữ không phải bằng chứng do công ty kiểm soát, cũng không có người duyệt.",
+      "concept_vi": "Audit log chứng minh 'ai làm gì, lúc nào' với dữ liệu nghiệp vụ phải nằm ở tầng ứng dụng; công cụ log của nhà cung cấp không thay được.",
+      "tip_vi": "Nghĩa vụ nhắc tới người duyệt, bản đã gửi hay thời hạn nhiều năm thì đáp án gần như luôn là log của chính nền tảng."
+    }
+  },
+  {
+    "id": "D5.5-008",
+    "domain": 5,
+    "objective": "D5.5",
+    "type": "single",
+    "topic": "Redaction before every model call",
+    "difficulty": 2,
+    "q_en": "A telecom operator's billing-support assistant handles customer emails. A regulator-approved policy states that payment card numbers must never be sent to any AI model. The pipeline below was approved last quarter; an incident review now shows card numbers in model request logs.\n```yaml\npipeline:\n  - step: classify_intent\n    model: smallest-tier\n    input: raw_email\n  - step: redact_card_numbers\n    input: raw_email\n  - step: draft_reply\n    model: mid-tier\n    input: redacted_email\n  - step: reinsert_last4\n```\nWhich change closes the gap?",
+    "q_vi": "Trợ lý hỗ trợ cước của một nhà mạng xử lý email khách hàng. Một chính sách đã được cơ quan quản lý duyệt quy định số thẻ thanh toán không bao giờ được gửi cho bất kỳ model AI nào. Pipeline bên trên được duyệt từ quý trước; nay một buổi review sự cố cho thấy số thẻ xuất hiện trong log request gửi model (xem artifact phía trên). Thay đổi nào đóng được lỗ hổng?",
+    "options": [
+      {
+        "en": "Tell the classifier in its prompt to ignore any card numbers it sees and never repeat them in its classification output.",
+        "vi": "Dặn classifier trong prompt bỏ qua mọi số thẻ nó thấy và không bao giờ lặp lại chúng trong kết quả phân loại."
+      },
+      {
+        "en": "Upgrade the classifier to the mid tier, which handles sensitive content more reliably.",
+        "vi": "Nâng classifier lên bậc model giữa, vốn xử lý nội dung nhạy cảm đáng tin hơn."
+      },
+      {
+        "en": "Enable ZDR, so that card numbers sent to the classifier are not retained by the provider.",
+        "vi": "Bật ZDR, để số thẻ gửi cho classifier không bị nhà cung cấp lưu lại."
+      },
+      {
+        "en": "Move the redaction step first, so code replaces card numbers before any model call, including classify_intent.",
+        "vi": "Đưa bước che lên đầu, để code thay số thẻ trước mọi lời gọi model, kể cả classify_intent."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "before any model call"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Nghĩa vụ áp cho mọi model, nên bước che trong code phải chạy trước mọi lời gọi, kể cả lời gọi phân loại bằng model nhỏ.",
+      "why_correct_vi": "Pipeline hiện gửi email thô cho classifier trước khi che, nên số thẻ đã tới model. Gửi cho model nhỏ để phân loại vẫn là gửi cho model. Đưa bước che lên đầu và cho mọi bước dùng bản đã che thì nghĩa vụ đúng ở mọi lần; nếu bản trả lời cần bốn số cuối, code điền lại sau.",
+      "why_wrong_vi": "A: lời dặn không ngăn dữ liệu tới model, số thẻ đã nằm trong request. B: đổi bậc model không thay đổi việc dữ liệu bị gửi đi. C: ZDR lo chuyện lưu, còn nghĩa vụ ở đây là không được gửi.",
+      "concept_vi": "Che PII là control ở tầng ứng dụng, chạy trong code trước mọi lời gọi model, rồi điền lại sau nếu cần.",
+      "tip_vi": "Nghĩa vụ 'không được gửi cho model' thì loại mọi đáp án về lưu trữ hay lời dặn; tìm bước nào gửi dữ liệu thô sớm nhất."
+    }
+  }
+]

@@ -1,0 +1,48 @@
+{
+ "objective": "D6.2",
+ "title_vi": "Architecture Decision Record nói rõ trade-off và rủi ro còn lại",
+ "summary_vi": "Mục tiêu này đưa một bản nháp ADR cùng ràng buộc của một stakeholder mà bản nháp bỏ sót, rồi hỏi bản sửa nào nói rõ trade-off và rủi ro còn lại mà không nói quá về hành vi model. Đề cũng hỏi ADR thiếu phần nào, và trình bày cùng một quyết định cho từng nhóm người nghe ra sao.",
+ "key_points_vi": [
+  "Bản nháp ADR thường do người đã chọn viết nên hay nghiêng về lựa chọn đó: ghi cái lợi rõ nhất, lướt qua ràng buộc của người vắng mặt, và có câu nói quá kiểu 'Claude nhận diện chính xác mọi trường hợp'.",
+  "Bốn chỗ hỏng hay gặp: sót ràng buộc của stakeholder, nói quá về hành vi model, lựa chọn đã xét không có tiêu chí, thiếu người phụ trách và điều kiện xem lại.",
+  "Bản sửa đúng nêu ràng buộc bị sót và cách quyết định xử lý nó, đổi câu nói quá thành số đo kèm bộ mẫu và điều kiện để số đo còn đúng, và ghi rủi ro còn lại có tên người chấp nhận.",
+  "Phần phải đúng mọi lần (so ngưỡng, đổi đơn vị, tính tiền) nên chuyển sang code; khi đó kết luận quan trọng không còn phụ thuộc vào model.",
+  "Một lần chạy eval đúng không chứng minh lần sau đúng, và số đo chỉ đáng tin với dữ liệu giống bộ đã đo; ADR phải nói rõ điều đó.",
+  "Điều kiện xem lại gắn với các giả định có thể đổi: model có ngày retire, dữ liệu hay quy định đổi, ngưỡng vận hành bị vượt.",
+  "Cùng một ADR, mỗi người nghe nhận một gói: sponsor (quyết định, kết quả, trade-off, rủi ro tổng quát), bảo mật/tuân thủ (threat model, control mapping, tiêu chí chấp nhận rủi ro, truy vết), PM (năng lực bàn giao, phụ thuộc roadmap), đội triển khai (contract, cấu hình, trình tự, runbook)."
+ ],
+ "choose_table": [
+  {"situation_vi": "Khi ADR có câu 'Claude luôn đúng' hay 'không cần người kiểm'", "choose_vi": "Chọn bản sửa ghi số đo trên bộ eval, nêu bộ mẫu và điều kiện còn đúng, chuyển phần quyết định sang code"},
+  {"situation_vi": "Khi ràng buộc của một stakeholder không có trong bối cảnh hay hệ quả", "choose_vi": "Chọn bản sửa thêm ràng buộc và cho thấy quyết định xử lý nó, hoặc ghi rủi ro được chấp nhận và ai chấp nhận"},
+  {"situation_vi": "Khi bốn bản sửa gồm hứa kiểu khác, xoá ràng buộc, đổi lựa chọn không lý do và một bản có trade-off", "choose_vi": "Chọn bản nêu được lợi, cái mất, rủi ro còn lại bằng số đo và người chấp nhận"},
+  {"situation_vi": "Khi lựa chọn đã xét chỉ có tên", "choose_vi": "Chọn thêm tiêu chí lấy từ ràng buộc của stakeholder và lý do loại từng lựa chọn"},
+  {"situation_vi": "Khi ADR không có owner hay lịch xem lại", "choose_vi": "Chọn thêm người phụ trách và trigger gắn với giả định (retire, dữ liệu đổi, ngưỡng vận hành)"},
+  {"situation_vi": "Khi rủi ro không giảm được bằng kỹ thuật", "choose_vi": "Chọn ghi rủi ro, người chấp nhận và quy trình xử lý thủ công khi nó xảy ra"},
+  {"situation_vi": "Khi trình bày cho người nghe hỗn hợp", "choose_vi": "Chọn mở bằng quyết định, kết quả kinh doanh, trade-off rồi mới tới lý do kỹ thuật và tác động triển khai"},
+  {"situation_vi": "Khi đội khác phải xây hệ thống từ ADR", "choose_vi": "Chọn tài liệu có trách nhiệm thành phần, contract, sequence, bảng cấu hình, runbook và decision log"}
+ ],
+ "traps_vi": [
+  "Thay một câu nói quá bằng câu nói quá khác, ví dụ 'batch thường xong trong một giờ nên luôn kịp hạn'.",
+  "Xoá ràng buộc khỏi bài toán với lý do 'nằm ngoài phạm vi hệ thống' thay vì xử lý nó.",
+  "Đổi sang lựa chọn đắt hơn mà không nêu lý do và chi phí, hay hứa 'bản model sau sẽ hết lỗi'.",
+  "Dùng số trung bình tổng để giữ câu 'không ảnh hưởng chất lượng' trong khi nhóm mà stakeholder quan tâm bị sụt.",
+  "Sửa đè hay xoá ADR cũ khi quyết định đổi, làm mất lịch sử trong decision log."
+ ],
+ "examples": [
+  {
+   "title_vi": "Hãng hàng không: ADR tóm tắt nhật ký bảo dưỡng bỏ sót ràng buộc ký duyệt",
+   "scenario_vi": "Một hãng hàng không dùng Claude tóm tắt nhật ký bảo dưỡng máy bay cho ca kỹ thuật sáng. Kỹ sư trưởng yêu cầu mọi hạng mục có thể ảnh hưởng điều kiện bay phải được kỹ sư có chứng chỉ ký trước khi máy bay cất cánh. Bản nháp ADR ghi:\n```\nDecision: Claude tóm tắt nhật ký, gửi thẳng cho ca sáng.\nConsequence: Claude phát hiện mọi hạng mục ảnh hưởng điều kiện bay.\n```",
+   "analysis_vi": "Ràng buộc cứng là chữ ký của kỹ sư có chứng chỉ, và bản nháp bỏ sót nó bằng một câu nói quá. Bản sửa đúng thêm ràng buộc vào bối cảnh; cho code đánh dấu hạng mục theo mã ATA và danh mục bắt buộc ký, để việc chặn không phụ thuộc model; Claude chỉ soạn tóm tắt. Câu 'phát hiện mọi hạng mục' đổi thành tỉ lệ bỏ sót đo trên bộ nhật ký cũ, nêu rõ số đo có thể đổi khi đội bay có loại máy mới, và ghi kỹ sư trưởng là người chấp nhận rủi ro còn lại. Phương án 'bỏ ràng buộc vì ký duyệt là quy trình riêng của kỹ thuật' bị loại vì xoá ràng buộc khỏi bài toán."
+  },
+  {
+   "title_vi": "Công ty xuất bản: chọn bậc model nhỏ hơn và trade-off theo nhóm sách",
+   "scenario_vi": "Một nhà xuất bản dùng Claude viết lời giới thiệu sách cho website. ADR chuyển từ bậc lớn nhất xuống bậc trung, ghi 'giảm 55% chi phí, chất lượng tương đương'. Eval do biên tập viên chấm: sách thiếu nhi 4,5 → 4,4 điểm; sách chuyên khảo 4,3 → 3,6 điểm. Trưởng mảng chuyên khảo nói lời giới thiệu sai thuật ngữ làm mất uy tín với giảng viên.",
+   "analysis_vi": "Ràng buộc của trưởng mảng chuyên khảo bị che bởi số trung bình. Bản sửa đúng nêu kết quả theo nhóm, giữ bậc lớn nhất cho sách chuyên khảo, ghi mức tiết kiệm thật sau khi điều chỉnh, và nêu người chấp nhận phần sụt nhỏ ở sách thiếu nhi. Thêm điều kiện xem lại khi danh mục sách đổi hay khi model có ngày retire. Bỏ con số chi phí hay hứa bản model sau sẽ tốt hơn đều không làm trade-off rõ hơn."
+  },
+  {
+   "title_vi": "Một ADR, ba người nghe ở công ty chuyển phát",
+   "scenario_vi": "Công ty chuyển phát duyệt ADR dùng Claude phân loại khiếu nại thất lạc hàng, nhân viên quyết định bồi thường. Kiến trúc sư phải trình bày cho giám đốc vận hành (người tài trợ), người review tuân thủ và đội ba kỹ sư sẽ xây hệ thống.",
+   "analysis_vi": "Nội dung quyết định giữ nguyên, chỉ đổi phần nói trước và độ sâu. Giám đốc vận hành cần quyết định, thời gian xử lý khiếu nại giảm bao nhiêu, trade-off đã chấp nhận và rủi ro tổng quát. Người review tuân thủ cần threat model, control mapping, tiêu chí chấp nhận rủi ro còn lại và truy vết từ mỗi kết quả phân loại về input, version prompt, model ID. Đội kỹ sư cần trách nhiệm thành phần, contract input/output, bảng cấu hình, runbook và decision log. Nếu gộp chung một buổi, mở bằng quyết định, kết quả và trade-off rồi mới tới chi tiết kỹ thuật."
+  }
+ ]
+}

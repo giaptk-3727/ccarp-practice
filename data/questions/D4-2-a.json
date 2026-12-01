@@ -1,0 +1,298 @@
+[
+ {
+  "id": "D4.2-001",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Isolate the step the AI changes",
+  "difficulty": 2,
+  "q_en": "A hospital network is replacing manual drafting of prior-authorization packets with a Claude agent. The process is below; the agent touches only step 3. The revenue-cycle director proposes using 'authorizations approved within 5 days' as the eval metric for an upcoming model change, because it is the figure the board tracks.\n```\n1. Physician orders procedure\n2. Scheduler checks payer requirements\n3. Draft authorization packet (clinical summary + codes)   <- agent\n4. Nurse reviewer edits and submits\n5. Payer decides (approve / deny / request more info)\n```\nWhat is the valid evaluation for the model change?",
+  "q_vi": "Một mạng lưới bệnh viện thay việc soạn tay hồ sơ xin phê duyệt trước (prior authorization) bằng một agent Claude. Quy trình ở phía trên (xem artifact); agent chỉ làm bước 3. Giám đốc chu trình doanh thu đề xuất dùng 'tỉ lệ được phê duyệt trong 5 ngày' làm metric eval cho lần đổi model sắp tới, vì đó là con số hội đồng quản trị theo dõi. Eval hợp lệ cho lần đổi model là gì?",
+  "options": [
+   {
+    "en": "Run both models on packets as they entered step 3, and score them against later findings: nurse-reviewer edits and payer requests for missing information.",
+    "vi": "Chạy cả hai model trên dữ liệu đúng như lúc đi vào bước 3, chấm theo những gì các bước sau phát hiện: chỗ điều dưỡng sửa và yêu cầu bổ sung thông tin của bên chi trả."
+   },
+   {
+    "en": "Compare the 5-day approval rate over a full month for each model, since it is the single outcome the board cares about and funds the project for.",
+    "vi": "So tỉ lệ phê duyệt trong 5 ngày trong cả một tháng của mỗi model, vì đó là kết quả duy nhất hội đồng quan tâm và cấp vốn cho dự án."
+   },
+   {
+    "en": "Score the whole process end to end, from physician order to payer decision, for a random sample of 200 cases drawn evenly across the month, with one pass bar.",
+    "vi": "Chấm cả quy trình từ đầu tới cuối, từ chỉ định của bác sĩ tới quyết định của bên chi trả, trên mẫu ngẫu nhiên 200 ca rải đều trong tháng, với một ngưỡng đạt chung."
+   },
+   {
+    "en": "Ask nurse reviewers to rate each model's packets for readability on a 1 to 5 scale over two weeks of normal review work, then compare the averages.",
+    "vi": "Nhờ điều dưỡng chấm độ dễ đọc của hồ sơ mỗi model, thang 1-5, trong hai tuần làm việc bình thường, rồi so các điểm trung bình."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "as they entered step 3",
+   "nurse-reviewer edits"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Eval hợp lệ cô lập đúng bước agent thay đổi, lấy đáp án từ những gì các bước sau phát hiện.",
+   "why_correct_vi": "Tỉ lệ phê duyệt trong 5 ngày còn phụ thuộc vào bước 2, bước 4, khối lượng việc của bên chi trả, nên một model tốt hơn vẫn có thể cho con số kém hơn. Eval đúng giữ nguyên đầu vào của bước 3, so output của hai model, và lấy nhãn từ khâu sau: điều dưỡng đã phải sửa gì, bên chi trả đã đòi bổ sung gì.",
+   "why_wrong_vi": "B: con số kinh doanh bị trộn với những khâu agent không chạm tới. C: chấm cả quy trình cũng trộn nhiễu từ các bước khác. D: độ dễ đọc là metric tiện đo, không gắn với kết quả nghiệp vụ là hồ sơ đủ thông tin.",
+   "concept_vi": "Valid evaluation: cô lập khâu mà hệ thống AI thay đổi; đầu vào lấy đúng như lúc vào khâu đó; đáp án lấy từ kết quả các khâu sau.",
+   "tip_vi": "Con số mà ban giám đốc quan tâm thường là KPI cả quy trình, không phải eval hợp lệ cho một khâu."
+  }
+ },
+ {
+  "id": "D4.2-002",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Criterion from asymmetric error cost",
+  "difficulty": 2,
+  "q_en": "A bank wants Claude to triage anti-money-laundering alerts: it either closes an alert as benign or escalates it to an analyst. The compliance team provides these figures:\n```\nerror type                          consequence\nsuspicious alert closed as benign   regulatory finding; remediation avg USD 400k\nbenign alert escalated              ~12 analyst minutes\nvolume                              9,000 alerts/month, ~2% truly suspicious\n```\nWhich success criterion should the evaluation use?",
+  "q_vi": "Một ngân hàng muốn Claude phân loại cảnh báo chống rửa tiền: đóng cảnh báo vì vô hại, hoặc chuyển lên chuyên viên phân tích. Bộ phận tuân thủ đưa các số liệu ở phía trên (xem artifact). Bộ eval nên dùng tiêu chí thành công nào?",
+  "options": [
+   {
+    "en": "Overall classification accuracy of at least 97% across all alerts, measured every month on a fresh random sample of labeled alerts from all branches.",
+    "vi": "Accuracy phân loại tổng thể tối thiểu 97% trên mọi cảnh báo, đo mỗi tháng trên mẫu ngẫu nhiên mới gồm cảnh báo đã gán nhãn từ mọi chi nhánh."
+   },
+   {
+    "en": "At least 99.5% of truly suspicious alerts escalated, with escalations capped at a volume analysts can absorb, such as 30% of alerts.",
+    "vi": "Chuyển lên tối thiểu 99,5% cảnh báo thật sự đáng ngờ, với số lượng chuyển lên giới hạn ở mức chuyên viên xử lý được, chẳng hạn 30% số cảnh báo."
+   },
+   {
+    "en": "An F1 score of at least 0.9 on the escalation decision, so that misses and false escalations are weighted equally in the final score.",
+    "vi": "F1 tối thiểu 0,9 cho quyết định chuyển lên, để bỏ sót và chuyển nhầm được tính nặng như nhau trong điểm cuối."
+   },
+   {
+    "en": "At least 98% accuracy in extracting the transaction fields the analyst sees on the alert screen, checked against the source system records.",
+    "vi": "Tối thiểu 98% accuracy khi trích các trường giao dịch hiển thị trên màn hình cảnh báo, đối chiếu với bản ghi của hệ thống nguồn."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "99.5% of truly suspicious alerts escalated"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Bỏ sót tốn 400 nghìn USD, chuyển nhầm tốn 12 phút, nên tiêu chí ưu tiên không bỏ sót, kèm trần số lượng chuyển lên.",
+   "why_correct_vi": "Tiêu chí rút từ cái giá của hai loại sai. Chênh lệch giá rất lớn nên recall trên ca đáng ngờ phải gần tuyệt đối; nhưng chuyển nhầm vẫn tốn thời gian chuyên viên, nên cần một trần để hệ thống không chuyển lên tất cả. Tiêu chí cụ thể, đo được và gắn thẳng với rủi ro nghiệp vụ.",
+   "why_wrong_vi": "A: chỉ 2% đáng ngờ, nên một hệ thống đóng mọi cảnh báo đã đạt 98% accuracy mà bỏ sót toàn bộ. C: F1 coi hai loại sai ngang nhau, trái với cái giá thật. D: trích trường đúng là metric kỹ thuật tiện đo, không nói hệ thống có bắt được ca đáng ngờ không.",
+   "concept_vi": "Tiêu chí thành công lấy từ kết quả nghiệp vụ và cái giá của từng loại sai, không lấy từ metric kỹ thuật sẵn có.",
+   "tip_vi": "Khi lớp quan trọng hiếm, accuracy tổng thể là bẫy kinh điển; tìm phương án nói rõ loại sai đắt hơn."
+  }
+ },
+ {
+  "id": "D4.2-003",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Business outcome over convenient metric",
+  "difficulty": 1,
+  "q_en": "A marketplace uses Claude to fill in missing product attributes (material, size, compatibility) for seller listings. The data team measures text similarity between Claude's attribute values and a sample written by staff; it is currently 0.91. The project was funded to reduce returns caused by listings with wrong attributes. What should the success criterion be based on?",
+  "q_vi": "Một sàn thương mại điện tử dùng Claude điền các thuộc tính sản phẩm còn thiếu (chất liệu, kích cỡ, tương thích) cho tin đăng của người bán. Đội dữ liệu đo độ tương đồng văn bản giữa giá trị Claude điền và một mẫu do nhân viên viết, hiện ở mức 0,91. Dự án được cấp vốn để giảm hàng bị trả lại do tin đăng sai thuộc tính. Tiêu chí thành công nên dựa trên gì?",
+  "options": [
+   {
+    "en": "Text similarity to staff-written attributes, raised to at least 0.95 because it is already tracked on the existing dashboard every week.",
+    "vi": "Độ tương đồng văn bản với thuộc tính nhân viên viết, nâng lên tối thiểu 0,95 vì đã có sẵn số liệu trên dashboard hiện tại mỗi tuần."
+   },
+   {
+    "en": "The number of listings enriched per hour, since the speed of enrichment is what limits how fast the catalog can grow.",
+    "vi": "Số tin đăng được bổ sung mỗi giờ, vì tốc độ bổ sung là thứ giới hạn danh mục tăng nhanh tới đâu."
+   },
+   {
+    "en": "The rate of attribute errors of the kind that lead to returns, measured on listings labeled from return reasons and seller corrections.",
+    "vi": "Tỉ lệ lỗi thuộc tính thuộc loại dẫn tới trả hàng, đo trên tin đăng được gán nhãn từ lý do trả hàng và chỗ người bán đã sửa."
+   },
+   {
+    "en": "Seller satisfaction with the enriched listings, collected in a quarterly survey sent to all active sellers on the marketplace.",
+    "vi": "Mức hài lòng của người bán với tin đăng đã bổ sung, thu qua khảo sát hằng quý gửi cho mọi người bán đang hoạt động trên sàn."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "attribute errors of the kind that lead to returns"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Tiêu chí phải gắn với kết quả nghiệp vụ mà dự án nhắm tới: lỗi thuộc tính gây trả hàng.",
+   "why_correct_vi": "Độ tương đồng văn bản đo được ngay nhưng không trả lời câu hỏi của doanh nghiệp: một giá trị gần giống chữ vẫn có thể sai kích cỡ, còn một cách ghi khác chữ lại đúng. Tiêu chí liên quan là tỉ lệ lỗi thuộc loại khiến khách trả hàng, với nhãn lấy từ lý do trả hàng và chỗ người bán đã sửa.",
+   "why_wrong_vi": "A: metric tiện đo, không liên quan trực tiếp tới trả hàng. B: tốc độ không phải mục tiêu được cấp vốn. D: hài lòng của người bán là proxy, không đo lỗi gây trả hàng.",
+   "concept_vi": "Tiêu chí tốt phải cụ thể, đo được, khả thi và liên quan tới mục đích của hệ thống; 'liên quan' nghĩa là đo đúng kết quả nghiệp vụ, không phải thứ dễ đo.",
+   "tip_vi": "Khi một phương án dùng metric 'đã có sẵn' còn phương án khác nhắc tới kết quả nghiệp vụ, phương án sau thường đúng."
+  }
+ },
+ {
+  "id": "D4.2-004",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Release gate needs the new slice",
+  "difficulty": 2,
+  "q_en": "A customs-brokerage firm's agent checks import declarations before filing. It will go live for imports into Canada next month; until now it has handled only US filings. The eval dataset is below, and a release gate is required before the Canada launch.\n```\nslice               source                        cases   result\nUS declarations     2 yrs history, broker fixes   3,100   98.7%\nUS amended filings  history                         240   97.1%\nCanada              none                              0   -\noverall                                           3,340   98.6%\n```\nWhat should the release gate for Canada require?",
+  "q_vi": "Agent của một công ty môi giới hải quan kiểm tờ khai nhập khẩu trước khi nộp. Tháng sau nó sẽ chạy cho hàng nhập vào Canada; tới nay nó chỉ xử lý tờ khai Mỹ. Bộ dữ liệu eval ở phía trên (xem artifact), và cần một cổng phát hành trước khi mở cho Canada. Cổng phát hành cho Canada nên đòi gì?",
+  "options": [
+   {
+    "en": "The overall score of 98.6% on the existing dataset, since declaration rules are broadly similar across all the countries the company serves.",
+    "vi": "Điểm chung 98,6% trên bộ dữ liệu hiện có, vì quy tắc khai báo nhìn chung giống nhau ở mọi nước công ty đang phục vụ."
+   },
+   {
+    "en": "A month of shadow mode in Canada with no pre-launch eval, since there is no Canadian history from which to build a representative dataset.",
+    "vi": "Một tháng chạy shadow ở Canada mà không có eval trước khi mở, vì không có lịch sử Canada để dựng bộ dữ liệu đại diện."
+   },
+   {
+    "en": "Re-weighting the US slices so that amended filings, which are harder, count more in the overall score used for the launch gate.",
+    "vi": "Đánh lại trọng số các slice Mỹ để tờ khai sửa đổi, vốn khó hơn, chiếm nhiều hơn trong điểm chung dùng cho cổng mở thị trường."
+   },
+   {
+    "en": "A Canada slice of sample filings labeled by licensed brokers, with the threshold met on that slice alone and read with its sample size.",
+    "vi": "Một slice Canada gồm tờ khai mẫu do môi giới có chứng chỉ gán nhãn, ngưỡng phải đạt trên riêng slice đó và đọc kèm cỡ mẫu."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "Canada slice",
+   "threshold met on that slice alone"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Phân phối khi chạy thật có Canada mà bộ eval không có; cần dựng slice Canada và đạt ngưỡng trên riêng slice đó.",
+   "why_correct_vi": "Điểm cao trên tờ khai Mỹ không nói gì về tờ khai Canada, vì quy định và chứng từ khác nhau. Không có lịch sử thì dựng slice từ mẫu do chuyên gia gán nhãn và ca viết theo quy định, chấm riêng, và vì slice nhỏ nên đọc tỉ lệ kèm cỡ mẫu.",
+   "why_wrong_vi": "A: điểm chung không chứa một ca Canada nào. B: bỏ hẳn eval trước khi mở là để khách hàng thật gánh rủi ro; theo dõi sau phát hành là bổ sung, không thay cổng. C: đổi trọng số các slice Mỹ vẫn không phủ Canada.",
+   "concept_vi": "Bộ eval phải phủ phân phối mà hệ thống sẽ gặp khi chạy thật; hệ thống sắp phục vụ nhóm mới thì thêm slice nhóm đó, gán nhãn, chấm lại trước khi mở.",
+   "tip_vi": "Slice có 0 ca trong artifact là manh mối mạnh nhất; mọi phương án dựa trên điểm chung đều sai."
+  }
+ },
+ {
+  "id": "D4.2-005",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "multi",
+  "topic": "Test mix for a prompt change",
+  "difficulty": 2,
+  "q_en": "A property insurer's claims-intake agent extracts details from first-notice-of-loss calls. The team is adding a prompt rule for flood claims, which adjusters have repeatedly had to correct. The question for the eval is whether the new prompt fixes flood intake without breaking anything that already works. Which TWO test sets should the decision rely on? (Choose TWO.)",
+  "q_vi": "Agent tiếp nhận bồi thường của một hãng bảo hiểm tài sản trích thông tin từ các cuộc gọi báo tổn thất đầu tiên. Đội đang thêm một quy tắc vào prompt cho hồ sơ ngập lụt, loại mà chuyên viên giám định đã nhiều lần phải sửa. Câu hỏi cho eval là prompt mới có sửa được phần tiếp nhận ngập lụt mà không làm hỏng những gì đang chạy đúng không. Quyết định nên dựa vào HAI bộ test nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "A regression set of past claims the current agent handled correctly and adjusters confirmed, expected to stay near 100%.",
+    "vi": "Một bộ regression gồm hồ sơ cũ agent hiện tại đã xử lý đúng và giám định viên đã xác nhận, kỳ vọng giữ gần 100%."
+   },
+   {
+    "en": "A capability set of 20 to 50 real flood claims that adjusters had to correct, to check that the new rule does its job.",
+    "vi": "Một bộ capability gồm 20-50 hồ sơ ngập lụt thật mà giám định viên đã phải sửa, để kiểm quy tắc mới làm được việc."
+   },
+   {
+    "en": "A full end-to-end integration test through telephony, transcription and the claims system for every claim type.",
+    "vi": "Một integration test đầy đủ từ đầu tới cuối qua tổng đài, chuyển giọng nói và hệ thống bồi thường cho mọi loại hồ sơ."
+   },
+   {
+    "en": "An adversarial set of call transcripts with injected instructions aimed at the extraction step.",
+    "vi": "Một bộ adversarial gồm bản ghi cuộc gọi có chèn chỉ dẫn nhắm vào bước trích thông tin."
+   },
+   {
+    "en": "A two-week production A/B test with no offline evaluation, since real calls are the true distribution.",
+    "vi": "Một A/B test hai tuần trên production mà không có eval offline, vì cuộc gọi thật là phân phối thật."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "regression set",
+   "capability set"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Sửa prompt cần regression trên bộ known-good cộng một capability set cho đúng phần quy tắc mới nhắm vào.",
+   "why_correct_vi": "Sửa prompt là quyết định hẹp: câu hỏi là ca từng đúng còn đúng không (regression trên known-good), và quy tắc mới có làm được việc không (capability set từ chính những ca đã phải sửa). 20-50 ca thật là đủ để bắt đầu; khi ổn định thì chuyển chúng vào regression.",
+   "why_wrong_vi": "C: integration đầy đủ hợp với cổng phát hành khi đổi luồng, không phải một chỉnh sửa prompt. D: adversarial không trả lời câu hỏi đã nêu. E: bỏ eval offline nghĩa là để khách hàng gặp hồi quy trước.",
+   "concept_vi": "Mỗi quyết định cần một tổ hợp test riêng: prompt change thì regression known-good (+ capability cho phần mới); model change thì mọi slice; release gate thì slice mới, integration, adversarial và theo dõi sau phát hành.",
+   "tip_vi": "Đọc kỹ câu hỏi mà eval phải trả lời ('không làm hỏng cái đang đúng' = regression) trước khi chọn loại test."
+  }
+ },
+ {
+  "id": "D4.2-006",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Per-slice drop beats aggregate gain",
+  "difficulty": 2,
+  "q_en": "An accounting firm's agent classifies client tax documents. A cheaper model is proposed. Before the run, the team agreed that no slice may drop by more than 2 points.\n```\nslice                  share   current   candidate\nW-2 / 1099 forms       78%     98.0%     99.6%\nbrokerage statements   15%     96.0%     95.4%\nhandwritten receipts    7%     91.3%     83.9%\nweighted overall               97.2%     97.9%\n```\nWhat should the team conclude?",
+  "q_vi": "Agent của một công ty kế toán phân loại chứng từ thuế của khách hàng. Có đề xuất chuyển sang một model rẻ hơn. Trước khi chạy, đội đã thống nhất không slice nào được giảm quá 2 điểm. Kết quả ở phía trên (xem artifact). Đội nên kết luận gì?",
+  "options": [
+   {
+    "en": "Do not approve: handwritten receipts dropped 7.4 points, beyond the 2-point limit agreed before the run, though the overall score rose.",
+    "vi": "Không duyệt: biên lai viết tay giảm 7,4 điểm, vượt giới hạn 2 điểm đã thống nhất trước khi chạy, dù điểm chung tăng."
+   },
+   {
+    "en": "Approve: the weighted overall score rose and the new model is cheaper per document, which meets the stated goal of the change.",
+    "vi": "Duyệt: điểm chung có trọng số tăng và model mới rẻ hơn trên mỗi chứng từ, đạt mục tiêu đã nêu của thay đổi."
+   },
+   {
+    "en": "Approve with monitoring: handwritten receipts are only 7% of volume, so the drop affects few documents and can be watched in production.",
+    "vi": "Duyệt kèm theo dõi: biên lai viết tay chỉ chiếm 7% số lượng, nên mức giảm ảnh hưởng ít chứng từ và có thể theo dõi ở production."
+   },
+   {
+    "en": "Re-run the comparison with handwritten receipts removed, since that slice is too noisy to judge the candidate model fairly.",
+    "vi": "Chạy lại phép so sánh sau khi bỏ biên lai viết tay, vì slice đó quá nhiễu để đánh giá model ứng viên cho công bằng."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "beyond the 2-point limit agreed before the run"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Đổi model phải so từng slice với mức giảm tối đa đặt trước; một slice giảm 7,4 điểm là trượt.",
+   "why_correct_vi": "Slice lớn tăng kéo điểm chung lên, che mất slice nhỏ giảm mạnh. Đội đã đặt trước ngưỡng giảm 2 điểm mỗi slice, đúng để không phản ứng theo nhiễu và không tự biện minh sau khi thấy số; biên lai viết tay vượt ngưỡng nên model chưa đạt.",
+   "why_wrong_vi": "B: điểm gộp theo số lượng chính là cái che lỗi. C: 7% vẫn là khách hàng thật, và ngưỡng đã thống nhất trước không phân biệt slice lớn nhỏ. D: bỏ slice khó để model đạt là đổi luật sau khi thấy kết quả.",
+   "concept_vi": "Khi đổi model, chạy mọi slice và so từng slice; đặt trước mức giảm tối đa cho phép ở mỗi slice.",
+   "tip_vi": "Bảng có 'overall' tăng nhưng một dòng giảm mạnh là mẫu đề quen thuộc: đáp án dựa trên từng slice."
+  }
+ },
+ {
+  "id": "D4.2-007",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Read transcripts of disagreements",
+  "difficulty": 2,
+  "q_en": "An HR team is comparing two models for screening job-application packets for missing documents. On 900 cases, the models disagree on 64, and the candidate model appears worse on 41 of them, so the engineer wants to reject it. A reviewer notices that the grader parses model output with a regular expression written around the current model's phrasing. What should happen before the decision?",
+  "q_vi": "Một đội HR đang so hai model trong việc kiểm hồ sơ ứng tuyển có thiếu giấy tờ không. Trên 900 ca, hai model cho kết quả khác nhau ở 64 ca, và model ứng viên có vẻ kém hơn ở 41 ca trong số đó, nên kỹ sư muốn loại nó. Một người rà soát nhận ra grader đọc output bằng một biểu thức chính quy viết theo cách diễn đạt của model hiện tại. Cần làm gì trước khi quyết định?",
+  "options": [
+   {
+    "en": "Reject the candidate, since 41 worse cases out of the 64 disagreements is a clear and decisive signal that the new model is worse.",
+    "vi": "Loại model ứng viên, vì 41 ca kém hơn trên 64 ca khác biệt là tín hiệu rõ ràng và dứt khoát rằng model mới kém hơn."
+   },
+   {
+    "en": "Read the transcripts of the 64 disagreement cases to separate real model errors from grader errors, and fix the grader first.",
+    "vi": "Đọc transcript của 64 ca khác biệt để tách lỗi thật của model khỏi lỗi của grader, và sửa grader trước."
+   },
+   {
+    "en": "Increase the sample to 5,000 cases so that the grader errors average out across both models in the final comparison.",
+    "vi": "Tăng mẫu lên 5.000 ca để lỗi grader được trung bình hoá giữa hai model trong phép so sánh cuối."
+   },
+   {
+    "en": "Switch the grader to an LLM judge for all cases, since it understands different phrasings of the same answer better than exact-match rules.",
+    "vi": "Đổi grader sang LLM judge cho mọi ca, vì nó hiểu các cách diễn đạt khác nhau của cùng một đáp án tốt hơn luật khớp chính xác."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "Read the transcripts",
+   "grader errors"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Khi đổi model, đọc transcript các ca hai model khác nhau để biết đó là lỗi model hay lỗi grader.",
+   "why_correct_vi": "Grader viết theo cách diễn đạt của model cũ sẽ đánh trượt model mới dù nó trả lời đúng. Các ca khác biệt là nơi lỗi grader lộ ra; đọc chúng cho biết bao nhiêu trong 41 ca là lỗi thật. Sửa grader rồi chấm lại thì kết luận mới đáng tin.",
+   "why_wrong_vi": "A: kết luận dựa trên grader đang lệch về phía model cũ. C: lỗi grader nghiêng có hệ thống về một model, thêm mẫu không làm nó triệt tiêu. D: đổi hẳn sang judge chưa hiệu chỉnh là thêm một nguồn sai khác, và chưa biết vấn đề nằm ở đâu.",
+   "concept_vi": "Grader là phần logic chấm điểm và cũng có thể sai; khi đổi model, đọc transcript các ca kết quả khác nhau là bước bắt buộc trước khi kết luận.",
+   "tip_vi": "Thấy chi tiết grader 'viết theo model cũ' thì đáp án là kiểm grader trước, không phải quyết định ngay."
+  }
+ }
+]

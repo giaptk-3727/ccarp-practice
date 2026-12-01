@@ -1,0 +1,43 @@
+{
+  "objective": "D5.6",
+  "title_vi": "Tìm nguồn bias và chọn cách giảm đúng nguồn",
+  "summary_vi": "Mục tiêu này cho một hệ thống có kết quả chênh giữa các nhóm người, kèm số liệu, kết quả cặp kịch bản, prompt hay mô tả bộ eval; bạn phải đọc bằng chứng, gọi đúng nguồn (data, prompt-framing hay evaluation-design) và chọn cách giảm hợp với nguồn đó. Đề hay đưa đáp án 'thêm câu đừng phân biệt đối xử' hay 'chỉnh ngưỡng cho cân số' làm bẫy.",
+  "key_points_vi": [
+    "Ba nguồn: data bias (ví dụ few-shot, tài liệu truy xuất, nhãn lấy từ quyết định cũ đã lệch), prompt-framing bias (tiêu chí không liên quan hay mơ hồ, trường nhân khẩu học không cần), evaluation-design bias (mẫu eval không đại diện, đáp án lấy từ quyết định lệch, chỉ số không bắt được loại chênh lệch đang xảy ra). Loại thứ ba không tạo ra chênh lệch mà giấu nó.",
+    "Tỉ lệ kết quả cuối ngang nhau hay độ khớp cao với quyết định cũ của người chưa chứng minh công bằng; phải đo tỉ lệ lỗi theo từng nhóm và kiểm xem quyết định cũ có lệch không.",
+    "Trước khi chọn cách giảm, cho người đủ chuyên môn chấm lại một mẫu theo tiêu chí để biết chênh lệch là lỗi của hệ thống hay khác biệt thật ngoài đời; khác biệt thật thì cách giảm nằm ngoài hệ thống.",
+    "Eval cặp kịch bản giữ nguyên dữ kiện, mỗi lần đổi đúng một yếu tố, để tách yếu tố gây chênh. Yếu tố đó có thể là biến đại diện (văn phong, mã bưu chính, kênh nộp) chứ không phải thuộc tính nhân khẩu học.",
+    "Sau khi sửa: đo lại theo từng nhóm cho cả hai chiều lỗi, đưa các bộ cặp vào bộ regression và chạy lại khi đổi prompt, ví dụ hay model.",
+    "Model không được train trên dữ liệu của bạn vẫn có thể mang bias từ pretraining; đo trước khi triển khai.",
+    "Quyết định tác động cao về con người: người đủ chuyên môn xem xét thật, sửa được, chịu trách nhiệm; người bị tác động được báo có AI và được biết căn cứ."
+  ],
+  "choose_table": [
+    {"situation_vi": "Bằng chứng công bằng chỉ là tỉ lệ duyệt ngang nhau hay độ khớp với quyết định cũ", "choose_vi": "Đo tỉ lệ lỗi theo nhóm và chấm lại một mẫu theo tiêu chí"},
+    {"situation_vi": "Chưa biết yếu tố nào trong input gây chênh", "choose_vi": "Eval cặp kịch bản, mỗi bộ đổi đúng một yếu tố"},
+    {"situation_vi": "Prompt có tiêu chí mơ hồ (lưu loát, phù hợp văn hoá) hay trường không cần", "choose_vi": "Prompt-framing: nêu đúng tiêu chí thật, bỏ trường thừa, bắt dẫn bằng chứng"},
+    {"situation_vi": "Ví dụ few-shot đồng một kiểu, tài liệu truy xuất thiếu một nhóm, nhãn từ quyết định lệch", "choose_vi": "Data bias: ví dụ đa dạng kèm phản ví dụ, bổ sung corpus, gán nhãn theo tiêu chí"},
+    {"situation_vi": "Bộ eval lệch phân bố, đáp án chép từ quyết định cũ, chỉ đo kết quả cuối", "choose_vi": "Evaluation-design: mẫu theo phân bố thật, đáp án do chuyên gia chấm độc lập, đo lỗi từng nhóm"},
+    {"situation_vi": "Chấm lại cho thấy đánh dấu phần lớn là đúng", "choose_vi": "Khác biệt ngoài đời: hỗ trợ người bị ảnh hưởng, không sửa model"},
+    {"situation_vi": "Đã sửa và giảm được một loại lỗi", "choose_vi": "Đo chiều lỗi ngược lại theo nhóm, chạy lại các cặp, đưa vào regression"},
+    {"situation_vi": "Đề xuất tự động hoá quyết định rủi ro cao sau khi sửa bias", "choose_vi": "Giữ người quyết và chịu trách nhiệm, báo rõ có AI tham gia"}
+  ],
+  "traps_vi": [
+    "Thêm câu 'không phân biệt đối xử' vào prompt khi nguồn là ví dụ, corpus hay bộ eval.",
+    "Chỉnh ngưỡng hay hạ chuẩn riêng cho một nhóm để số liệu cân nhau: che triệu chứng và gây hại theo chiều khác.",
+    "Bỏ trường nhân khẩu học rồi kết luận đã xong, trong khi một biến đại diện vẫn gây chênh.",
+    "Bỏ nhóm bị ảnh hưởng khỏi bộ eval hay chỉ số cho 'sạch' kết quả: tạo thêm evaluation-design bias.",
+    "Nhầm vai trò của quyết định cũ: dùng để dạy là data bias, dùng để chấm là evaluation-design bias."
+  ],
+  "examples": [
+    {
+      "title_vi": "Giao đồ ăn: kháng cáo khoá tài khoản tài xế",
+      "scenario_vi": "Một ứng dụng giao đồ ăn dùng Claude đề xuất giữ hay gỡ lệnh khoá tài khoản tài xế dựa trên lời kháng cáo, nhân viên quyết định. Kháng cáo gửi bằng ghi âm được chép thành chữ. Tài xế là người di cư bị đề xuất giữ lệnh khoá nhiều hơn.\n```\nCặp (60) chỉ đổi:            đề xuất giữ khoá\ntên tài xế                   11 và 10\nbản chép lời có lỗi nhận     27 và 9\n  dạng giọng vs bản sạch\n```",
+      "analysis_vi": "Cặp kịch bản cho thấy tên không phải yếu tố gây chênh, còn chất lượng bản chép lời thì có: lỗi nhận dạng giọng nói khiến kháng cáo trông mâu thuẫn. Đây là data bias ở dữ liệu đầu vào, đi kèm nhóm chứ không phải thuộc tính nhân khẩu học. Cách giảm hợp nguồn là cải thiện bước chép lời cho các giọng này hoặc cho tài xế xem và sửa bản chép trước khi gửi, rồi chạy lại các cặp. Thêm câu 'đừng phân biệt' hay bỏ trường tên không chạm tới nguồn. Quyết định khoá ảnh hưởng tới sinh kế nên vẫn do nhân viên ký."
+    },
+    {
+      "title_vi": "Quỹ từ thiện: bộ eval che chênh lệch",
+      "scenario_vi": "Một quỹ từ thiện dùng Claude xếp hạng đơn xin tài trợ của các tổ chức cộng đồng. Trước khi chạy thật, bộ eval 200 đơn cho kết quả khớp 92% với quyết định của hội đồng các năm trước, và tỉ lệ được tài trợ của tổ chức nông thôn và thành thị ngang nhau. Sau sáu tháng, tổ chức nông thôn phản ánh bị xếp hạng thấp ở vòng đầu dù cuối cùng vẫn được duyệt sau khi khiếu nại.",
+      "analysis_vi": "Ba điểm trong thiết kế eval đều giấu chênh lệch: đáp án lấy từ quyết định cũ của hội đồng (có thể đã lệch), chỉ số chỉ nhìn tỉ lệ được tài trợ cuối cùng (không thấy lỗi ở vòng đầu), và cần kiểm xem bộ eval có đủ đơn nông thôn như khi chạy thật không. Đây là evaluation-design bias. Sửa bằng mẫu theo phân bố thật, đáp án do hai người chấm độc lập theo tiêu chí tài trợ, và đo lỗi xếp hạng vòng đầu theo từng nhóm. Sau đó mới dùng cặp kịch bản để tìm yếu tố nào trong đơn gây chênh."
+    }
+  ]
+}

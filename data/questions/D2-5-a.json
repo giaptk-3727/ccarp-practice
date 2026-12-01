@@ -1,0 +1,255 @@
+[
+  {
+    "id": "D2.5-001",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Timestamp breaking prefix",
+    "difficulty": 1,
+    "q_en": "An online furniture retailer runs a product-question assistant on the Claude API, about 9,000 requests a day. The system prompt opens with one line giving the current time and today's store hours, followed by about 30,000 tokens of catalog policy and warranty rules that change once a quarter. A single cache_control breakpoint sits at the end of the system prompt. Finance asks why the bill is higher than a no-caching estimate. Usage from three consecutive requests:\n```\nreq   cache_creation_input_tokens   cache_read_input_tokens\nr1    31,412                        0\nr2    31,409                        0\nr3    31,415                        0\nsystem[0] begins: Current time: 2026-11-30T09:14:22Z. Store hours today: ...\n```\nWhich change fixes the root cause?",
+    "q_vi": "Một nhà bán lẻ nội thất trực tuyến chạy trợ lý trả lời câu hỏi sản phẩm trên Claude API, khoảng 9.000 request mỗi ngày. System prompt mở đầu bằng một dòng ghi giờ hiện tại và giờ mở cửa hôm nay, tiếp theo là khoảng 30.000 token chính sách catalog và quy định bảo hành, mỗi quý đổi một lần. Có một cache breakpoint ở cuối system prompt. Bộ phận tài chính hỏi vì sao hoá đơn còn cao hơn ước tính khi không dùng cache. Usage của ba request liên tiếp (xem artifact phía trên). Thay đổi nào sửa đúng nguyên nhân gốc?",
+    "options": [
+      {"en": "Move the time and store-hours line after the breakpoint, for example into the user message, so the policy prefix is identical on every request.", "vi": "Dời dòng giờ và giờ mở cửa ra sau breakpoint, ví dụ vào user message, để prefix chính sách giống hệt nhau ở mọi request."},
+      {"en": "Switch the breakpoint to a 1-hour TTL so that each cache entry survives long enough to be read by the many later requests.", "vi": "Chuyển breakpoint sang TTL 1 giờ để mỗi entry cache sống đủ lâu cho rất nhiều request sau đọc lại."},
+      {"en": "Add three more breakpoints inside the policy text so that each smaller section of the policy can be cached independently of the others.", "vi": "Thêm ba breakpoint nữa bên trong phần chính sách để mỗi đoạn nhỏ của chính sách được cache riêng, độc lập với các đoạn khác."},
+      {"en": "Round the timestamp to the nearest minute so that consecutive requests in the same minute share the same prefix far more often.", "vi": "Làm tròn giờ tới phút gần nhất để các request liên tiếp trong cùng một phút trùng prefix thường xuyên hơn nhiều."}
+    ],
+    "answer": [0],
+    "keywords": ["after the breakpoint", "identical on every request"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Dòng giờ đổi ở mọi request lại đứng đầu prefix, nên phải dời nó ra sau breakpoint.",
+      "why_correct_vi": "Cache chỉ đọc lại được khi toàn bộ prefix tới breakpoint giống hệt lần trước. Dòng giờ đứng ở đầu system prompt nên request nào cũng có prefix mới, vì vậy mọi request đều ghi cache (giá 1,25 lần đầu vào) và không request nào đọc lại, đắt hơn cả không cache. Dời phần đổi theo request ra sau breakpoint thì 30.000 token chính sách được đọc lại với giá rẻ.",
+      "why_wrong_vi": "B: entry không hết hạn mà là prefix đổi, TTL dài hơn không giúp request sau trùng prefix. C: các breakpoint trong phần chính sách vẫn nằm sau dòng giờ nên prefix của chúng vẫn đổi mọi request. D: làm tròn chỉ giảm tần suất lỗi, vẫn ghi lại mỗi phút và vẫn để phần động đứng đầu.",
+      "concept_vi": "Prefix phải giống 100% tới breakpoint. Phần đổi theo request (ngày giờ, ID, hồ sơ) phải đứng sau mọi phần ổn định.",
+      "tip_vi": "Usage có cache_creation ở mọi request và cache_read bằng 0 là dấu hiệu prefix đang đổi; tìm phần động đứng trước breakpoint."
+    }
+  },
+  {
+    "id": "D2.5-002",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "multi",
+    "topic": "Reordering by change rate",
+    "difficulty": 2,
+    "q_en": "An insurer's claims-triage agent sends roughly 12,000 requests a day across four product lines. The current request layout, built in the order the code was written, is below. Every request writes about 34,000 tokens to cache and reads none. The team must cut cost without dropping any block, because each one is used in triage decisions.\n```\norder  block                               tokens   changes\n1      claim file for this request         3,000    every request\n2      shared triage instructions          5,000    quarterly\n3      policy wording for the product line 22,000   monthly (one per line)\n4      open fraud-alert list               4,000    every 20 minutes\n       one cache_control at end of system prompt\n```\nWhich TWO changes should the architect make? (Choose TWO.)",
+    "q_vi": "Agent phân loại hồ sơ bồi thường của một công ty bảo hiểm gửi khoảng 12.000 request mỗi ngày cho bốn dòng sản phẩm. Bố cục request hiện tại, xếp theo thứ tự viết code, nằm ở artifact phía trên. Request nào cũng ghi khoảng 34.000 token vào cache mà không đọc lại được gì. Đội phải giảm chi phí nhưng không được bỏ block nào, vì block nào cũng dùng khi phân loại. Kiến trúc sư nên làm HAI thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {"en": "Move the claim file out of the system prompt into the messages, after the stable blocks, so it no longer precedes them.", "vi": "Dời hồ sơ bồi thường ra khỏi system prompt vào messages, sau các block ổn định, để nó không còn đứng trước chúng."},
+      {"en": "Order the stable blocks as shared instructions, then policy wording, then the fraud-alert list, with breakpoints at the boundaries between their change rates.", "vi": "Xếp các block ổn định theo thứ tự: hướng dẫn chung, rồi điều khoản sản phẩm, rồi danh sách cảnh báo gian lận, đặt breakpoint ở ranh giới giữa các nhịp thay đổi."},
+      {"en": "Put the fraud-alert list first because it is the smallest block, so the cheapest content is written most often.", "vi": "Đưa danh sách cảnh báo gian lận lên đầu vì nó nhỏ nhất, để phần rẻ nhất là phần bị ghi thường xuyên."},
+      {"en": "Merge all four blocks into one system block with a 1-hour TTL so a single entry covers the whole prompt.", "vi": "Gộp cả bốn block thành một block system với TTL 1 giờ để một entry phủ cả prompt."},
+      {"en": "Add a breakpoint right after the claim file so that at least the claim file is served from cache.", "vi": "Thêm breakpoint ngay sau hồ sơ bồi thường để ít nhất hồ sơ được đọc từ cache."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["after the stable blocks", "boundaries between their change rates"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Dời phần đổi theo request ra sau, rồi xếp phần ổn định từ ít đổi tới đổi nhiều và đặt breakpoint ở ranh giới nhịp đổi.",
+      "why_correct_vi": "Hồ sơ đổi ở mọi request mà đứng đầu nên kéo theo 31.000 token phía sau bị ghi lại mỗi lần. Dời nó ra sau (A) là bước đầu. Sau đó xếp hướng dẫn chung (quý), điều khoản theo dòng sản phẩm (tháng), danh sách cảnh báo (20 phút) và đặt breakpoint ở mỗi ranh giới (B): danh sách đổi chỉ làm ghi lại chính nó, còn 27.000 token phía trước vẫn được đọc lại.",
+      "why_wrong_vi": "C: đặt phần đổi 20 phút lên đầu làm điều khoản 22.000 token phải ghi lại mỗi 20 phút. D: gộp một block thì bất kỳ phần nào đổi cũng làm ghi lại toàn bộ, còn hồ sơ đổi mọi request. E: hồ sơ đổi mọi request nên không bao giờ đọc lại được, và nó vẫn đứng trước phần lớn ổn định.",
+      "concept_vi": "Xếp theo nhịp thay đổi: ít đổi nhất đứng đầu, đổi theo request đứng cuối; breakpoint đặt ở ranh giới giữa các nhịp (tối đa 4).",
+      "tip_vi": "Đừng xếp theo kích thước block; xếp theo tần suất đổi."
+    }
+  },
+  {
+    "id": "D2.5-003",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "TTL for sparse layer",
+    "difficulty": 2,
+    "q_en": "A customs-brokerage assistant serves three countries. Its prompt has shared filing instructions first, then one 20,000-token rulebook per country, each behind its own breakpoint with the default 5-minute TTL. The service runs 16 hours a day. Telemetry for one day:\n```\nrulebook   requests/hour   cache writes/day   cache reads/day\nDE         310             3                  4,950\nFR         240             4                  3,830\nPL         4               61                 3\n```\nThe Polish rulebook changes monthly. What is the most cost-effective fix for the PL layer?",
+    "q_vi": "Một trợ lý khai báo hải quan phục vụ ba nước. Prompt có hướng dẫn khai báo chung đứng đầu, rồi mỗi nước một bộ quy tắc 20.000 token, mỗi bộ có breakpoint riêng với TTL mặc định 5 phút. Dịch vụ chạy 16 giờ mỗi ngày. Telemetry một ngày ở artifact phía trên. Bộ quy tắc của Ba Lan đổi hàng tháng. Cách sửa hiệu quả chi phí nhất cho tầng PL là gì?",
+    "options": [
+      {"en": "Move the PL rulebook ahead of the shared filing instructions so it sits at the very start of the prefix and is read first.", "vi": "Dời bộ quy tắc PL lên trước hướng dẫn khai báo chung để nó nằm ngay đầu prefix và được đọc trước."},
+      {"en": "Give the rulebook layer, and the shared layer ahead of it, a 1-hour TTL, accepting a higher price per write for far fewer writes.", "vi": "Đặt TTL 1 giờ cho tầng bộ quy tắc và cả tầng chung đứng trước nó, chấp nhận giá mỗi lần ghi cao hơn để số lần ghi giảm hẳn."},
+      {"en": "Stop caching the PL rulebook and send it as plain, uncached input on every PL request instead of paying for cache writes.", "vi": "Bỏ cache bộ quy tắc PL và gửi nó như đầu vào thường, không cache, ở mọi request PL thay vì trả phí ghi cache."},
+      {"en": "Schedule a keep-alive request carrying the PL prefix every four minutes, around the clock, so the PL cache entry never expires between real requests.", "vi": "Lên lịch một request giữ ấm mang prefix PL mỗi bốn phút, suốt ngày đêm, để entry cache PL không bao giờ hết hạn giữa các request thật."}
+    ],
+    "answer": [1],
+    "keywords": ["1-hour TTL", "far fewer writes"],
+    "explain": {
+      "answer_vi": "Đáp án: B — PL được gọi thưa hơn một lần mỗi 5 phút, nên dùng TTL 1 giờ; tầng chung đứng trước cũng phải 1 giờ.",
+      "why_correct_vi": "PL chỉ khoảng 4 request mỗi giờ, tức 15 phút một lần, nên entry 5 phút gần như luôn hết hạn trước request kế tiếp: 61 lần ghi, 3 lần đọc. TTL 1 giờ có giá ghi cao hơn (2 lần giá đầu vào so với 1,25 lần), nhưng mỗi lần đọc lại làm mới thời hạn, nên chỉ phải ghi rất ít lần mỗi ngày. Entry 1 giờ phải đứng trước entry 5 phút, nên tầng chung phía trước cũng đặt 1 giờ.",
+      "why_wrong_vi": "A: dời PL lên đầu làm tầng chung phải tách entry theo nước và không sửa chuyện hết hạn. C: bỏ cache thì mọi request trả đủ giá đầu vào cho 20.000 token, đắt hơn nhiều so với đọc lại. D: request giữ ấm 16+ giờ mỗi ngày tự nó tốn tiền và mong manh, trong khi TTL 1 giờ là cơ chế có sẵn.",
+      "concept_vi": "TTL mặc định 5 phút, làm mới mỗi lần đọc. Tầng được gọi thưa hơn 5 phút một lần thì dùng TTL 1 giờ, và mọi entry 1 giờ phải đứng trước entry 5 phút.",
+      "tip_vi": "Thấy số lần ghi gần bằng số request ở một nhánh ít traffic thì nghĩ tới TTL, không phải thứ tự."
+    }
+  },
+  {
+    "id": "D2.5-004",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "One-hour before five-minute",
+    "difficulty": 3,
+    "q_en": "An electricity distributor's outage-support agent answers field crews and call-center staff. A draft request layout from a contractor is below. The live outage map is refreshed every 15 minutes. Regional grid manuals change twice a year, and several rural regions get only a few requests per hour.\n```\ntools                                   stable\nsystem[0] role + safety procedures      cache_control ttl=1h\nsystem[1] live outage map (15 min)      cache_control ttl=5m\nsystem[2] regional grid manual (25k)    cache_control ttl=1h\nmessages  crew report, question         automatic caching\n```\nWhat should the architect change?",
+    "q_vi": "Agent hỗ trợ sự cố mất điện của một công ty phân phối điện trả lời đội hiện trường và nhân viên tổng đài. Bố cục request do nhà thầu soạn nằm ở artifact phía trên. Bản đồ sự cố được cập nhật 15 phút một lần. Sổ tay lưới điện của từng vùng đổi hai lần mỗi năm, và vài vùng nông thôn chỉ có vài request mỗi giờ. Kiến trúc sư nên thay đổi gì?",
+    "options": [
+      {"en": "Set the outage map to a 1-hour TTL as well, so that all system breakpoints share one TTL and the prompt layout stays consistent.", "vi": "Đặt luôn TTL 1 giờ cho bản đồ sự cố để mọi breakpoint của system dùng chung một TTL và bố cục prompt nhất quán."},
+      {"en": "Lower the regional manual to a 5-minute TTL so the ordering rule between TTLs is satisfied without having to move any blocks around.", "vi": "Hạ sổ tay vùng xuống TTL 5 phút để thoả luật thứ tự giữa các TTL mà không phải dời bất kỳ block nào."},
+      {"en": "Move the regional manual ahead of the outage map so both 1-hour entries come first and a map refresh invalidates only the map.", "vi": "Dời sổ tay vùng lên trước bản đồ sự cố để hai entry 1 giờ đứng đầu và mỗi lần bản đồ đổi chỉ làm mất cache của chính nó."},
+      {"en": "Remove the breakpoint on the outage map so that only two explicit breakpoints remain in the system prompt and the TTL order is trivially met.", "vi": "Bỏ breakpoint ở bản đồ sự cố để system prompt chỉ còn hai breakpoint tường minh và thứ tự TTL tự nhiên được thoả."}
+    ],
+    "answer": [2],
+    "keywords": ["ahead of the outage map", "invalidates only the map"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Sổ tay ít đổi phải đứng trước bản đồ đổi 15 phút, và entry 1 giờ phải đứng trước entry 5 phút.",
+      "why_correct_vi": "Bố cục nháp có hai lỗi: bản đồ đổi 15 phút đứng trước sổ tay 25.000 token nên sổ tay của mọi vùng bị ghi lại mỗi 15 phút, và một entry 1 giờ đứng sau entry 5 phút, trái luật của API. Dời sổ tay lên trước sửa cả hai: các tầng xếp đúng nhịp đổi, entry 1 giờ đứng trước, vùng ít traffic vẫn giữ sổ tay nhờ TTL 1 giờ. Đổi lại, bản đồ vẫn bị ghi lại ở vùng ít traffic, nhưng đó là phần nhỏ.",
+      "why_wrong_vi": "A: bản đồ đổi 15 phút nên trả giá ghi 1 giờ là phí, và nó vẫn đứng trước sổ tay nên sổ tay vẫn bị ghi lại. B: vùng nông thôn gọi thưa nên sổ tay 5 phút sẽ hết hạn liên tục, và thứ tự sai vẫn còn. D: bỏ breakpoint không đổi prefix; bản đồ vẫn nằm trước sổ tay nên prefix tới sổ tay vẫn đổi mỗi 15 phút.",
+      "concept_vi": "Hai luật cùng chỉ một hướng: phần ít đổi đứng trước phần đổi nhiều, và entry TTL 1 giờ phải đứng trước entry TTL 5 phút.",
+      "tip_vi": "Khi bố cục vi phạm luật TTL, cách sửa thường là đổi thứ tự block chứ không phải đổi TTL."
+    }
+  },
+  {
+    "id": "D2.5-005",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "multi",
+    "topic": "Parallel fan-out cache misses",
+    "difficulty": 2,
+    "q_en": "An online-learning platform grades 400 essays each night against one 28,000-token rubric and exemplar pack. At 01:00 a job fires all 400 requests in parallel. The team expected one cache write and 399 reads, but the log shows otherwise:\n```\n01:00:00.120 req#1    cache_creation=28,310  cache_read=0\n01:00:00.135 req#2    cache_creation=28,305  cache_read=0\n...\n01:00:00.410 req#400  cache_creation=28,298  cache_read=0\nsystem[0] begins: Student ID: S-10442. Course: ENG-204. Rubric v7 ...\n```\nGrading must finish by 06:00. Which TWO changes are needed? (Choose TWO.)",
+    "q_vi": "Một nền tảng học trực tuyến mỗi đêm chấm 400 bài luận theo cùng một gói rubric và bài mẫu 28.000 token. Lúc 01:00, job bắn cả 400 request song song. Đội mong một lần ghi cache và 399 lần đọc, nhưng log cho thấy khác (xem artifact phía trên). Việc chấm phải xong trước 06:00. Cần HAI thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {"en": "Move the student ID and course line out of system[0] to after the rubric breakpoint, so the rubric prefix is identical for every essay.", "vi": "Dời dòng mã sinh viên và mã môn ra khỏi system[0], đặt sau breakpoint của rubric, để prefix rubric giống hệt nhau cho mọi bài."},
+      {"en": "Send one request first and release the other 399 only after its response has started, so they find the entry already written.", "vi": "Gửi trước một request và chỉ thả 399 request còn lại sau khi response của nó bắt đầu trả về, để chúng gặp entry đã được ghi."},
+      {"en": "Set the rubric breakpoint to a 1-hour TTL so the entry lasts for the whole grading window.", "vi": "Đặt TTL 1 giờ cho breakpoint của rubric để entry sống suốt khung giờ chấm."},
+      {"en": "Spread the 400 requests evenly over five minutes instead of firing them at once.", "vi": "Rải đều 400 request trong năm phút thay vì bắn cùng lúc."},
+      {"en": "Split the rubric into four sections, each with its own breakpoint, so partial matches can be reused.", "vi": "Chia rubric thành bốn đoạn, mỗi đoạn một breakpoint, để dùng lại được phần trùng."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["after the rubric breakpoint", "after its response has started"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Mã sinh viên đứng đầu làm prefix mỗi bài khác nhau, và request song song chỉ dùng được entry khi response đầu tiên đã bắt đầu.",
+      "why_correct_vi": "Số token ghi lệch nhau vài token giữa các request cho thấy prefix khác nhau: dòng mã sinh viên đứng trước rubric, nên phải dời ra sau breakpoint (A). Kể cả khi prefix đã giống nhau, entry cache chỉ dùng được sau khi response đầu tiên bắt đầu trả về, nên 400 request bắn cùng lúc vẫn đều ghi. Gửi một request khởi động trước rồi mới thả phần còn lại (B) giải quyết chuyện này; thêm vài giây chờ không ảnh hưởng hạn 06:00.",
+      "why_wrong_vi": "C: entry không hết hạn trong vài giây, vấn đề là prefix khác nhau và request chạy trước khi có entry. D: rải đều giảm số request trùng thời điểm nhưng prefix vẫn khác nhau theo mã sinh viên nên không bài nào đọc được cache. E: mọi breakpoint trong rubric vẫn nằm sau dòng mã sinh viên nên không đoạn nào trùng.",
+      "concept_vi": "Cache hit đòi prefix giống hệt và entry đã có sẵn; với request song song, entry chỉ dùng được khi response đầu tiên đã bắt đầu trả về.",
+      "tip_vi": "Fan-out song song: nghĩ tới request khởi động (warm-up) trước khi mở cho cả lô."
+    }
+  },
+  {
+    "id": "D2.5-006",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Per-tier tool lists",
+    "difficulty": 2,
+    "q_en": "A video-streaming service's support agent serves free and premium subscribers. To stop free users from getting credits, the backend sends the issue_credit tool only on premium requests; free requests carry the other four tools. Both tiers share a 26,000-token system prompt with a breakpoint at its end. Traffic alternates between tiers every few seconds.\n```\ntier      tools sent                                     cache_read   cache_creation\npremium   search_help, get_account, ..., issue_credit    0            27,300\nfree      search_help, get_account, ...                  0            26,900\npremium   search_help, get_account, ..., issue_credit    0            27,300\n7-day cache read ratio: 0.18\n```\nWhat should the architect change?",
+    "q_vi": "Agent hỗ trợ của một dịch vụ xem video phục vụ người dùng miễn phí và trả phí. Để người dùng miễn phí không được cộng credit, backend chỉ gửi tool issue_credit ở request của gói trả phí; request gói miễn phí mang bốn tool còn lại. Hai gói dùng chung system prompt 26.000 token có breakpoint ở cuối. Traffic xen kẽ giữa hai gói vài giây một lần (xem artifact phía trên). Kiến trúc sư nên thay đổi gì?",
+    "options": [
+      {"en": "Place the tool definitions after the system prompt in the request so tool differences no longer affect the system prefix.", "vi": "Đặt định nghĩa tool sau system prompt trong request để khác biệt về tool không còn ảnh hưởng tới prefix của system."},
+      {"en": "Add a separate breakpoint at the start of the system prompt so it is cached independently of the tool list.", "vi": "Thêm một breakpoint riêng ở đầu system prompt để nó được cache độc lập với danh sách tool."},
+      {"en": "Send issue_credit to every tier and add a system-prompt rule telling Claude never to use it for free accounts.", "vi": "Gửi issue_credit cho mọi gói và thêm câu trong system prompt dặn Claude không bao giờ dùng nó cho tài khoản miễn phí."},
+      {"en": "Send the same five tool definitions on every request and enforce the premium-only rule inside the issue_credit handler.", "vi": "Gửi cùng năm định nghĩa tool ở mọi request, và chặn quy tắc chỉ-gói-trả-phí ngay trong handler của issue_credit."}
+    ],
+    "answer": [3],
+    "keywords": ["same five tool definitions", "inside the issue_credit handler"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Tool đứng đầu prefix, nên danh sách tool phải cố định; quyền theo gói kiểm bằng code trong handler.",
+      "why_correct_vi": "Prefix ghép theo thứ tự tools, system, messages, nên đổi danh sách tool làm mất cache của cả system prompt phía sau. Hai gói xen kẽ liên tục nên entry của gói này luôn bị gói kia đè, tỷ lệ đọc chỉ 0,18. Gửi cùng một bộ tool cho mọi request giữ prefix ổn định, còn quy tắc chỉ gói trả phí được cộng credit vẫn đúng mọi lần nhờ kiểm trong handler. Đổi lại, request gói miễn phí mang thêm vài trăm token định nghĩa tool, nhưng phần này cũng được cache.",
+      "why_wrong_vi": "A: thứ tự tools, system, messages là cố định, không đặt tool sau system được. B: breakpoint ở system vẫn có prefix bắt đầu từ tools, nên tool khác thì system vẫn mất cache. C: giữ được cache nhưng dựa vào lời dặn trong prompt để chặn việc cộng tiền, không bảo đảm mọi lần.",
+      "concept_vi": "Đổi tên, mô tả, tham số hay danh sách tool làm mất cache cả ba tầng vì tools đứng đầu prefix. Quyền hạn nên chặn bằng code, không bằng việc ẩn/hiện tool theo request.",
+      "tip_vi": "Thấy tool list thay đổi theo người dùng mà cache read thấp thì nghĩ ngay tới thứ tự tools → system → messages."
+    }
+  },
+  {
+    "id": "D2.5-007",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Lookback window miss",
+    "difficulty": 3,
+    "q_en": "A law firm's e-discovery agent uses automatic caching (a top-level cache_control) on a long session. Each user instruction can trigger 10 to 25 document-search tool calls before Claude answers. Cache reads look healthy on short turns but drop to zero on long ones, and those turns re-write the whole conversation:\n```\nturn  tool_calls  blocks_since_last_cache_write  cache_read   cache_creation\n4     6           12                             61,200       3,100\n5     9           18                             73,900       4,400\n6     22          44                             0            118,400\n7     5           10                             0            121,300\n```\nTurns arrive every one to two minutes. Which change addresses the cause?",
+    "q_vi": "Agent e-discovery của một công ty luật dùng automatic caching (cache_control ở cấp ngoài cùng) cho một session dài. Mỗi chỉ dẫn của người dùng có thể kéo theo 10 tới 25 lần gọi tool tìm tài liệu trước khi Claude trả lời. Cache đọc tốt ở lượt ngắn nhưng về 0 ở lượt dài, và những lượt đó ghi lại toàn bộ hội thoại (xem artifact phía trên). Các lượt cách nhau một tới hai phút. Thay đổi nào xử lý đúng nguyên nhân?",
+    "options": [
+      {"en": "Add an explicit breakpoint near the previous cache write on long turns, keeping the lookup inside the 20-block lookback window.", "vi": "Ở các lượt dài, đặt thêm một breakpoint tường minh gần chỗ ghi cache trước đó, giữ lần dò nằm trong lookback window 20 block."},
+      {"en": "Switch the conversation layer to a 1-hour TTL so that cache entries written on earlier turns are still alive when a long turn arrives.", "vi": "Chuyển tầng hội thoại sang TTL 1 giờ để entry cache ghi ở các lượt trước vẫn còn sống khi một lượt dài tới."},
+      {"en": "Lower the effort setting so Claude makes fewer search calls per instruction and the turns stay short enough to avoid the problem.", "vi": "Hạ effort để Claude gọi ít lần tìm kiếm hơn cho mỗi chỉ dẫn và các lượt đủ ngắn để tránh được vấn đề."},
+      {"en": "Move earlier tool results into the system prompt so that they sit ahead of the automatic breakpoint and are always read from cache.", "vi": "Dời kết quả tool cũ vào system prompt để chúng đứng trước breakpoint tự động và luôn được đọc từ cache."}
+    ],
+    "answer": [0],
+    "keywords": ["20-block lookback window"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Lượt dài đẩy breakpoint đi quá 20 block so với lần ghi gần nhất, API không dò thấy entry cũ; cần một breakpoint gần chỗ cũ.",
+      "why_correct_vi": "Khi tìm entry cũ, API chỉ dò ngược tối đa 20 block từ breakpoint. Lượt 6 có 44 block kể từ lần ghi trước nên không tìm thấy entry, phải ghi lại 118.400 token. Lượt 7 cũng hỏng vì không có entry trùng gần đó. Đặt thêm breakpoint tường minh gần chỗ ghi trước (vẫn trong giới hạn 4 slot) cho phép tìm lại entry cũ.",
+      "why_wrong_vi": "B: các lượt cách nhau 1-2 phút nên entry chưa hết hạn; lỗi là dò không tới. C: giảm số lần gọi tool chỉ làm lượt dài xảy ra thưa hơn, và đánh đổi chất lượng tìm kiếm. D: đưa kết quả tool vào system thì system đổi ở mọi lượt, làm mất cache của toàn bộ phía sau.",
+      "concept_vi": "Lookback window: API dò ngược tối đa 20 block từ breakpoint. Nhiều lần gọi tool trong một lượt có thể vượt khoảng này, cần breakpoint trung gian.",
+      "tip_vi": "Cache về 0 chỉ ở lượt có nhiều tool call, các lượt lại sát nhau → lookback window, không phải TTL."
+    }
+  },
+  {
+    "id": "D2.5-008",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Below minimum cacheable length",
+    "difficulty": 1,
+    "q_en": "An HR team runs a benefits FAQ bot with a short system prompt of about 600 tokens and a cache_control breakpoint at its end. Requests succeed and no errors are logged, but the usage block never shows caching:\n```\ninput_tokens=742  cache_creation_input_tokens=0  cache_read_input_tokens=0\n```\nWhat is the most likely explanation?",
+    "q_vi": "Đội nhân sự chạy bot hỏi đáp phúc lợi với system prompt ngắn khoảng 600 token, có cache breakpoint ở cuối. Request đều thành công, không có lỗi nào trong log, nhưng usage không bao giờ cho thấy cache (xem artifact phía trên). Giải thích hợp lý nhất là gì?",
+    "options": [
+      {"en": "The cache entry expires between requests because the bot is used too rarely for the 5-minute TTL.", "vi": "Entry cache hết hạn giữa các request vì bot được dùng quá thưa so với TTL 5 phút."},
+      {"en": "The prefix is shorter than the model's minimum cacheable length, so it is not cached and the API raises no error.", "vi": "Prefix ngắn hơn số token tối thiểu để cache của model, nên không được cache và API không báo lỗi."},
+      {"en": "The API rejected the cache_control field, and the rejection is reported in a separate error log.", "vi": "API đã từ chối trường cache_control, và việc từ chối được ghi ở một log lỗi riêng."},
+      {"en": "The requests are sent in parallel, so each one starts before any entry has been written.", "vi": "Các request được gửi song song nên request nào cũng bắt đầu trước khi entry được ghi."}
+    ],
+    "answer": [1],
+    "keywords": ["minimum cacheable length"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Prompt dưới ngưỡng token tối thiểu thì không được cache dù có cache_control, và không có lỗi.",
+      "why_correct_vi": "Cả cache_creation lẫn cache_read đều bằng 0, nghĩa là không có lần ghi nào xảy ra. Nếu entry hết hạn hay request chạy song song, ta vẫn thấy cache_creation khác 0. Prompt ngắn hơn số token tối thiểu của model thì API bỏ qua cache_control mà không báo lỗi; với prompt 600 token, cache cũng không đáng kể về chi phí.",
+      "why_wrong_vi": "A: hết hạn thì mỗi request vẫn ghi lại, cache_creation phải lớn hơn 0. C: API không báo lỗi trong trường hợp này, và không có log lỗi riêng như mô tả. D: request song song cũng vẫn ghi cache, nên cache_creation sẽ khác 0.",
+      "concept_vi": "Có ngưỡng token tối thiểu để cache; dưới ngưỡng thì cache_control bị bỏ qua lặng lẽ.",
+      "tip_vi": "Phân biệt: ghi mà không đọc → prefix đổi hay hết hạn; không ghi cũng không đọc → dưới ngưỡng tối thiểu."
+    }
+  },
+  {
+    "id": "D2.5-009",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "single",
+    "topic": "Automatic caching uses a slot",
+    "difficulty": 2,
+    "q_en": "A city benefits office is designing a caseworker assistant. The draft ADR below proposes four explicit breakpoints in the system prompt plus automatic caching so long caseworker conversations are read back from cache.\n```\nsystem[0] agency role + eligibility procedures   ttl=1h   (yearly)\nsystem[1] benefit program rulebook                ttl=1h   (quarterly)\nsystem[2] office queue status                     ttl=5m   (every 10 min)\nsystem[3] today's policy bulletins                ttl=5m   (every 10 min)\n+ top-level cache_control for the conversation (automatic caching)\n```\nWhat should the reviewer require before approval?",
+    "q_vi": "Một văn phòng trợ cấp của thành phố đang thiết kế trợ lý cho cán bộ xử lý hồ sơ. Bản nháp ADR ở artifact phía trên đề xuất bốn breakpoint tường minh trong system prompt cộng thêm automatic caching để các cuộc hội thoại dài được đọc lại từ cache. Người review nên yêu cầu gì trước khi duyệt?",
+    "options": [
+      {"en": "Nothing; automatic caching is managed by the API itself and does not count toward the four-breakpoint limit on a request.", "vi": "Không cần gì; automatic caching do chính API quản lý và không tính vào giới hạn bốn breakpoint của một request."},
+      {"en": "Drop automatic caching, since the system prompt is where most tokens are and the conversation history can simply be re-processed each turn.", "vi": "Bỏ automatic caching, vì phần lớn token nằm ở system prompt và lịch sử hội thoại có thể xử lý lại ở mỗi lượt."},
+      {"en": "Merge the queue status and bulletins under one breakpoint, since they change at the same rate, freeing the slot automatic caching needs.", "vi": "Gộp trạng thái hàng chờ và bản tin dưới một breakpoint vì chúng đổi cùng nhịp, chừa ra slot mà automatic caching cần."},
+      {"en": "Move the system[0] breakpoint onto the tool definitions, because breakpoints placed in tools do not count toward the breakpoint limit.", "vi": "Dời breakpoint system[0] sang phần định nghĩa tool, vì breakpoint đặt trong tools không tính vào giới hạn breakpoint."}
+    ],
+    "answer": [2],
+    "keywords": ["change at the same rate", "freeing the slot"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Automatic caching chiếm một trong bốn slot, nên phải gộp hai tầng cùng nhịp đổi để còn chỗ.",
+      "why_correct_vi": "Mỗi request có tối đa 4 breakpoint, và automatic caching chiếm một slot. Bản nháp cần 5, nên không hợp lệ. Hai tầng system[2] và system[3] cùng đổi 10 phút một lần, tách breakpoint giữa chúng không đem lại gì, nên gộp lại là cách bỏ slot ít tốn nhất, vẫn giữ breakpoint cho hội thoại dài.",
+      "why_wrong_vi": "A: sai sự thật, automatic caching tính vào bốn slot. B: bỏ automatic caching làm lịch sử hội thoại dài bị xử lý lại đầy đủ ở mỗi lượt, mất phần tiết kiệm lớn. D: breakpoint đặt ở đâu cũng tính vào giới hạn bốn.",
+      "concept_vi": "Tối đa 4 breakpoint mỗi request, đặt ở ranh giới giữa các nhịp đổi khác nhau; automatic caching chiếm một slot.",
+      "tip_vi": "Breakpoint giữa hai tầng cùng nhịp đổi là slot lãng phí; đó là chỗ đầu tiên để gộp."
+    }
+  },
+  {
+    "id": "D2.5-010",
+    "domain": 2,
+    "objective": "D2.5",
+    "type": "multi",
+    "topic": "Packaging shared procedure as Skill",
+    "difficulty": 3,
+    "q_en": "A pharmacy chain has three Claude flows: a pharmacist assistant, a call-center agent, and a refill-reminder writer. All three must apply the same 8,000-token medication-counseling verification procedure, which clinical governance owns and revises about four times a year. Each team currently pastes its own copy into its system prompt and edits the wording. After the last revision, the call-center flow kept using the old procedure for five weeks. About 70% of requests involve no counseling at all, and the procedure has separate checklists for six medication classes, of which a given case needs one. Which TWO design choices should the architect make? (Choose TWO.)",
+    "q_vi": "Một chuỗi nhà thuốc có ba luồng Claude: trợ lý dược sĩ, agent tổng đài, và luồng soạn nhắc mua thuốc lại. Cả ba phải áp cùng một quy trình kiểm tra tư vấn dùng thuốc dài 8.000 token, do phòng quản trị lâm sàng sở hữu và sửa khoảng bốn lần mỗi năm. Hiện mỗi đội dán bản riêng vào system prompt và tự sửa câu chữ. Sau lần sửa gần nhất, luồng tổng đài dùng quy trình cũ thêm năm tuần. Khoảng 70% request không liên quan gì tới tư vấn, và quy trình có checklist riêng cho sáu nhóm thuốc, mỗi ca chỉ cần một. Kiến trúc sư nên chọn HAI thiết kế nào? (Chọn HAI.)",
+    "options": [
+      {"en": "Package the procedure as one Agent Skill owned by clinical governance, which uploads new versions, and have all three flows reference that Skill.", "vi": "Đóng gói quy trình thành một Agent Skill do phòng quản trị lâm sàng sở hữu và upload version mới, cả ba luồng cùng tham chiếu Skill đó."},
+      {"en": "Reference the Skill as version latest in all flows so a governance upload reaches every flow immediately.", "vi": "Tham chiếu Skill bằng version latest ở mọi luồng để mỗi lần phòng quản trị upload là tới ngay mọi luồng."},
+      {"en": "Keep the common steps in SKILL.md and put each medication-class checklist in its own file that is read only when a case needs it.", "vi": "Để các bước chung trong SKILL.md, còn mỗi checklist nhóm thuốc là một file riêng, chỉ được đọc khi ca đang xử lý cần."},
+      {"en": "Keep the pasted copies but add a weekly job that diffs each copy against the governance master and emails the owning team.", "vi": "Giữ các bản dán nhưng thêm job hằng tuần so bản của từng đội với bản gốc của phòng quản trị và gửi email cho đội sở hữu."},
+      {"en": "Attach the Skill only to requests whose text mentions a medication, adding and removing it per request to save tokens.", "vi": "Chỉ gắn Skill vào những request có nhắc tới thuốc, thêm bớt theo từng request để tiết kiệm token."}
+    ],
+    "answer": [0, 2],
+    "keywords": ["owned by clinical governance", "read only when a case needs it"],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Một Skill có chủ sở hữu là nguồn duy nhất cho ba luồng, và progressive disclosure chỉ nạp checklist khi cần.",
+      "why_correct_vi": "Lỗi năm tuần đến từ ba bản chép trôi dạt; một Skill do đội sở hữu quy trình quản lý và upload version mới (A) cho ba luồng cùng một nguồn. Skill nạp theo tầng: metadata khoảng 100 token luôn có, SKILL.md chỉ nạp khi kích hoạt, file tài nguyên chỉ đọc khi cần (C). Vì vậy 70% request không liên quan chỉ tốn metadata, và mỗi ca chỉ đọc một checklist trong sáu.",
+      "why_wrong_vi": "B: latest lấy version mới nhất bất kỳ ai trong workspace upload, nên nâng cấp không qua duyệt; nên pin version. D: job so sánh chỉ phát hiện trôi dạt muộn hơn, vẫn ba nguồn và vẫn có độ trễ. E: thêm bớt Skill theo request làm prefix đổi, mất cache.",
+      "concept_vi": "Quy trình dùng chung ở nhiều luồng, đổi định kỳ → Skill có owner và version. Progressive disclosure: metadata luôn nạp, SKILL.md khi kích hoạt, tài nguyên khi cần.",
+      "tip_vi": "Chép cùng một nội dung vào nhiều prompt là mùi của việc nên đóng gói thành Skill."
+    }
+  }
+]

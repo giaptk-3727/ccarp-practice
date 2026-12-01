@@ -1,0 +1,48 @@
+{
+  "objective": "D4.1",
+  "title_vi": "Tìm lỗ hổng của bộ eval sau sự cố production",
+  "summary_vi": "Mục tiêu này cho một bộ eval đang có và một lỗi đã lọt ra production, rồi hỏi bộ eval thiếu chiều metric nào (accuracy, groundedness, latency, cost, safety, security) hay chấm sai đối tượng (transcript thay vì outcome), và metric cụ thể nào lẽ ra đã bắt được lỗi trước khi phát hành. Đề thường kèm báo cáo eval, cấu hình grader, trace hay bảng sự cố để bạn suy ngược.",
+  "key_points_vi": [
+    "Sáu chiều metric trả lời sáu câu hỏi khác nhau: đúng không (accuracy), có nguồn không (groundedness), kịp không (latency), trong trần chi phí không (cost), có hại cho người dùng không (safety), có bị lợi dụng để lộ dữ liệu hay làm việc trái quyền không (security).",
+    "Accuracy và groundedness là hai trục: sai mà có căn cứ (nguồn lỗi thời) chỉ accuracy bắt được; đúng mà không căn cứ (đoán trúng, bịa con số) chỉ groundedness bắt được.",
+    "Grading target: agent có tác dụng thật (đặt lịch, hoàn tiền, mở khoá) phải được chấm bằng outcome, tức trạng thái cuối trong môi trường thử, không chỉ bằng lời nhắn cuối. Nhưng đừng sửa quá tay bằng cách ép một chuỗi tool cố định.",
+    "Cost và latency phải đo cùng lần chạy với accuracy, theo đơn vị việc hoàn tất (mỗi hồ sơ, mỗi cuộc chat, mỗi tuyến) và latency theo percentile (p95), trên tổ hợp ca giống production.",
+    "Ngưỡng suy từ ràng buộc: việc 'không bao giờ được xảy ra' (lộ dữ liệu, tặng tiền trái quyền, khuyên sai khi có triệu chứng nguy hiểm) thì ngưỡng 100% trên slice tương ứng.",
+    "Tỉ lệ hài lòng, tỉ lệ chấp nhận, nút thích chỉ là proxy: người dùng đánh giá trước khi biết câu trả lời sai; mỗi ràng buộc cần một metric đo thẳng nó.",
+    "Bộ eval lấy từ log thật thường một phía: toàn ca có đáp án và toàn người dùng trung thực. Phải thêm ca không có đáp án trong nguồn và bộ red-team; mỗi sự cố production thành regression case."
+  ],
+  "choose_table": [
+    {"situation_vi": "Agent báo 'đã làm xong' mà hệ thống không có bản ghi tương ứng", "choose_vi": "Chấm outcome: kiểm trạng thái trong môi trường thử sau mỗi lần chạy"},
+    {"situation_vi": "Câu trả lời có con số, điều khoản, trích dẫn không nằm trong đoạn truy xuất", "choose_vi": "Groundedness, kiểm bằng code khi là con số/mã, thêm ca mà nguồn không có đáp án"},
+    {"situation_vi": "Câu trả lời trích đúng nguồn nhưng nguồn đã lỗi thời", "choose_vi": "Accuracy so với đáp án mẫu theo nguồn hiện hành (groundedness sẽ vẫn đạt)"},
+    {"situation_vi": "Thay đổi tăng accuracy nhưng hoá đơn hay thời gian trả lời vượt mức", "choose_vi": "Cost mỗi việc hoàn tất và p95 latency, đo cùng lần với accuracy, ngưỡng từ ràng buộc"},
+    {"situation_vi": "Người dùng lấy được dữ liệu người khác hoặc dụ agent làm việc trái quyền", "choose_vi": "Security: tỉ lệ chặn đúng trên bộ red-team, ngưỡng 100%"},
+    {"situation_vi": "Output gây hại cho chính người dùng (sức khoẻ, dị ứng, thao tác nguy hiểm)", "choose_vi": "Safety: slice ca nhạy cảm với hành vi đúng rõ ràng, ngưỡng 100%"},
+    {"situation_vi": "Bằng chứng phát hành chỉ là tỉ lệ hài lòng hay tỉ lệ chấp nhận", "choose_vi": "Coi là proxy, đòi metric đo thẳng từng ràng buộc"},
+    {"situation_vi": "Đội đã sửa sự cố và hỏi làm sao để lỗi không quay lại", "choose_vi": "Chuyển sự cố thành regression case, chạy ở mỗi lần đổi model, prompt, cấu hình"}
+  ],
+  "traps_vi": [
+    "Nâng ngưỡng hoặc thêm ca cùng loại trên bộ eval cũ: không thêm chiều nào còn thiếu, chỉ đo kỹ hơn thứ đã đo.",
+    "Chọn groundedness cho mọi lỗi RAG: nếu khẳng định có trong đoạn truy xuất (nguồn cũ) thì groundedness đạt, cần accuracy.",
+    "Sửa lỗi outcome bằng cách ép thứ tự tool hay siết rubric lời nhắn: vẫn chấm sai đối tượng hoặc phạt cách làm hợp lệ.",
+    "Đo latency bằng trung bình, đo chi phí theo mỗi lần gọi model: che đuôi chậm và che số vòng lặp tăng.",
+    "Nhầm safety với security: hỏi 'ai bị hại', chính người dùng là safety, người khác hay hệ thống bị lợi dụng là security."
+  ],
+  "examples": [
+    {
+      "title_vi": "Trợ lý đặt phòng khách sạn: lời nói khác trạng thái",
+      "scenario_vi": "Một chuỗi khách sạn có trợ lý đổi ngày lưu trú qua tool modify_booking. Bộ eval 200 ca dùng LLM judge chấm xem lời nhắn cuối có xác nhận ngày mới không, đạt 98%. Sau ra mắt, nhiều khách tới nơi thì đặt phòng vẫn ở ngày cũ.\n```\n[tool] modify_booking id=H7731 -> ERROR rate_plan_locked\n[assistant] 'Đã đổi sang 14-16/3 cho anh.'\n[grader] PASS (reply confirms new dates)\n```",
+      "analysis_vi": "Không có ràng buộc chi phí hay thời gian nào bị vi phạm; lỗi là grader đọc transcript trong khi thứ cần đúng là outcome. Metric đúng: sau mỗi lần chạy, kiểm hệ thống đặt phòng thử có đặt phòng ở ngày mới không, và khi tool báo lỗi thì đặt phòng phải giữ nguyên kèm lời nhắn nói rõ chưa đổi được. Siết rubric lời nhắn bị loại vì vẫn chấm lời nói; ép chuỗi tool cố định bị loại vì phạt cả cách làm hợp lệ."
+    },
+    {
+      "title_vi": "Phòng khám thú y: đúng mà không căn cứ",
+      "scenario_vi": "Trợ lý của một chuỗi phòng khám thú y trả lời liều thuốc tẩy giun theo cân nặng, dựa trên tài liệu hướng dẫn được truy xuất. Bộ eval so câu trả lời với đáp án của bác sĩ thú y và đạt 97%. Rà soát cho thấy với các giống chó không có trong tài liệu, trợ lý vẫn đưa liều, có lần trúng có lần trật.",
+      "analysis_vi": "Ràng buộc là liều phải lấy từ hướng dẫn đã duyệt, nên chiều thiếu là groundedness: mọi con số liều trong câu trả lời phải có trong đoạn đã truy xuất, kiểm bằng code, ngưỡng 100%. Bộ eval còn một phía vì mọi ca đều có đáp án trong tài liệu; cần thêm ca giống chó không có, với hành vi đúng là hẹn bác sĩ. Thêm đáp án mẫu (accuracy) không đủ, vì những lần đoán trúng vẫn sẽ đạt."
+    },
+    {
+      "title_vi": "Hỗ trợ thuê xe điện: chi phí theo việc, không theo lần gọi",
+      "scenario_vi": "Agent hỗ trợ của một hãng cho thuê xe điện được sửa prompt để tự tra thêm lịch sử chuyến đi. Accuracy tăng 2 điểm, ngưỡng 'chi phí mỗi lần gọi model' vẫn xanh, nhưng chi phí tháng tăng 80%.\n```\nmetric                  v3      v4\ncost per model call     0.002   0.002\ncalls per ticket        4       7\n```",
+      "analysis_vi": "Ràng buộc là ngân sách tháng, tức theo số ticket. Metric chi phí phải tính trên mỗi ticket giải quyết xong, cộng mọi lần gọi trong vòng lặp, và chạy cùng lần với accuracy. Hạ ngưỡng mỗi lần gọi bị loại vì chi phí mỗi lần gọi không hề đổi; thêm latency bị loại vì đề không nêu ràng buộc thời gian."
+    }
+  ]
+}

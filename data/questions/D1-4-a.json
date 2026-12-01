@@ -1,0 +1,429 @@
+[
+ {
+  "id": "D1.4-001",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Vague subagent brief",
+  "difficulty": 1,
+  "q_en": "A property insurer runs an orchestrator that spawns three research subagents for every water-damage claim flagged as suspicious. After the first test week, the logs show two subagents pulling the same weather reports, no subagent checking the repair contractor's licence, and one subagent spending 40 tool calls on general news searches. Every subagent receives the same brief:\n```\nsubagent: claim_research_1..3\ntools:    weather_api, licence_registry, web_search, policy_db\nprompt:   \"Investigate claim {claim_id} and report anything relevant.\"\n```\nThe claims lead wants the overlap and the gaps gone before the pilot expands. What is the most direct fix?",
+  "q_vi": "Một công ty bảo hiểm tài sản dùng một orchestrator sinh ba subagent nghiên cứu cho mỗi hồ sơ bồi thường thiệt hại do nước bị gắn cờ đáng ngờ. Sau tuần chạy thử đầu tiên, log cho thấy hai subagent cùng lấy một bộ báo cáo thời tiết, không subagent nào kiểm tra giấy phép của nhà thầu sửa chữa, và một subagent tốn 40 lần gọi tool cho tìm kiếm tin tức chung chung. Mọi subagent nhận cùng một bản giao việc (xem artifact phía trên). Trưởng nhóm bồi thường muốn hết trùng lặp và bỏ sót trước khi mở rộng thí điểm. Cách sửa trực tiếp nhất là gì?",
+  "options": [
+   {
+    "en": "Rewrite each brief to state its objective, output format, tools and sources, and where its scope stops.",
+    "vi": "Viết lại từng bản giao việc, nêu mục tiêu, định dạng đầu ra, tool và nguồn, và phạm vi việc dừng ở đâu."
+   },
+   {
+    "en": "Raise each subagent's tool-call limit so that every subagent has room to cover all of the sources.",
+    "vi": "Nâng giới hạn số lần gọi tool của mỗi subagent để subagent nào cũng đủ chỗ phủ hết các nguồn."
+   },
+   {
+    "en": "Add a line to the orchestrator prompt telling the subagents to coordinate with each other to avoid overlap.",
+    "vi": "Thêm vào prompt của orchestrator một câu dặn các subagent tự phối hợp với nhau để tránh trùng."
+   },
+   {
+    "en": "Replace the three subagents with a single larger-tier agent that investigates the whole claim alone.",
+    "vi": "Thay ba subagent bằng một agent duy nhất dùng model bậc lớn hơn tự điều tra toàn bộ hồ sơ."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "objective",
+   "where its scope stops"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Bản giao việc chỉ có một câu mơ hồ; viết lại cho rõ mục tiêu, định dạng, tool/nguồn và ranh giới.",
+   "why_correct_vi": "Cả ba triệu chứng (làm trùng, bỏ sót giấy phép nhà thầu, lan man tin tức) đều xuất phát từ cùng một câu giao việc 'điều tra và báo mọi thứ liên quan'. Subagent không biết phần mình là gì, dừng ở đâu, nên dùng nguồn nào. Bản giao việc đủ bốn yếu tố (mục tiêu, định dạng đầu ra, tool/nguồn, ranh giới) sửa đúng cơ chế gây lỗi.",
+   "why_wrong_vi": "B: thêm lượt gọi tool chỉ cho subagent lan man thêm và trùng nhiều hơn. C: subagent chạy trong context riêng, không 'nói chuyện' được với nhau; câu dặn chung không tạo ra ranh giới. D: model lớn hơn vẫn nhận cùng câu giao việc mơ hồ và mất luôn lợi ích chạy song song.",
+   "concept_vi": "Bản giao việc cho subagent cần bốn thứ: mục tiêu, định dạng kết quả trả về, tool/nguồn nên dùng, và ranh giới (làm gì, không làm gì).",
+   "tip_vi": "Thấy subagent làm trùng hoặc bỏ sót, nhìn ngay vào prompt giao việc trước khi nghĩ tới đổi model hay tăng giới hạn."
+  }
+ },
+ {
+  "id": "D1.4-002",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Overlapping research scopes",
+  "difficulty": 2,
+  "q_en": "An outdoor-gear retailer uses an orchestrator with two research subagents, \"pricing\" and \"trends\", to prepare a market-entry memo for the Nordic countries. The memo must also cover the gear-rental market. Part of the trace from the last run is below.\n```\n[sub:pricing] web_search \"nordic outdoor gear prices 2026\"\n[sub:trends]  web_search \"nordic outdoor gear market 2026\"\n[sub:pricing] web_fetch  retailer-a.example/catalog\n[sub:trends]  web_fetch  retailer-a.example/catalog\n[sub:trends]  web_fetch  retailer-b.example/catalog\nrun summary: 14 fetches, 9 duplicated across subagents; rental market: no data\n```\nWhat does the trace show, and what should change?",
+  "q_vi": "Một nhà bán lẻ đồ dã ngoại dùng orchestrator với hai subagent nghiên cứu là \"pricing\" và \"trends\" để soạn bản ghi nhớ thâm nhập thị trường Bắc Âu. Bản ghi nhớ cũng phải nói về thị trường cho thuê đồ dã ngoại. Một phần trace của lần chạy gần nhất ở artifact phía trên. Trace cho thấy điều gì, và cần thay đổi gì?",
+  "options": [
+   {
+    "en": "Fetch results are wasted money; put a shared cache in front of web_fetch so duplicate fetches cost nothing.",
+    "vi": "Lượt fetch trùng là tốn tiền; đặt cache dùng chung trước web_fetch để các lượt fetch trùng không tốn gì."
+   },
+   {
+    "en": "The scopes overlap and rental is unowned; give each subagent a distinct area, state what it must not cover, and assign rental.",
+    "vi": "Phạm vi chồng lấn và mảng cho thuê không ai lo; giao mỗi subagent một mảng riêng, ghi rõ phần không được làm, và giao mảng cho thuê."
+   },
+   {
+    "en": "Run the subagents one after the other so that the second can read the first one's results and skip them.",
+    "vi": "Cho hai subagent chạy lần lượt để subagent sau đọc kết quả của subagent trước rồi bỏ qua phần đã làm."
+   },
+   {
+    "en": "Keep the subagents as they are and add a de-duplication step to the orchestrator's synthesis of the memo.",
+    "vi": "Giữ nguyên hai subagent và thêm bước loại trùng vào phần tổng hợp bản ghi nhớ của orchestrator."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "must not cover"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Trace cho thấy ranh giới chồng lấn và bỏ trống mảng cho thuê; sửa bản giao việc.",
+   "why_correct_vi": "9 trong 14 lượt fetch trùng nhau và mảng cho thuê không có dữ liệu: đó là hai dấu hiệu kinh điển của ranh giới việc mơ hồ, một chỗ hai subagent cùng làm, một chỗ không ai làm. Sửa đúng cơ chế là chia mảng rõ ràng, ghi phần loại trừ, và giao mảng còn thiếu cho đúng một subagent.",
+   "why_wrong_vi": "A: cache làm lượt trùng rẻ hơn nhưng không giải quyết việc thiếu dữ liệu cho thuê. C: chạy lần lượt mất lợi ích song song và vẫn không ai lo mảng cho thuê. D: loại trùng ở bước tổng hợp chỉ dọn hậu quả; dữ liệu cho thuê vẫn không có để tổng hợp.",
+   "concept_vi": "Làm trùng và bỏ sót là hai mặt của cùng một lỗi ranh giới việc; sửa ở bản giao việc, không phải ở bước tổng hợp.",
+   "tip_vi": "Khi trace vừa có trùng vừa có 'no data', đáp án đúng phải xử lý được cả hai, không chỉ giảm chi phí phần trùng."
+  }
+ },
+ {
+  "id": "D1.4-003",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Role-based split loses context",
+  "difficulty": 2,
+  "q_en": "A law firm's contract-review assistant passes each supplier agreement through four subagents in turn: a planner that lists what to examine, a researcher that finds precedents, a drafter that writes the review memo, and a reviewer that returns APPROVED or REJECTED. Partners complain that memos cite precedents the researcher had actually discarded as outdated, and that the reviewer approves memos without knowing what the researcher looked at. The agreements have three largely independent risk areas: liability caps, IP ownership and data-protection terms, each checked against a different internal source. Which redesign best addresses the complaints?",
+  "q_vi": "Trợ lý rà soát hợp đồng của một công ty luật cho mỗi hợp đồng nhà cung cấp đi lần lượt qua bốn subagent: một subagent lập kế hoạch liệt kê những gì cần xem, một subagent nghiên cứu tìm án lệ, một subagent soạn bản ghi nhớ rà soát, và một subagent kiểm duyệt trả APPROVED hay REJECTED. Các luật sư thành viên phàn nàn rằng bản ghi nhớ trích những án lệ mà subagent nghiên cứu thực ra đã loại vì lỗi thời, và subagent kiểm duyệt duyệt bản ghi nhớ mà không biết subagent nghiên cứu đã xem những gì. Các hợp đồng có ba mảng rủi ro gần như độc lập: trần trách nhiệm, quyền sở hữu trí tuệ và điều khoản bảo vệ dữ liệu, mỗi mảng đối chiếu với một nguồn nội bộ khác nhau. Cách thiết kế lại nào giải quyết tốt nhất các phàn nàn?",
+  "options": [
+   {
+    "en": "Add a fifth 'context keeper' subagent that writes a summary of everything so far at each handoff between roles.",
+    "vi": "Thêm subagent thứ năm làm 'người giữ context', viết tóm tắt mọi thứ đã làm ở mỗi lần chuyển giao giữa các vai."
+   },
+   {
+    "en": "Ask each role to write longer, more detailed prose so that the next role in the chain receives more context.",
+    "vi": "Yêu cầu mỗi vai viết văn xuôi dài và chi tiết hơn để vai tiếp theo trong chuỗi nhận được nhiều context hơn."
+   },
+   {
+    "en": "Split by context: one subagent per risk area with its own source, and keep planning, drafting and checking of the memo together.",
+    "vi": "Chia theo context: mỗi mảng rủi ro một subagent với nguồn riêng, còn lập kế hoạch, soạn và kiểm bản ghi nhớ thì để chung một chỗ."
+   },
+   {
+    "en": "Keep the four roles but give all four subagents the same full set of tools and internal sources so that any role can re-check facts itself.",
+    "vi": "Giữ bốn vai nhưng cấp cho cả bốn subagent cùng một bộ tool và nguồn nội bộ đầy đủ để vai nào cũng tự kiểm lại được dữ kiện."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Split by context"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Chia theo vai làm mất context ở mỗi lần chuyển tay; chia theo ba mảng rủi ro độc lập và gộp các giai đoạn của cùng bản ghi nhớ.",
+   "why_correct_vi": "Hai phàn nàn đều là hệ quả của chia theo vai (problem-centric): drafter không biết án lệ nào đã bị loại, reviewer không biết bản ghi nhớ dựa trên gì. Ba mảng rủi ro dùng nguồn khác nhau và không phụ thuộc nhau nên là ranh giới context tự nhiên. Lập kế hoạch, soạn và kiểm cùng một bản ghi nhớ là các giai đoạn nối tiếp của một việc, nên để chung.",
+   "why_wrong_vi": "A: thêm một vai là thêm một lần chuyển tay, càng nhiều chỗ sai lệch. B: văn xuôi dài hơn vẫn là 'truyền tin thì thầm', không giữ được lý do loại án lệ một cách đáng tin. D: cấp đủ tool cho mọi vai không sửa việc mỗi vai thiếu context của vai trước, còn làm ranh giới mờ hơn.",
+   "concept_vi": "Chia theo context (context-centric): chỉ tách subagent khi context các phần việc thật sự tách được; các giai đoạn nối tiếp của cùng một việc nên ở cùng một agent.",
+   "tip_vi": "Chuỗi 'plan → research → write → review' là dấu hiệu chia theo vai; đáp án thêm vai hay thêm tóm tắt giữa các vai thường là bẫy."
+  }
+ },
+ {
+  "id": "D1.4-004",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "When not to split",
+  "difficulty": 1,
+  "q_en": "An edtech company generates weekly lesson plans for secondary-school science teachers. The proposal is to use three subagents: one drafts the lesson plan, one checks it against the national curriculum standard, and one revises the same draft based on the check. In testing, the three pass the same document back and forth several times per lesson, and each needs to know what the others changed and why. Which design fits this workload best?",
+  "q_vi": "Một công ty edtech tạo giáo án hằng tuần cho giáo viên khoa học bậc trung học. Đề xuất là dùng ba subagent: một subagent soạn giáo án, một subagent đối chiếu với chuẩn chương trình quốc gia, và một subagent sửa chính bản nháp đó theo kết quả đối chiếu. Khi chạy thử, ba subagent chuyền đi chuyền lại cùng một tài liệu nhiều lần cho mỗi bài, và subagent nào cũng cần biết các subagent kia đã đổi gì và vì sao. Thiết kế nào hợp nhất với khối việc này?",
+  "options": [
+   {
+    "en": "Run the three subagents in parallel on the same lesson so that the whole lesson plan is finished in a fraction of the time.",
+    "vi": "Cho ba subagent chạy song song trên cùng một bài để cả giáo án xong trong một phần nhỏ thời gian."
+   },
+   {
+    "en": "Keep three subagents and give them a shared scratch file where each records its changes for the others.",
+    "vi": "Giữ ba subagent và cho chúng một file nháp dùng chung, nơi mỗi subagent ghi lại thay đổi cho các subagent khác đọc."
+   },
+   {
+    "en": "Keep three subagents but run each on a different model tier to balance quality and cost.",
+    "vi": "Giữ ba subagent nhưng cho mỗi subagent chạy một bậc model khác nhau để cân bằng chất lượng và chi phí."
+   },
+   {
+    "en": "Keep drafting, checking and revising in one agent, since they are sequential stages of one task that share state.",
+    "vi": "Để việc soạn, đối chiếu và sửa trong một agent, vì đó là các giai đoạn nối tiếp của một việc và dùng chung trạng thái."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "one agent"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Soạn, kiểm, sửa cùng một giáo án là các giai đoạn nối tiếp dùng chung trạng thái, nên không nên tách.",
+   "why_correct_vi": "Dấu hiệu trong đề rất rõ: tài liệu chuyền qua lại nhiều lần, subagent nào cũng cần biết các subagent kia đã đổi gì. Đó là trao đổi liên tục và trạng thái chung, tức đúng trường hợp chi phí phối hợp lớn hơn lợi ích tách việc. Một agent giữ được toàn bộ context của bài.",
+   "why_wrong_vi": "A: các bước phụ thuộc nhau (phải có bản nháp mới kiểm được) nên không chạy song song được. B: file nháp chung là cố vá chỗ mất context, thêm chi phí phối hợp mà không bỏ được việc chuyền tay. C: đổi bậc model không liên quan tới vấn đề ranh giới; vẫn chuyền qua lại như cũ.",
+   "concept_vi": "Ranh giới tốt là nơi hai phần chỉ giao tiếp qua một giao diện đã chốt; phần nào trao đổi liên tục, dùng chung trạng thái, hoặc là giai đoạn nối tiếp của cùng một việc thì để chung một agent.",
+   "tip_vi": "Không phải câu nào về subagent cũng có đáp án 'tách thêm'; đôi khi đáp án đúng là gộp lại."
+  }
+ },
+ {
+  "id": "D1.4-005",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "multi",
+  "topic": "Justifying multiple agents",
+  "difficulty": 2,
+  "q_en": "A public-sector benefits agency is deciding whether to replace its single eligibility-research agent with an orchestrator and several subagents. The architecture board will approve the change only if it can point to conditions under which a multi-agent design usually outperforms a single agent, because the change is expected to multiply token spend. Which TWO observations from the current single agent would justify the change? (Choose TWO.)",
+  "q_vi": "Một cơ quan trợ cấp xã hội đang cân nhắc thay agent nghiên cứu điều kiện hưởng (một agent duy nhất) bằng một orchestrator và vài subagent. Hội đồng kiến trúc chỉ duyệt khi chỉ ra được những điều kiện mà thiết kế nhiều agent thường làm tốt hơn một agent, vì thay đổi này dự kiến làm chi phí token tăng gấp nhiều lần. HAI quan sát nào từ agent hiện tại sẽ biện minh cho thay đổi? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The agent's context fills with unrelated rule texts from several programs, and answer quality drops as it grows.",
+    "vi": "Context của agent đầy các văn bản quy định không liên quan của nhiều chương trình, và chất lượng câu trả lời giảm khi context lớn dần."
+   },
+   {
+    "en": "The workflow has clear roles, such as planning the research, doing it, and reviewing the answer.",
+    "vi": "Quy trình có các vai rõ ràng, như lập kế hoạch nghiên cứu, thực hiện, và kiểm duyệt câu trả lời."
+   },
+   {
+    "en": "The team wants to reduce total token spend per eligibility question by giving each part a smaller context.",
+    "vi": "Đội muốn giảm tổng chi phí token cho mỗi câu hỏi về điều kiện hưởng bằng cách cho mỗi phần một context nhỏ hơn."
+   },
+   {
+    "en": "Housing, disability and childcare checks are independent, use different databases, and could run in parallel.",
+    "vi": "Việc kiểm tra nhà ở, khuyết tật và chăm sóc trẻ độc lập với nhau, dùng các database khác nhau và có thể chạy song song."
+   },
+   {
+    "en": "The steps are sequential and all work on one shared case summary that is edited throughout the run.",
+    "vi": "Các bước nối tiếp nhau và cùng làm trên một bản tóm tắt hồ sơ dùng chung, được sửa suốt lần chạy."
+   }
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "keywords": [
+   "context fills with unrelated",
+   "could run in parallel"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, D — Context bị lẫn làm giảm chất lượng và có các phần độc lập chạy song song được là hai điều kiện biện minh cho nhiều agent.",
+   "why_correct_vi": "Nhiều agent thường đáng giá khi (1) context một agent bị lẫn quá nhiều thứ nên chất lượng giảm, (2) các phần việc độc lập chạy song song được, hoặc (3) chuyên môn hoá giúp chọn tool chính xác hơn. Quan sát A là trường hợp (1), quan sát D là trường hợp (2) với ba hướng kiểm tra dùng database riêng.",
+   "why_wrong_vi": "B: có vai rõ ràng là lý do của chia theo vai, kiểu chia hay làm mất context ở mỗi lần chuyển giao. C: nhiều agent thường tốn nhiều token hơn chứ không ít hơn; đây là lý do sai. E: các bước nối tiếp dùng chung một bản tóm tắt là dấu hiệu nên để chung một agent.",
+   "concept_vi": "Ba tình huống nhiều agent thắng một agent: context bị nhiễm, việc song song được, chuyên môn hoá chọn tool tốt hơn. Ngoài ra chi phí phối hợp thường lớn hơn lợi ích.",
+   "tip_vi": "Đáp án hứa 'nhiều agent tiết kiệm token' gần như luôn sai; nhiều agent đổi token lấy song song và context sạch."
+  }
+ },
+ {
+  "id": "D1.4-006",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Scale effort to complexity",
+  "difficulty": 2,
+  "q_en": "A telecom operator's internal research assistant answers questions from network planners. It uses an orchestrator that spawns subagents through the Agent tool. Finance flags that token spend is far above forecast, and the platform team pulls the breakdown below for one month.\n```\nquery_type            share  avg_subagents  avg_tokens/query\nsingle fact lookup     62%        6            180k\n2-3 item comparison    28%        6            190k\nopen-ended research    10%        7            240k\n```\nAnswer quality is acceptable across all three types. Which change addresses the overspend at its cause?",
+  "q_vi": "Trợ lý nghiên cứu nội bộ của một nhà mạng viễn thông trả lời câu hỏi của kỹ sư quy hoạch mạng. Nó dùng một orchestrator sinh subagent qua tool Agent. Bộ phận tài chính báo chi phí token vượt xa dự báo, và đội nền tảng lấy số liệu phân tách của một tháng (xem artifact phía trên). Chất lượng câu trả lời chấp nhận được ở cả ba loại câu hỏi. Thay đổi nào xử lý khoản vượt chi ở đúng nguyên nhân?",
+  "options": [
+   {
+    "en": "Add a rule to the orchestrator prompt scaling the number of subagents to query complexity, e.g. one agent for simple lookups.",
+    "vi": "Thêm vào prompt của orchestrator quy tắc tăng giảm số subagent theo độ khó của câu hỏi, ví dụ một agent cho tra cứu đơn giản."
+   },
+   {
+    "en": "Cap every query at two subagents so that no question type, including open-ended research, can spawn more than that.",
+    "vi": "Giới hạn mọi câu hỏi ở tối đa hai subagent để không loại câu hỏi nào, kể cả nghiên cứu mở, sinh nhiều hơn."
+   },
+   {
+    "en": "Move all subagents to the smallest model tier while keeping the orchestrator on its current tier to protect the quality of the final synthesis.",
+    "vi": "Chuyển mọi subagent sang bậc model nhỏ nhất, giữ orchestrator ở bậc hiện tại để bảo vệ chất lượng phần tổng hợp cuối."
+   },
+   {
+    "en": "Cache each subagent's final answer so that repeated lookups return the stored result.",
+    "vi": "Cache câu trả lời cuối của từng subagent để các lần tra cứu lặp lại trả về kết quả đã lưu."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "scaling the number of subagents"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Orchestrator sinh 6 subagent cho cả tra cứu đơn giản; thêm quy tắc số subagent theo độ khó.",
+   "why_correct_vi": "Bảng số liệu cho thấy 62% câu hỏi chỉ là tra một dữ kiện nhưng vẫn dùng 6 subagent, gần ngang câu nghiên cứu mở. Nguyên nhân là orchestrator không có quy tắc 'scale effort to query complexity'. Viết quy tắc đó vào prompt giảm chi phí ở đúng phần đang lãng phí mà vẫn giữ đủ subagent cho nghiên cứu mở.",
+   "why_wrong_vi": "B: trần cứng hai subagent cắt luôn phần nghiên cứu mở đang cần nhiều subagent, đổi chi phí lấy chất lượng. C: đổi bậc model giảm giá mỗi token nhưng vẫn sinh thừa subagent, và có thể làm giảm chất lượng đang đạt. D: câu hỏi tra cứu của kỹ sư thường khác nhau nên cache câu trả lời cuối ít trúng; không chạm tới việc sinh thừa.",
+   "concept_vi": "Số subagent nên tỉ lệ với độ khó: tra cứu đơn giản dùng một agent vài lần gọi tool, so sánh dùng vài subagent, nghiên cứu phức tạp mới dùng nhiều.",
+   "tip_vi": "Đọc bảng theo cột: khi câu dễ và câu khó dùng gần cùng số subagent, lỗi nằm ở quy tắc giao việc của orchestrator."
+  }
+ },
+ {
+  "id": "D1.4-007",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Synchronous bottleneck",
+  "difficulty": 2,
+  "q_en": "A freight forwarder generates a quote for each shipment request using an orchestrator and four subagents: carrier rates, customs requirements, cargo insurance and transit time. The four parts do not depend on each other. Sales has promised customers a quote within 5 minutes. The run log for one request is below; the customs subagent depends on a government portal that is often slow in the afternoon.\n```\nshipment 2291  rates      start 0:00  done 0:41\nshipment 2291  customs    start 0:41  done 8:33\nshipment 2291  insurance  start 8:33  done 9:11\nshipment 2291  transit    start 9:11  done 9:55\n```\nWhich change best meets the 5-minute commitment?",
+  "q_vi": "Một công ty giao nhận vận tải lập báo giá cho mỗi yêu cầu vận chuyển bằng một orchestrator và bốn subagent: cước hãng vận chuyển, yêu cầu hải quan, bảo hiểm hàng hoá và thời gian vận chuyển. Bốn phần không phụ thuộc nhau. Bộ phận kinh doanh đã hứa với khách có báo giá trong 5 phút. Log của một yêu cầu ở artifact phía trên; subagent hải quan phụ thuộc vào một cổng thông tin nhà nước thường chậm vào buổi chiều. Thay đổi nào đáp ứng tốt nhất cam kết 5 phút?",
+  "options": [
+   {
+    "en": "Raise the overall request timeout to 15 minutes so that slow customs-portal responses no longer cause the quote run to fail.",
+    "vi": "Nâng timeout tổng của yêu cầu lên 15 phút để phản hồi chậm của cổng hải quan không còn làm hỏng lần lập báo giá."
+   },
+   {
+    "en": "Run the four subagents in parallel, each with a time limit after which it returns what it has and flags the rest for follow-up.",
+    "vi": "Cho bốn subagent chạy song song, mỗi subagent có giới hạn thời gian, hết giờ thì trả phần đã có và đánh dấu phần còn lại để xử lý tiếp."
+   },
+   {
+    "en": "Move the customs subagent to the end of the sequence so that the faster parts finish first.",
+    "vi": "Chuyển subagent hải quan xuống cuối chuỗi để các phần nhanh xong trước."
+   },
+   {
+    "en": "Run the customs subagent on a larger model tier so that it handles the slow portal's responses faster.",
+    "vi": "Cho subagent hải quan chạy trên bậc model lớn hơn để xử lý phản hồi của cổng chậm nhanh hơn."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "in parallel",
+   "time limit"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Bốn phần độc lập đang chạy tuần tự; chạy song song kèm giới hạn thời gian cho từng subagent.",
+   "why_correct_vi": "Log cho thấy thời gian một báo giá là tổng của bốn subagent, trong khi chúng không phụ thuộc nhau. Chạy song song đưa thời gian về bằng subagent chậm nhất, và giới hạn thời gian cho từng subagent đảm bảo một cổng chậm không giữ cả báo giá quá 5 phút: phần hải quan còn thiếu được đánh dấu để bổ sung.",
+   "why_wrong_vi": "A: tăng timeout làm lần chạy không lỗi nhưng báo giá vẫn mất gần 10 phút, vi phạm cam kết. C: đổi thứ tự không đổi tổng thời gian khi vẫn chạy tuần tự. D: độ trễ nằm ở cổng nhà nước, không phải ở tốc độ suy luận của model.",
+   "concept_vi": "Chạy đồng bộ (chờ từng subagent xong mới đi tiếp) tạo nút cổ chai; phần độc lập nên chạy song song, mỗi subagent có giới hạn thời gian và cách xử lý phần chưa xong.",
+   "tip_vi": "Khi các phần 'không phụ thuộc nhau' mà log có start của bước sau đúng bằng done của bước trước, lỗi là luồng điều khiển tuần tự."
+  }
+ },
+ {
+  "id": "D1.4-008",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Checkpoint and resume",
+  "difficulty": 3,
+  "q_en": "An HR services firm runs pre-employment background checks for 50 candidates per batch. An orchestrator calls identity, employment-history and education subagents for each candidate; a full batch takes about seven hours, and the client requires that a failure never forces a rerun from the start. Yesterday's log:\n```\n09:00 batch start, 50 candidates queued\n15:41 candidate #31 employment_check -> registry HTTP 503\n15:41 orchestrator aborted\n15:41 reports written: 0 (write step runs after candidate #50)\n```\nWhich change addresses the recovery requirement at its cause?",
+  "q_vi": "Một công ty dịch vụ nhân sự thẩm tra lý lịch trước tuyển dụng cho 50 ứng viên mỗi đợt. Orchestrator gọi các subagent kiểm tra danh tính, quá trình làm việc và học vấn cho từng ứng viên; một đợt đầy đủ mất khoảng bảy tiếng, và khách hàng yêu cầu khi lỗi không bao giờ phải chạy lại từ đầu. Log hôm qua ở artifact phía trên. Thay đổi nào đáp ứng yêu cầu phục hồi ở đúng nguyên nhân?",
+  "options": [
+   {
+    "en": "Schedule an automatic rerun of the whole batch overnight whenever the orchestrator aborts.",
+    "vi": "Lên lịch tự động chạy lại cả đợt vào ban đêm mỗi khi orchestrator dừng."
+   },
+   {
+    "en": "Raise the registry tool's timeout and retry count so that an HTTP 503 from the registry is much less likely to reach the orchestrator.",
+    "vi": "Tăng timeout và số lần retry của tool tra registry để lỗi HTTP 503 từ registry ít khi lọt tới orchestrator."
+   },
+   {
+    "en": "Persist each subagent's result as soon as it finishes, keyed by candidate and subagent, and on restart skip completed entries.",
+    "vi": "Lưu ngay kết quả của từng subagent khi xong, theo khoá ứng viên và subagent, và khi chạy lại thì bỏ qua các phần đã xong."
+   },
+   {
+    "en": "Split each batch into five runs of ten candidates so that any single failure loses at most ten candidates' worth of work.",
+    "vi": "Chia mỗi đợt thành năm lần chạy, mỗi lần mười ứng viên, để mỗi lần lỗi chỉ mất tối đa phần việc của mười ứng viên."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "skip completed entries"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Kết quả chỉ được ghi ở cuối nên lỗi ở ứng viên #31 làm mất hết; cần checkpoint từng kết quả và resume.",
+   "why_correct_vi": "Log cho thấy 30 ứng viên đã xong nhưng 0 báo cáo được ghi vì bước ghi chỉ chạy sau ứng viên cuối. Checkpoint từng kết quả subagent ngay khi xong, kèm khoá ứng viên + subagent, cho phép orchestrator đọc lại nơi lưu trữ và chỉ chạy phần còn thiếu. Đó là sửa cơ chế, đáp ứng đúng yêu cầu 'không chạy lại từ đầu'.",
+   "why_wrong_vi": "A: tự động chạy lại vẫn là chạy lại từ đầu, chỉ là không cần người bấm. B: tăng timeout/retry chỉ làm lỗi xảy ra thưa hơn; khi registry sập lâu, vẫn mất cả đợt. D: chia nhỏ giảm phần bị mất nhưng vẫn phải chạy lại phần việc đã xong trong lần chạy hỏng; là giảm thiệt hại, không phải resume.",
+   "concept_vi": "Hệ chạy lâu cần checkpoint (lưu đều đặn phần đã xong) để resume từ đúng chỗ dừng, thay vì chạy lại từ đầu.",
+   "tip_vi": "Phân biệt 'giảm tần suất lỗi' (timeout, retry) với 'phục hồi khi lỗi' (checkpoint, resume); đề hỏi phục hồi thì chọn cái sau."
+  }
+ },
+ {
+  "id": "D1.4-009",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Retry inside the tool",
+  "difficulty": 2,
+  "q_en": "An electricity distributor uses an orchestrator to analyse feeder outages after storms; one subagent per feeder pulls history from a SCADA archive. During a storm review, the archive was overloaded and the following trace was recorded:\n```\n11:02:10 tool_call scada_history feeder=F12 -> timeout 20s\n11:02:31 tool_call scada_history feeder=F12 -> timeout 20s\n11:02:52 tool_call scada_history feeder=F12 -> timeout 20s\n11:03:13 subagent outage_F12 error: tool unavailable\n11:03:13 orchestrator: run halted (41 feeders pending)\n```\nThe operations team requires that one unavailable data source must not stop the analysis of other feeders. What is the best change?",
+  "q_vi": "Một công ty phân phối điện dùng orchestrator để phân tích sự cố mất điện trên các xuất tuyến sau bão; mỗi xuất tuyến một subagent lấy lịch sử từ kho dữ liệu SCADA. Trong một đợt rà soát sau bão, kho dữ liệu bị quá tải và trace ở artifact phía trên được ghi lại. Đội vận hành yêu cầu một nguồn dữ liệu không dùng được thì không được làm dừng việc phân tích các xuất tuyến khác. Thay đổi nào tốt nhất?",
+  "options": [
+   {
+    "en": "Tell the subagent in its prompt to retry the tool up to ten times before giving up on the feeder.",
+    "vi": "Dặn subagent trong prompt hãy retry tool tối đa mười lần trước khi bỏ cuộc với xuất tuyến đó."
+   },
+   {
+    "en": "Raise the scada_history timeout from 20 to 120 seconds so that slow responses can complete.",
+    "vi": "Nâng timeout của scada_history từ 20 lên 120 giây để các phản hồi chậm kịp hoàn tất."
+   },
+   {
+    "en": "Have the orchestrator restart the whole storm analysis automatically, from the first feeder, whenever any subagent reports an error.",
+    "vi": "Cho orchestrator tự động khởi động lại toàn bộ phân tích sau bão, từ xuất tuyến đầu tiên, mỗi khi có subagent báo lỗi."
+   },
+   {
+    "en": "Retry inside the tool with growing backoff, then return a descriptive error so the subagent notes the gap and F12 is re-queued.",
+    "vi": "Retry ngay trong tool với thời gian chờ tăng dần, rồi trả lỗi mô tả rõ để subagent ghi phần thiếu và F12 được đưa vào hàng đợi làm lại."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "backoff",
+   "descriptive error"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Model gọi lại y nguyên rồi bỏ cuộc làm dừng cả hệ; chuyển retry có backoff vào code của tool và trả lỗi rõ ràng.",
+   "why_correct_vi": "Trace cho thấy ba lần gọi lại y hệt cách nhau vài giây, không giãn thời gian chờ, rồi lỗi của một subagent làm orchestrator dừng 41 xuất tuyến còn lại. Retry có backoff đặt trong code là cơ chế chạy theo quy tắc cố định; sau lần cuối, tool trả kết quả lỗi mô tả rõ để agent tự xử lý (ghi phần thiếu) thay vì sập. Orchestrator đưa F12 vào danh sách làm lại và tiếp tục các xuất tuyến khác.",
+   "why_wrong_vi": "A: thêm lần gọi lại y nguyên vào một hệ đang quá tải chỉ làm nặng thêm và vẫn không xử lý khi hết lượt. B: tăng timeout chỉ giảm tần suất lỗi, không giải quyết việc một lỗi làm dừng cả hệ. C: khởi động lại toàn bộ là chạy lại từ đầu, đúng điều cần tránh.",
+   "concept_vi": "Phục hồi lỗi tốt kết hợp hai lớp: cơ chế cố định trong code (retry có backoff, checkpoint) và để model tự thích ứng khi được báo rõ tool nào đang lỗi.",
+   "tip_vi": "Trace có các lần gọi 'y nguyên' liên tiếp là dấu hiệu retry đang nằm ở model chứ không ở code."
+  }
+ },
+ {
+  "id": "D1.4-010",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "multi",
+  "topic": "Error recovery for long runs",
+  "difficulty": 3,
+  "q_en": "A pharmaceutical company's regulatory-intelligence team runs a weekly agentic job that scans six regulator databases and several journals for safety signals about its marketed products. The run takes about nine hours, and one database is often unavailable for an hour at a time. The team's requirement: a failing source must neither stop the run nor force it to restart, and the final report must say which sources were not reached. Which THREE design elements should be part of the solution? (Choose THREE.)",
+  "q_vi": "Nhóm theo dõi thông tin pháp quy của một công ty dược chạy một job agent hằng tuần quét sáu database của cơ quan quản lý và một số tạp chí để tìm tín hiệu an toàn về các sản phẩm đang lưu hành. Lần chạy mất khoảng chín tiếng, và một database thường không truy cập được mỗi lần cả tiếng đồng hồ. Yêu cầu của nhóm: một nguồn lỗi không được làm dừng lần chạy hay buộc chạy lại từ đầu, và báo cáo cuối phải nói rõ nguồn nào chưa truy cập được. BA thành phần thiết kế nào nên có trong giải pháp? (Chọn BA.)",
+  "options": [
+   {
+    "en": "Checkpoint each completed source-and-product unit to a store so that a restart resumes from the first unfinished unit.",
+    "vi": "Checkpoint từng đơn vị nguồn và sản phẩm đã xong vào nơi lưu trữ để khi chạy lại thì tiếp tục từ đơn vị đầu tiên chưa xong."
+   },
+   {
+    "en": "Leave all retry decisions to the model, since it can adapt better than fixed rules in code.",
+    "vi": "Để model tự quyết mọi việc retry, vì model thích ứng tốt hơn các quy tắc cố định trong code."
+   },
+   {
+    "en": "Retry failed calls inside the tool with backoff, then return a clear error result instead of throwing.",
+    "vi": "Retry các lần gọi lỗi ngay trong tool với backoff, rồi trả về kết quả lỗi rõ ràng thay vì ném ngoại lệ."
+   },
+   {
+    "en": "Raise the run-wide timeout to twelve hours so that a source outage fits inside the run.",
+    "vi": "Nâng timeout của cả lần chạy lên mười hai tiếng để một lần nguồn bị sập vẫn nằm gọn trong lần chạy."
+   },
+   {
+    "en": "Tell the agent which source is failing so it records the source as not reached and moves on.",
+    "vi": "Báo cho agent biết nguồn nào đang lỗi để nó ghi nguồn đó là chưa truy cập được rồi làm tiếp."
+   }
+  ],
+  "answer": [
+   0,
+   2,
+   4
+  ],
+  "keywords": [
+   "Checkpoint",
+   "backoff",
+   "not reached"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, C, E — Kết hợp checkpoint, retry có backoff trong tool và báo cho agent biết nguồn lỗi để nó ghi lại rồi đi tiếp.",
+   "why_correct_vi": "Yêu cầu có ba vế: không dừng, không chạy lại từ đầu, và báo được nguồn nào thiếu. Checkpoint lo vế 'không chạy lại từ đầu'. Retry có backoff trong tool kèm kết quả lỗi rõ ràng lo vế 'không dừng'. Báo cho agent biết nguồn đang lỗi để nó ghi 'chưa truy cập được' và đi tiếp lo vế báo cáo, đồng thời là phần model tự thích ứng.",
+   "why_wrong_vi": "B: chỉ dựa vào model thì retry không theo quy tắc nào, dễ gọi lại y nguyên hoặc bỏ cuộc như các trace hỏng thường thấy; cần lớp cố định trong code. D: tăng timeout chỉ kéo dài thời gian chờ, không xử lý được khi lỗi vượt quá timeout và không cho resume.",
+   "concept_vi": "Phục hồi lỗi cho hệ agent chạy lâu = cơ chế cố định (checkpoint, retry có backoff) + để agent thích ứng khi được báo rõ lỗi.",
+   "tip_vi": "Đáp án 'để model tự lo hết' và 'tăng timeout' là hai bẫy đối xứng: một bên bỏ code, một bên chỉ giảm tần suất."
+  }
+ }
+]

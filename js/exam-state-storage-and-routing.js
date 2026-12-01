@@ -1,36 +1,28 @@
 "use strict";
-/* ---------------- constants ---------------- */
-const DOMAINS = {
-  1:{name:"Solution Design & Architecture", w:17},
-  2:{name:"Claude Models, Prompting & Context Engineering", w:13},
-  3:{name:"Integration", w:19},
-  4:{name:"Evaluation, Testing & Optimization", w:16},
-  5:{name:"Governance, Safety & Risk Management", w:14},
-  6:{name:"Stakeholder Communication & Lifecycle Management", w:14},
-  7:{name:"Developer Productivity & Operational Enablement", w:7},
-};
-const EXAM_COUNTS = {1:11,2:8,3:12,4:10,5:9,6:9,7:4}; // = 63
-const EXAM_MINUTES = 120, PASS = 0.72;
-const TYPE_LABEL = {single:"1 đáp án", multi:"Nhiều đáp án", matrix:"Matrix Yes/No", dropdown:"Dropdown ghép loại"};
+/* ---------------- constants (from data/exam-blueprint-v1-1.json via questions.js) ---------------- */
+const BP = window.BLUEPRINT || {domains:{}, objectives:{}, items:70, minutes:120, pass:0.72};
+const DOMAINS = Object.fromEntries(Object.entries(BP.domains).map(([d,o])=>[d,{name:o.name, w:o.weight}]));
+const EXAM_COUNTS = Object.fromEntries(Object.entries(BP.domains).map(([d,o])=>[d,o.per_exam]));
+const EXAM_ITEMS = BP.items, EXAM_MINUTES = BP.minutes, PASS = BP.pass;
+const MAX_WEIGHT = Math.max(...Object.values(DOMAINS).map(o=>o.w), 1);
+const TYPE_LABEL = {single:"1 đáp án", multi:"Nhiều đáp án"};
 const LETTERS = "ABCDEFGH";
-const BANK = (window.QUESTIONS || []).filter(q => q && q.id);
+const BANK = (window.QUESTIONS || []).filter(q => q && q.id && TYPE_LABEL[q.type] && hasObjective(q.objective));
 const BY_ID = Object.fromEntries(BANK.map(q => [q.id, q]));
 const EXAMS = (window.EXAMS || []).map(e => e.filter(id => BY_ID[id]));
-const OBJECTIVES = {
-  "D1.1":"Translate business problems into Claude solutions","D1.2":"End-to-end architectures & feedback loops","D1.3":"Architectural patterns (workflow / agentic / augmented LLM)","D1.4":"Multi-agent systems & orchestration","D1.5":"Decomposition (Claude / systems / humans)","D1.6":"Business value pillars & SLAs",
-  "D2.1":"Model selection trade-offs","D2.2":"System prompts, templates, guardrails","D2.3":"Prompting techniques (zero/few-shot, CoT)","D2.4":"Context window & token usage","D2.5":"Prompt reuse (caching, modular prompts, Skills)",
-  "D3.1":"Tool/agent configuration & capability bloat","D3.2":"Authentication & authorization gaps","D3.3":"Accuracy–latency trade-offs","D3.4":"Observability & monitoring at scale","D3.5":"RAG chunking & indexing","D3.6":"Retrieval strategy vs data shape","D3.7":"Integration mechanism (MCP, API/CLI, A2A)","D3.8":"Progressive discovery vs monolithic context",
-  "D4.1":"Evaluation metrics","D4.2":"Eval datasets & test frameworks","D4.3":"A/B testing & iteration","D4.4":"Diagnosing system issues","D4.5":"Token, latency & cost optimization","D4.6":"Logging & observability tools",
-  "D5.1":"Guardrails & safety controls","D5.2":"Risks & failure modes","D5.3":"Human-in-the-loop","D5.4":"Regulatory compliance","D5.5":"Ethical AI (bias, fairness, transparency)",
-  "D6.1":"Discovery & requirements","D6.2":"Communicating decisions & trade-offs","D6.3":"Feedback loops, expectations & SLAs","D6.4":"Documentation & implementation guidance","D6.5":"Lifecycle phases & handoff",
-  "D7.1":"Configure Claude tools for teams","D7.2":"AI-assisted developer workflows","D7.3":"Debugging & operational issues"
-};
+const OBJECTIVES = BP.objectives;
+function hasObjective(code){ return Object.prototype.hasOwnProperty.call(BP.objectives, code); }
+const KNOWLEDGE = window.KNOWLEDGE || [];
 
 /* ---------------- storage (safe) ---------------- */
-const KEY = "ccarp-practice-v1";
+const KEY = "ccarp-practice-v1.1"; // v1.1 bank: new ids, progress from the old bank is not mixed in
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
 let DB = Object.assign({stats:{}, qres:{}, bookmarks:[], wrong:[], seen:{}, history:[], session:null, hideVi:false, theme:null}, load());
 DB.qres = DB.qres || {};
+// drop persisted references to questions that no longer exist (bank rebuilt / ids renamed)
+if(DB.session && !(DB.session.qs||[]).every(id => BY_ID[id])) DB.session = null;
+DB.wrong = (DB.wrong||[]).filter(id => BY_ID[id]);
+DB.bookmarks = (DB.bookmarks||[]).filter(id => BY_ID[id]);
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){} }
 
 /* ---------------- helpers ---------------- */
@@ -45,24 +37,18 @@ function hl(text, kws){
   });
   return s;
 }
-function emptyAnswer(q){
-  if(q.type==="matrix") return q.statements.map(()=>null);
-  if(q.type==="dropdown") return q.items.map(()=>null);
-  return [];
-}
-function isAnswered(q, a){
-  if(!a) return false;
-  if(q.type==="matrix"||q.type==="dropdown") return a.every(v=>v!==null && v!==undefined && v!=="");
-  return a.length>0;
-}
+function emptyAnswer(){ return []; }
+function isAnswered(q, a){ return !!a && a.length>0; }
 function isCorrect(q, a){
   if(!isAnswered(q,a)) return false;
-  if(q.type==="single"||q.type==="multi"){
-    const x=[...a].sort().join(), y=[...q.answer].sort().join(); return x===y;
-  }
-  if(q.type==="matrix") return q.statements.every((s,i)=>a[i]===s.answer);
-  if(q.type==="dropdown") return q.items.every((it,i)=>Number(a[i])===it.answer);
-  return false;
+  return [...a].sort().join() === [...q.answer].sort().join();
+}
+/* stem text with optional ``` fenced artifact blocks → escaped HTML with <pre> */
+function richText(text){
+  return String(text ?? "").split("```").map((part,i)=>{
+    if(i%2===0) return `<span class="prose">${esc(part.replace(/^\n+|\n+$/g,""))}</span>`;
+    return `<pre class="artifact"><code>${esc(part.replace(/^(json|ya?ml|text|txt|log|bash|sh|diff|js|python|toml|ini|csv|md)?\n/i,"").replace(/\n+$/,""))}</code></pre>`;
+  }).join("");
 }
 function record(q, ok){
   const st = DB.stats[q.domain] || (DB.stats[q.domain] = {ok:0,total:0});
@@ -84,6 +70,7 @@ function applyPrefs(){
   const t = curTheme();
   document.documentElement.setAttribute("data-theme", t);
   document.body.classList.toggle("hide-vi", !!DB.hideVi);
+  $("#navKnowledge").innerHTML = ic("book") + '<span class="hide-xs">Kiến thức</span>';
   const vi = $("#viToggle");
   vi.innerHTML = ic("lang") + "<span>VI</span>";
   vi.setAttribute("aria-pressed", String(!DB.hideVi));
@@ -113,13 +100,17 @@ function toggleTheme(){ DB.theme = curTheme()==="dark" ? "light" : "dark"; save(
 /* ---------------- routing ---------------- */
 let VIEW = "home", timerHandle = null;
 let PF = {domains:new Set(), types:new Set(), objectives:new Set(), source:"all"}; // practice filters
-function go(v){ VIEW = v; clearInterval(timerHandle); render(); window.scrollTo(0,0); }
+function go(v){
+  if(v!=="knowledge" && location.hash.startsWith("#/kien-thuc")) history.pushState(null, "", location.pathname + location.search); // leave knowledge URL
+  VIEW = v; clearInterval(timerHandle); render(); window.scrollTo(0,0);
+}
 function render(){
   if(!BANK.length){ $("#app").innerHTML = '<div class="panel empty">Không tìm thấy dữ liệu câu hỏi (questions.js).</div>'; return; }
   if(VIEW==="home") return renderHome();
   if(VIEW==="practice-setup") return renderPracticeSetup();
   if(VIEW==="session") return renderSession();
   if(VIEW==="result") return renderResult();
+  if(VIEW==="knowledge") return renderKnowledge();
 }
 
 /* ---------------- keyboard ---------------- */

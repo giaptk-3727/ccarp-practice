@@ -1,0 +1,48 @@
+{
+  "objective": "D3.2",
+  "title_vi": "Xác thực và phân quyền của thiết kế tích hợp",
+  "summary_vi": "Mục tiêu này hỏi: đọc một thiết kế tích hợp (agent nối vào hệ thống nội bộ, MCP server, tool) để tìm chỗ lộ credential và chỗ leo thang quyền, rồi nêu đúng biện pháp chặn cho từng chỗ. Đề thường đưa bản thiết kế đánh số dòng, đoạn system prompt, trace, log, cấu hình OAuth hay code handler của MCP server, rồi hỏi rủi ro nào, sửa thế nào, hoặc ưu tiên gì trước.",
+  "key_points_vi": [
+    "Hai câu hỏi để rà mọi thiết kế: credential lọt vào đâu (prompt, tham số tool, kết quả tool, log, trace, file cấu hình), và mỗi request chạy bằng danh tính của ai.",
+    "Lộ credential: đưa secret ra khỏi những gì model thấy. Phía server của tool tự lấy từ kho secret; với Agent SDK tự host thì proxy ngoài ranh giới agent chèn key; với Claude Managed Agents thì vault (gắn khi tạo session qua vault_ids, credential MCP gắn với mcp_server_url, biến môi trường là placeholder thay ở lối ra, giá trị write-only).",
+    "Leo thang quyền: request chạy bằng tài khoản dịch vụ hay credential dùng chung mạnh hơn người dùng. Sửa bằng OAuth token theo từng người dùng có scope hẹp để hệ thống phía sau tự áp quyền; khi thật sự cần tài khoản dịch vụ (batch không người dùng) thì chỉ cấp quyền hẹp nhất cho đúng thao tác.",
+    "RBAC đặt ở lớp truy xuất, trước bước ghép prompt. Lời dặn trong system prompt không phải kiểm soát truy cập; bộ lọc sau câu trả lời quá muộn vì nội dung có thể lộ dưới dạng diễn giải hay số tổng hợp.",
+    "Key của Claude API là credential của ứng dụng, giữ ở server. Thứ phải theo người dùng là danh tính khi gọi xuống hệ thống phía sau, kèm ghi actor (ai khởi tạo) vào log mỗi tool call.",
+    "Luật MCP: server chỉ nhận token cấp rõ cho chính nó (audience validation), không token passthrough (xin token riêng cho dịch vụ phía sau, tránh confused deputy). Client dùng OAuth 2.1 + PKCE với code_verifier mới mỗi lần, gửi resource parameter ở cả bước authorize và token.",
+    "Scope minimization: scope ban đầu tối thiểu, nâng dần theo thao tác qua challenge WWW-Authenticate nêu scope thiếu, ghi log mỗi lần nâng."
+  ],
+  "choose_table": [
+    {"situation_vi": "Key, token hay mật khẩu nằm trong prompt, tham số tool, kết quả tool hay log", "choose_vi": "Dời credential ra khỏi những gì model thấy: phía server của tool, proxy hay vault chèn lúc chạy"},
+    {"situation_vi": "Agent tự viết và chạy code trong sandbox cần gọi API có key", "choose_vi": "Proxy ngoài môi trường agent (SDK tự host) hoặc credential biến môi trường trong vault (Managed Agents)"},
+    {"situation_vi": "Mọi người dùng đi qua một tài khoản dịch vụ hay credential dùng chung đọc được tất cả", "choose_vi": "OAuth token theo từng người dùng, scope hẹp; hệ thống phía sau áp quyền vốn có; ghi actor vào log"},
+    {"situation_vi": "Phân quyền dựa vào câu dặn trong system prompt hay bộ lọc sau câu trả lời", "choose_vi": "RBAC ở lớp truy xuất, tài liệu ngoài quyền không vào context"},
+    {"situation_vi": "MCP server nhận token không kiểm audience hay chuyển nguyên token xuống API khác", "choose_vi": "Kiểm audience, chỉ nhận token cấp cho chính nó, xin token riêng cho dịch vụ phía sau"},
+    {"situation_vi": "Token xin mọi scope ngay từ đầu 'cho chắc'", "choose_vi": "Scope tối thiểu, step-up qua WWW-Authenticate theo từng thao tác, ghi log lần nâng"},
+    {"situation_vi": "Batch chạy đêm không có người dùng cuối", "choose_vi": "Tài khoản dịch vụ chỉ có quyền hẹp nhất cho đúng các thao tác cần gọi"},
+    {"situation_vi": "Secret đã bị commit hay đã xuất hiện ở chỗ nhiều người đọc", "choose_vi": "Thu hồi secret đó, rồi mới sửa cơ chế để nó không quay lại"}
+  ],
+  "traps_vi": [
+    "Đổi mật khẩu định kỳ, rút thời gian giữ log, rút thời hạn token: chỉ giảm cửa sổ lộ, không sửa chỗ credential nằm.",
+    "Cấp cho mỗi người một Claude API key để 'truy vết' hay 'phân quyền': key Claude API là của ứng dụng; quyền phải nằm ở danh tính gọi xuống hệ thống phía sau.",
+    "Lọc đầu ra hay LLM-as-judge để giữ ranh giới quyền: chạy sau khi model đã đọc dữ liệu, bỏ sót diễn giải và số tổng hợp.",
+    "Chống prompt injection để bảo vệ credential: chỉ là một lớp xác suất; nguyên nhân gốc là credential nằm trong context.",
+    "Nới kiểm soát vì 'mạng nội bộ' hay 'cho đơn giản' (nhận mọi token đã ký, bỏ PKCE, xin mọi scope): đều là bẫy."
+  ],
+  "examples": [
+    {
+      "title_vi": "Chuỗi phòng khám thú y: trợ lý lễ tân dùng chung tài khoản",
+      "scenario_vi": "Một chuỗi 30 phòng khám thú y dựng trợ lý cho lễ tân tra lịch hẹn và hồ sơ thú cưng. Mọi lệnh gọi tới hệ thống quản lý phòng khám dùng một tài khoản tích hợp đọc được hồ sơ của cả chuỗi, kể cả ghi chú thanh toán. System prompt có dòng 'chỉ trả lời về khách của chi nhánh đang đăng nhập'. Log ghi lệnh gọi tool nhưng không ghi lễ tân nào hỏi.\n```\ntool=get_pet_record branch=ALL identity=svc_clinic actor=-\n```",
+      "analysis_vi": "Rủi ro chính là leo thang quyền: lễ tân một chi nhánh có quyền của tài khoản đọc cả chuỗi, ranh giới chỉ là một câu trong prompt. Biện pháp là để mỗi lệnh gọi mang danh tính OAuth của lễ tân, để hệ thống phòng khám tự giới hạn theo chi nhánh, và ghi actor vào từng dòng log. Nếu trợ lý có truy xuất tài liệu, lọc theo chi nhánh ở lớp truy xuất. Phương án 'lọc tên khách chi nhánh khác khỏi câu trả lời' bị loại vì dữ liệu đã vào context; 'đổi mật khẩu tài khoản tích hợp hằng tháng' không đụng tới chuyện quyền quá rộng."
+    },
+    {
+      "title_vi": "Tổ chức từ thiện: MCP server chuyển nguyên token của người dùng",
+      "scenario_vi": "Một tổ chức từ thiện dựng MCP server cho CRM nhà tài trợ. Server nhận token đăng nhập mà cổng nội bộ cấp cho nhân viên, không kiểm token đó cấp cho ai, rồi gửi nguyên token sang API của CRM. Khi đăng ký, server xin mọi scope, kể cả xoá và xuất toàn bộ danh sách nhà tài trợ, dù nhân viên chủ yếu chỉ tra lịch sử đóng góp.",
+      "analysis_vi": "Đây là token passthrough, đặc tả MCP cấm: server không kiểm audience nên nhận cả token dành cho dịch vụ khác, và CRM tin request như đã kiểm ở trước (confused deputy), log của CRM cũng không thấy MCP server đứng giữa. Sửa bằng audience validation, chỉ nhận token cấp cho chính server, và dùng token riêng của server khi gọi CRM. Phần scope sửa bằng scope tối thiểu (chỉ đọc lịch sử), nâng dần qua challenge WWW-Authenticate khi cần xuất, ghi log mỗi lần nâng. 'Rút thời hạn token' bị loại vì chỉ thu hẹp cửa sổ lạm dụng."
+    },
+    {
+      "title_vi": "Đại lý ô tô: agent định giá xe cũ chạy script có key",
+      "scenario_vi": "Một đại lý ô tô chạy agent định giá xe cũ bằng Agent SDK tự host. Agent viết script trong container để gọi API dữ liệu giá thị trường; key nằm trong biến môi trường của container. Agent cũng đọc mô tả xe do người bán nhập trên web.\n```\nENV PRICING_API_KEY=<key>\n```",
+      "analysis_vi": "Ràng buộc là agent tự chạy code và đọc nội dung từ người ngoài, nên mọi thứ trong container coi như agent đọc được và có thể bị dụ in ra. Cách chặn tận gốc là đặt credential ngoài ranh giới môi trường agent: một proxy bên ngoài nhận request và chèn key, trong container không còn key nào. Nếu chạy trên Claude Managed Agents thì dùng credential biến môi trường trong vault, sandbox chỉ thấy placeholder. Bộ lọc chuỗi giống key và lời dặn 'không in biến môi trường' bị loại vì chỉ giảm khả năng lộ chứ không bỏ chỗ lộ."
+    }
+  ]
+}

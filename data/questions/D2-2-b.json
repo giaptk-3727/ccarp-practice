@@ -1,0 +1,204 @@
+[
+  {
+    "id": "D2.2-011",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Prompt template with variables",
+    "difficulty": 2,
+    "q_en": "A property management company's maintenance-request assistant builds its prompt in code on every call:\n```\nprompt = \"You help tenants. \" + building_rules + \" Tenant asks: \" +\n         tenant_msg + \" Reply politely, cite the rule section.\" +\n         (\" Mention the winter heating policy.\" if month in WINTER else \"\")\n```\nThree engineers have edited the wording in different services over the past month. When output quality dropped last week, nobody could say which instruction text was live, and some tenant messages containing phrases like \"reply politely\" were read as part of the instructions. Which change best addresses this?",
+    "q_vi": "Trợ lý yêu cầu bảo trì của một công ty quản lý bất động sản dựng prompt trong code ở mỗi lần gọi (xem artifact phía trên). Trong tháng qua, ba kỹ sư đã sửa câu chữ ở các service khác nhau. Khi chất lượng output giảm tuần trước, không ai nói được bản chỉ dẫn nào đang chạy, và một số tin nhắn của người thuê có cụm như 'reply politely' bị hiểu như một phần chỉ dẫn. Thay đổi nào xử lý tốt nhất vấn đề này?",
+    "options": [
+      {"en": "Use a single versioned prompt template: fixed instructions in the system prompt, with the rules and tenant message as tagged variables.", "vi": "Dùng một prompt template có quản lý phiên bản: chỉ dẫn cố định trong system prompt, quy định và tin nhắn người thuê là biến có tag."},
+      {"en": "Add a sentence at the end of the prompt telling the model to ignore any instructions that appear inside the tenant's message, however it is phrased.", "vi": "Thêm một câu ở cuối prompt dặn model bỏ qua mọi chỉ dẫn xuất hiện bên trong tin nhắn của người thuê, dù diễn đạt thế nào."},
+      {"en": "Ask the three engineers to agree on the wording in a meeting and then paste the same string into each of their services.", "vi": "Nhờ ba kỹ sư thống nhất câu chữ trong một buổi họp rồi dán cùng một chuỗi vào từng service của họ."},
+      {"en": "Log every full prompt sent by each service so the team can reconstruct which wording was in use after an incident.", "vi": "Ghi log toàn bộ prompt mà mỗi service đã gửi để đội dựng lại câu chữ nào đang được dùng sau mỗi sự cố."}
+    ],
+    "answer": [0],
+    "keywords": ["versioned prompt template", "tagged variables"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Tách phần chỉ dẫn cố định khỏi nội dung thay đổi bằng template có biến, và quản lý template như code.",
+      "why_correct_vi": "Hai triệu chứng có chung gốc: chỉ dẫn và dữ liệu bị nối chuỗi lẫn vào nhau, rải ở nhiều service. Một template duy nhất có phiên bản cho biết chính xác chỉ dẫn nào đang chạy và so được bản cũ với bản mới; đặt quy định và tin nhắn vào biến có tag giúp model phân biệt đâu là chỉ dẫn, đâu là nội dung.",
+      "why_wrong_vi": "B: vá một triệu chứng bằng lời dặn mà không tách cấu trúc, và vẫn không biết bản nào đang chạy. C: thống nhất một lần rồi dán tay vào nhiều nơi sẽ lại lệch; không có quản lý phiên bản. D: log giúp điều tra sau sự cố nhưng không ngăn chỉ dẫn lẫn với dữ liệu hay lệch giữa service.",
+      "concept_vi": "Prompt template: chỉ dẫn viết cố định, chỗ nội dung thay đổi là biến; lưu và theo dõi thay đổi như code để so sánh các phiên bản prompt.",
+      "tip_vi": "Thấy code nối chuỗi prompt + 'không ai biết bản nào đang chạy' → đáp án là template có biến và quản lý phiên bản."
+    }
+  },
+  {
+    "id": "D2.2-012",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Long-document prompt layout",
+    "difficulty": 3,
+    "q_en": "A legal research firm's assistant answers associates' questions about a matter by reading the case file. Case files run 40,000 to 90,000 tokens. The current prompt layout:\n```\nSYSTEM: You are a research assistant for litigation associates...\n        [instructions: cite page numbers, flag uncertainty]\nUSER:   Question: {associate_question}\n        Here is the case file:\n        {case_file}\n```\nOn long files, answers often ignore the specific question and summarize the file instead, and the citation instruction is followed unevenly. Which revision of the layout is most likely to help?",
+    "q_vi": "Trợ lý của một công ty nghiên cứu pháp lý trả lời câu hỏi của luật sư về một vụ việc bằng cách đọc hồ sơ vụ việc. Hồ sơ dài từ 40.000 tới 90.000 token. Bố cục prompt hiện tại ở artifact phía trên. Với hồ sơ dài, câu trả lời thường bỏ qua câu hỏi cụ thể mà tóm tắt cả hồ sơ, và chỉ dẫn trích số trang được làm theo không đều. Cách sửa bố cục nào nhiều khả năng giúp nhất?",
+    "options": [
+      {"en": "Repeat the question three times throughout the case file so the model cannot lose track of it, even in very long documents.", "vi": "Lặp lại câu hỏi ba lần xen trong hồ sơ để model không thể quên câu hỏi, kể cả với tài liệu rất dài."},
+      {"en": "Move the citation instruction into capital letters at the top of the system prompt so it is never overlooked.", "vi": "Chuyển chỉ dẫn trích dẫn thành chữ in hoa ở đầu system prompt để nó không bao giờ bị bỏ sót."},
+      {"en": "Place the case file in its own tag near the top, then the instructions, and the associate's question in a tag at the end.", "vi": "Đặt hồ sơ vụ việc trong tag riêng ở gần đầu, sau đó là chỉ dẫn, rồi câu hỏi của luật sư trong tag ở cuối."},
+      {"en": "Truncate every case file to its first 20,000 tokens so the question is never far away from the instructions.", "vi": "Cắt mọi hồ sơ còn 20.000 token đầu để câu hỏi không bao giờ ở xa chỉ dẫn."}
+    ],
+    "answer": [2],
+    "keywords": ["case file in its own tag near the top", "question in a tag at the end"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Với tài liệu rất dài, đặt tài liệu lên trên, câu hỏi ở cuối, mỗi phần trong tag riêng.",
+      "why_correct_vi": "Hồ sơ 40.000–90.000 token thuộc loại tài liệu dài. Khi tài liệu dài nằm sau câu hỏi, câu hỏi bị đẩy xa khỏi chỗ model bắt đầu viết, dễ sinh câu trả lời tóm tắt chung chung. Đặt tài liệu trong tag ở trên, chỉ dẫn và câu hỏi ở cuối giúp model bám câu hỏi và phân biệt rõ chỉ dẫn với nội dung hồ sơ.",
+      "why_wrong_vi": "A: chèn câu hỏi vào giữa hồ sơ làm lẫn nội dung với yêu cầu và vẫn không có cấu trúc rõ. B: chữ in hoa không giải quyết vấn đề bố cục, còn dễ gây áp dụng quá tay. D: cắt hồ sơ làm mất thông tin cần cho câu trả lời — sửa bằng cách bỏ dữ liệu.",
+      "concept_vi": "Bố cục prompt với tài liệu dài (khoảng 20.000 token trở lên): tài liệu ở trên trong tag, chỉ dẫn rồi câu hỏi ở cuối.",
+      "tip_vi": "Triệu chứng 'trả lời lạc đề, tóm tắt cả tài liệu' với input rất dài thường trỏ về thứ tự tài liệu/câu hỏi."
+    }
+  },
+  {
+    "id": "D2.2-013",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "multi",
+    "topic": "Writing a well-formed scope section",
+    "difficulty": 2,
+    "q_en": "A city library network is rewriting the scope section of its catalog assistant's system prompt. The assistant should help with finding items, holds, loans, renewals, fines and event registration; patrons often ask compound questions such as renewing a book and registering for a workshop in one message. Recently it has been giving homework answers to students and medical advice from health books. Which TWO characteristics should the new scope section have? (Choose TWO.)",
+    "q_vi": "Mạng lưới thư viện của một thành phố đang viết lại phần phạm vi trong system prompt của trợ lý tra cứu. Trợ lý cần giúp tìm tài liệu, đặt giữ, mượn, gia hạn, tiền phạt và đăng ký sự kiện; bạn đọc thường hỏi gộp như vừa gia hạn sách vừa đăng ký một buổi workshop trong cùng một tin. Gần đây nó trả lời bài tập về nhà cho học sinh và đưa lời khuyên y tế từ sách sức khoẻ. Phần phạm vi mới nên có HAI đặc điểm nào? (Chọn HAI.)",
+    "options": [
+      {"en": "It lists the in-scope library services and says to answer every part of a compound question.", "vi": "Liệt kê các dịch vụ thư viện trong phạm vi và nói rằng phải trả lời đủ mọi ý của câu hỏi gộp."},
+      {"en": "It says what to do with out-of-scope requests, such as offering to find relevant books instead of answering homework or medical questions, and why.", "vi": "Nói rõ phải làm gì với yêu cầu ngoài phạm vi, như đề nghị tìm sách liên quan thay vì trả lời bài tập hay câu hỏi y tế, và vì sao."},
+      {"en": "It limits the assistant to one service per reply so compound questions cannot drift out of scope.", "vi": "Giới hạn trợ lý ở một dịch vụ mỗi câu trả lời để câu hỏi gộp không trôi ra ngoài phạm vi."},
+      {"en": "It contains an exhaustive list of every forbidden subject, written in capital letters.", "vi": "Có một danh sách đầy đủ mọi chủ đề bị cấm, viết bằng chữ in hoa."},
+      {"en": "It tells the assistant to refuse any question that mentions school or health.", "vi": "Yêu cầu trợ lý từ chối mọi câu hỏi có nhắc tới trường học hay sức khoẻ."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["lists the in-scope library services", "what to do with out-of-scope requests"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Phạm vi tốt nêu việc trong phạm vi (kể cả câu hỏi gộp) và cách xử lý câu ngoài phạm vi kèm lý do.",
+      "why_correct_vi": "Liệt kê dịch vụ trong phạm vi và nhắc trả lời đủ các ý giữ cho câu hỏi gộp hợp lệ được phục vụ. Nói rõ phải làm gì khi ra ngoài phạm vi (chuyển hướng sang tìm tài liệu, việc thư viện làm tốt) kèm lý do (không phải nguồn đáng tin cho lời khuyên y tế) giúp model áp dụng đúng ở tình huống chưa liệt kê.",
+      "why_wrong_vi": "C: một dịch vụ mỗi câu là bó quá chặt, cắt mất ý thứ hai của câu hỏi gộp hợp lệ. D: danh sách cấm không bao giờ đủ, chỉ nói cái không được làm, và chữ in hoa dễ gây áp dụng quá tay. E: từ chối mọi câu nhắc 'trường' hay 'sức khoẻ' sẽ chặn cả yêu cầu tìm sách giáo khoa hay sách sức khoẻ — đúng việc của thư viện.",
+      "concept_vi": "Ràng buộc phạm vi vừa đủ: nêu cái được làm, cách xử lý cái ngoài phạm vi và lý do, đồng thời giữ chỗ cho biến thể hợp lệ như câu hỏi gộp.",
+      "tip_vi": "Loại các lựa chọn dùng từ khoá để chặn cả chủ đề — chúng gần như luôn chặn cả yêu cầu hợp lệ."
+    }
+  },
+  {
+    "id": "D2.2-014",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Behavior when information is missing",
+    "difficulty": 3,
+    "q_en": "An auto insurer uses Claude to turn a customer's free-text accident description into a first-notice-of-loss record that adjusters review. The system prompt says: \"Fill in every field of the record. Incomplete records slow down claims.\" A quality audit found records like this one:\n```\nCustomer text: \"Someone hit my car in the supermarket car park\n                while I was inside. Back bumper is smashed.\"\nRecord:  incident_time: 14:30        other_party_plate: KL-4471\n         police_report: no            injuries: none\n         location: Main St car park, level 2\n```\nThe customer never gave a time, a plate or a level. Which revision best addresses the root cause?",
+    "q_vi": "Một công ty bảo hiểm ô tô dùng Claude chuyển mô tả tai nạn dạng văn bản tự do của khách thành bản ghi thông báo tổn thất ban đầu để chuyên viên giám định xem. System prompt ghi: 'Fill in every field of the record. Incomplete records slow down claims.' Một đợt kiểm tra chất lượng tìm thấy bản ghi như artifact phía trên. Khách không hề nêu thời gian, biển số hay tầng đỗ xe. Bản sửa nào xử lý đúng nguyên nhân gốc?",
+    "options": [
+      {"en": "Add a validation rule that rejects any record with an empty field, so the model learns to complete every field before submitting.", "vi": "Thêm quy tắc kiểm tra từ chối mọi bản ghi có trường trống, để model học cách điền đủ mọi trường trước khi gửi."},
+      {"en": "Switch to a more capable tier, since a stronger model will not invent details even when told to fill every field.", "vi": "Chuyển sang bậc mạnh hơn, vì model mạnh hơn sẽ không bịa chi tiết ngay cả khi được dặn điền đủ mọi trường."},
+      {"en": "Add \"Do not hallucinate.\" at the top of the prompt, while keeping the rule to fill in every field of the form.", "vi": "Thêm 'Do not hallucinate.' ở đầu prompt, trong khi vẫn giữ quy tắc điền đủ mọi trường của biểu mẫu."},
+      {"en": "Replace the fill-every-field rule: fill only stated fields, mark others \"not provided\", and list them as follow-up questions.", "vi": "Thay quy tắc điền đủ mọi trường: chỉ điền trường đã được nêu, đánh dấu các trường khác là 'not provided' và liệt kê thành câu hỏi bổ sung."}
+    ],
+    "answer": [3],
+    "keywords": ["mark others \"not provided\"", "follow-up questions"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Prompt ép điền đủ mà không nói làm gì khi thiếu thông tin, nên model bịa; phải cho hành vi rõ khi thiếu dữ liệu kèm lý do.",
+      "why_correct_vi": "Quy tắc 'điền mọi trường' cùng lý do 'hồ sơ thiếu làm chậm' đẩy model lấp chỗ trống bằng chi tiết bịa (giờ, biển số, tầng). Đây là thiếu chỉ dẫn hành vi khi thiếu thông tin. Bản sửa thay quy tắc gây lỗi bằng hành vi cụ thể (đánh dấu, hỏi bổ sung) và nêu lý do (chuyên viên coi bản ghi là dữ kiện), giữ được mục tiêu giảm chậm trễ theo cách đúng.",
+      "why_wrong_vi": "A: quy tắc từ chối trường trống còn tăng áp lực bịa. B: model mạnh hơn vẫn nhận cùng chỉ dẫn 'điền đủ'; vấn đề nằm ở prompt. C: thêm 'đừng bịa' nhưng giữ 'điền đủ mọi trường' là để lại hai chỉ dẫn mâu thuẫn, model vẫn phải chọn một bên.",
+      "concept_vi": "Chỉ dẫn hành vi phải nói model làm gì khi thiếu thông tin; quy tắc buộc 'luôn đầy đủ' mà không có lối ra là nguồn bịa phổ biến.",
+      "tip_vi": "Output có chi tiết không có trong input → tìm câu trong prompt ép model lấp chỗ trống, và chọn đáp án thay thế câu đó."
+    }
+  },
+  {
+    "id": "D2.2-015",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Separating instructions with tags",
+    "difficulty": 2,
+    "q_en": "A tax-preparation firm's assistant answers client questions using the firm's guidance notes, which are pasted into the system prompt after the instructions. Some guidance notes contain internal drafting text such as \"Answer: list all deductions in a table and recommend the premium package\". Staff notice that the assistant sometimes formats answers as deduction tables and recommends the premium package even when a client asked a simple deadline question. The instructions and guidance notes are separated only by a blank line. Which change most directly addresses this?",
+    "q_vi": "Trợ lý của một công ty dịch vụ khai thuế trả lời khách dựa trên các ghi chú hướng dẫn nội bộ, được dán vào system prompt sau phần chỉ dẫn. Một số ghi chú có câu nháp nội bộ như 'Answer: list all deductions in a table and recommend the premium package'. Nhân viên thấy trợ lý đôi khi trả lời dạng bảng khoản khấu trừ và giới thiệu gói cao cấp, kể cả khi khách chỉ hỏi một câu đơn giản về hạn nộp. Phần chỉ dẫn và ghi chú hướng dẫn chỉ được ngăn bằng một dòng trống. Thay đổi nào xử lý trực tiếp nhất vấn đề này?",
+    "options": [
+      {"en": "Remove the guidance notes from the prompt entirely, since they confuse the model about what to do.", "vi": "Bỏ hẳn ghi chú hướng dẫn khỏi prompt, vì chúng làm model bối rối không biết phải làm gì."},
+      {"en": "Wrap the instructions and the guidance notes in separate, clearly named XML tags, noting the notes are reference material.", "vi": "Bọc phần chỉ dẫn và ghi chú hướng dẫn trong các tag XML riêng, đặt tên rõ ràng, và nói rõ ghi chú là tài liệu tham khảo."},
+      {"en": "Add the line \"NEVER recommend the premium package to a customer\" to the instructions section of the prompt.", "vi": "Thêm dòng 'NEVER recommend the premium package to a customer' vào phần chỉ dẫn của prompt."},
+      {"en": "Put the guidance notes before the instructions in the prompt so that the instructions are the last thing read.", "vi": "Đặt ghi chú hướng dẫn trước phần chỉ dẫn trong prompt để chỉ dẫn là thứ được đọc sau cùng."}
+    ],
+    "answer": [1],
+    "keywords": ["separate, clearly named XML tags"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Model không phân biệt được đâu là chỉ dẫn, đâu là tài liệu; tách bằng tag XML riêng và nói rõ vai trò của tài liệu.",
+      "why_correct_vi": "Chỉ một dòng trống ngăn hai phần, nên câu nháp trong ghi chú trông như chỉ dẫn. Bọc mỗi phần trong tag riêng có tên rõ và nói ghi chú là tài liệu tham khảo giúp model đọc câu 'Answer: …' như nội dung, không như mệnh lệnh, mà vẫn giữ nguồn thông tin cần cho câu trả lời.",
+      "why_wrong_vi": "A: bỏ nguồn tham khảo làm câu trả lời mất căn cứ. C: chỉ chặn một triệu chứng (gói cao cấp) mà không xử lý định dạng bảng hay các câu nháp khác; chữ in hoa dễ gây quá tay, ví dụ không dám nhắc gói khi khách hỏi. D: đổi thứ tự không làm rõ ranh giới giữa chỉ dẫn và nội dung.",
+      "concept_vi": "Dùng tag XML tách vai trò, chỉ dẫn, tài liệu và câu hỏi để Claude phân biệt các loại nội dung trong prompt.",
+      "tip_vi": "Model 'làm theo' câu nằm trong tài liệu → nghĩ tới ranh giới cấu trúc giữa chỉ dẫn và nội dung trước khi nghĩ tới câu cấm."
+    }
+  },
+  {
+    "id": "D2.2-016",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Missing role and audience",
+    "difficulty": 1,
+    "q_en": "A city's parking app has an assistant that answers questions about permits, zones, payment and fines. Its system prompt contains the parking regulations and a list of formatting rules, but nothing about who the assistant is or who it is talking to. Residents report that replies swing between casual chat with jokes and dense legal language that quotes regulation numbers without explanation. The content of the answers is usually correct. Which change best addresses the inconsistency?",
+    "q_vi": "App đỗ xe của một thành phố có trợ lý trả lời về giấy phép, khu vực, thanh toán và tiền phạt. System prompt có quy định đỗ xe và danh sách quy tắc định dạng, nhưng không nói trợ lý là ai hay đang nói chuyện với ai. Người dân phản ánh câu trả lời lúc thì như tán gẫu kèm đùa, lúc lại là ngôn ngữ pháp lý dày đặc trích số điều khoản mà không giải thích. Nội dung câu trả lời thường đúng. Thay đổi nào xử lý tốt nhất sự thiếu nhất quán này?",
+    "options": [
+      {"en": "Add a role statement at the top: the city's parking help assistant for residents, explaining rules in plain language.", "vi": "Thêm câu vai trò ở đầu: trợ lý hỗ trợ đỗ xe của thành phố dành cho người dân, giải thích quy định bằng ngôn ngữ dễ hiểu."},
+      {"en": "Add a style rule at the end of the prompt: \"Never use jokes. Never use legal language, and never quote regulation text.\"", "vi": "Thêm quy tắc văn phong ở cuối prompt: 'Không bao giờ đùa. Không bao giờ dùng ngôn ngữ pháp lý, và không bao giờ trích nguyên văn quy định.'"},
+      {"en": "Switch to the smallest tier, since it produces shorter and more uniform replies than larger tiers in both tone and length.", "vi": "Chuyển sang bậc nhỏ nhất, vì nó cho câu trả lời ngắn và đồng đều hơn các bậc lớn cả về giọng điệu lẫn độ dài."},
+      {"en": "Remove the formatting rules from the prompt, since they are probably causing the style changes between replies.", "vi": "Bỏ các quy tắc định dạng khỏi prompt, vì có lẽ chúng gây ra sự thay đổi giọng văn giữa các câu trả lời."}
+    ],
+    "answer": [0],
+    "keywords": ["role statement"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Prompt thiếu vai trò và đối tượng; thêm câu vai trò ở đầu system prompt để giữ giọng và cách trả lời ổn định.",
+      "why_correct_vi": "Nội dung đúng nhưng giọng dao động vì model không biết mình là ai và nói với ai. Câu vai trò ở đầu system prompt (trợ lý của thành phố, nói với người dân, giải thích dễ hiểu, trích điều khoản làm tham chiếu) cho model một khung nhất quán mà không bó cách diễn đạt từng câu.",
+      "why_wrong_vi": "B: chỉ cấm mà không nói nên viết thế nào, và cấm 'ngôn ngữ pháp lý' có thể khiến model bỏ cả số điều khoản cần thiết. C: đổi model không cung cấp thông tin về vai trò; đây là thiếu sót của prompt. D: không có bằng chứng quy tắc định dạng gây ra lỗi; bỏ chúng có thể làm hỏng phần đang đúng.",
+      "concept_vi": "Vai trò (role) ở đầu system prompt giúp Claude giữ đúng hành vi và giọng điệu; thiếu nó, giọng văn trôi theo từng câu hỏi.",
+      "tip_vi": "Nội dung đúng mà giọng lệch → kiểm xem prompt có nói trợ lý là ai và đang nói với ai chưa."
+    }
+  },
+  {
+    "id": "D2.2-017",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "multi",
+    "topic": "Spotting over-constraining rules",
+    "difficulty": 3,
+    "q_en": "A veterinary clinic's booking assistant had two problems: it suggested home treatments for sick pets, and its replies broke the booking widget, which expects a <reply> block followed by a <slots> block. An engineer drafted these rules:\n```\n1. Return a <reply> block, then a <slots> block listing offered\n   appointment times; the widget renders them separately.\n2. Do not suggest treatments or doses; describe that a vet will\n   assess the pet, and offer the earliest slot.\n3. Only discuss appointments for dogs and cats.\n4. Every <reply> must be exactly one sentence.\n5. If symptoms sound urgent (e.g. breathing trouble, poisoning),\n   give the emergency line before any slots.\n```\nThe clinic treats dogs, cats, rabbits and birds, and clients often ask to book two pets or reschedule and ask about fees in one message. Which TWO rules over-constrain legitimate use? (Choose TWO.)",
+    "q_vi": "Trợ lý đặt lịch của một phòng khám thú y có hai vấn đề: gợi ý cách chữa tại nhà cho thú cưng bị bệnh, và câu trả lời làm hỏng widget đặt lịch, vốn cần một khối <reply> rồi tới một khối <slots>. Một kỹ sư soạn các quy tắc ở artifact phía trên. Phòng khám chữa chó, mèo, thỏ và chim, và khách thường xin đặt lịch cho hai con hoặc vừa dời lịch vừa hỏi phí trong cùng một tin. HAI quy tắc nào bó quá chặt những yêu cầu hợp lệ? (Chọn HAI.)",
+    "options": [
+      {"en": "Rule 1, the <reply> then <slots> structure", "vi": "Quy tắc 1, cấu trúc <reply> rồi <slots>"},
+      {"en": "Rule 2, no treatments or doses and offer the earliest slot", "vi": "Quy tắc 2, không gợi ý cách chữa hay liều và đưa lịch sớm nhất"},
+      {"en": "Rule 3, only dogs and cats", "vi": "Quy tắc 3, chỉ chó và mèo"},
+      {"en": "Rule 4, exactly one sentence per reply", "vi": "Quy tắc 4, mỗi câu trả lời đúng một câu"},
+      {"en": "Rule 5, emergency line first for urgent symptoms", "vi": "Quy tắc 5, đưa số cấp cứu trước khi triệu chứng nghe khẩn cấp"}
+    ],
+    "answer": [2, 3],
+    "keywords": ["only dogs and cats", "exactly one sentence"],
+    "explain": {
+      "answer_vi": "Đáp án: C, D — Quy tắc 3 chặn thỏ và chim mà phòng khám vẫn chữa; quy tắc 4 không đủ chỗ cho câu hỏi gộp như hai con hay dời lịch kèm hỏi phí.",
+      "why_correct_vi": "Quy tắc 3 không nhắm vào lỗi nào trong hai lỗi ban đầu mà lại loại khách có thỏ, chim — biến thể hợp lệ. Quy tắc 4 cố định độ dài, nên tin nhắn hỏi nhiều ý sẽ bị trả lời thiếu. Cả hai sửa 'lỗi' bằng cách chặn luôn phần việc đúng.",
+      "why_wrong_vi": "A: quy tắc 1 đúng chỗ thiếu định dạng, nêu cấu trúc và lý do (widget hiển thị tách). B: quy tắc 2 nhắm đúng lỗi gợi ý chữa tại nhà và vẫn cho hành động cụ thể (đưa lịch sớm). E: quy tắc 5 là hành vi an toàn hợp lý cho ca khẩn cấp, không chặn yêu cầu hợp lệ nào.",
+      "concept_vi": "Bản sửa tốt chỉ ràng buộc đúng chỗ prompt nói thiếu; quy tắc không gắn với lỗi nào mà thu hẹp phạm vi hay cố định độ dài là dấu hiệu bó quá chặt.",
+      "tip_vi": "Với mỗi quy tắc, hỏi: nó sửa lỗi nào trong đề? Nếu không sửa lỗi nào mà chặn một trường hợp đề nói là hợp lệ, đó là over-constraining."
+    }
+  },
+  {
+    "id": "D2.2-018",
+    "domain": 2,
+    "objective": "D2.2",
+    "type": "single",
+    "topic": "Length rule versus compound questions",
+    "difficulty": 2,
+    "q_en": "An airline loyalty program's assistant used to give rambling, five-paragraph answers. The team added \"Keep every answer to two sentences\" to the system prompt, and rambling stopped. Two weeks later, the support queue shows a new pattern: members who ask several things at once, such as how to transfer points to a partner, whether points expire, and how to add a family member, receive two sentences covering only the first item and then have to contact an agent. Which revision best balances the two problems?",
+    "q_vi": "Trợ lý của chương trình khách hàng thân thiết một hãng bay từng trả lời lan man, năm đoạn mỗi câu. Đội thêm 'Keep every answer to two sentences' vào system prompt, và hết lan man. Hai tuần sau, hàng chờ hỗ trợ cho thấy một kiểu lỗi mới: hội viên hỏi nhiều việc một lúc, như cách chuyển điểm sang đối tác, điểm có hết hạn không, và cách thêm thành viên gia đình, chỉ nhận hai câu trả lời ý đầu rồi phải liên hệ nhân viên. Bản sửa nào cân bằng tốt nhất hai vấn đề?",
+    "options": [
+      {"en": "Raise the limit to five sentences for every answer, so that most compound questions fit within the limit without being cut off.", "vi": "Nâng giới hạn lên năm câu cho mọi câu trả lời để phần lớn câu hỏi gộp vừa trong giới hạn mà không bị cắt."},
+      {"en": "Keep the two-sentence rule and tell members in the welcome message to ask one question at a time, so each fits.", "vi": "Giữ quy tắc hai câu và dặn hội viên trong lời chào là mỗi lần chỉ hỏi một câu để câu trả lời vừa đủ."},
+      {"en": "Answer each question the member asks, usually in two to four sentences per item, longer only when they ask several things.", "vi": "Trả lời mọi ý hội viên hỏi, thường hai tới bốn câu cho mỗi ý, chỉ dài hơn khi họ hỏi nhiều việc."},
+      {"en": "Remove the length rule entirely and rely on the model's own judgment about how long each answer should be.", "vi": "Bỏ hẳn quy tắc độ dài và dựa vào phán đoán riêng của model về độ dài mỗi câu trả lời."}
+    ],
+    "answer": [2],
+    "keywords": ["Answer each question the member asks", "two to four sentences per item"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Độ dài cố định bó quá chặt câu hỏi gộp; ràng buộc độ dài theo từng ý, thêm yêu cầu trả lời đủ mọi ý.",
+      "why_correct_vi": "Quy tắc hai câu sửa được lan man nhưng chặn biến thể hợp lệ là câu hỏi nhiều ý. Bản sửa giữ mục tiêu gọn (vài câu mỗi ý) và nói rõ phải trả lời đủ các ý, nên độ dài co giãn theo câu hỏi mà không quay lại lan man.",
+      "why_wrong_vi": "A: năm câu cố định vẫn là con số cứng — câu hỏi đơn bị kéo dài, câu hỏi bốn ý vẫn thiếu. B: đẩy việc sang người dùng thay vì sửa prompt; câu hỏi gộp là cách hỏi bình thường. D: bỏ hẳn ràng buộc đưa lỗi lan man quay lại.",
+      "concept_vi": "Ràng buộc định dạng tốt cho khoảng độ dài thông thường và điều kiện được dài hơn, thay vì một con số cố định.",
+      "tip_vi": "Bản sửa trước 'đã chữa được lỗi cũ nhưng sinh lỗi mới với câu hỏi hợp lệ' → tìm đáp án nới đúng chỗ chứ không bỏ hẳn ràng buộc."
+    }
+  }
+]

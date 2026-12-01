@@ -1,0 +1,179 @@
+[
+  {
+    "id": "D3.8-009",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Fallback not reaching subagents",
+    "difficulty": 3,
+    "q_en": "A security-training company's lab assistant has an orchestrator that calls Claude with server-side refusal fallback enabled. One of its tools, explain_exploit_lab, spins up a subagent that makes its own model calls to walk students through sanctioned capture-the-flag exercises. Monitoring shows:\n```\nlayer          | refusals/day | served by fallback/day\norchestrator   | 41           | 39\nsubagent (explain_exploit_lab) | 212 | 0\n```\nWhy is the subagent unprotected, and what fixes it?",
+    "q_vi": "Trợ lý phòng lab của một công ty đào tạo bảo mật có orchestrator gọi Claude với server-side fallback cho refusal đã bật. Một tool của nó, explain_exploit_lab, khởi chạy một subagent tự gọi model để hướng dẫn học viên qua các bài capture-the-flag được phép. Số liệu giám sát ở trên (xem artifact phía trên). Vì sao subagent không được bảo vệ, và cách sửa là gì?",
+    "options": [
+      {"en": "Fallback only works for the first model call in a conversation; move the subagent's work into the orchestrator's first turn.", "vi": "Fallback chỉ áp cho lời gọi model đầu tiên của hội thoại; chuyển việc của subagent vào lượt đầu của orchestrator."},
+      {"en": "The subagent hits a rate limit that fallback cannot handle; add retries with backoff to its calls.", "vi": "Subagent chạm rate limit mà fallback không xử lý được; thêm retry có backoff cho lời gọi của nó."},
+      {"en": "Fallback is disabled for tool-generated content; return the subagent's output as plain text instead of a tool_result.", "vi": "Fallback bị tắt với nội dung sinh từ tool; trả output của subagent dưới dạng text thường thay vì tool_result."},
+      {"en": "The fallbacks setting does not propagate to model calls made inside tool execution; configure fallback on the subagent's own requests.", "vi": "Thiết lập fallbacks không tự truyền sang lời gọi model phát sinh bên trong lúc chạy tool; cấu hình fallback trên chính request của subagent."}
+    ],
+    "answer": [3],
+    "keywords": ["does not propagate", "subagent's own requests"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Tham số fallbacks không tự truyền xuống lời gọi model bên trong tool; subagent phải tự có fallback.",
+      "why_correct_vi": "Orchestrator có fallback nên 39/41 refusal được phục vụ, còn subagent có 212 refusal mà 0 lần fallback, đúng dấu hiệu fallback không được truyền xuống. Lời gọi model của subagent là request riêng, nên phải gắn fallback cho chính các request đó. Việc đếm hai chỉ số riêng theo từng lớp chính là thứ làm lộ ra lỗ hổng này.",
+      "why_wrong_vi": "A: không có quy tắc nào giới hạn fallback ở lời gọi đầu tiên. B: số liệu là refusal, không phải 429; retry không đổi được quyết định từ chối. C: refusal xảy ra ở lời gọi model của subagent, không liên quan tới định dạng tool_result.",
+      "concept_vi": "Mọi đường gửi request đều cần fallback, kể cả nhánh retry, worker tự động và subagent.",
+      "tip_vi": "Bảng có một lớp 'refusal cao, fallback bằng 0' là dấu hiệu lớp đó thiếu cấu hình fallback."
+    }
+  },
+  {
+    "id": "D3.8-010",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "multi",
+    "topic": "Designing idempotency for a side effect",
+    "difficulty": 3,
+    "q_en": "A courier platform's dispatch agent calls a create_shipment tool that books a pickup with a third-party carrier and charges the merchant's account. Carrier responses sometimes arrive after the tool's 12-second timeout, and both the SDK-level retry of the carrier client and Claude re-calling the tool after an is_error result have produced duplicate bookings. Each dispatch request already has a unique dispatch_id created when the merchant submits it, and a shipment can have several legs. Which two design elements make retries safe? (Choose TWO.)",
+    "q_vi": "Agent điều phối của một nền tảng chuyển phát gọi tool create_shipment để đặt lấy hàng với một hãng vận chuyển bên thứ ba và trừ tiền tài khoản người bán. Phản hồi của hãng đôi khi về sau timeout 12 giây của tool, và cả lớp retry trong client gọi hãng lẫn việc Claude gọi lại tool sau kết quả is_error đều đã tạo ra đơn đặt trùng. Mỗi yêu cầu điều phối đã có một dispatch_id duy nhất tạo ra khi người bán gửi yêu cầu, và một lô hàng có thể có nhiều chặng. Hai yếu tố thiết kế nào làm retry trở nên an toàn? (Chọn HAI.)",
+    "options": [
+      {"en": "Derive the idempotency key from dispatch_id plus the shipment leg, created once, and send it with every carrier call.", "vi": "Tạo idempotency key từ dispatch_id cộng chặng của lô hàng, tạo đúng một lần, và gửi kèm mọi lời gọi tới hãng vận chuyển."},
+      {"en": "Have the tool store each key with the first result and return that stored result when the key has already completed.", "vi": "Cho tool lưu mỗi key cùng kết quả lần đầu và trả lại kết quả đã lưu khi key đó đã chạy xong."},
+      {"en": "Use the tool_use block ID as the key, since it is unique per call and already present in every request.", "vi": "Dùng ID của block tool_use làm key, vì nó duy nhất cho mỗi lời gọi và đã có sẵn trong mọi request."},
+      {"en": "Raise the tool timeout to 45 seconds so late carrier responses are no longer treated as failures.", "vi": "Nâng timeout của tool lên 45 giây để phản hồi muộn của hãng không còn bị coi là lỗi."},
+      {"en": "Instruct Claude in the system prompt to confirm with the merchant before calling create_shipment again.", "vi": "Dặn Claude trong system prompt hỏi lại người bán trước khi gọi lại create_shipment."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["dispatch_id plus the shipment leg", "return that stored result"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Key gắn với thực thể nghiệp vụ (dispatch_id + chặng), tool lưu và trả lại kết quả lần đầu cho key đã chạy.",
+      "why_correct_vi": "Hai nguồn lặp (retry trong client và Claude gọi lại tool) đều tạo lời gọi mới, nên key phải cố định theo việc chứ không theo lời gọi. dispatch_id cộng chặng phân biệt đúng từng lần đặt hợp lệ mà vẫn giống nhau qua mọi lần thử lại. Tool lưu key cùng kết quả và trả lại kết quả cũ thì lần thử lại không đặt thêm, không trừ tiền thêm.",
+      "why_wrong_vi": "C: ID của tool_use đổi khi Claude gọi lại, nên không loại trùng được. D: tăng timeout chỉ làm lỗi thưa hơn, không loại được lặp khi hãng chậm hơn nữa hay khi Claude gọi lại vì lỗi khác. E: lời dặn trong prompt không đảm bảo mọi lần và không chặn được lớp retry trong client.",
+      "concept_vi": "Idempotency cho tool có tác dụng phụ: key tạo một lần từ thực thể nghiệp vụ, gửi kèm mọi lời gọi xuống hệ thống đích, tool trả lại kết quả đã lưu khi gặp key cũ.",
+      "tip_vi": "Chú ý chi tiết 'nhiều chặng': key chỉ dùng dispatch_id sẽ chặn nhầm chặng thứ hai."
+    }
+  },
+  {
+    "id": "D3.8-011",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Which tools need idempotency",
+    "difficulty": 1,
+    "q_en": "A mobile game studio's player-support agent is about to get automatic retries on tool calls. Its tools are: get_player_profile (reads account data), search_help_articles (reads the knowledge base), list_recent_purchases (reads the store ledger), and grant_gem_compensation (adds premium currency to a player's wallet). The team has time to add idempotency handling to only one tool before the retry change ships next week. Which tool must get it?",
+    "q_vi": "Agent hỗ trợ người chơi của một studio game di động sắp được bật retry tự động cho tool call. Các tool gồm: get_player_profile (đọc dữ liệu tài khoản), search_help_articles (đọc kho kiến thức), list_recent_purchases (đọc sổ giao dịch cửa hàng), và grant_gem_compensation (cộng tiền tệ cao cấp vào ví người chơi). Đội chỉ kịp thêm xử lý idempotency cho một tool trước khi thay đổi retry ra mắt tuần sau. Tool nào bắt buộc phải có?",
+    "options": [
+      {"en": "get_player_profile, because it is called most often by the support agents in every conversation.", "vi": "get_player_profile, vì nó được các agent hỗ trợ gọi nhiều nhất trong mọi hội thoại."},
+      {"en": "search_help_articles, because repeated searches waste tokens and slow down every support turn.", "vi": "search_help_articles, vì tìm lặp lại tốn token và làm chậm mọi lượt hỗ trợ."},
+      {"en": "grant_gem_compensation, because a retried grant would credit the wallet twice.", "vi": "grant_gem_compensation, vì một lần cấp bị thử lại sẽ cộng tiền vào ví hai lần."},
+      {"en": "list_recent_purchases, because the ledger is a financial record that must always stay accurate.", "vi": "list_recent_purchases, vì sổ giao dịch là dữ liệu tài chính phải luôn chính xác."}
+    ],
+    "answer": [2],
+    "keywords": ["grant_gem_compensation", "credit the wallet twice"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Chỉ tool có tác dụng phụ (cộng tiền vào ví) mới gây hậu quả khi bị chạy lặp.",
+      "why_correct_vi": "Ba tool còn lại chỉ đọc, nên thử lại bao nhiêu lần cũng không đổi trạng thái gì. grant_gem_compensation ghi vào ví; nếu lần đầu đã cộng mà phản hồi về chậm, retry sẽ cộng lần hai. Đây là tool cần idempotency key trước khi bật retry.",
+      "why_wrong_vi": "A: gọi nhiều không phải tiêu chí; đọc lặp không gây tác dụng lặp. B: tốn token là vấn đề chi phí, không phải tác dụng lặp. D: đọc dữ liệu tài chính vẫn chỉ là đọc, không đổi trạng thái.",
+      "concept_vi": "Idempotency cần cho tool có tác dụng thật (trả tiền, cấp tài sản, gửi tin, tạo đơn); tool chỉ đọc an toàn khi retry.",
+      "tip_vi": "Hỏi 'chạy hai lần thì có gì đổi không?' để tìm tool cần idempotency."
+    }
+  },
+  {
+    "id": "D3.8-012",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Retry budget scope",
+    "difficulty": 2,
+    "q_en": "A travel agency's itinerary agent makes several model calls per customer request (plan, check availability, compose answer). Its retry policy is a single shared budget per agent turn: 6 retries and 20 seconds of waiting, consumed by whichever call fails first. Incident review shows two problems: sometimes the first call burns the whole budget and later calls fail with no retries at all; other times every call retries a little and the customer waits over 90 seconds in total. Which redesign addresses both problems?",
+    "q_vi": "Agent lập lịch trình của một đại lý du lịch gọi model nhiều lần cho mỗi yêu cầu của khách (lập kế hoạch, kiểm tra chỗ trống, soạn câu trả lời). Chính sách retry của họ là một ngân sách chung cho mỗi lượt của agent: 6 lần thử lại và 20 giây chờ, lời gọi nào lỗi trước thì dùng trước. Buổi review sự cố cho thấy hai vấn đề: có lúc lời gọi đầu đốt hết ngân sách và các lời gọi sau lỗi mà không được thử lại lần nào; lúc khác lời gọi nào cũng thử lại một chút và khách chờ tổng cộng hơn 90 giây. Thiết kế lại nào giải quyết cả hai vấn đề?",
+    "options": [
+      {"en": "Give each API request its own retry budget, and add an overall deadline per customer request.", "vi": "Cho mỗi request tới API một ngân sách retry riêng, và thêm một hạn chót tổng cho mỗi yêu cầu của khách."},
+      {"en": "Double the shared budget to 12 retries and 40 seconds per agent turn so that slow calls can finish.", "vi": "Tăng gấp đôi ngân sách chung lên 12 lần thử lại và 40 giây mỗi lượt của agent để các lời gọi chậm kịp xong."},
+      {"en": "Remove retries entirely and show an error to the customer whenever any single call fails.", "vi": "Bỏ hẳn retry và báo lỗi cho khách mỗi khi có một lời gọi nào hỏng."},
+      {"en": "Give each API request an unlimited retry budget so that no call ever fails while the API recovers.", "vi": "Cho mỗi request tới API ngân sách retry không giới hạn để không lời gọi nào hỏng trong lúc API phục hồi."}
+    ],
+    "answer": [0],
+    "keywords": ["its own retry budget", "overall deadline"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Ngân sách retry theo từng request giải vấn đề thứ nhất, hạn chót tổng cho mỗi yêu cầu của khách giải vấn đề thứ hai.",
+      "why_correct_vi": "Ngân sách dùng chung cho cả lượt khiến một lời gọi có thể ăn hết phần của các lời gọi sau. Ngân sách riêng cho mỗi request tới API thì lời gọi nào cũng có cơ hội thử lại. Nhưng một lượt gồm nhiều lời gọi nên tổng thời gian có thể phình ra; một hạn chót tổng cho mỗi yêu cầu của khách chặn được điều đó.",
+      "why_wrong_vi": "B: vẫn là ngân sách chung, chỉ dời ngưỡng, và làm khách chờ lâu hơn. C: làm quá tay, bỏ luôn khả năng vượt qua lỗi tạm thời. D: retry không giới hạn làm quá tải nặng thêm và khách chờ không có điểm dừng.",
+      "concept_vi": "Retry nên có ngân sách theo từng request (số lần, thời gian chờ) cộng một chốt chặn thời gian tổng cho cả việc.",
+      "tip_vi": "Khi đề nêu hai triệu chứng, đáp án đúng phải xử lý cả hai, không chỉ một."
+    }
+  },
+  {
+    "id": "D3.8-013",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "multi",
+    "topic": "Which errors to retry",
+    "difficulty": 2,
+    "q_en": "A government permits portal is replacing a homegrown HTTP client for Claude with a cleaner retry policy. The current client retries every non-2xx response. Over the last month its logs contain these error classes:\n```\n400 invalid_request_error                      (malformed tool schema)\n429 rate_limit_error         retry-after: 4\n429 rate_limit_error  error_code=enforced_spend_limit_reached (no retry-after)\n500 api_error\n529 overloaded_error\n```\nWhich three error classes should the new policy retry with backoff? (Choose THREE.)",
+    "q_vi": "Một cổng cấp phép của cơ quan nhà nước đang thay HTTP client tự viết để gọi Claude bằng một chính sách retry gọn hơn. Client hiện tại thử lại mọi response không phải 2xx. Log tháng qua có các nhóm lỗi ở trên (xem artifact phía trên). Chính sách mới nên thử lại có backoff với ba nhóm lỗi nào? (Chọn BA.)",
+    "options": [
+      {"en": "400 invalid_request_error", "vi": "400 invalid_request_error"},
+      {"en": "429 rate_limit_error with a retry-after header, waiting at least that long", "vi": "429 rate_limit_error có header retry-after, chờ ít nhất số giây đó"},
+      {"en": "429 with error_code enforced_spend_limit_reached", "vi": "429 với error_code enforced_spend_limit_reached"},
+      {"en": "500 api_error", "vi": "500 api_error"},
+      {"en": "529 overloaded_error", "vi": "529 overloaded_error"}
+    ],
+    "answer": [1, 3, 4],
+    "keywords": ["retry-after header", "500 api_error", "529 overloaded_error"],
+    "explain": {
+      "answer_vi": "Đáp án: B, D, E — Rate limit có retry-after, lỗi 500 và quá tải 529 là lỗi tạm thời đáng thử lại có backoff.",
+      "why_correct_vi": "429 có retry-after sẽ hết sau khoảng chờ đó; 500 api_error là lỗi bất ngờ phía Anthropic nên thử lại với exponential backoff; 529 là quá tải tạm thời. Ba nhóm này đều có khả năng thành công ở lần sau, miễn là có backoff và giới hạn số lần.",
+      "why_wrong_vi": "A: 400 là request sai (schema tool hỏng), gửi lại y nguyên lần nào cũng hỏng; phải sửa request. C: spend cap không có retry-after và hỏng tới khi có lại quyền; cần dừng và báo động.",
+      "concept_vi": "Chỉ retry lỗi tạm thời; lỗi do request sai hay do trần chi tiêu cần sửa nguyên nhân, không cần thử lại.",
+      "tip_vi": "Thấy 'retry mọi non-2xx' trong đề là dấu hiệu chính sách đang retry cả lỗi vĩnh viễn."
+    }
+  },
+  {
+    "id": "D3.8-014",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Timeouts on long generations",
+    "difficulty": 1,
+    "q_en": "A pharmaceutical company's regulatory-writing service asks Claude to draft long clinical study report sections in a single non-streaming request. For the longest sections, the integration logs 504 timeout_error responses, and the team's retries hit the same error again. Shorter sections never fail. What change addresses this pattern?",
+    "q_vi": "Dịch vụ soạn hồ sơ đăng ký của một công ty dược yêu cầu Claude viết các phần dài của báo cáo nghiên cứu lâm sàng trong một request không stream. Với những phần dài nhất, hệ thống ghi nhận lỗi 504 timeout_error, và các lần thử lại của đội gặp lại đúng lỗi đó. Các phần ngắn hơn không bao giờ lỗi. Thay đổi nào xử lý đúng mẫu này?",
+    "options": [
+      {"en": "Retry the 504s more aggressively with shorter delays.", "vi": "Thử lại các lỗi 504 mạnh tay hơn với khoảng chờ ngắn hơn."},
+      {"en": "Use streaming for the long-generation requests.", "vi": "Dùng streaming cho các request sinh nội dung dài."},
+      {"en": "Route long sections to a fallback model via the fallbacks parameter.", "vi": "Chuyển các phần dài sang model dự phòng qua tham số fallbacks."},
+      {"en": "Move the long sections to the Message Batches API so they never time out.", "vi": "Chuyển các phần dài sang Message Batches API để chúng không bao giờ timeout."}
+    ],
+    "answer": [1],
+    "keywords": ["Use streaming"],
+    "explain": {
+      "answer_vi": "Đáp án: B — 504 timeout_error ở request dài: dùng streaming.",
+      "why_correct_vi": "Lỗi chỉ xảy ra với request sinh nội dung dài nhất và thử lại vẫn hỏng, nghĩa là bản thân request vượt thời gian xử lý chứ không phải lỗi tạm thời. Với request dài, hướng dẫn là dùng streaming. Đánh đổi là code phải đọc stream và xử lý event error giữa stream.",
+      "why_wrong_vi": "A: request vẫn dài như cũ nên thử lại vẫn timeout, còn thêm tải. C: fallbacks dành cho refusal, không xử lý timeout. D: Batches API hợp với việc không gấp; đề không nói việc soạn được phép trả kết quả sau, và đây không phải cách xử lý trực tiếp cho timeout của request dài.",
+      "concept_vi": "504 timeout_error: request quá thời gian xử lý; với request dài, dùng streaming.",
+      "tip_vi": "Lỗi lặp lại đúng trên cùng loại request dài không phải lỗi tạm thời; đổi cách gọi, đừng tăng retry."
+    }
+  },
+  {
+    "id": "D3.8-015",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "ITPM pressure from a stable prompt",
+    "difficulty": 2,
+    "q_en": "A car-insurance claims intake agent has a 28,000-token system prompt (policy wording and coverage tables) that is identical on every request, followed by a short claim description. At peak, the integration gets 429s and the throughput dashboard shows:\n```\nmetric                         | peak value\nrequests per minute            | 38% of RPM limit\ninput tokens per minute (ITPM) | 99% of ITPM limit\noutput tokens per minute       | 21% of OTPM limit\nprompt cache hit rate          | 0% (caching not configured)\n```\nWhich change relieves the binding limit without reducing claim volume?",
+    "q_vi": "Agent tiếp nhận bồi thường bảo hiểm ô tô có system prompt 28.000 token (điều khoản và bảng quyền lợi) giống hệt nhau ở mọi request, theo sau là mô tả yêu cầu bồi thường ngắn. Vào giờ cao điểm, hệ thống nhận 429 và dashboard thông lượng hiển thị số liệu ở trên (xem artifact phía trên). Thay đổi nào gỡ giới hạn đang chặn mà không giảm số hồ sơ xử lý?",
+    "options": [
+      {"en": "Add a second retry layer around the SDK to absorb the 429s at peak.", "vi": "Thêm một lớp retry thứ hai quanh SDK để hấp thụ các lỗi 429 lúc cao điểm."},
+      {"en": "Spread requests evenly across each minute, since requests per minute is the limit being hit.", "vi": "Rải đều request trong mỗi phút, vì số request mỗi phút là giới hạn đang bị chạm."},
+      {"en": "Reduce max_tokens on each response so fewer output tokens are counted.", "vi": "Giảm max_tokens của mỗi response để ít output token bị tính hơn."},
+      {"en": "Cache the stable 28,000-token prefix, since cache reads do not count toward ITPM.", "vi": "Cache phần prefix ổn định 28.000 token, vì token đọc từ cache không tính vào ITPM."}
+    ],
+    "answer": [3],
+    "keywords": ["Cache the stable", "do not count toward ITPM"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Giới hạn đang chặn là ITPM; token đọc từ cache không tính vào ITPM, nên cache prefix ổn định gỡ được nó.",
+      "why_correct_vi": "Dashboard cho thấy ITPM ở 99% trong khi RPM và OTPM còn xa. Gần như toàn bộ input là 28.000 token giống hệt nhau, và ITPM chỉ tính input token chưa cache. Cache phần prefix ổn định làm phần lớn input không còn bị tính, gỡ giới hạn mà vẫn giữ nguyên số hồ sơ.",
+      "why_wrong_vi": "A: thêm lớp retry chỉ nhân request khi đang chạm giới hạn. B: RPM mới 38%, không phải giới hạn đang chặn. C: OTPM chỉ 21%, giảm output không chạm vào ITPM.",
+      "concept_vi": "Rate limit đo riêng RPM, ITPM, OTPM; ITPM chỉ tính input chưa cache, nên prompt caching vừa giảm chi phí vừa nới ITPM.",
+      "tip_vi": "Đọc bảng thông lượng để tìm giới hạn nào gần 100% rồi mới chọn control."
+    }
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "objective": "D2.4",
+  "title_vi": "Thành phần context và kinh tế token",
+  "summary_vi": "Mục tiêu này hỏi: cho thành phần context của một request, hành vi cache, ngân sách token và khối lượng gọi, chỗ nào giảm được token mà không mất thông tin việc cần. Đề thường đưa bảng thành phần token, usage của vài request liền nhau, bảng chi phí theo tháng hay kết quả eval sau khi cắt, rồi hỏi sửa gì trước, cắt ở đâu, hay vì sao một bản cắt là sai.",
+  "key_points_vi": [
+    "Đo trước khi cắt: tách request thành tool, system, nội dung truy xuất, lịch sử, câu hỏi, đầu ra; đếm bằng endpoint token counting (miễn phí, cho số ước lượng), nhân với số request mỗi tháng và giá của model.",
+    "Đọc ba trường usage: input_tokens (không cache), cache_creation_input_tokens (ghi), cache_read_input_tokens (đọc); cộng lại là tổng đầu vào. Ghi ở mọi request mà đọc bằng 0 → prefix đang đổi; cả ghi lẫn đọc bằng 0 → không được cache (thường do prefix ngắn hơn ngưỡng tối thiểu, API không báo lỗi).",
+    "Prefix ghép theo thứ tự tools → system → messages và phải khớp y nguyên tới breakpoint. Ngày giờ, ID request, thông tin người dùng đứng trước breakpoint, hay tool đổi tên, mô tả, thứ tự, đều phá cache. Ghi cache 5 phút đắt 1,25 lần giá đầu vào, nên ghi mà không đọc còn tệ hơn không cache.",
+    "TTL mặc định 5 phút, mỗi lần đọc làm mới miễn phí; request dày thì đủ. Request cách nhau hơn 5 phút mà dưới 1 giờ thì cân nhắc TTL 1 giờ (ghi 2 lần giá đầu vào). Hội thoại dài thêm từ 20 block trở lên kể từ lần ghi cuối thì đặt thêm breakpoint gần chỗ đã ghi.",
+    "Sau khi cache chạy đúng, prefix đã rẻ; tiền nằm ở phần động. Cắt phần động việc không cần (xếp hạng lại và cắt đoạn truy xuất, trả kết quả tool gọn hơn), rồi kiểm lại chất lượng trên bộ câu hỏi có đáp án.",
+    "Không cắt thông tin việc cần: lịch sử thường chứa dữ kiện người dùng nói ở lượt đầu; chỉ dẫn an toàn trong prefix đã cache tiết kiệm rất ít khi cắt. Nhiều context hơn không tự động tốt hơn (context rot), vừa cửa sổ không phải lý do để nạp hết.",
+    "Xếp cách quản lý token theo bước: chuẩn bị đầu vào (chọn, rút gọn, tóm tắt nội dung), dựng prompt (xếp thứ tự, đặt cache), xử lý đầu ra (kiểm schema, lưu kết quả)."
+  ],
+  "choose_table": [
+    {"situation_vi": "Hoá đơn vượt ngân sách, chưa ai biết mỗi request gồm những gì", "choose_vi": "Đếm token từng phần, nhân khối lượng gọi và giá, đọc trường usage của cache trước khi đổi model"},
+    {"situation_vi": "Usage: cache_creation ở mọi request, cache_read bằng 0", "choose_vi": "Tìm phần động trước breakpoint (ngày giờ, ID, thứ tự tool) và dời ra sau / cố định nó"},
+    {"situation_vi": "Usage: cả cache_creation lẫn cache_read đều bằng 0 dù có cache_control", "choose_vi": "Prefix dưới ngưỡng tối thiểu của model; không được cache, không có lỗi"},
+    {"situation_vi": "Prefix ổn định nhưng request cách nhau 15-40 phút", "choose_vi": "TTL 1 giờ, chấp nhận giá ghi cao hơn"},
+    {"situation_vi": "Request dày, đề xuất chuyển TTL 1 giờ để 'giảm ghi'", "choose_vi": "Giữ TTL 5 phút; mỗi lần đọc đã làm mới cache"},
+    {"situation_vi": "Cache đúng rồi mà vẫn vượt ngân sách, phần truy xuất lớn nhất", "choose_vi": "Xếp hạng lại, giữ ít đoạn liên quan, cắt về khúc cần; kiểm lại độ chính xác"},
+    {"situation_vi": "Đề xuất cắt lịch sử hay bỏ phần an toàn trong system prompt", "choose_vi": "Bác nếu nó mang thông tin việc cần hoặc tiết kiệm không đáng; tìm phần động khác để cắt"},
+    {"situation_vi": "Breakpoint đặt sau nội dung chỉ dùng một lần (batch tài liệu khác nhau)", "choose_vi": "Dời breakpoint về cuối phần dùng chung"}
+  ],
+  "traps_vi": [
+    "Đổi sang model rẻ hơn ngay khi vượt ngân sách: bỏ qua cache hỏng hay phần truy xuất thừa, và có thể vi phạm ngưỡng chất lượng.",
+    "Thấy cache không đọc được thì chuyển TTL 1 giờ: nếu prefix đổi ở mọi request thì TTL nào cũng vô ích, chỉ làm ghi đắt hơn.",
+    "Cắt system prompt đã cache để tiết kiệm: phần đó trả giá đọc cache rất rẻ, cắt đi lời ít mà mất chỉ dẫn.",
+    "Cắt lịch sử chỉ còn vài lượt cuối: thường mất dữ kiện người dùng nói ở lượt đầu, chất lượng tụt và phải hỏi lại.",
+    "'Context window còn rộng nên nạp hết': context rot làm độ chính xác giảm khi số token tăng."
+  ],
+  "examples": [
+    {
+      "title_vi": "Chatbot bảo tàng: lời chào theo ngôn ngữ phá cache",
+      "scenario_vi": "Chatbot hướng dẫn của một bảo tàng có prefix 12.000 token (tool đặt vé, thông tin trưng bày, nội quy) và breakpoint ở cuối system prompt. Dòng đầu system prompt là 'Xin chào khách nói {ngon_ngu}, giờ địa phương {gio}'.\n```\nreq  input_tokens  cache_creation  cache_read\n1         900          12,000           0\n2         850          12,000           0\n```",
+      "analysis_vi": "Ràng buộc là cache chỉ đọc lại khi prefix khớp y nguyên tới breakpoint. Dòng chào chứa giờ và ngôn ngữ đổi theo request nên mỗi request ghi mới 12.000 token với giá 1,25 lần đầu vào, đắt hơn cả không cache. Dời dòng này xuống message người dùng sau breakpoint, prefix thành ổn định và được đọc lại. Chuyển TTL 1 giờ không giúp vì prefix vẫn đổi; rút gọn thông tin trưng bày thì mất nội dung việc cần mà vẫn ghi mới ở mọi request."
+    },
+    {
+      "title_vi": "Hỏi đáp an toàn mỏ đá: cắt phần truy xuất, giữ lịch sử",
+      "scenario_vi": "Trợ lý an toàn của một công ty khai thác đá nhận 60.000 request mỗi tháng. Sau khi sửa cache, chi phí còn vượt ngân sách; 10 đoạn quy trình truy xuất (25.000 token) chiếm phần lớn đầu vào, lịch sử 4.000 token. Kiểm 250 câu có đáp án thấy câu trả lời đúng chỉ dựa vào một hai đoạn. Một kỹ sư muốn cắt lịch sử còn một lượt vì 'lịch sử là phần dễ cắt nhất'.",
+      "analysis_vi": "Ràng buộc là không được mất thông tin việc cần: công nhân thường nói vị trí khoan và loại thuốc nổ ngay ở lượt đầu, nên lịch sử là dữ kiện chứ không phải phần thừa. Phần nên cắt là truy xuất: xếp hạng lại, giữ ba đoạn liên quan nhất và cắt về khúc quanh thiết bị được hỏi, rồi kiểm lại độ chính xác trên bộ 250 câu. Bớt khoảng 20.000 token mỗi request nhân 60.000 request lớn hơn nhiều so với 3.000 token lịch sử, và không đánh đổi chất lượng."
+    }
+  ]
+}

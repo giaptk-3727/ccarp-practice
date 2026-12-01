@@ -1,0 +1,301 @@
+[
+  {
+    "id": "D5.4-009",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Long waits in backend agents",
+    "difficulty": 2,
+    "q_en": "A freight brokerage runs a Claude agent on the self-hosted Agent SDK inside a backend worker. When the agent wants to release a carrier payment, a finance clerk must approve it, and approvals can take up to a full business day. The first prototype used a permission callback that blocks until the clerk clicks approve, which keeps hundreds of worker processes alive and idle and loses state whenever a worker restarts. Which design should replace it?",
+    "q_vi": "Một công ty môi giới vận tải chạy agent Claude trên Agent SDK tự host trong một worker backend. Khi agent muốn giải ngân cho hãng vận chuyển, nhân viên tài chính phải duyệt, và việc duyệt có thể mất tới cả một ngày làm việc. Bản prototype đầu dùng một permission callback chặn cho tới khi nhân viên bấm duyệt, khiến hàng trăm tiến trình worker đứng chờ không làm gì và mất trạng thái mỗi khi worker khởi động lại. Nên thay bằng thiết kế nào?",
+    "options": [
+      {
+        "en": "Raise the callback timeout to 24 hours and add more worker capacity so blocked processes do not starve new requests.",
+        "vi": "Tăng timeout của callback lên 24 giờ và thêm worker để tiến trình đang chờ không làm đói các yêu cầu mới."
+      },
+      {
+        "en": "Switch to bypassPermissions so payments flow instantly, and review the released payments the next morning.",
+        "vi": "Chuyển sang bypassPermissions để các khoản thanh toán chạy ngay, rồi xem lại các khoản đã chi vào sáng hôm sau."
+      },
+      {
+        "en": "Ask the model to wait in a loop, polling the approval table every few seconds until the clerk responds.",
+        "vi": "Bảo model chờ trong một vòng lặp, cứ vài giây lại truy vấn bảng duyệt cho tới khi nhân viên phản hồi."
+      },
+      {
+        "en": "Have a PreToolUse hook return defer for the payment tool, queue the deferred call, and resume the same session once the clerk decides.",
+        "vi": "Cho hook PreToolUse trả defer với tool giải ngân, đưa lời gọi bị hoãn vào hàng chờ, và resume đúng session đó khi nhân viên quyết định."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "return defer",
+      "resume the same session"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Hook trả defer kết thúc lượt, lưu lời gọi đang chờ; app resume session khi có quyết định, không cần tiến trình đứng chờ.",
+      "why_correct_vi": "Khi hook PreToolUse trả defer, tool chưa chạy và lượt kết thúc với stop_reason tool_deferred, kèm thông tin lời gọi đang chờ. App đưa nó vào hàng duyệt; khi nhân viên quyết định, app resume session, lời gọi đi qua hook lần nữa và lần này nhận allow hay deny. Không có tiến trình nào phải giữ suốt một ngày.",
+      "why_wrong_vi": "A: kéo dài timeout chỉ làm vấn đề tiến trình đứng chờ nặng hơn, không giải quyết mất trạng thái khi restart. B: bypassPermissions bỏ gate trước hành động không đảo ngược; xem lại sáng hôm sau là quá muộn. C: để model tự chờ vừa tốn token vừa không phải cơ chế model không vượt được.",
+      "concept_vi": "Với chờ duyệt dài trong backend: defer + hàng chờ + resume. canUseTool hợp khi thời gian chờ ngắn và có người trực sẵn.",
+      "tip_vi": "Thấy 'duyệt mất hàng giờ' và 'backend không có người ngồi trước màn hình' thì nghĩ tới defer rồi resume."
+    }
+  },
+  {
+    "id": "D5.4-010",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Permission mode on resume",
+    "difficulty": 3,
+    "q_en": "A payroll provider's agent defers salary-adjustment calls for HR approval and resumes the session after a decision. In the first run the configuration is strict. After resuming, testers notice that a tool call outside the allowed list is no longer rejected outright the way it was before the pause. The relevant code is below.\n```\n# first run\nrun(prompt, options(permission_mode=\"dontAsk\",\n                    allowed_tools=READ_TOOLS, hooks=GATE_HOOKS))\n\n# after HR decision\nrun(resume=session_id, options(allowed_tools=READ_TOOLS,\n                               hooks=GATE_HOOKS))\n```\nWhat is the cause and fix?",
+    "q_vi": "Agent của một nhà cung cấp dịch vụ tính lương hoãn các lời gọi điều chỉnh lương để HR duyệt, rồi resume session sau khi có quyết định. Ở lần chạy đầu, cấu hình rất chặt. Sau khi resume, người kiểm thử thấy một tool call ngoài danh sách cho phép không còn bị từ chối ngay như trước lúc tạm dừng. Đoạn code liên quan như trên (xem artifact phía trên). Nguyên nhân và cách sửa là gì?",
+    "options": [
+      {
+        "en": "The hook matcher stops working after a resume; register the hooks under a different event name for resumed sessions.",
+        "vi": "Matcher của hook ngừng hoạt động sau khi resume; đăng ký hook dưới tên sự kiện khác cho session được resume."
+      },
+      {
+        "en": "Resuming does not restore the previous permission mode, so the app must pass dontAsk again on every resume.",
+        "vi": "Resume không tự khôi phục permission mode trước đó, nên app phải truyền lại dontAsk mỗi lần resume."
+      },
+      {
+        "en": "The allowed_tools list is ignored on resumed sessions; move the list into the system prompt instead.",
+        "vi": "Danh sách allowed_tools bị bỏ qua ở session được resume; chuyển danh sách vào system prompt."
+      },
+      {
+        "en": "The session expired during the pause; start a new session instead of resuming after HR approves.",
+        "vi": "Session đã hết hạn trong lúc tạm dừng; tạo session mới thay vì resume sau khi HR duyệt."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "does not restore the previous permission mode",
+      "pass dontAsk again"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Lần resume không mang theo permission mode cũ; phải truyền lại dontAsk.",
+      "why_correct_vi": "Code lần resume thiếu permission_mode, nên session chạy tiếp với mode mặc định thay vì dontAsk. Ở dontAsk, mọi tool call lẽ ra phải hỏi người đều bị từ chối; thiếu nó thì hành vi đổi đúng như người kiểm thử thấy. Lần chạy tiếp không tự khôi phục mode đã dùng, nên app phải truyền lại dontAsk mỗi lần resume.",
+      "why_wrong_vi": "A: hook vẫn chạy khi resume; chính lời gọi bị hoãn đi qua hook thêm một lần để nhận quyết định. C: chuyển quyền vào prompt là biến control thành lời dặn. D: tạo session mới làm mất ngữ cảnh và lời gọi đang chờ, không sửa nguyên nhân.",
+      "concept_vi": "Khi resume sau defer: lời gọi đang chờ đi qua hook lại để nhận allow/deny theo quyết định của người; permission mode phải được truyền lại.",
+      "tip_vi": "So cấu hình hai lần gọi trong artifact; tham số bị thiếu ở lần sau thường là đáp án."
+    }
+  },
+  {
+    "id": "D5.4-011",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Silently skipped approval callback",
+    "difficulty": 3,
+    "q_en": "A game publisher lets a support agent grant in-game currency to players. The team wrote a canUseTool callback that pauses and asks a live-ops lead whenever a grant exceeds 5,000 coins. A week later an audit finds several 20,000-coin grants that no lead ever saw, and the callback's own log shows it was never called for them. The project settings are below.\n```\n{\n  \"permissions\": {\n    \"allow\": [\"mcp__economy__grant_currency\", \"mcp__economy__read_wallet\"],\n    \"deny\":  [\"mcp__economy__delete_wallet\"]\n  }\n}\n```\nWhat explains the gap, and what is the fix?",
+    "q_vi": "Một nhà phát hành game cho agent hỗ trợ cộng tiền trong game cho người chơi. Đội viết một callback canUseTool dừng lại hỏi trưởng nhóm live-ops mỗi khi khoản cộng vượt 5.000 xu. Một tuần sau, kiểm toán phát hiện vài khoản 20.000 xu mà chưa trưởng nhóm nào thấy, và log của chính callback cho thấy nó chưa từng được gọi cho các khoản đó. Settings của dự án như trên (xem artifact phía trên). Điều gì giải thích lỗ hổng, và sửa thế nào?",
+    "options": [
+      {
+        "en": "The allow rule approves grant_currency earlier in the chain, so it never reaches canUseTool; remove it and check the amount in a PreToolUse hook.",
+        "vi": "Allow rule duyệt grant_currency sớm hơn trong chuỗi kiểm quyền nên lời gọi không bao giờ tới canUseTool; bỏ rule đó và kiểm số lượng trong PreToolUse hook."
+      },
+      {
+        "en": "The deny rule on delete_wallet disables all callbacks for the economy server; remove the deny rule so that callbacks run again.",
+        "vi": "Deny rule trên delete_wallet tắt mọi callback của economy server; hãy bỏ deny rule để callback chạy lại."
+      },
+      {
+        "en": "The model skipped the callback because it judged the grants legitimate; add an instruction requiring it to call the callback before each grant it makes.",
+        "vi": "Model bỏ qua callback vì cho rằng các lần cấp là hợp lệ; hãy thêm chỉ dẫn bắt nó gọi callback trước mỗi lần cấp mà nó thực hiện."
+      },
+      {
+        "en": "canUseTool only runs for built-in tools such as Bash and Edit, not MCP tools; rename the tool so it looks like a built-in tool.",
+        "vi": "canUseTool chỉ chạy với tool có sẵn như Bash và Edit, không chạy với tool MCP; hãy đổi tên tool cho giống tool có sẵn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "allow rule approves grant_currency",
+      "PreToolUse hook"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Allow rule cho chạy luôn ở bước trước, nên canUseTool bị bỏ qua mà không báo gì.",
+      "why_correct_vi": "Chuỗi kiểm quyền đi theo thứ tự hook, deny rule, ask rule, permission mode, allow rule rồi mới tới canUseTool. Khi một allow rule đã cho grant_currency chạy, lời gọi không bao giờ tới callback, nên kiểm tra đặt trong callback bị bỏ qua lặng lẽ. Bỏ allow rule cho tool này và đặt kiểm tra số tiền trong hook PreToolUse, bước đầu tiên của chuỗi, để nó luôn chạy.",
+      "why_wrong_vi": "B: deny rule cho một tool khác không tắt callback. C: model không quyết định việc callback có được gọi; đó là chuỗi kiểm quyền của SDK. D: không có giới hạn như vậy; nguyên nhân là allow rule.",
+      "concept_vi": "Kiểm tra đặt trong canUseTool chỉ chạy khi chưa bước nào trước đó quyết định. Allow rule hay bypassPermissions có thể khiến nó bị bỏ qua mà không báo lỗi.",
+      "tip_vi": "Thấy 'callback chưa từng được gọi' thì tìm bước nào trong chuỗi đã quyết định trước nó."
+    }
+  },
+  {
+    "id": "D5.4-012",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Gate that survives mode changes",
+    "difficulty": 2,
+    "q_en": "A fintech treasury team uses Claude Code, connected to an internal MCP server, to handle unusual cases by hand. One tool, transfer_funds, moves money between operating accounts. Some engineers switch their sessions to bypassPermissions to avoid prompts during busy periods. The current settings are below. Compliance requires a human click on every transfer_funds call, whatever mode a session is in.\n```\n\"permissions\": {\n  \"allow\": [\"mcp__treasury__get_balance\", \"mcp__treasury__list_accounts\"]\n}\n```\nWhat should the team add?",
+    "q_vi": "Một đội ngân quỹ fintech dùng Claude Code, nối với một MCP server nội bộ, để xử lý tay các ca bất thường. Một tool là transfer_funds, chuyển tiền giữa các tài khoản vận hành. Một số kỹ sư chuyển session sang bypassPermissions để khỏi bị hỏi lúc bận. Settings hiện tại như trên (xem artifact phía trên). Bộ phận tuân thủ yêu cầu mỗi lần gọi transfer_funds đều phải có người bấm đồng ý, bất kể session ở mode nào. Đội nên thêm gì?",
+    "options": [
+      {
+        "en": "A line in CLAUDE.md telling Claude always to ask the user before calling transfer_funds on any account.",
+        "vi": "Một dòng trong CLAUDE.md dặn Claude luôn hỏi người dùng trước khi gọi transfer_funds trên bất kỳ tài khoản nào."
+      },
+      {
+        "en": "An allow rule for transfer_funds so that the call is logged as explicitly permitted in the audit trail.",
+        "vi": "Một allow rule cho transfer_funds để lời gọi được ghi vào audit trail là đã được cho phép rõ ràng."
+      },
+      {
+        "en": "A PreToolUse hook on transfer_funds that returns ask, plus an ask rule for transfer_funds in settings.",
+        "vi": "Một PreToolUse hook trên transfer_funds trả về ask, cộng với một ask rule cho transfer_funds trong settings."
+      },
+      {
+        "en": "A canUseTool callback for transfer_funds, since callbacks run in every permission mode, including bypassPermissions.",
+        "vi": "Một callback canUseTool cho transfer_funds, vì callback chạy ở mọi chế độ quyền, kể cả bypassPermissions."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "returns ask",
+      "ask rule"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Hook PreToolUse trả ask chạy trước bước permission mode, kể cả ở bypassPermissions; ask rule là lớp thứ hai.",
+      "why_correct_vi": "Hook PreToolUse là bước đầu tiên của chuỗi kiểm quyền và vẫn chạy ở bypassPermissions, nên quyết định ask của nó có hiệu lực dù session ở mode nào. Ask rule trong settings cũng buộc hỏi người khi khớp, kể cả ở bypassPermissions và kể cả khi hook trả allow. Hai lớp đều là cơ chế model không vượt được.",
+      "why_wrong_vi": "A: CLAUDE.md là chỉ dẫn, không cưỡng chế. B: allow rule cho chạy luôn, ngược với yêu cầu. D: canUseTool chỉ được gọi khi chưa bước nào quyết định; ở bypassPermissions lời gọi đã được duyệt trước khi tới callback.",
+      "concept_vi": "Muốn một tool luôn phải hỏi người bất kể mode: hook PreToolUse trả ask và ask rule. Đừng dựa vào canUseTool hay lời dặn.",
+      "tip_vi": "Yêu cầu 'bất kể permission mode nào' trỏ tới cơ chế đứng trước bước permission mode trong chuỗi kiểm quyền."
+    }
+  },
+  {
+    "id": "D5.4-013",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "No-human CI permission mode",
+    "difficulty": 1,
+    "q_en": "A software vendor runs headless Claude Code in a locked-down CI pipeline that updates dependency lockfiles and opens pull requests overnight. Nobody is available to answer prompts, and only the commands listed in the permission allow rules should ever run. Last month a job hung for hours waiting on an approval prompt no one could see. Which permission mode fits this pipeline?",
+    "q_vi": "Một hãng phần mềm chạy Claude Code headless trong một pipeline CI khoá chặt để cập nhật lockfile phụ thuộc và mở pull request ban đêm. Không có ai trả lời câu hỏi duyệt, và chỉ những lệnh có trong allow rule mới được chạy. Tháng trước, một job treo hàng giờ chờ một câu hỏi duyệt mà không ai thấy. Permission mode nào hợp với pipeline này?",
+    "options": [
+      {
+        "en": "default, so that any risky command still raises a permission prompt for someone to answer when they are available.",
+        "vi": "default, để mọi lệnh rủi ro vẫn bật hộp hỏi quyền cho ai đó trả lời khi họ có mặt."
+      },
+      {
+        "en": "bypassPermissions, because the pipeline is already isolated from production and nothing needs to be approved.",
+        "vi": "bypassPermissions, vì pipeline đã tách biệt khỏi production nên không cần duyệt gì cả."
+      },
+      {
+        "en": "acceptEdits, so file edits are approved automatically while shell commands are still prompted for a person.",
+        "vi": "acceptEdits, để việc sửa file được duyệt tự động còn lệnh shell vẫn hỏi một người."
+      },
+      {
+        "en": "dontAsk, so anything without an allow rule is denied instead of waiting for a person.",
+        "vi": "dontAsk, để mọi thứ không có allow rule bị từ chối thay vì chờ một người."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "dontAsk",
+      "denied instead of waiting"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Môi trường không có người thì gate phải từ chối hẳn; dontAsk từ chối mọi thứ không có allow rule.",
+      "why_correct_vi": "Ở dontAsk, mọi tool call lẽ ra phải hỏi người đều bị từ chối, chỉ tool có allow rule mới chạy. Điều này khớp đúng yêu cầu 'chỉ lệnh trong allow rule' và loại bỏ tình trạng job treo chờ câu hỏi không ai trả lời.",
+      "why_wrong_vi": "A: default vẫn bật câu hỏi, đúng nguyên nhân gây treo. B: bypassPermissions bỏ hết kiểm quyền, trái với yêu cầu chỉ chạy lệnh đã cho phép. C: acceptEdits vẫn hỏi với lệnh shell, nên vẫn treo.",
+      "concept_vi": "Trong môi trường không có người, gate phải từ chối hẳn hoặc defer vào hàng chờ duyệt, không được là câu hỏi không ai trả lời.",
+      "tip_vi": "'Không có người' + 'chỉ lệnh đã cho phép' → dontAsk."
+    }
+  },
+  {
+    "id": "D5.4-014",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "multi",
+    "topic": "Overdue approval handling",
+    "difficulty": 2,
+    "q_en": "A mobile carrier's agent pauses before porting a customer's number to another carrier and before closing an account with remaining balance. The draft gate policy is below. Reviewers worry about what happens when nobody acts in time, especially for overnight port-out requests.\n```\ngate            | deadline          | if overdue\nport_out        | 30 min, 24/7      | ???\nclose_account   | 1 business day    | ???\n```\nWhich TWO rules should fill the 'if overdue' column? (Choose TWO.)",
+    "q_vi": "Agent của một nhà mạng di động tạm dừng trước khi chuyển số của khách sang nhà mạng khác và trước khi đóng tài khoản còn số dư. Chính sách gate nháp như trên (xem artifact phía trên). Người review lo về việc không ai xử lý kịp, nhất là các yêu cầu chuyển mạng ban đêm. Hai quy tắc nào nên điền vào cột 'quá hạn thì'? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Approve the request automatically once the deadline passes, so customers are not left waiting.",
+        "vi": "Tự động duyệt yêu cầu khi quá hạn, để khách không phải chờ."
+      },
+      {
+        "en": "Escalate the request to the next level, such as the overnight on-call lead, then the team manager.",
+        "vi": "Chuyển yêu cầu lên cấp cao hơn, như người trực đêm, rồi tới trưởng nhóm."
+      },
+      {
+        "en": "Let the agent decide whether to proceed based on how routine the request looks.",
+        "vi": "Để agent tự quyết có làm tiếp hay không dựa trên việc yêu cầu trông có bình thường không."
+      },
+      {
+        "en": "Cancel every other pending request in the queue until the overdue item is cleared.",
+        "vi": "Huỷ mọi yêu cầu khác đang chờ trong hàng cho tới khi mục quá hạn được xử lý."
+      },
+      {
+        "en": "Keep the request paused and never treat silence as approval: no response means no permission.",
+        "vi": "Giữ yêu cầu ở trạng thái dừng và không bao giờ coi im lặng là đồng ý: không ai trả lời nghĩa là chưa ai cho phép."
+      }
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "keywords": [
+      "escalate",
+      "never treat silence as approval"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B, E — Quá hạn thì chuyển cấp, và không bao giờ tự duyệt.",
+      "why_correct_vi": "Mỗi gate có thời hạn theo mức gấp; quá hạn thì yêu cầu đi lên cấp cao hơn để có người quyết. Trong lúc đó yêu cầu vẫn dừng, vì im lặng không phải là cho phép. Chuyển số và đóng tài khoản có số dư đều khó đảo ngược, nên tự duyệt khi quá hạn sẽ biến gate thành hình thức.",
+      "why_wrong_vi": "A: tự duyệt khi quá hạn nghĩa là hành động không đảo ngược chạy mà không ai duyệt. C: để model tự quyết là bỏ gate bằng cửa sau. D: một gate chỉ nên dừng đúng yêu cầu của nó, không làm nghẽn cả hàng.",
+      "concept_vi": "Gate tốt có thời hạn duyệt riêng và đường chuyển cấp; quá hạn thì chuyển cấp, không bao giờ tự được duyệt.",
+      "tip_vi": "Đáp án 'quá hạn thì tự duyệt' luôn sai với hành động không đảo ngược."
+    }
+  },
+  {
+    "id": "D5.4-015",
+    "domain": 5,
+    "objective": "D5.4",
+    "type": "single",
+    "topic": "Pausing one request only",
+    "difficulty": 1,
+    "q_en": "A home-goods retailer's support agent places a human approval gate on every refund, since money returned to a card cannot be pulled back. A customer writes in one message asking for a refund on a damaged sofa and for the delivery address on a second, unrelated order to be corrected. Address corrections are reversible and logged. How should the agent handle this message?",
+    "q_vi": "Agent hỗ trợ của một nhà bán lẻ đồ gia dụng đặt gate người duyệt cho các khoản hoàn tiền. Một khách viết trong cùng một tin nhắn: xin hoàn tiền cho chiếc sofa bị hỏng, và nhờ sửa địa chỉ giao hàng cho một đơn khác không liên quan. Việc sửa địa chỉ đảo ngược được và có log. Agent nên xử lý tin nhắn này thế nào?",
+    "options": [
+      {
+        "en": "Correct the address now, hold only the refund at the gate, and tell the customer the refund is awaiting approval.",
+        "vi": "Sửa địa chỉ ngay, chỉ giữ khoản hoàn tiền ở gate, và báo khách rằng khoản hoàn tiền đang chờ duyệt."
+      },
+      {
+        "en": "Hold both actions until the refund is approved, so that the customer gets a single complete reply with every result in it.",
+        "vi": "Giữ cả hai hành động cho tới khi khoản hoàn tiền được duyệt, để khách nhận một phản hồi đầy đủ gồm mọi kết quả."
+      },
+      {
+        "en": "Process the refund immediately, because it arrived together with a low-risk request in the same message.",
+        "vi": "Xử lý khoản hoàn tiền ngay, vì nó đến cùng một yêu cầu rủi ro thấp trong cùng một tin nhắn."
+      },
+      {
+        "en": "Reject the whole message and ask the customer to send each request separately in two new messages.",
+        "vi": "Từ chối cả tin nhắn và bảo khách gửi từng yêu cầu riêng trong hai tin nhắn mới."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "hold only the refund",
+      "awaiting approval"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Gate chỉ dừng đúng hành động cần duyệt; phần rủi ro thấp chạy ngay và khách được báo trạng thái.",
+      "why_correct_vi": "Sửa địa chỉ đảo ngược được và có log nên chạy ngay. Khoản hoàn tiền dừng ở gate chờ người duyệt. Agent báo cho khách biết khoản nào đang chờ và khi nào có kết quả, nên khách không bị bỏ lơ còn đường rủi ro thấp không bị nghẽn.",
+      "why_wrong_vi": "B: giữ cả hai làm việc rủi ro thấp phải chờ không cần thiết. C: đi chung với yêu cầu rủi ro thấp không làm khoản hoàn tiền bớt rủi ro. D: bắt khách tách tin nhắn là đẩy gánh nặng thiết kế sang khách.",
+      "concept_vi": "Gate tốt dừng đúng một yêu cầu (hay một hành động), không dừng cả hàng hay cả cuộc hội thoại.",
+      "tip_vi": "Đáp án 'chờ hết rồi trả lời một lần' nghe gọn nhưng làm nghẽn đường rủi ro thấp."
+    }
+  }
+]

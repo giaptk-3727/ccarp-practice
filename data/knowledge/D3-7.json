@@ -1,0 +1,48 @@
+{
+  "objective": "D3.7",
+  "title_vi": "Nạp dần hay nạp hết vào context",
+  "summary_vi": "Mục tiêu này hỏi: với một khối việc có nhu cầu context và mức chờ cho phép cụ thể, nên nạp sẵn mọi định nghĩa tool và chỉ dẫn từ đầu, hay để agent tự tìm và nạp khi cần (tool search, Skill). Đề thường đưa telemetry token, bảng eval, cấu hình tools/settings hay ADR, rồi hỏi chọn chiến lược, tìm lỗi cấu hình, hoặc chọn cơ chế giảm context đúng nguồn tốn.",
+  "key_points_vi": [
+    "Nạp hết trả một khoản cố định ở mọi lượt: token định nghĩa lặp lại qua từng lượt và chiếm chỗ dữ liệu thật; khả năng chọn đúng tool giảm khi số tool vượt khoảng 30-50.",
+    "Nạp dần đổi khoản cố định lấy một vòng tìm chỉ khi cần; cái giá là độ trễ thêm và sự phụ thuộc vào tên, mô tả tool đủ rõ để tìm đúng.",
+    "Tool search hợp khi có từ 10 tool trở lên, định nghĩa trên 10.000 token, chọn tool kém đi khi thêm tool, hoặc gộp nhiều MCP server. Dưới khoảng 10 tool, tool nào cũng dùng mọi lượt, cần phản hồi rất nhanh thì nạp hết kèm cache.",
+    "Prompt caching giảm tiền cho phần định nghĩa ổn định nhưng không giảm token trong context, nên không sửa được việc chọn tool kém.",
+    "Cấu hình API: tool bị hoãn vẫn gửi trong mảng tools với defer_loading: true; tool tìm kiếm không bao giờ hoãn; cache_control đặt trên tool không bị hoãn; định nghĩa bị hoãn nằm ngoài prefix cache nên tìm thêm không phá cache. Tên/mô tả quá ngắn thì tự viết tool tìm trả tool_reference.",
+    "Claude Code: tool search bật mặc định; ENABLE_TOOL_SEARCH=false nạp hết, auto/auto:N nạp hết tới ngưỡng % context window; CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS cũng tắt tool search; alwaysLoad: true giữ tool của một server luôn nạp. Output MCP cảnh báo ở 10.000 token, chặn mặc định 25.000 (MAX_MCP_OUTPUT_TOKENS).",
+    "Chỉ dẫn dài ít dùng thì chuyển thành Skill: metadata luôn có (~100 token), SKILL.md khi việc khớp, file tham khảo khi đọc tới, script chỉ đưa output vào context. Bốn cách giảm context nhắm bốn nguồn khác nhau: tool search, programmatic tool calling, prompt caching, context editing."
+  ],
+  "choose_table": [
+    {"situation_vi": "Khi đề cho dưới khoảng 10 tool nhỏ, lượt nào cũng gọi, ràng buộc độ trễ chặt", "choose_vi": "Chọn nạp hết, đặt cache breakpoint cuối danh sách tool"},
+    {"situation_vi": "Khi đề cho hàng trăm tool từ nhiều MCP server, chọn đúng tool thấp, chịu được chờ thêm", "choose_vi": "Chọn tool search, hoãn phần lớn tool, giữ 3-6 tool hay dùng ở dạng nạp sẵn"},
+    {"situation_vi": "Khi session Claude Code tốn hàng chục nghìn token trước lượt đầu", "choose_vi": "Chọn kiểm ENABLE_TOOL_SEARCH=false, CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS và alwaysLoad"},
+    {"situation_vi": "Khi tool có tên mã, mô tả ngắn, regex/BM25 không khớp câu hỏi tự nhiên", "choose_vi": "Chọn tool tìm tự viết (ví dụ trên index embedding) trả về tool_reference"},
+    {"situation_vi": "Khi chỉ dẫn hay quy trình dài nằm trong system prompt mà ít việc cần", "choose_vi": "Chọn Skill, chia chi tiết ra file tham khảo"},
+    {"situation_vi": "Khi trace cho thấy hàng chục vòng tool_use/tool_result nối tiếp", "choose_vi": "Chọn programmatic tool calling"},
+    {"situation_vi": "Khi tool_result cũ chiếm phần lớn context của session dài", "choose_vi": "Chọn context editing"},
+    {"situation_vi": "Khi output một MCP tool vượt cảnh báo 10.000 token", "choose_vi": "Chọn sửa tool để lọc/tổng hợp, không nâng MAX_MCP_OUTPUT_TOKENS"}
+  ],
+  "traps_vi": [
+    "Chọn prompt caching để sửa việc chọn tool kém: cache giảm tiền, không giảm token hay số lựa chọn trong context.",
+    "Bật tool search cho agent ít tool, cần phản hồi nhanh vì 'mẫu mở rộng được': chỉ thêm vòng tìm, tiết kiệm không đáng kể.",
+    "Hoãn nạp cả tool tìm kiếm, hoặc ngừng gửi tool bị hoãn trong mảng tools: Claude không còn tìm được gì.",
+    "Đặt alwaysLoad: true cho mọi server hay hoãn cả tool lõi: đáp án 'tất cả hoặc không gì' thường sai; đúng là cấu hình lai.",
+    "Nhầm nguồn tốn token: dùng tool search khi vấn đề là output tool hay số vòng gọi, hoặc dùng Skill để giảm định nghĩa tool."
+  ],
+  "examples": [
+    {
+      "title_vi": "Agent tư vấn hợp tác xã nông nghiệp: nạp hết là đúng",
+      "scenario_vi": "Một hợp tác xã nông nghiệp có chatbot Zalo trả lời xã viên về giá thu mua và lịch thu hoạch. Chatbot có 4 tool (giá thu mua hôm nay, lịch thu hoạch theo vùng, đăng ký bán, gọi cán bộ), định nghĩa khoảng 1.500 token, lượt nào cũng gọi tool. Xã viên hỏi qua điện thoại 3G và hay bỏ đi nếu chờ quá 3 giây. Một tư vấn viên đề xuất bật tool search 'cho chuẩn'.",
+      "analysis_vi": "Ràng buộc cứng là độ trễ trên mạng chậm. Khối việc nằm dưới mọi ngưỡng: 4 tool, 1.500 token, dùng mọi lượt, nên chọn tool không có vấn đề. Tool search chỉ thêm vòng tìm mà tiết kiệm vài nghìn token, phần đó còn cache được. Chọn nạp hết và đặt cache breakpoint cuối danh sách tool; loại tool search vì đánh đổi lỗ, loại chuyển sang Skill vì Skill không thay định nghĩa tool."
+    },
+    {
+      "title_vi": "Agent vận hành cảng container: chuyển sang tool search kiểu lai",
+      "scenario_vi": "Agent nội bộ của một cảng container nối 8 MCP server (cầu bến, bãi, hải quan, cẩu, lao động, thiết bị, hoá đơn, email), tổng 170 tool.\n```\ndef tokens/req: ~58,000 | turns/task: 10 | tools/task: 3-5\ncorrect tool: 71% | accepted wait/step: 12 s\ntop tools: tra_container_theo_so, tra_lich_tau\n```",
+      "analysis_vi": "Khối việc vượt mọi ngưỡng: hơn 10 tool, hơn 10.000 token, chọn đúng chỉ 71%, mỗi việc chỉ dùng vài tool, và chờ 12 giây đủ chứa một vòng tìm. Chọn tool search, hoãn phần lớn tool, giữ hai tool tra cứu hay dùng ở dạng nạp sẵn và đặt cache breakpoint trên một tool không bị hoãn. Thêm tiền tố theo server vào tên tool để tìm theo nhóm. Loại phương án chỉ bật caching vì không cải thiện 71%, loại đổi sang model lớn hơn vì không giảm token mang qua 10 lượt."
+    },
+    {
+      "title_vi": "Bảo tàng: quy trình mượn hiện vật thành Skill",
+      "scenario_vi": "Trợ lý của phòng sưu tập một bảo tàng có system prompt 25.000 token, trong đó 21.000 token là quy trình cho mượn hiện vật ra nước ngoài (bảo hiểm, điều kiện vận chuyển, giấy phép), chỉ dùng vài lần mỗi tháng. Các câu hỏi hằng ngày là tra kho và lịch trưng bày.",
+      "analysis_vi": "Nguồn tốn context ở đây là chỉ dẫn dài ít dùng, không phải định nghĩa tool. Chọn Skill: metadata khoảng 100 token luôn có, SKILL.md tóm các bước chung, mỗi loại thủ tục (bảo hiểm, vận chuyển, giấy phép) là một file tham khảo. Câu hỏi hằng ngày chỉ tốn phần metadata. Loại cache vì 21.000 token vẫn nằm trong context, loại tóm tắt vì mất chi tiết pháp lý, loại tool search vì nó không áp cho chỉ dẫn."
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+[
+  {
+    "id": "D1.3-001",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Cited Q&A over approved docs",
+    "difficulty": 1,
+    "q_en": "A regional bank wants an assistant for branch staff who answer customer questions about account fees, card limits and complaint procedures. Staff need an answer within a few seconds while the customer waits at the counter. Every answer must cite the approved product manual and the version currently in force, and the banking regulator may ask why a given answer was given. The manuals are updated by the product team and are reference material, not procedures for Claude to follow. Which architectural pattern fits best?",
+    "q_vi": "Một ngân hàng khu vực muốn có trợ lý cho nhân viên chi nhánh trả lời khách về phí tài khoản, hạn mức thẻ và quy trình khiếu nại. Nhân viên cần câu trả lời trong vài giây khi khách đang chờ ở quầy. Mọi câu trả lời phải trích đúng sổ tay sản phẩm đã duyệt và phiên bản đang hiệu lực, và cơ quan quản lý ngân hàng có thể hỏi vì sao trợ lý trả lời như vậy. Sổ tay do đội sản phẩm cập nhật, là tài liệu tra cứu chứ không phải quy trình để Claude làm theo. Mẫu kiến trúc nào hợp nhất?",
+    "options": [
+      {
+        "en": "An augmented LLM: one model call with retrieval over the approved, current manuals, returning answers with citations.",
+        "vi": "Augmented LLM: một lần gọi model có truy xuất trên bộ sổ tay đã duyệt và đang hiệu lực, trả lời kèm trích dẫn."
+      },
+      {
+        "en": "An autonomous agent that decides which systems to search and keeps looping until it is confident in its answer to the technician.",
+        "vi": "Một agent tự quyết định tìm ở hệ thống nào và lặp cho tới khi tự tin vào câu trả lời gửi cho kỹ thuật viên."
+      },
+      {
+        "en": "An orchestrator-workers design in which a lead model splits each question into subtasks for parallel workers and merges their replies.",
+        "vi": "Một thiết kế orchestrator-workers trong đó model chủ chia mỗi câu hỏi thành các việc con cho các worker song song rồi gộp câu trả lời của chúng."
+      },
+      {
+        "en": "A Skill containing all the manuals, provisioned to the organization so that every branch loads the same content on demand.",
+        "vi": "Một Skill chứa toàn bộ sổ tay, được cấp cho tổ chức để mọi chi nhánh nạp cùng một nội dung khi cần."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "augmented LLM"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Một lần gọi model có RAG trên bộ tài liệu đã duyệt là đủ, nhanh, rẻ và dễ kiểm toán.",
+      "why_correct_vi": "Câu hỏi có một bước, cần trả lời trong vài giây, phải trích đúng nguồn và truy lại được vì sao trả lời như vậy. Augmented LLM cho mọi câu trả lời đi cùng một đường: truy xuất trong đúng bộ sổ tay đang hiệu lực rồi gọi model một lần. Model chỉ quyết diễn đạt và chọn đoạn để trích; code quyết tìm ở bộ tài liệu nào.",
+      "why_wrong_vi": "B: agent chậm hơn, tốn hơn, đường đi khác nhau mỗi lần nên khó kiểm toán, mà việc này không cần nhiều bước. C: một câu hỏi tra cứu không cần chia việc con; thêm độ phức tạp không có lý do. D: sổ tay là tài liệu tra cứu, không phải chỉ dẫn hay mẫu để Claude làm theo; Skill không thay cho truy xuất có trích dẫn phiên bản.",
+      "concept_vi": "Bắt đầu từ mẫu đơn giản nhất làm được việc. Augmented LLM (một lần gọi + retrieval/tool/memory) là khối nền của mọi mẫu khác.",
+      "tip_vi": "Gặp 'trả lời nhanh + trích dẫn + kiểm toán' trên một bộ tài liệu chính thức thì nghĩ ngay tới augmented LLM có RAG."
+    }
+  },
+  {
+    "id": "D1.3-002",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Fixed steps need workflow",
+    "difficulty": 2,
+    "q_en": "A motor insurer's operations lead submits this use case for overnight claim processing:\n```\nUse case: overnight processing of motor-claim emails (~9,000/month)\nSteps (same for every claim): extract fields -> assign severity band\n       -> draft adjuster summary -> write to claims system\nMust:  the same input always gets the same severity band;\n       the regulator may ask why a claim was banded low;\n       per-claim cost must be forecastable for the budget\n```\nWhich architectural pattern best fits these reuse, governance and risk constraints?",
+    "q_vi": "Trưởng bộ phận vận hành của một công ty bảo hiểm xe cơ giới gửi use case xử lý hồ sơ bồi thường ban đêm như artifact phía trên. Mẫu kiến trúc nào hợp nhất với các ràng buộc về dùng lại, quản trị và rủi ro này?",
+    "options": [
+      {
+        "en": "An agent with all four steps available as tools, so that it can decide the order and skip steps that seem unnecessary.",
+        "vi": "Một agent có cả bốn bước dưới dạng tool, để tự quyết thứ tự và bỏ những bước có vẻ không cần."
+      },
+      {
+        "en": "A prompt-chaining workflow with code-defined steps and a check between steps that the band is on the allowed list.",
+        "vi": "Workflow prompt chaining với các bước do code định nghĩa, có bước kiểm giữa chừng rằng mức xếp hạng nằm trong danh sách cho phép."
+      },
+      {
+        "en": "An evaluator-optimizer loop in which a second model critiques each summary until it judges the summary good enough.",
+        "vi": "Vòng evaluator-optimizer, trong đó một model thứ hai góp ý mỗi bản tóm tắt cho tới khi thấy đạt."
+      },
+      {
+        "en": "A routing workflow that sends each email to a different specialist prompt depending on the insurer's product line.",
+        "vi": "Workflow routing gửi mỗi email tới một prompt chuyên biệt khác nhau tuỳ dòng sản phẩm bảo hiểm."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "prompt-chaining workflow"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Các bước cố định, cần nhất quán, truy lại được và chi phí tính trước: workflow prompt chaining.",
+      "why_correct_vi": "Mọi hồ sơ đi đúng bốn bước theo đúng thứ tự, nên code nên giữ thứ tự và điểm dừng; model chỉ làm nội dung trong từng bước. Số lần gọi model cố định nên chi phí mỗi hồ sơ tính trước được, và bước kiểm giữa chừng (mức xếp hạng hợp lệ) cho kết quả nhất quán, giải thích được khi cơ quan quản lý hỏi.",
+      "why_wrong_vi": "A: agent tự quyết thứ tự và bỏ bước làm đường đi khác nhau mỗi lần, chi phí dao động và khó giải thích, đúng những gì yêu cầu không chấp nhận. C: vòng lặp có số lần không cố định làm chi phí khó dự báo, và tóm tắt không phải ràng buộc chính. D: routing hợp khi đầu vào chia thành nhóm khác hẳn nhau; ở đây mọi hồ sơ đi cùng các bước.",
+      "concept_vi": "Workflow: code nối sẵn model và tool theo đường đi định trước. Hợp với việc có các bước biết trước, cần nhất quán và chi phí ổn định.",
+      "tip_vi": "Thấy 'steps same for every' và 'cost must be forecastable' thì agent gần như chắc chắn là bẫy."
+    }
+  },
+  {
+    "id": "D1.3-003",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Open-ended read-only investigation",
+    "difficulty": 2,
+    "q_en": "A grid operator's protection team opens this ticket and asks which Claude pattern should support the investigation:\n```\nINC-2291  Feeder 14B tripped 3 times in 48h, cause unknown\nPossible sources: SCADA event log, relay settings history,\n  weather feed, vegetation-inspection reports, recent work orders\nConstraint: no change to live grid configuration from this tool\nSign-off: protection engineer approves any root-cause finding\n```\nInvestigators usually only know which source to check next after reading the previous one. Which pattern and boundary fit best?",
+    "q_vi": "Đội bảo vệ rơ-le của một đơn vị vận hành lưới điện mở phiếu sự cố như artifact phía trên và hỏi nên dùng mẫu Claude nào để hỗ trợ điều tra. Người điều tra thường chỉ biết nên xem nguồn nào tiếp sau khi đọc xong nguồn trước. Mẫu và ranh giới nào hợp nhất?",
+    "options": [
+      {
+        "en": "A fixed prompt chain that reads each of the five sources in a set order and summarizes them one after another for the engineer.",
+        "vi": "Một chuỗi prompt cố định đọc từng nguồn trong năm nguồn theo thứ tự định sẵn và tóm tắt lần lượt từng nguồn cho kỹ sư."
+      },
+      {
+        "en": "An augmented LLM call that retrieves all five sources at once and writes the root-cause conclusion in a single pass, without further steps.",
+        "vi": "Một lệnh gọi augmented LLM truy xuất cả năm nguồn cùng lúc và viết kết luận nguyên nhân gốc trong một lượt, không có bước nào thêm."
+      },
+      {
+        "en": "An agent with read-only tools that chooses which source to examine next and proposes hypotheses for the engineer to sign off.",
+        "vi": "Một agent chỉ có tool đọc, tự chọn nguồn cần xem tiếp và đề xuất giả thuyết để kỹ sư bảo vệ ký duyệt."
+      },
+      {
+        "en": "An agent with read and write access to relay settings so that it can test its hypotheses directly on the feeder and confirm them faster.",
+        "vi": "Một agent có quyền đọc và ghi cài đặt rơ-le để thử giả thuyết trực tiếp trên tuyến cấp điện và xác nhận chúng nhanh hơn."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "read-only tools"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Không biết trước các bước nên cần agent; rủi ro được giữ thấp bằng tool chỉ đọc và người ký kết luận.",
+      "why_correct_vi": "Đường đi điều tra phụ thuộc vào thứ vừa đọc được, nên không viết trước chuỗi bước cố định; đây là việc của agent. Mức rủi ro (lưới điện đang vận hành) quyết định ranh giới: mọi tool chỉ đọc, agent không đổi được cấu hình, và kết luận nguyên nhân do kỹ sư bảo vệ ký. Model quyết hướng điều tra và tool cần gọi, người giữ quyết định hệ trọng.",
+      "why_wrong_vi": "A: thứ tự cố định bỏ qua việc mỗi bước phụ thuộc kết quả bước trước. B: dồn mọi nguồn vào một lượt và để model tự kết luận vừa nặng context vừa bỏ qua người ký. D: quyền ghi trên lưới đang chạy vi phạm thẳng ràng buộc và biến lỗi của agent thành sự cố thật.",
+      "concept_vi": "Agent hợp với việc mở, không đoán trước số bước. Đổi lại tốn hơn và lỗi có thể dồn lên, nên giới hạn tool theo mức rủi ro và để người giữ quyết định hệ trọng.",
+      "tip_vi": "Chọn agent rồi vẫn phải nói rõ ranh giới: tool nào, quyền gì, ai ký. Đáp án agent có quyền ghi thường là bẫy."
+    }
+  },
+  {
+    "id": "D1.3-004",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Shared governed templates as Skill",
+    "difficulty": 2,
+    "q_en": "A law firm's knowledge-management team sends this request:\n```\nRequest from knowledge management (Q1)\n- 6 practice groups draft engagement letters in claude.ai (Enterprise)\n- same clause set, conflict-check checklist and formatting rules for all\n- when the template changes, every group must switch to the new version\n- general counsel signs off on content before any new version is used\n```\nToday each group keeps its own copy of the template, and an audit found four different versions in use. Which architectural pattern best fits?",
+    "q_vi": "Đội quản lý tri thức của một công ty luật gửi yêu cầu như artifact phía trên. Hiện mỗi nhóm giữ bản mẫu riêng, và một lần kiểm tra phát hiện bốn phiên bản khác nhau đang được dùng. Mẫu kiến trúc nào hợp nhất?",
+    "options": [
+      {
+        "en": "Each practice group pastes the current template and rules into a project prompt, and knowledge management emails them when it changes.",
+        "vi": "Mỗi nhóm dán mẫu và quy tắc hiện hành vào prompt của project, đội quản lý tri thức gửi email khi có thay đổi."
+      },
+      {
+        "en": "An agent that searches the document management system for the most recent engagement letter and copies its structure and wording.",
+        "vi": "Một agent tìm trong hệ thống quản lý tài liệu bức thư thoả thuận gần nhất và sao chép cấu trúc cùng cách diễn đạt của nó."
+      },
+      {
+        "en": "A routing workflow that classifies each matter by practice group and sends it to a group-specific drafting prompt for the engagement letter.",
+        "vi": "Một quy trình routing phân loại từng vụ việc theo nhóm hành nghề và gửi tới prompt soạn thảo riêng của nhóm cho thư thoả thuận."
+      },
+      {
+        "en": "One Skill with the template, checklist and script, provisioned to the organization with review required to publish.",
+        "vi": "Một Skill chứa mẫu, danh sách kiểm và script, được cấp cho tổ chức và bắt buộc duyệt trước khi phát hành."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "provisioned to the organization"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Ràng buộc chính là dùng chung và duyệt trước khi phát hành, nên đóng gói thành Skill cấp cho tổ chức, bật chế độ duyệt.",
+      "why_correct_vi": "Việc soạn không khó tới mức cần agent; cái khó là sáu nhóm phải dùng cùng một bản và bản mới phải được duyệt. Một Skill cấp cho cả tổ chức (trên gói Team/Enterprise) với chế độ 'Requires review' cho một bản chung đã duyệt; script trong Skill kiểm định dạng cho cùng kết quả mỗi lần. Tổng cố vấn duyệt nội dung, chủ tài khoản hoặc người quản lý thư viện duyệt phát hành.",
+      "why_wrong_vi": "A: chính là cách đang gây ra bốn phiên bản lệch nhau; email không bảo đảm ai cũng sửa. B: thư gần nhất có thể dùng mẫu cũ và không qua duyệt; tìm và chép không phải quản trị. C: routing chia đầu vào nhưng lại tạo sáu prompt riêng, càng dễ lệch nhau.",
+      "concept_vi": "Skills-based hợp khi có chỉ dẫn, mẫu hay script mà nhiều nhóm phải làm theo và phải được duyệt trước khi phát hành.",
+      "tip_vi": "Từ khoá 'nhiều nhóm dùng chung' + 'duyệt trước khi dùng' chỉ về Skill cấp cho tổ chức, không phải chuyện chọn model hay chọn agent."
+    }
+  },
+  {
+    "id": "D1.3-005",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "multi",
+    "topic": "Agent delegation boundary",
+    "difficulty": 2,
+    "q_en": "An airline's engineering team adopts an agent to investigate recurring hydraulic-pressure warnings across its fleet. The agent decides which flight-data files, maintenance logs and parts records to query and in what order, and it drafts a findings report for the reliability board. Grounding an aircraft or changing a maintenance program is a regulated decision that must be made by a licensed engineer. The team now has to document the delegation boundary of the chosen pattern. Which TWO statements correctly define that boundary? (Choose TWO.)",
+    "q_vi": "Đội kỹ thuật của một hãng hàng không dùng một agent để điều tra các cảnh báo áp suất thuỷ lực lặp lại trên đội bay. Agent tự quyết truy vấn file dữ liệu chuyến bay, nhật ký bảo dưỡng và hồ sơ phụ tùng nào, theo thứ tự nào, rồi soạn báo cáo phát hiện cho hội đồng độ tin cậy. Dừng bay một tàu hay đổi chương trình bảo dưỡng là quyết định chịu quản lý, phải do kỹ sư có giấy phép đưa ra. Giờ đội phải ghi lại ranh giới giao việc của mẫu đã chọn. Hai nhận định nào xác định đúng ranh giới đó? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "The model decides which records to query next and which hypotheses to pursue within the investigation.",
+        "vi": "Model quyết truy vấn hồ sơ nào tiếp theo và theo đuổi giả thuyết nào trong cuộc điều tra."
+      },
+      {
+        "en": "The agent's tools are read-only, and grounding or program changes are decided and signed by a licensed engineer.",
+        "vi": "Tool của agent chỉ đọc, còn việc dừng bay hay đổi chương trình do kỹ sư có giấy phép quyết và ký."
+      },
+      {
+        "en": "The agent may ground an aircraft automatically whenever its findings report rates the evidence as conclusive.",
+        "vi": "Agent được tự động dừng bay một tàu khi báo cáo của nó đánh giá chứng cứ là chắc chắn."
+      },
+      {
+        "en": "A system-prompt instruction not to modify records is enough, so the agent can keep write access to maintenance data.",
+        "vi": "Một câu dặn trong system prompt không được sửa hồ sơ là đủ, nên agent có thể giữ quyền ghi vào dữ liệu bảo dưỡng."
+      },
+      {
+        "en": "Code fixes the exact sequence of queries in advance, so that the model only formats the final report.",
+        "vi": "Code định sẵn chính xác thứ tự các truy vấn, model chỉ định dạng báo cáo cuối."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "which records to query next",
+      "read-only"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Model quyết hướng điều tra; tool chỉ đọc và quyết định hệ trọng thuộc kỹ sư có giấy phép.",
+      "why_correct_vi": "Ranh giới của mẫu agent gồm ba phần: model quyết bước tiếp theo và tool cần gọi (A), code giới hạn tool theo mức rủi ro (chỉ đọc), và con người giữ quyết định hệ trọng (B). Dừng bay và đổi chương trình bảo dưỡng là quyết định chịu quản lý, nên agent chỉ đề xuất.",
+      "why_wrong_vi": "C: chứng cứ 'chắc chắn' do agent tự đánh giá không chuyển được trách nhiệm pháp lý; đây là quyết định của người. D: ranh giới quyền bằng lời dặn không ép được gì; quyền ghi phải bị bỏ khỏi tool. E: định sẵn thứ tự truy vấn biến agent thành workflow và mất đúng lý do chọn agent.",
+      "concept_vi": "Chọn mẫu xong phải nói rõ phần nào model quyết, phần nào code quyết, phần nào người quyết. Agent quyết nhiều nhất nên tool phải hẹp nhất.",
+      "tip_vi": "Hai đáp án đúng thường bổ sung nhau: một ý nói model được quyết gì, một ý nói code và người giữ gì."
+    }
+  },
+  {
+    "id": "D1.3-006",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Routing distinct input categories",
+    "difficulty": 1,
+    "q_en": "An online electronics retailer receives about 40,000 customer messages a week. Nearly all fall cleanly into three groups: returns, payment disputes and product questions. Each group needs a different prompt, a different set of tools (the returns portal, the payments ledger, the product catalog) and a different tone. In a test of 2,000 labeled messages, a classifier sorted 98% into the correct group. Which workflow type fits this situation best?",
+    "q_vi": "Một nhà bán lẻ đồ điện tử trực tuyến nhận khoảng 40.000 tin nhắn của khách mỗi tuần. Gần như tất cả rơi gọn vào ba nhóm: đổi trả, tranh chấp thanh toán và câu hỏi sản phẩm. Mỗi nhóm cần prompt khác, bộ tool khác (cổng đổi trả, sổ thanh toán, danh mục sản phẩm) và giọng văn khác. Khi thử với 2.000 tin nhắn đã gán nhãn, bộ phân loại xếp đúng nhóm 98%. Kiểu workflow nào hợp nhất?",
+    "options": [
+      {
+        "en": "Routing: classify each message, then send it to a specialized prompt and tool set for that category.",
+        "vi": "Routing: phân loại mỗi tin nhắn rồi chuyển tới prompt và bộ tool chuyên biệt của nhóm đó."
+      },
+      {
+        "en": "Sectioning: split every message into fixed parts and process all three categories in parallel for each one.",
+        "vi": "Sectioning: chia mỗi tin nhắn thành các phần cố định và xử lý cả ba nhóm song song cho từng tin."
+      },
+      {
+        "en": "Voting: run each message through three identical prompts and act on the majority answer.",
+        "vi": "Voting: chạy mỗi tin nhắn qua ba prompt giống hệt nhau và làm theo câu trả lời đa số."
+      },
+      {
+        "en": "An autonomous agent holding every tool from all three categories that decides how to handle each message.",
+        "vi": "Một agent giữ mọi tool của cả ba nhóm và tự quyết cách xử lý từng tin nhắn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "Routing"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Đầu vào chia thành nhóm khác hẳn nhau và phân loại được chính xác: routing.",
+      "why_correct_vi": "Routing hợp khi đầu vào chia thành các nhóm khác hẳn nhau và có thể phân loại đúng từng đầu vào; tình huống cho cả hai điều kiện (ba nhóm, 98%). Mỗi nhánh chỉ có prompt và tool của mình, nên cũng hẹp quyền hơn: tin về sản phẩm không chạm được sổ thanh toán.",
+      "why_wrong_vi": "B: sectioning chia một việc thành các phần độc lập; ở đây mỗi tin chỉ thuộc một nhóm, xử lý cả ba nhóm là lãng phí. C: voting dùng khi cần nhiều đánh giá độc lập cho cùng một việc, không giúp chọn prompt chuyên biệt. D: agent giữ mọi tool vừa tốn hơn vừa mở rộng quyền không cần thiết cho một việc đã phân loại được.",
+      "concept_vi": "Routing: phân loại đầu vào rồi chuyển sang prompt chuyên biệt. Điều kiện: các nhóm khác hẳn nhau và phân loại đáng tin.",
+      "tip_vi": "Đề nêu tỉ lệ phân loại cao là gợi ý cho routing; nếu đề nói tin nhắn hay trộn nhiều ý thì routing kém hợp."
+    }
+  },
+  {
+    "id": "D1.3-007",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "multi",
+    "topic": "When sectioning fits",
+    "difficulty": 2,
+    "q_en": "A diversified holding company is choosing workflow types for five tasks its analysts have proposed. The architect explains that sectioning splits a job into independent parts that are known before the run, executes them in parallel and merges the results, whereas other patterns decide the split at runtime, classify inputs, or repeat the same task to compare answers. Which TWO tasks are best served by parallelization through sectioning? (Choose TWO.)",
+    "q_vi": "Một tập đoàn đa ngành đang chọn kiểu workflow cho năm việc mà các chuyên viên phân tích đề xuất. Kiến trúc sư giải thích rằng sectioning chia một việc thành các phần độc lập đã biết trước khi chạy, chạy song song rồi gộp kết quả, còn các mẫu khác thì chia việc lúc chạy, phân loại đầu vào, hoặc lặp cùng một việc để so kết quả. Hai việc nào hợp nhất với parallelization theo kiểu sectioning? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Checking each property lease for four fixed aspects (rent review, term, break clauses, repair duties) in parallel calls, then merging.",
+        "vi": "Rà mỗi hợp đồng thuê mặt bằng theo bốn khía cạnh cố định (điều chỉnh giá thuê, thời hạn, điều khoản chấm dứt, trách nhiệm sửa chữa) bằng các lượt gọi song song rồi gộp lại."
+      },
+      {
+        "en": "Producing a board pack in which three known, independent sections (finance, operations, risk) are drafted in parallel.",
+        "vi": "Soạn bộ tài liệu cho hội đồng quản trị, trong đó ba phần độc lập đã biết (tài chính, vận hành, rủi ro) được viết song song."
+      },
+      {
+        "en": "Fixing a defect in an internal system where the files to change are only known after the codebase has been explored.",
+        "vi": "Sửa một lỗi trong hệ thống nội bộ mà chỉ sau khi xem codebase mới biết phải sửa những file nào."
+      },
+      {
+        "en": "Deciding whether a borderline supplier email is phishing by collecting several independent judgments of it.",
+        "vi": "Quyết định một email nhà cung cấp khó phân định có phải lừa đảo không bằng cách lấy nhiều đánh giá độc lập."
+      },
+      {
+        "en": "Answering mixed inbound emails by first classifying them into billing, delivery or returns queues.",
+        "vi": "Trả lời email đến lẫn lộn bằng cách phân loại trước vào hàng thanh toán, giao hàng hay đổi trả."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "four fixed aspects",
+      "three known, independent sections"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Cả hai đều chia thành các phần độc lập đã biết từ trước khi chạy.",
+      "why_correct_vi": "Sectioning hợp khi các phần việc đã biết trước và độc lập với nhau. Bốn khía cạnh của hợp đồng thuê và ba phần của bộ tài liệu hội đồng đều được xác định sẵn, không phần nào cần kết quả của phần kia, nên chạy song song rồi gộp là nhanh và dễ kiểm.",
+      "why_wrong_vi": "C: phần việc chỉ biết sau khi xem codebase là trường hợp của orchestrator-workers (chia lúc chạy). D: lấy nhiều đánh giá độc lập cho cùng một việc là voting. E: phân loại đầu vào rồi chuyển hàng là routing.",
+      "concept_vi": "Sectioning chia việc trước khi chạy; orchestrator-workers để LLM trung tâm chia lúc chạy; voting lặp cùng một việc; routing phân loại đầu vào.",
+      "tip_vi": "Hỏi 'các phần việc biết từ lúc nào?'. Biết trước là sectioning, biết lúc chạy là orchestrator-workers."
+    }
+  },
+  {
+    "id": "D1.3-008",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Runtime decomposition",
+    "difficulty": 3,
+    "q_en": "A SaaS company's platform team describes a migration task:\n```\nTask:  replace deprecated logging library v2 -> v3 across the monorepo\nRepo:  41 services, ~3,800 files; usage patterns differ per service\nKnown up front:     the target v3 API and migration guide\nNot known up front: which files and services use which v2 patterns\nWant:  parallel work; one merged change set reviewed by humans\n```\nThe team wants to keep human review of the final change set and avoid building a fully autonomous system. Which pattern fits best?",
+    "q_vi": "Đội nền tảng của một công ty SaaS mô tả việc chuyển đổi như artifact phía trên. Đội muốn giữ người duyệt bộ thay đổi cuối và không muốn dựng một hệ thống hoàn toàn tự trị. Mẫu nào hợp nhất?",
+    "options": [
+      {
+        "en": "Sectioning: split the repository into 41 fixed chunks by service and run the same migration prompt on each chunk in parallel, then merge the outputs.",
+        "vi": "Sectioning: chia repository thành 41 phần cố định theo service và chạy cùng một prompt di chuyển trên từng phần song song, rồi gộp đầu ra."
+      },
+      {
+        "en": "Orchestrator-workers: a lead model inspects the repo, decides the subtasks at runtime, assigns them to workers and synthesizes the result.",
+        "vi": "Orchestrator-workers: model chủ khảo sát repo, quyết định các việc con khi chạy, giao cho worker và tổng hợp kết quả."
+      },
+      {
+        "en": "Prompt chaining: one fixed sequence of calls that edits files in alphabetical order until the whole repository is done, passing a summary forward.",
+        "vi": "Prompt chaining: một chuỗi lệnh gọi cố định sửa file theo thứ tự bảng chữ cái cho tới hết repository, chuyển bản tóm tắt sang bước sau."
+      },
+      {
+        "en": "Augmented LLM: a single call with retrieval over the repository that returns the full migrated change set at once, with no planning step.",
+        "vi": "Augmented LLM: một lệnh gọi duy nhất có truy xuất trên repository trả về toàn bộ bộ thay đổi đã di chuyển cùng lúc, không có bước lập kế hoạch."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "decides the subtasks at runtime"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Phần việc con chỉ biết sau khi xem repo, cần chạy song song và tổng hợp: orchestrator-workers.",
+      "why_correct_vi": "Ràng buộc quyết định là 'not known up front': phải xem repo mới biết file nào dùng mẫu v2 nào. Orchestrator-workers để model trung tâm chia việc lúc chạy, các worker làm song song, rồi tổng hợp thành một bộ thay đổi. Code vẫn dựng khung chung (nằm giữa workflow và agent), và con người duyệt bộ thay đổi cuối.",
+      "why_wrong_vi": "A: chia sẵn theo service bỏ qua việc mỗi service dùng mẫu khác nhau và nhiều service có thể không dùng thư viện; prompt chung cho mọi phần sẽ sai ở nhiều chỗ. C: thứ tự chữ cái không liên quan gì tới phụ thuộc thật trong code, và chạy tuần tự rất chậm. D: 3.800 file không gói được vào một lượt gọi, và một lượt không có bước chia và tổng hợp.",
+      "concept_vi": "Orchestrator-workers: LLM trung tâm chia việc lúc chạy, giao worker, tổng hợp. Hợp khi không đoán trước được cần những phần việc nào.",
+      "tip_vi": "Trong artifact, dòng 'Not known up front' là chìa khoá phân biệt orchestrator-workers với sectioning."
+    }
+  },
+  {
+    "id": "D1.3-009",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Independent judgments by voting",
+    "difficulty": 2,
+    "q_en": "An online marketplace screens new listings for counterfeit luxury goods. Most listings are clearly fine, but borderline ones are costly in both directions: removing a genuine seller's listing triggers disputes, while missing a counterfeit invites brand lawsuits. The trust-and-safety lead wants several independent judgments on each borderline listing, so that listings are removed only when the judgments agree and disagreements go to a human reviewer. Which workflow type matches this requirement?",
+    "q_vi": "Một sàn thương mại điện tử sàng lọc tin đăng mới để phát hiện hàng hiệu giả. Phần lớn tin đăng rõ ràng là ổn, nhưng các tin khó phân định gây tốn kém theo cả hai chiều: gỡ tin của người bán hàng thật thì bị khiếu nại, bỏ sót hàng giả thì bị thương hiệu kiện. Trưởng bộ phận an toàn và tin cậy muốn có nhiều đánh giá độc lập cho mỗi tin khó, chỉ gỡ khi các đánh giá đồng thuận, còn bất đồng thì chuyển cho người duyệt. Kiểu workflow nào khớp yêu cầu này?",
+    "options": [
+      {
+        "en": "Prompt chaining that passes each listing through extraction, then classification, then a summary step.",
+        "vi": "Prompt chaining đưa mỗi tin đăng qua bước trích xuất, rồi phân loại, rồi tóm tắt."
+      },
+      {
+        "en": "An evaluator-optimizer loop in which one model rewrites the listing until another model approves it.",
+        "vi": "Vòng evaluator-optimizer, trong đó một model viết lại tin đăng cho tới khi model kia chấp nhận."
+      },
+      {
+        "en": "Parallelization by voting: run the same check several times independently and use agreement to decide or escalate.",
+        "vi": "Parallelization theo kiểu voting: chạy cùng một phép kiểm nhiều lần độc lập và dùng mức đồng thuận để quyết hoặc chuyển lên người."
+      },
+      {
+        "en": "Routing that sends listings from each product category to a separate specialist prompt.",
+        "vi": "Routing gửi tin đăng của mỗi ngành hàng tới một prompt chuyên biệt riêng."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "voting"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Cần nhiều kết quả độc lập cho cùng một việc để bầu theo đồng thuận: voting.",
+      "why_correct_vi": "Voting chạy cùng một việc nhiều lần để có nhiều kết quả độc lập, rồi dựa vào đa số hay đồng thuận. Yêu cầu ở đây đúng như vậy: chỉ gỡ khi các đánh giá đồng ý, bất đồng thì người quyết. Ranh giới rõ: model đánh giá, code tính đồng thuận, người xử lý ca bất đồng.",
+      "why_wrong_vi": "A: chuỗi bước cố định chỉ cho một đánh giá duy nhất. B: evaluator-optimizer cải thiện một sản phẩm đầu ra theo tiêu chí; ở đây không ai viết lại tin của người bán. D: routing chọn prompt theo ngành hàng nhưng vẫn chỉ có một đánh giá cho mỗi tin.",
+      "concept_vi": "Parallelization có hai kiểu: sectioning (chia việc thành phần độc lập) và voting (lặp cùng một việc để so hay bầu).",
+      "tip_vi": "Gặp 'nhiều đánh giá độc lập', 'đa số', 'đồng thuận' thì là voting."
+    }
+  },
+  {
+    "id": "D1.3-010",
+    "domain": 1,
+    "objective": "D1.3",
+    "type": "single",
+    "topic": "Evaluator-optimizer with clear criteria",
+    "difficulty": 2,
+    "q_en": "A game studio localizes in-game dialogue into Japanese. Its style guide sets clear, checkable criteria: each character keeps a defined speech register, honorific use follows a table, and every line must fit a UI length limit. In a pilot, when a reviewer pointed out which criteria a draft line missed, the revised line passed noticeably more often. The studio wants to automate this draft-review-revise cycle before human proofreading. Which workflow type fits best?",
+    "q_vi": "Một studio game bản địa hoá lời thoại trong game sang tiếng Nhật. Bộ quy chuẩn văn phong đặt ra tiêu chí rõ ràng, kiểm được: mỗi nhân vật giữ một mức lời nói đã định, cách dùng kính ngữ theo bảng, và mỗi câu phải vừa giới hạn độ dài của giao diện. Khi chạy thử, mỗi lần người rà chỉ ra câu nháp trượt tiêu chí nào, câu sửa lại đạt nhiều hơn rõ rệt. Studio muốn tự động hoá vòng nháp - rà - sửa này trước khi người hiệu đính. Kiểu workflow nào hợp nhất?",
+    "options": [
+      {
+        "en": "Routing that sends each line to a prompt specialized by character so that the voice stays consistent across the whole script.",
+        "vi": "Routing gửi từng câu thoại tới prompt chuyên biệt theo nhân vật để giọng văn nhất quán trong toàn bộ kịch bản."
+      },
+      {
+        "en": "Sectioning that splits each scene into lines and translates all of them in parallel calls to finish the script faster.",
+        "vi": "Sectioning chia mỗi cảnh thành các câu thoại và dịch tất cả trong các lệnh gọi song song để xong kịch bản nhanh hơn."
+      },
+      {
+        "en": "A single augmented LLM call with the style guide retrieved, accepting whatever draft it produces first without a second check.",
+        "vi": "Một lệnh gọi augmented LLM duy nhất có truy xuất hướng dẫn văn phong, chấp nhận bản nháp đầu tiên mà không kiểm lần hai."
+      },
+      {
+        "en": "Evaluator-optimizer: one call translates, another checks against the style criteria and feeds back, until they pass.",
+        "vi": "Evaluator-optimizer: một lệnh gọi dịch, lệnh gọi khác kiểm theo tiêu chí văn phong và phản hồi, cho tới khi đạt."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "Evaluator-optimizer"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Có tiêu chí đánh giá rõ và góp ý làm kết quả tốt lên rõ rệt: evaluator-optimizer.",
+      "why_correct_vi": "Evaluator-optimizer hợp khi có hai điều kiện: tiêu chí đánh giá rõ, và mỗi lần góp ý làm kết quả tốt lên thấy được. Tình huống có cả hai (tiêu chí kiểm được, chạy thử cho thấy sửa theo góp ý đạt nhiều hơn). Người hiệu đính vẫn giữ khâu cuối. Phần độ dài câu còn có thể kiểm bằng code cho chắc.",
+      "why_wrong_vi": "A: routing theo nhân vật giúp giữ giọng nhưng không có vòng góp ý để sửa câu trượt tiêu chí. B: dịch song song nhanh hơn nhưng không cải thiện chất lượng từng câu. C: bỏ qua bằng chứng rằng vòng góp ý làm kết quả tốt lên.",
+      "concept_vi": "Evaluator-optimizer: một LLM tạo, một LLM đánh giá và góp ý, lặp lại. Chỉ dùng khi tiêu chí rõ và góp ý thật sự cải thiện kết quả.",
+      "tip_vi": "Không có tiêu chí rõ hoặc không có bằng chứng góp ý giúp ích thì đừng chọn evaluator-optimizer."
+    }
+  }
+]

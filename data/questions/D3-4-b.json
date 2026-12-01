@@ -1,0 +1,430 @@
+[
+ {
+  "id": "D3.4-011",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Detecting silent export failures",
+  "difficulty": 2,
+  "q_en": "A logistics company migrated its OpenTelemetry collector to a new hostname. Its shipment-exception agent, running on the self-hosted Agent SDK, kept the old OTLP endpoint. For 11 days the agent handled exceptions normally, raised no errors and wrote nothing unusual to its own logs, but no telemetry from it reached the new collector, and nobody noticed until an incident review needed the data. Which monitoring would have surfaced this gap within hours?",
+  "q_vi": "Một công ty logistics chuyển collector OpenTelemetry sang hostname mới. Agent xử lý ngoại lệ vận chuyển của công ty, chạy trên Agent SDK tự host, vẫn giữ endpoint OTLP cũ. Trong 11 ngày, agent xử lý ngoại lệ bình thường, không báo lỗi nào và không ghi gì bất thường vào log của chính nó, nhưng không có telemetry nào từ nó tới collector mới, và không ai để ý cho tới khi một buổi rà soát sự cố cần tới dữ liệu đó. Cách giám sát nào lẽ ra đã làm lỗ hổng này lộ ra trong vài giờ?",
+  "options": [
+   {
+    "en": "An alert inside the agent service on telemetry export exceptions raised by the exporter.",
+    "vi": "Cảnh báo ngay trong service agent về các exception xuất telemetry do exporter ném ra."
+   },
+   {
+    "en": "A daily health check that the agent's own process is still running.",
+    "vi": "Một health check hằng ngày xác nhận tiến trình agent vẫn đang chạy."
+   },
+   {
+    "en": "A collector-side alert when expected data from a service stops arriving.",
+    "vi": "Một cảnh báo ở phía collector khi dữ liệu dự kiến từ một service ngừng tới."
+   },
+   {
+    "en": "Content logging, so that export payloads are larger and easier to spot in the logs.",
+    "vi": "Ghi nội dung, để payload xuất ra lớn hơn và dễ nhận ra hơn trong log."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "collector-side alert"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Khi export lỗi, CLI lặng lẽ bỏ dữ liệu còn agent vẫn chạy, nên chỉ phía nhận mới thấy dữ liệu biến mất.",
+   "why_correct_vi": "Lỗi export không làm agent báo lỗi: dữ liệu bị bỏ âm thầm và agent vẫn xử lý việc bình thường. Vì vậy cách đáng tin là kiểm ở phía collector: mỗi service dự kiến gửi dữ liệu đều đặn, và một cảnh báo khi dữ liệu của service đó vắng mặt quá một khoảng ngắn sẽ bắt lỗi trong vài giờ.",
+   "why_wrong_vi": "A: lỗi export không nổi lên thành exception trong service, nên cảnh báo này im lặng. B: tiến trình vẫn chạy bình thường, health check xanh. D: không có dữ liệu nào tới đích thì kích thước payload không giúp gì, còn tăng rủi ro lưu nội dung.",
+   "concept_vi": "Telemetry có thể hỏng lặng lẽ; xác nhận dữ liệu tới nơi bằng cách giám sát ở phía nhận (cảnh báo khi thiếu dữ liệu), không dựa vào tín hiệu của chính service gửi.",
+   "tip_vi": "Đề nói \"agent vẫn chạy bình thường, không báo lỗi\" → đáp án nằm ở phía collector."
+  }
+ },
+ {
+  "id": "D3.4-012",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Tenant attribution in telemetry",
+  "difficulty": 2,
+  "q_en": "A legal-tech company's drafting agent runs on the self-hosted Agent SDK and serves 300 law firms from one deployment. A firm reports that another firm's matter names appeared in a draft. Investigators can see every tool call in the telemetry, but cannot tell which firm or user each call was made for. A typical event:\n```\nevent=tool_result tool=search_case_files prompt.id=p-55a1 event.sequence=14\nservice.name=drafting-agent  identity=svc-drafting@platform\n```\nWhich instrumentation change closes this gap?",
+  "q_vi": "Agent soạn thảo của một công ty công nghệ pháp lý chạy trên Agent SDK tự host và phục vụ 300 công ty luật từ một bản triển khai. Một công ty luật báo rằng tên vụ việc của công ty khác xuất hiện trong bản nháp. Nhóm điều tra thấy được mọi tool call trong telemetry, nhưng không biết mỗi lời gọi được thực hiện cho công ty hay người dùng nào. Một event điển hình như artifact phía trên. Thay đổi gắn đo nào lấp lỗ hổng này?",
+  "options": [
+   {
+    "en": "Issue each law firm its own Claude API key and rotate the keys monthly.",
+    "vi": "Cấp cho mỗi công ty luật một Claude API key riêng và xoay vòng key hằng tháng."
+   },
+   {
+    "en": "Log the full tool content so that matter names can be searched later.",
+    "vi": "Ghi đầy đủ nội dung tool để sau này tìm được tên vụ việc."
+   },
+   {
+    "en": "Add the firm name to the system prompt so the model mentions it in replies.",
+    "vi": "Thêm tên công ty luật vào system prompt để model nhắc tới trong câu trả lời."
+   },
+   {
+    "en": "Set enduser.id and tenant.id in OTEL_RESOURCE_ATTRIBUTES on each query() call.",
+    "vi": "Đặt enduser.id và tenant.id trong OTEL_RESOURCE_ATTRIBUTES ở mỗi lời gọi query()."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "tenant.id"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Thuộc tính danh tính mặc định chỉ cho thấy credential của service; phải gắn người dùng cuối và tenant vào từng lời gọi.",
+   "why_correct_vi": "Khi một deployment phục vụ nhiều khách, telemetry mặc định chỉ ghi danh tính của service (svc-drafting), không phải người dùng hay tenant. Gắn enduser.id và tenant.id vào resource attributes ở mỗi lời gọi query() làm mọi tool call mang theo tenant, nên đội lọc được theo công ty luật và thấy chỗ dữ liệu bị trộn.",
+   "why_wrong_vi": "A: key riêng là thay đổi về xác thực, không gắn tenant vào tool call trong một agent dùng chung, và không giải quyết câu hỏi điều tra. B: ghi nội dung tăng rủi ro lộ dữ liệu khách mà vẫn không cho biết lời gọi thuộc tenant nào. C: lời dặn trong prompt không phải dữ liệu gắn đo đáng tin.",
+   "concept_vi": "Hệ thống nhiều tenant cần thuộc tính người dùng cuối và tenant trên mỗi đơn vị telemetry; danh tính service không đủ để quy trách nhiệm.",
+   "tip_vi": "Khi telemetry chỉ thấy \"svc-...\", đáp án là gắn enduser.id / tenant.id, không phải ghi thêm nội dung."
+  }
+ },
+ {
+  "id": "D3.4-013",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "multi",
+  "topic": "Full tracing without storing content",
+  "difficulty": 2,
+  "q_en": "A health insurer wants full production tracing for an agent that handles member messages: which tools each run used, in what order, how long each step took, and which model answered. Compliance has not approved the observability pipeline to store message content or tool results, which may contain protected health information. The agent runs on the self-hosted Agent SDK and also calls the Claude API directly, with a Console destination exporting API spans. Which TWO settings meet both requirements? (Choose TWO.)",
+  "q_vi": "Một công ty bảo hiểm y tế muốn trace đầy đủ ở production cho agent xử lý tin nhắn của thành viên: mỗi lần chạy dùng tool nào, theo thứ tự nào, mỗi bước mất bao lâu, và model nào trả lời. Bộ phận tuân thủ chưa duyệt cho pipeline quan sát lưu nội dung tin nhắn hay kết quả tool, vì có thể chứa thông tin sức khoẻ được bảo vệ. Agent chạy trên Agent SDK tự host và cũng gọi Claude API trực tiếp, với một destination trong Console xuất span của API. HAI thiết lập nào đáp ứng cả hai yêu cầu? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Keep the Agent SDK telemetry at its default, which records structure such as durations, model and tool names but not content.",
+    "vi": "Giữ telemetry của Agent SDK ở mặc định, chỉ ghi cấu trúc như thời lượng, tên model và tên tool, không ghi nội dung."
+   },
+   {
+    "en": "Set the Claude API destination's content mode to Metadata only.",
+    "vi": "Đặt content mode của destination Claude API là Metadata only."
+   },
+   {
+    "en": "Enable OTEL_LOG_TOOL_CONTENT and redact health data in the collector afterwards.",
+    "vi": "Bật OTEL_LOG_TOOL_CONTENT và che dữ liệu sức khoẻ ở collector sau đó."
+   },
+   {
+    "en": "Disable tracing in production and rely on traces from the staging environment.",
+    "vi": "Tắt tracing ở production và dựa vào trace từ môi trường staging."
+   },
+   {
+    "en": "Capture full content for a 1% random sample of member conversations.",
+    "vi": "Ghi đầy đủ nội dung cho 1% cuộc hội thoại của thành viên được chọn ngẫu nhiên."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "default",
+   "Metadata only"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Trace cấu trúc đầy đủ mà không mang nội dung: SDK ở mặc định, API destination ở Metadata only.",
+   "why_correct_vi": "Mặc định, telemetry của Agent SDK ghi cấu trúc (thời lượng, model, tool) mà không ghi nội dung agent đọc hay viết — đủ để theo dõi thứ tự tool và thời gian từng bước. Destination của Claude API có hai content mode; Metadata only giữ span của request và tool use mà không kèm nội dung. Hai thiết lập cho phép trace đầy đủ ở production mà giữ quyền riêng tư.",
+   "why_wrong_vi": "C: bật ghi nội dung rồi mới che thì dữ liệu nhạy cảm vẫn đi vào pipeline chưa được duyệt. D: tắt trace ở production làm mất đúng thứ cần quan sát; staging không phản ánh hành vi thật. E: dù chỉ 1%, nội dung vẫn được lưu trái với quy định.",
+   "concept_vi": "Có thể trace đầy đủ ở production mà không lưu nội dung: theo dõi cấu trúc và mẫu quyết định thay vì đọc từng hội thoại; chỉ bật ghi nội dung khi pipeline được duyệt cho loại dữ liệu đó.",
+   "tip_vi": "Đáp án \"ghi rồi che sau\" hay \"lấy mẫu nhỏ có nội dung\" vẫn vi phạm ràng buộc không lưu nội dung."
+  }
+ },
+ {
+  "id": "D3.4-014",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Attributing cost by service and model",
+  "difficulty": 2,
+  "q_en": "A media group runs five Claude-powered services (summaries, tagging, translation, moderation, search assistant) that all share one API key. Finance flags this:\n```\nmonth   requests (index)   Claude spend (index)   API keys\nJun     1.00               1.00                   1 shared by 5 services\nJul     1.03               1.22                   1 shared by 5 services\n```\nNobody can say which service or which model drove the 22% increase. Which instrumentation change would answer that question this month and in the future?",
+  "q_vi": "Một tập đoàn truyền thông chạy năm service dùng Claude (tóm tắt, gắn thẻ, dịch, kiểm duyệt, trợ lý tìm kiếm) cùng dùng chung một API key. Bộ phận tài chính đưa ra số liệu như artifact phía trên. Không ai nói được service nào hay model nào gây ra mức tăng 22%. Thay đổi gắn đo nào trả lời được câu hỏi đó trong tháng này và về sau?",
+  "options": [
+   {
+    "en": "Set a hard monthly spend cap on the shared API key so that total costs cannot grow any further.",
+    "vi": "Đặt trần chi tiêu cứng hằng tháng trên API key dùng chung để tổng chi phí không thể tăng thêm."
+   },
+   {
+    "en": "Give each service its own workspace and query usage grouped by workspace and model.",
+    "vi": "Cấp cho mỗi service một workspace riêng và truy vấn mức dùng nhóm theo workspace và model."
+   },
+   {
+    "en": "Ask each service team to estimate its own share of the increase and report it back.",
+    "vi": "Yêu cầu từng đội service tự ước tính phần đóng góp của mình vào mức tăng rồi báo lại."
+   },
+   {
+    "en": "Switch every service to the smallest tier until spend returns to June levels.",
+    "vi": "Chuyển mọi service sang tầng nhỏ nhất cho tới khi chi phí về mức tháng 6."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "own workspace",
+   "grouped by workspace and model"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Chi phí cộng chung không chia được; tách workspace theo service rồi nhóm usage theo workspace và model cho đúng lát cắt cần nhìn.",
+   "why_correct_vi": "Lỗ hổng ở đây là con số chi phí tổng hợp không có chiều chia theo service hay model — cùng kiểu lỗi với tín hiệu chất lượng không chia lát cắt. Mỗi service một workspace (nhóm API key riêng) và truy vấn Usage and Cost API của Admin API nhóm theo workspace và model cho biết ngay service nào, model nào đẩy chi phí, để đối chiếu với lượng token.",
+   "why_wrong_vi": "A: trần chi tiêu chặn chi phí nhưng không cho biết nguyên nhân, và có thể làm dừng cả năm service. C: ước tính của từng đội không phải dữ liệu đo. D: hạ tầng mọi service là hành động mù quáng có thể phá chất lượng mà vẫn không biết nguyên nhân.",
+   "concept_vi": "Chi phí cũng cần lát cắt: tách workspace theo service và nhóm usage theo workspace, model để quy chi phí về đúng nguồn.",
+   "tip_vi": "Khi đề hỏi \"service nào/model nào\", đáp án là thêm chiều chia dữ liệu, không phải hành động cắt giảm."
+  }
+ },
+ {
+  "id": "D3.4-015",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Session viewer vs sliced metrics",
+  "difficulty": 2,
+  "q_en": "An underwriting team runs its risk-summary agents on Claude Managed Agents. The engineering lead proposes making the Console session viewer, with its per-session timeline and Tools tab showing call counts, error counts and median duration per tool, the team's main defense against silent quality regressions after model or prompt changes. How should the architect respond?",
+  "q_vi": "Một đội thẩm định bảo hiểm chạy các agent tóm tắt rủi ro trên Claude Managed Agents. Trưởng nhóm kỹ thuật đề xuất dùng session viewer trong Console, với timeline của từng session và tab Tools cho thấy số lần gọi, số lần lỗi và thời gian chạy trung vị của từng tool, làm lớp phòng thủ chính trước các suy giảm chất lượng lặng lẽ sau khi đổi model hay prompt. Kiến trúc sư nên phản hồi thế nào?",
+  "options": [
+   {
+    "en": "Use it for single sessions, but add sliced quality metrics; content errors show only in aggregate.",
+    "vi": "Dùng nó cho từng session, nhưng bổ sung các chỉ số chất lượng chia lát cắt, vì lỗi nội dung chỉ lộ ra khi nhìn tổng thể."
+   },
+   {
+    "en": "Agree, because the Tools tab's error counts will reveal wrong summaries as soon as they start to appear.",
+    "vi": "Đồng ý, vì số lần lỗi trên tab Tools sẽ cho thấy các bản tóm tắt sai ngay khi chúng bắt đầu xuất hiện."
+   },
+   {
+    "en": "Agree, as long as someone reviews every session timeline each day and flags wrong summaries.",
+    "vi": "Đồng ý, miễn là có người xem timeline của mọi session mỗi ngày và đánh dấu các bản tóm tắt sai."
+   },
+   {
+    "en": "Replace it with HTTP error and latency alerts, which also cover quality and need no human review time.",
+    "vi": "Thay bằng cảnh báo lỗi HTTP và độ trễ, vốn cũng bao quát chất lượng và không cần thời gian duyệt của người."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "sliced quality metrics"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Session viewer tốt để gỡ lỗi một session cụ thể, nhưng không thay được metric chất lượng tổng hợp theo lát cắt.",
+   "why_correct_vi": "Một bản tóm tắt sai về nội dung trông giống hệt bản đúng trên timeline: tool vẫn chạy thành công, thời gian bình thường. Suy giảm chỉ hiện ra khi so tỉ lệ đúng hay tỉ lệ bị sửa trên hàng trăm session, chia theo model, version và nhóm việc. Vì vậy giữ session viewer cho điều tra, thêm metric chất lượng chia lát cắt cho phát hiện.",
+   "why_wrong_vi": "B: lỗi nội dung không làm tool call lỗi, nên số lần lỗi không đổi. C: đọc từng timeline không mở rộng được và vẫn không cho thấy nội dung đúng hay sai. D: lỗi HTTP và độ trễ không đo chất lượng.",
+   "concept_vi": "Công cụ xem từng session phục vụ gỡ lỗi; phát hiện suy giảm chất lượng cần metric tổng hợp chia lát cắt.",
+   "tip_vi": "Phân biệt công cụ \"điều tra một ca\" với công cụ \"phát hiện xu hướng\"; câu hỏi về lỗi lặng lẽ cần cái sau."
+  }
+ },
+ {
+  "id": "D3.4-016",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Catching drift with no deployment",
+  "difficulty": 2,
+  "q_en": "A property portal's agent writes listing descriptions from agents' notes. Its fixed regression eval passed at the last release, and nothing has been deployed in three months. Over that period, complaints about inaccurate descriptions slowly rose, concentrated in new listing types such as co-living rooms and build-to-rent units that barely existed when the eval set was built. Monitoring today consists of the release-time eval plus HTTP error and latency alerts. Which monitoring strategy would have surfaced the problem earlier?",
+  "q_vi": "Agent của một cổng bất động sản viết mô tả tin đăng từ ghi chú của môi giới. Bộ regression eval cố định của nó đã đạt ở lần phát hành gần nhất, và ba tháng nay không có lần triển khai nào. Trong thời gian đó, khiếu nại về mô tả không chính xác tăng dần, tập trung ở các loại tin đăng mới như phòng ở ghép và căn hộ xây để cho thuê, vốn gần như chưa có khi bộ eval được dựng. Giám sát hiện nay gồm eval lúc phát hành cùng cảnh báo lỗi HTTP và độ trễ. Chiến lược giám sát nào lẽ ra đã làm lộ vấn đề sớm hơn?",
+  "options": [
+   {
+    "en": "Re-run the eval only when the model or the prompt changes.",
+    "vi": "Chỉ chạy lại eval khi model hay prompt thay đổi."
+   },
+   {
+    "en": "Rebuild the eval set from a fresh random sample of listings every week.",
+    "vi": "Dựng lại bộ eval từ một mẫu tin đăng ngẫu nhiên mới mỗi tuần."
+   },
+   {
+    "en": "Run the fixed eval on a schedule and track production quality per listing type.",
+    "vi": "Chạy bộ eval cố định theo lịch và theo dõi chất lượng production theo từng loại tin đăng."
+   },
+   {
+    "en": "Alert on the weekly number of listing descriptions generated.",
+    "vi": "Cảnh báo theo số mô tả tin đăng được tạo mỗi tuần."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "on a schedule",
+   "per listing type"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Chất lượng có thể trôi dần dù không ai đổi gì; eval định kỳ bắt drift, metric production theo loại tin đăng bắt các ca eval chưa có.",
+   "why_correct_vi": "Không có lần triển khai nào, nên eval \"chỉ chạy khi thay đổi\" không bao giờ chạy lại. Chạy bộ eval cố định định kỳ phát hiện chất lượng trôi dần trên các ca đã biết; còn các loại tin đăng mới không có trong eval chỉ lộ ra qua tín hiệu chất lượng production chia theo loại tin đăng. Hai lớp bù cho nhau.",
+   "why_wrong_vi": "A: đúng là thiếu sót hiện tại — không thay đổi thì không chạy. B: thay bộ eval mỗi tuần làm mất khả năng so sánh giữa các lần chạy. D: số lượng mô tả là tín hiệu khối lượng, không nói gì về chất lượng.",
+   "concept_vi": "Eval cố định chạy cả theo lịch (bắt drift) chứ không chỉ khi có thay đổi; giám sát production chia lát cắt bắt các ca eval chưa bao.",
+   "tip_vi": "Đề có \"nothing deployed\" mà chất lượng vẫn giảm → đáp án có chạy định kỳ + lát cắt production."
+  }
+ },
+ {
+  "id": "D3.4-017",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "multi",
+  "topic": "Which inventory items are real gaps",
+  "difficulty": 3,
+  "q_en": "A freight insurer's claims system has an orchestrator and three subagents, each a separate service. After one subagent's model was swapped, liability recommendations for refrigerated-cargo claims were wrong for six weeks while dashboards stayed green, and the investigation took ten days. The current instrumentation inventory:\n```\n1. HTTP error rate and p95 latency per service\n2. Orchestrator spans exported to the shared tracing backend\n3. Per-span latency and token counts sent to the metrics pipeline\n4. Tool-call payloads logged with policy numbers masked\n5. Subagent turn logs store outputs but not which model produced them\n6. Each subagent creates its own request ID; claim ID exists only in the orchestrator\n7. Adjuster overrides of agent recommendations are not recorded anywhere\n```\nWhich THREE items are instrumentation gaps that let the failure go undetected or slowed the investigation? (Choose THREE.)",
+  "q_vi": "Hệ thống bồi thường của một công ty bảo hiểm hàng hoá có một orchestrator và ba subagent, mỗi cái là một service riêng. Sau khi model của một subagent bị thay, khuyến nghị trách nhiệm bồi thường cho hồ sơ hàng đông lạnh sai suốt sáu tuần trong khi dashboard vẫn xanh, và cuộc điều tra mất mười ngày. Danh mục gắn đo hiện tại như artifact phía trên. BA mục nào là lỗ hổng gắn đo khiến lỗi không bị phát hiện hoặc làm chậm cuộc điều tra? (Chọn BA.)",
+  "options": [
+   {
+    "en": "Item 4: masking policy numbers hides data needed for debugging.",
+    "vi": "Mục 4: che số hợp đồng làm mất dữ liệu cần để gỡ lỗi."
+   },
+   {
+    "en": "Item 5: no model identity is recorded on each turn.",
+    "vi": "Mục 5: không ghi model ở từng lượt."
+   },
+   {
+    "en": "Item 6: the claim ID does not propagate across subagents.",
+    "vi": "Mục 6: mã hồ sơ không được truyền qua các subagent."
+   },
+   {
+    "en": "Item 7: adjuster overrides are not captured as a quality signal.",
+    "vi": "Mục 7: lần giám định viên ghi đè khuyến nghị không được ghi thành tín hiệu chất lượng."
+   },
+   {
+    "en": "Item 3: token counts are tracked per span rather than per claim.",
+    "vi": "Mục 3: số token được theo dõi theo span thay vì theo hồ sơ."
+   }
+  ],
+  "answer": [
+   1,
+   2,
+   3
+  ],
+  "keywords": [
+   "model identity",
+   "claim ID does not propagate",
+   "quality signal"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, C, D — Thiếu model ở từng lượt, correlation đứt giữa các service, và không có tín hiệu chất lượng là ba lỗ hổng thật.",
+   "why_correct_vi": "Thiếu tín hiệu chất lượng (mục 7) là lý do lỗi không lộ ra: lần giám định viên ghi đè chính là tín hiệu sai nội dung, nhưng không được ghi. Thiếu model ở từng lượt (mục 5) khiến không tách được trước/sau lần đổi model. Mã hồ sơ không đi qua các subagent (mục 6) khiến không dựng lại được một hồ sơ qua bốn service, làm chậm điều tra.",
+   "why_wrong_vi": "A: che trường nhạy cảm trước khi ghi log là cách làm đúng; log vẫn dùng được để gỡ lỗi. E: token và độ trễ theo span đã lên pipeline và đúng cách; muốn tổng theo hồ sơ thì chỉ cần correlation (mục 6), bản thân mục 3 không phải lỗ hổng.",
+   "concept_vi": "Ba lỗ hổng điển hình ở hệ thống agent: không có tín hiệu chất lượng, không có model/version ở từng lượt, correlation ID không truyền qua agent và tool.",
+   "tip_vi": "Trong danh mục gắn đo, mục \"đã che dữ liệu nhạy cảm\" và \"metric theo span\" thường là thực hành đúng được cài vào làm mồi."
+  }
+ },
+ {
+  "id": "D3.4-018",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Nesting Agent SDK spans in the app trace",
+  "difficulty": 3,
+  "q_en": "A bank's KYC-review service runs on the self-hosted Agent SDK. Engineers want each review job to appear as one trace, with the agent's model requests and tool calls nested under the job span. Metrics and logs already reach the collector, but no claude_code spans appear at all. The relevant setup:\n```\n# environment\nCLAUDE_CODE_ENABLE_TELEMETRY=1\nOTEL_METRICS_EXPORTER=otlp\nOTEL_LOGS_EXPORTER=otlp\n\n# application\nresult = query(prompt=task)             # runs before the job span is opened\nwith tracer.start_as_current_span(\"kyc_job\") as span:\n    span.set_attribute(\"job.id\", job_id)\n```\nWhich change achieves the goal?",
+  "q_vi": "Dịch vụ thẩm định KYC của một ngân hàng chạy trên Agent SDK tự host. Kỹ sư muốn mỗi job thẩm định hiện ra thành một trace, với các request model và tool call của agent lồng dưới span của job. Metric và log đã tới collector, nhưng không có span claude_code nào xuất hiện. Phần cấu hình liên quan như artifact phía trên. Thay đổi nào đạt được mục tiêu?",
+  "options": [
+   {
+    "en": "Set OTEL_LOGS_EXPORTER=console so that spans are printed next to the job logs in the container output.",
+    "vi": "Đặt OTEL_LOGS_EXPORTER=console để span được in cạnh log của job trong output container."
+   },
+   {
+    "en": "Add the job.id to the prompt text so that the model echoes it back in its output and the logs.",
+    "vi": "Thêm job.id vào nội dung prompt để model nhắc lại nó trong output và trong log."
+   },
+   {
+    "en": "Generate a new trace ID inside the agent for each query and log it next to the job.id.",
+    "vi": "Sinh trace ID mới bên trong agent cho mỗi lần query và log nó cạnh job.id."
+   },
+   {
+    "en": "Set OTEL_TRACES_EXPORTER=otlp, enable enhanced telemetry, and call query() inside the open job span.",
+    "vi": "Đặt OTEL_TRACES_EXPORTER=otlp, bật telemetry nâng cao, và gọi query() bên trong span job đang mở."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "OTEL_TRACES_EXPORTER=otlp",
+   "inside the open job span"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Trace của Agent SDK cần bật riêng và cần exporter trace; SDK chỉ truyền TRACEPARENT khi query() chạy trong một span đang mở.",
+   "why_correct_vi": "Hai lỗ hổng: (1) traces còn ở beta nên phải bật CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1 và chọn OTEL_TRACES_EXPORTER=otlp, nếu không thì không có span nào; (2) query() đang chạy trước khi span job mở, nên SDK không có trace context để truyền vào subprocess. Gọi query() bên trong span đang mở thì SDK tự truyền TRACEPARENT, và span claude_code.interaction thành con của span job.",
+   "why_wrong_vi": "A: exporter console không dùng được qua SDK và không đưa span tới collector. B: lời dặn model nhắc lại ID không tạo ra liên kết trace nào. C: sinh trace ID mới bên trong agent chính là tạo trace rời, đúng thứ cần tránh.",
+   "concept_vi": "Với Agent SDK: bật trace (beta + exporter trace), và chạy query() trong span ứng dụng đang mở để SDK tự truyền TRACEPARENT; span của subagent gọi qua tool Agent cũng lồng vào cùng trace.",
+   "tip_vi": "Lỗi nối trace thường có hai phần: tín hiệu chưa được bật/xuất, và trace context chưa được truyền đúng chỗ — đáp án đúng xử lý cả hai."
+  }
+ },
+ {
+  "id": "D3.4-019",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Grouping events from one prompt",
+  "difficulty": 3,
+  "q_en": "During an incident review at an online education company, an engineer must reconstruct everything one Claude Code-based grading agent did in response to a single instructor prompt: every API request and tool call it triggered, in the order they occurred, and the matching request on the Claude API side. Sample event records:\n```\n{\"event\":\"api_request\",\"prompt.id\":\"p-91c\",\"event.sequence\":3,\"request_id\":\"req_01H8...\",\"model\":\"<mid tier>\"}\n{\"event\":\"tool_result\",\"prompt.id\":\"p-91c\",\"event.sequence\":4,\"tool_name\":\"read_rubric\",\"success\":true}\n```\nWhich attributes should the engineer use?",
+  "q_vi": "Trong buổi rà soát sự cố tại một công ty giáo dục trực tuyến, một kỹ sư phải dựng lại mọi việc một agent chấm bài dựa trên Claude Code đã làm để đáp lại một prompt của giảng viên: mọi request API và tool call nó kích hoạt, theo đúng thứ tự xảy ra, và request tương ứng phía Claude API. Một số bản ghi sự kiện mẫu như artifact phía trên. Kỹ sư nên dùng các thuộc tính nào?",
+  "options": [
+   {
+    "en": "session.id to group the events, timestamps to order them, and trace_id to match the API request.",
+    "vi": "session.id để gom sự kiện, timestamp để xếp thứ tự, và trace_id để khớp request API."
+   },
+   {
+    "en": "prompt.id to group the events, event.sequence to order them, and request_id to match the API side.",
+    "vi": "prompt.id để gom sự kiện, event.sequence để xếp thứ tự, và request_id để đối chiếu phía API."
+   },
+   {
+    "en": "span_id to group the events, duration to order them, and model to match the API request.",
+    "vi": "span_id để gom sự kiện, duration để xếp thứ tự, và model để khớp request API."
+   },
+   {
+    "en": "service.name to group the events, event.sequence to order them, and tool_name to match the API side.",
+    "vi": "service.name để gom sự kiện, event.sequence để xếp thứ tự, và tool_name để đối chiếu phía API."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "prompt.id",
+   "event.sequence"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — prompt.id gom mọi lời gọi từ một prompt, event.sequence xếp thứ tự, request_id đối chiếu với phía API.",
+   "why_correct_vi": "Mỗi sự kiện của Claude Code mang prompt.id để gom mọi request API và tool call sinh ra từ cùng một prompt, event.sequence để xếp đúng thứ tự, và request_id để đối chiếu với request ở phía API. Đây là bộ ba thuộc tính khớp đúng ba yêu cầu của kỹ sư.",
+   "why_wrong_vi": "A: một session có thể chứa nhiều prompt nên gom quá rộng; timestamp có thể trùng hoặc lệch giữa các nguồn. C: span_id chỉ định danh một span, duration không phải thứ tự, model không định danh request. D: service.name gom cả service, và tool_name không khớp được với request phía API.",
+   "concept_vi": "Trace cho cấu trúc, log sự kiện cho chi tiết: prompt.id (gom theo prompt), event.sequence (thứ tự), request_id (đối chiếu API); khi có TRACEPARENT, log còn mang trace_id/span_id để ghép với span.",
+   "tip_vi": "Chọn thuộc tính có phạm vi vừa đúng câu hỏi: \"một prompt\" → prompt.id, không phải session hay service."
+  }
+ },
+ {
+  "id": "D3.4-020",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Destination delivery failures",
+  "difficulty": 3,
+  "q_en": "A fintech company exports Claude API spans through a Console destination to its OTLP endpoint. The endpoint's TLS certificate expired late on a Friday. On Monday, the on-call engineer finds no API spans since Friday night; after renewing the certificate, new spans arrive, but the weekend's spans never do. The destination page shows:\n```\ndestination: otlp-prod     status: disabled\nlast successful delivery:  Fri 23:52\nfailed deliveries:         every attempt since Fri 23:55\n```\nWhich monitoring would have prevented the data loss?",
+  "q_vi": "Một công ty fintech xuất span của Claude API qua một destination trong Console tới endpoint OTLP của mình. Chứng chỉ TLS của endpoint hết hạn vào tối thứ Sáu. Sáng thứ Hai, kỹ sư trực thấy không có span API nào từ tối thứ Sáu; sau khi gia hạn chứng chỉ, span mới đã tới, nhưng span của cuối tuần thì không bao giờ tới. Trang destination hiển thị như artifact phía trên. Cách giám sát nào lẽ ra đã tránh được việc mất dữ liệu?",
+  "options": [
+   {
+    "en": "A weekly review of trace counts on the tracing dashboard, done by the platform on-call.",
+    "vi": "Rà soát số lượng trace hằng tuần trên dashboard tracing, do nhóm nền tảng trực thực hiện."
+   },
+   {
+    "en": "Re-requesting the weekend's spans from the API once the destination is re-enabled by the admin.",
+    "vi": "Yêu cầu lại các span của cuối tuần từ API sau khi quản trị viên bật lại destination."
+   },
+   {
+    "en": "An alert on destination delivery status and missing spans, well inside the 24-hour window.",
+    "vi": "Cảnh báo về trạng thái giao nhận của destination và span bị thiếu, đủ sớm trong khung 24 giờ."
+   },
+   {
+    "en": "Switching the destination to Full content mode for richer failure details in each span.",
+    "vi": "Chuyển destination sang chế độ Full content để có chi tiết lỗi phong phú hơn trong từng span."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "delivery status"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Destination bị tắt sau 24 giờ gửi hỏng liên tục, và span bị bỏ khi tắt không được gửi lại; phải cảnh báo trước mốc đó.",
+   "why_correct_vi": "Destination của Claude API hiện trạng thái gửi và bị tắt nếu mọi lần gửi đều hỏng suốt 24 giờ; span bị bỏ trong lúc tắt không được gửi lại. Một cảnh báo khi trạng thái gửi chuyển sang lỗi, cùng cảnh báo ở collector khi span API vắng mặt, sẽ gọi người trực sửa chứng chỉ trong vài giờ, trước khi destination tắt và dữ liệu mất.",
+   "why_wrong_vi": "A: rà mỗi tuần là quá chậm so với mốc 24 giờ. B: span bị bỏ khi destination tắt không được gửi lại, nên không có gì để yêu cầu. D: content mode chỉ quyết định có kèm nội dung hay không, không liên quan tới lỗi gửi, còn tăng rủi ro lưu dữ liệu.",
+   "concept_vi": "Đường ống telemetry cũng cần được giám sát: theo dõi trạng thái gửi và sự vắng mặt của dữ liệu ở phía nhận, với thời gian phản ứng ngắn hơn cửa sổ trước khi dữ liệu bị bỏ.",
+   "tip_vi": "Khi đề nêu dữ liệu mất vĩnh viễn, đáp án là phát hiện sớm (cảnh báo), không phải khôi phục sau."
+  }
+ }
+]

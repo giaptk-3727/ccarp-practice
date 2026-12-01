@@ -1,0 +1,48 @@
+{
+ "objective": "D1.4",
+ "title_vi": "Chia việc giữa orchestrator và subagent",
+ "summary_vi": "Mục tiêu này đưa một cách chia việc orchestrator/subagent cho một khối việc nhiều bước, kèm yêu cầu quan sát được (observability) và phục hồi lỗi (error-recovery), rồi hỏi nó sẽ hỏng ở đâu: ranh giới việc, luồng điều khiển hay bước tổng hợp kết quả. Đề thường kèm bản giao việc, trace, log chạy, bảng token hoặc ADR và hỏi chỗ hỏng đầu tiên hay cách sửa đúng cơ chế.",
+ "key_points_vi": [
+  "Ba chỗ hay hỏng: ranh giới việc (mỗi subagent làm tới đâu), luồng điều khiển (ai chờ ai, lỗi thì sao), tổng hợp kết quả (gom lại có còn truy được nguồn không). Hai yêu cầu observability và error-recovery dùng để thử cả ba.",
+  "Bản giao việc cho subagent cần đủ bốn thứ: mục tiêu, định dạng đầu ra, tool và nguồn nên dùng, ranh giới (làm gì, không làm gì). Câu kiểu 'tìm hiểu X' dẫn tới làm trùng, bỏ sót hoặc lan man.",
+  "Chia theo context, không chia theo vai: tách subagent khi các hướng việc độc lập và cần tool/nguồn riêng. Chuỗi lập kế hoạch → làm → kiểm cùng một sản phẩm là chia theo vai, mỗi lần chuyển tay mất context; các giai đoạn nối tiếp dùng chung trạng thái nên để chung một agent.",
+  "Nhiều agent chỉ đáng khi context một agent bị lẫn, các phần chạy song song được, hoặc chuyên môn hoá giúp chọn tool tốt hơn. Đổi lại tốn gấp nhiều lần token; số subagent nên tăng theo độ khó câu hỏi.",
+  "Luồng điều khiển: phần độc lập chạy song song, mỗi subagent có giới hạn thời gian; checkpoint từng kết quả để resume thay vì chạy lại từ đầu; retry có backoff đặt trong code của tool, hết lượt thì trả lỗi rõ để agent ghi phần thiếu và đi tiếp.",
+  "Tổng hợp: subagent trả kết quả có cấu trúc kèm nguồn; bản gốc lưu ra ngoài, chỉ gửi tham chiếu ngắn về orchestrator (chỉ tin nhắn cuối của subagent quay về); subagent kiểm chứng phải có tiêu chí hoàn thành đầy đủ để không báo đạt sớm.",
+  "Quan sát được: trace OpenTelemetry với span subagent lồng dưới lần gọi tool Agent, parent_tool_use_id trong luồng tin nhắn, khoá nghiệp vụ gắn bằng resource attribute, và lưu bản giao việc gửi cho từng subagent. Nội dung prompt và tham số tool mặc định không được ghi."
+ ],
+ "choose_table": [
+  {"situation_vi": "Subagent làm trùng việc của nhau hoặc bỏ sót một mảng", "choose_vi": "Viết lại bản giao việc: mục tiêu, định dạng, tool/nguồn, phần không được làm; giao mảng thiếu cho đúng một subagent"},
+  {"situation_vi": "Chuỗi vai lập kế hoạch → nghiên cứu → viết → duyệt, kết quả sai lệch qua mỗi bước", "choose_vi": "Chia theo context (mỗi hướng độc lập một subagent với tool riêng), gộp các giai đoạn của cùng một sản phẩm"},
+  {"situation_vi": "Các bước nối tiếp, chuyền qua lại cùng một tài liệu, dùng chung trạng thái", "choose_vi": "Không tách: một agent hoặc chuỗi lần gọi API (prompt chaining)"},
+  {"situation_vi": "Một subagent chậm làm cả hệ chờ; phần việc không phụ thuộc nhau", "choose_vi": "Chạy song song kèm giới hạn thời gian cho từng subagent, phần chưa xong đưa vào danh sách làm lại"},
+  {"situation_vi": "Lỗi giữa chừng bắt chạy lại từ đầu; kết quả chỉ ghi ở cuối", "choose_vi": "Checkpoint từng kết quả theo khoá (mục + subagent), resume bỏ qua phần đã xong"},
+  {"situation_vi": "Trace có các lần gọi tool y nguyên liên tiếp rồi orchestrator dừng", "choose_vi": "Retry có backoff trong code của tool, sau đó trả lỗi mô tả rõ để agent tự xử lý"},
+  {"situation_vi": "Kết luận cuối không truy được nguồn, hoặc context orchestrator phình", "choose_vi": "Kết quả có cấu trúc kèm nguồn, lưu bản gốc ra ngoài, trả tham chiếu ngắn; thêm subagent kiểm chứng có tiêu chí đầy đủ"},
+  {"situation_vi": "Không biết lỗi bắt đầu ở orchestrator hay subagent", "choose_vi": "Trace từng subagent (span lồng nhau) và lưu nguyên bản giao việc; gắn mã nghiệp vụ bằng resource attribute"}
+ ],
+ "traps_vi": [
+  "Tăng timeout, tăng số lần retry hay tăng giới hạn lần gọi tool: chỉ làm lỗi thưa đi hoặc cho subagent lan man thêm, không sửa ranh giới hay khả năng resume.",
+  "Thêm một vai 'giữ context' hay bắt mỗi vai viết dài hơn: thêm lần chuyển tay, càng mất context.",
+  "Tự động chạy lại cả lần chạy khi lỗi: vẫn là chạy lại từ đầu, chỉ là không cần người bấm.",
+  "Tin điểm tin cậy model tự báo, hay để subagent tự kể lại tham số: không phải dữ liệu quan sát độc lập.",
+  "ADR nói tách nhiều agent sẽ tiết kiệm token: thường ngược lại; tách là đổi token lấy song song và context sạch."
+ ],
+ "examples": [
+  {
+   "title_vi": "Phân tích đợt triệu hồi xe",
+   "scenario_vi": "Một hãng ô tô phân tích nguyên nhân các ca hỏng bơm nhiên liệu. Thiết kế gốc: orchestrator gọi lần lượt 'thu_thap' (mọi tool: bảo hành, xưởng, mạng xã hội) với prompt 'tìm hiểu lỗi bơm', rồi 'viet_bao_cao' viết lại văn xuôi, cuối cùng 'duyet' trả ĐẠT/KHÔNG. Kết quả chỉ ghi vào kho khi xong cả 60 mẫu xe; yêu cầu là mỗi kết luận phải truy được phiếu bảo hành gốc.\n```\nmodel #23 thu_thap -> warranty_db timeout x3 -> run halted\nreport: \"lỗi tập trung ở lô 2025Q2\"  source: (none)\n```",
+   "analysis_vi": "Đọc theo ba chỗ hỏng. Ranh giới: prompt một dòng và bộ tool chung làm subagent không biết dừng ở đâu; tách theo hướng độc lập (dữ liệu bảo hành, báo cáo xưởng, phản ánh mạng xã hội), mỗi hướng đúng tool của mình. Luồng điều khiển: chỉ ghi ở cuối và retry y nguyên làm mất 22 mẫu đã xong; cần checkpoint theo mẫu xe + subagent và retry có backoff trong tool. Tổng hợp: văn xuôi viết lại làm mất mã phiếu; mỗi phát hiện phải có mã phiếu bảo hành, orchestrator tổng hợp từ dữ liệu có cấu trúc. Không chọn 'tăng timeout' vì nó chỉ làm lỗi thưa đi."
+  },
+  {
+   "title_vi": "Khi không nên tách subagent",
+   "scenario_vi": "Một chuỗi khách sạn muốn viết mô tả phòng cho 300 khách sạn. Đội đề xuất ba subagent: một viết, một kiểm giọng văn thương hiệu, một sửa theo kết quả kiểm, cùng làm trên một đoạn văn và chuyền qua lại nhiều lần. Đội cũng muốn xem riêng log của bước kiểm để rẽ sang người duyệt khi vi phạm thương hiệu.",
+   "analysis_vi": "Ba bước là giai đoạn nối tiếp trên cùng một đoạn văn, trao đổi liên tục, nên tách subagent chỉ thêm chi phí phối hợp và mất context. Yêu cầu quan sát bước giữa không đòi subagent: tách thành ba lần gọi API nối tiếp (viết, kiểm, sửa) để ghi log, chấm điểm và rẽ nhánh sau bước kiểm. Nếu cần song song, song song theo khách sạn (mỗi khách sạn một chuỗi độc lập), không song song theo vai."
+  },
+  {
+   "title_vi": "Chẩn đoán một subagent làm sai",
+   "scenario_vi": "Trợ lý nghiên cứu thị trường bất động sản cho thuê của một quỹ đầu tư đưa ra số liệu giá thuê của quận sai. Đội có span cho mọi lần gọi tool nhưng không có nội dung, và không biết subagent hiểu sai hay orchestrator giao sai quận.",
+   "analysis_vi": "Câu hỏi đầu tiên khi subagent làm sai là nó được giao gì, nên phải lưu nguyên bản giao việc orchestrator gửi cho từng subagent cạnh trace của subagent đó. Muốn thấy tham số tool (quận nào được truy vấn) thì bật ghi chi tiết tool, kèm kiểm soát quyền đọc trace. Gắn mã dự án bằng resource attribute để lọc mọi trace của một báo cáo. Thêm subagent kiểm chứng có thể chặn lỗi lần sau nhưng không trả lời câu hỏi chẩn đoán."
+  }
+ ]
+}

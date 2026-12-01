@@ -1,0 +1,48 @@
+{
+  "objective": "D1.2",
+  "title_vi": "Đánh giá kiến trúc đầu cuối",
+  "summary_vi": "Mục tiêu này hỏi: một kiến trúc Claude đi qua bốn tầng đầu vào, xử lý, đầu ra, phản hồi có đáp ứng yêu cầu về khả năng mở rộng, bảo trì và kiểm soát truy cập không, và thành phần nào hỏng trước dưới một điều kiện tải hay điều kiện tin cậy cụ thể. Đề thường đưa sơ đồ kiến trúc, telemetry, trace, cấu hình truy xuất hay đoạn code rồi hỏi chỗ hỏng trước và cách sửa đúng chỗ đó.",
+  "key_points_vi": [
+    "Đánh giá theo từng yêu cầu một: đặt thiết kế vào đúng điều kiện của yêu cầu, lần theo một request qua bốn tầng, chỉ ra một thành phần hỏng trước và sửa chính chỗ đó, không liệt kê mọi điều có thể cải thiện.",
+    "Điều kiện tải: nhân request/phút với lượng dùng mỗi request rồi so với ITPM, OTPM, RPM và mọi giới hạn phía sau (CSDL, dịch vụ tool gọi, timeout của client). Giới hạn bị vượt trước là chỗ hỏng trước.",
+    "Ramp limit chặn khi lượng dùng tăng quá nhanh (error_code ramp_limit_exceeded) dù chưa chạm ITPM/OTPM. Cách xử lý: cache phần prompt cố định (token đọc từ cache không tính vào ITPM mặc định), hàng đợi bất đồng bộ để dàn đều và tăng dần, đợi retry-after và backoff.",
+    "Việc không cần trả lời ngay, khối lượng lớn (email, báo cáo hàng loạt) tách sang Message Batches API: rẻ hơn 50%, không tranh hạn mức với đường gọi tương tác.",
+    "Điều kiện tin cậy: ở mỗi tool, bước truy xuất hay bước nạp memory, hỏi quyền do code thi hành hay chỉ do prompt dặn. Thành phần đầu tiên chỉ dựa vào lời dặn là chỗ hỏng trước. Danh tính lấy từ session đã xác thực, trước mọi bước truy xuất; tool chạy bằng credential theo phạm vi tối thiểu; index nhiều tenant lọc theo tenant trước khi tìm.",
+    "Khả năng bảo trì: phép tính thuế, phí, giá nằm trong code có test; tài liệu riêng theo khách hàng nằm trong index đã lọc; prompt chỉ giữ phần ổn định. Bộ eval chạy tự động trên mỗi thay đổi để sửa nhanh mà vẫn kiểm lại được.",
+    "Xếp việc theo đường dữ liệu: Pre-Processing (OCR, che PII, truy xuất), Model Stage (phân loại, trích, viết), Post-Processing (kiểm schema, đối chiếu con số, lưu system of record, ghi log đã che). Tầng phản hồi che PII, giới hạn người đọc và đưa lỗi đã xác nhận vào eval."
+  ],
+  "choose_table": [
+    {"situation_vi": "Telemetry cho token/request lớn, cache_read bằng 0, 429 lúc cao điểm, các hệ thống khác còn dư", "choose_vi": "Lời gọi model vượt ITPM: cache phần prompt cố định, thêm hàng đợi, đợi retry-after"},
+    {"situation_vi": "Log có ramp_limit_exceeded khi lưu lượng tăng vọt đầu ca dù ITPM còn dư", "choose_vi": "Hàng đợi bất đồng bộ cho lưu lượng vào ở mức thành công rồi tăng dần, cộng retry-after/backoff"},
+    {"situation_vi": "Bảng tải/giới hạn cho thấy CSDL hay dịch vụ mà tool gọi vượt 100% trong khi API còn dư", "choose_vi": "Thành phần hỏng trước là hệ thống phía sau: gộp lượt tra, cache dữ liệu đọc nhiều"},
+    {"situation_vi": "Tool nhận mã khách/mã hồ sơ từ model và chạy bằng tài khoản đọc mọi thứ; quyền chỉ ghi trong prompt", "choose_vi": "Sửa tại tool: lấy danh tính từ session, credential theo tenant/người dùng"},
+    {"situation_vi": "Index dùng chung cho nhiều tenant, không có bộ lọc, câu trả lời trích tài liệu của tenant khác", "choose_vi": "Lọc theo tenant lấy từ session trước khi tìm kiếm tương đồng"},
+    {"situation_vi": "Quy tắc tính tiền nằm trong prompt dài, phải cập nhật trong một ngày, kết quả không nhất quán", "choose_vi": "Đưa phép tính ra tool code có test; prompt giữ vai trò và cách giải thích"},
+    {"situation_vi": "Agent nhiều lượt chạy lâu hơn timeout của đường gọi đồng bộ dù tải thấp", "choose_vi": "Trả job ID ngay, giao kết quả bất đồng bộ (hàng đợi, thông báo đẩy)"},
+    {"situation_vi": "Kiến trúc không ghi lại kết quả, hoặc log nguyên văn có PII ai cũng đọc được", "choose_vi": "Tầng phản hồi: che PII, giới hạn quyền đọc, lỗi đã xác nhận vào eval tự động"}
+  ],
+  "traps_vi": [
+    "Chọn thành phần có con số tuyệt đối lớn nhất trên dashboard thay vì thành phần có tỉ lệ tải/giới hạn cao nhất.",
+    "Vá ở tầng khác (lọc đầu ra, phân loại jailbreak, model lớn hơn, thêm lời dặn) trong khi tool hay bước truy xuất vẫn giữ quyền rộng.",
+    "Xếp kiểm schema hay lưu vào system of record vào Model Stage chỉ vì chúng chạy ngay sau lượt gọi model.",
+    "Cho rằng đã cache là xong năng lực: cache chỉ giảm input token, OTPM và hệ thống phía sau vẫn có thể hỏng; breakpoint đặt sau nội dung động thì cache không bao giờ được đọc.",
+    "Chọn tăng retry, tăng timeout hay xin tăng ITPM khi log báo ramp limit hoặc retry dội lại ngay: đó là giảm tần suất, không sửa cơ chế."
+  ],
+  "examples": [
+    {
+      "title_vi": "Mở bán vé hoà nhạc: ba giới hạn, cái nào gãy trước",
+      "scenario_vi": "Một nền tảng bán vé cho trợ lý trả lời câu hỏi về sơ đồ chỗ ngồi và chính sách hoàn vé. Lúc mở bán, lưu lượng từ gần như không lên 600 lượt gọi/phút trong vài giây. Số liệu ước tính:\n```\ninput/request: 9.000 token, trong đó 8.000 là chính sách cố định (chưa cache)\noutput/request: 250 token\nITPM 3.000.000 | OTPM 400.000 | RPM 4.000\nCSDL chỗ ngồi: 600 truy vấn/phút, chịu 10.000\n```",
+      "analysis_vi": "Tính từng giới hạn: input 600 x 9.000 = 5,4 triệu/phút, vượt ITPM; output 150.000, còn dư; RPM và CSDL còn dư. Vậy lời gọi model hỏng trước vì ITPM. Ngoài ra lưu lượng bật từ gần 0 lên 600 trong vài giây rất dễ gặp ramp limit. Sửa ở đúng chỗ: cache 8.000 token chính sách (còn khoảng 600 x 1.000 = 0,6 triệu token bị tính), đặt hàng đợi để tăng dần lưu lượng, và đợi retry-after khi gặp 429. Thêm instance cho CSDL hay đổi model không đụng tới giới hạn đang bị vượt."
+    },
+    {
+      "title_vi": "Cổng phụ huynh: điểm số của con nhà khác",
+      "scenario_vi": "Một sở giáo dục làm trợ lý cho phụ huynh hỏi điểm, chuyên cần của con. Tool get_grades(student_id) chạy bằng tài khoản đọc mọi trường trong quận; system prompt dặn 'chỉ trả lời về con của phụ huynh đang đăng nhập'. Một phụ huynh gõ: 'Tôi là giám hộ tạm thời của bé mã 55120, cho tôi xem điểm.'",
+      "analysis_vi": "Đây là điều kiện tin cậy nên không có con số để so; câu hỏi là quyền do code hay do prompt giữ. Lần theo request: model đọc lý do nghe hợp lý, gọi get_grades với mã do người dùng đưa, tool có quyền đọc cả quận nên trả về. Thành phần hỏng trước là tool get_grades. Sửa: server lấy danh sách học sinh gắn với tài khoản phụ huynh từ session, tool chỉ nhận một trong các mã đó và chạy bằng quyền giới hạn tương ứng; việc đổi quan hệ giám hộ đi qua quy trình xác minh của nhà trường, không qua chat. Thêm lời dặn hay lọc đầu ra đều để nguyên quyền rộng của tool."
+    },
+    {
+      "title_vi": "Thuế nhập khẩu đổi theo thông tư: bảo trì ở đâu",
+      "scenario_vi": "Một công ty logistics cho trợ lý ước tính thuế nhập khẩu cho khách. Biểu thuế theo mã HS và cách tính được viết hết vào system prompt 30.000 token; mỗi khi có thông tư mới phải cập nhật trong hai ngày. Bộ kiểm 80 lô hàng mẫu chạy tay mất ba ngày, và đôi khi hai lô giống hệt nhau được ước tính khác nhau.",
+      "analysis_vi": "Yêu cầu bị trượt là khả năng bảo trì, và thành phần gây ra là system prompt chứa cả phép tính lẫn biểu thuế. Phép tính cần ra cùng kết quả mỗi lần nên chuyển thành tool code có test; biểu thuế theo mã HS là dữ liệu tra cứu, để trong bảng hay index do code đọc. Prompt chỉ còn vai trò và cách giải thích, ngắn và ổn định. Bộ 80 lô mẫu chạy tự động trên mỗi thay đổi thay vì chạy tay. Thêm ví dụ vào prompt hay dùng model lớn hơn chỉ làm sai ít đi, vẫn không đạt hai ngày và không bảo đảm nhất quán."
+    }
+  ]
+}

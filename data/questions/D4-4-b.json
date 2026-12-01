@@ -1,0 +1,309 @@
+[
+  {
+    "id": "D4.4-008",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "multi",
+    "topic": "Two sources of eval noise",
+    "difficulty": 2,
+    "q_en": "A streaming service's content-tagging team is designing an experiment to compare two model configurations on 500 held-out titles. In a design review, several statements were made about where noise in the final score comes from and how to reduce it. Which TWO statements are correct? (Choose TWO.)",
+    "q_vi": "Đội gắn thẻ nội dung của một dịch vụ streaming đang thiết kế thí nghiệm so hai cấu hình model trên 500 tựa phim held-out. Trong buổi review thiết kế, có nhiều phát biểu về việc nhiễu trong điểm cuối cùng đến từ đâu và giảm thế nào. HAI phát biểu nào đúng? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Running each title several times and averaging per title reduces run-to-run variance, but not question-sampling noise.",
+        "vi": "Chạy mỗi tựa nhiều lần rồi lấy trung bình theo tựa giảm được biến động giữa các lần chạy, nhưng không giảm nhiễu do chọn câu hỏi."
+      },
+      {
+        "en": "Noise from which titles happened to be sampled shrinks only when more titles are added to the set.",
+        "vi": "Nhiễu do những tựa nào tình cờ được chọn vào mẫu chỉ giảm khi thêm tựa vào bộ."
+      },
+      {
+        "en": "With enough trials per title, both sources of noise can be driven close to zero.",
+        "vi": "Với đủ trial mỗi tựa, cả hai nguồn nhiễu đều có thể giảm gần về 0."
+      },
+      {
+        "en": "A paired design removes run-to-run variance, so multiple trials are unnecessary once results are paired.",
+        "vi": "Thiết kế theo cặp loại bỏ biến động giữa các lần chạy, nên khi đã so theo cặp thì không cần nhiều trial."
+      },
+      {
+        "en": "Clustered standard errors reduce the noise in the estimate when titles belong to the same series.",
+        "vi": "Sai số chuẩn theo cụm làm giảm nhiễu của ước lượng khi các tựa thuộc cùng một series."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "not question-sampling noise",
+      "more titles"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Trial giảm nhiễu do chạy lại; nhiễu do chọn câu chỉ giảm khi thêm câu.",
+      "why_correct_vi": "Điểm eval chứa hiệu ứng cấu hình cộng hai nguồn nhiễu. Lấy trung bình nhiều trial làm điểm từng tựa bớt dao động, tức giảm run-to-run variance. Nhưng bộ 500 tựa chỉ là một mẫu của mọi tựa có thể gặp; phần nhiễu đó chỉ giảm khi có thêm tựa.",
+      "why_wrong_vi": "C: thêm trial không chạm tới nhiễu do chọn câu, nên sai số đi ngang chứ không về 0. D: so theo cặp loại phần dao động do độ khó của câu, không loại việc model trả lời khác nhau giữa các lần chạy. E: cluster SE không giảm nhiễu; nó tính đúng (thường lớn hơn) mức nhiễu khi các câu không độc lập.",
+      "concept_vi": "Nhiễu chọn câu hỏi ↔ thêm câu; run-to-run variance ↔ thêm trial; so theo cặp ↔ loại dao động độ khó; cluster SE ↔ tính sai số cho đúng.",
+      "tip_vi": "Phân biệt 'giảm nhiễu' với 'tính đúng nhiễu' — cluster SE thuộc loại sau."
+    }
+  },
+  {
+    "id": "D4.4-009",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Applying the decision rule",
+    "difficulty": 3,
+    "q_en": "A bank pre-registered this rule for adopting a new fraud-alert explanation prompt: adopt if the paired improvement is at least 2 points AND the lower bound of the 95% confidence interval is above 0. The new prompt costs about 15% more per call. Results on the held-out set with clustered errors:\n```\nbaseline accuracy        81.2%\ncandidate accuracy       83.6%\npaired difference        +2.4 pts\nclustered SE             1.4 pts\n95% CI                   -0.3 to +5.1 pts\n```\nThe product owner argues the candidate should ship because '+2.4 clears the 2-point bar.' What should the architect conclude?",
+    "q_vi": "Một ngân hàng đã chốt trước luật chấp nhận prompt giải thích cảnh báo gian lận mới: chấp nhận nếu mức cải thiện theo cặp từ 2 điểm trở lên VÀ cận dưới của khoảng tin cậy 95% lớn hơn 0. Prompt mới tốn thêm khoảng 15% mỗi lần gọi. Kết quả trên bộ held-out với sai số theo cụm như artifact phía trên. Product owner cho rằng nên phát hành vì '+2,4 đã vượt mức 2 điểm'. Kiến trúc sư nên kết luận gì?",
+    "options": [
+      {
+        "en": "Adopt the candidate, because the point estimate exceeds the minimum effect and the extra cost is modest.",
+        "vi": "Chấp nhận prompt mới, vì ước lượng điểm vượt mức chênh tối thiểu và chi phí thêm không lớn."
+      },
+      {
+        "en": "Do not adopt under the agreed rule; the interval includes 0, so report the result as inconclusive.",
+        "vi": "Không chấp nhận theo luật đã chốt; khoảng tin cậy chứa 0, nên báo kết quả là chưa kết luận được."
+      },
+      {
+        "en": "Adopt the candidate after switching to a 90% interval, which is acceptable for a low-risk prompt change.",
+        "vi": "Chấp nhận sau khi chuyển sang khoảng tin cậy 90%, vốn chấp nhận được cho một thay đổi prompt rủi ro thấp."
+      },
+      {
+        "en": "Reject the candidate permanently, because the interval shows it may be worse than the baseline.",
+        "vi": "Loại vĩnh viễn prompt mới, vì khoảng tin cậy cho thấy nó có thể kém hơn bản đang chạy."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "agreed rule",
+      "inconclusive"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Luật có hai điều kiện; cận dưới −0,3 không lớn hơn 0 nên không đạt; kết quả là chưa kết luận được.",
+      "why_correct_vi": "Ước lượng +2,4 đạt điều kiện thứ nhất nhưng khoảng tin cậy chứa 0, nên chưa loại được khả năng không có cải thiện thật. Luật đã chốt trước phải áp dụng đúng như viết. Nếu cải tiến vẫn đáng theo đuổi, đội có thể thiết kế lần so mới với nhiều câu hơn để có power.",
+      "why_wrong_vi": "A: bỏ qua nửa sau của luật quyết định — đúng kiểu đọc một con số mà quên khoảng tin cậy. C: đổi mức tin cậy sau khi thấy kết quả là dời cột gôn. D: khoảng tin cậy còn chứa phần lớn giá trị dương; 'chưa chứng minh tốt hơn' khác với 'đã chứng minh kém hơn'.",
+      "concept_vi": "Đọc kết quả bằng khoảng tin cậy (ước lượng ± 1,96 × SE) và luật đã chốt, không chỉ bằng ước lượng điểm.",
+      "tip_vi": "Luật có 'VÀ' thì kiểm đủ từng điều kiện; kết quả chưa đạt thì 'chưa kết luận', không phải 'thất bại vĩnh viễn'."
+    }
+  },
+  {
+    "id": "D4.4-010",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "multi",
+    "topic": "Interpreting a passing result",
+    "difficulty": 2,
+    "q_en": "A solar-installation company compared two prompts for its permit-application assistant. The pre-registered rule: adopt if the paired difference is at least 3 points and the 95% CI lower bound is above 0. The final report:\n```\npaired difference   +3.4 pts\nclustered SE        1.4 pts\n95% CI              +0.6 to +6.2 pts\nheld-out set        280 questions, 70 installation sites, 6 trials each\n```\nWhich TWO statements about this result are accurate? (Choose TWO.)",
+    "q_vi": "Một công ty lắp đặt điện mặt trời so hai prompt cho trợ lý chuẩn bị hồ sơ xin phép. Luật đã chốt trước: chấp nhận nếu chênh lệch theo cặp từ 3 điểm trở lên và cận dưới khoảng tin cậy 95% lớn hơn 0. Báo cáo cuối như artifact phía trên. HAI phát biểu nào về kết quả này là chính xác? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "The result meets the pre-registered rule, so the new prompt should be adopted.",
+        "vi": "Kết quả đạt luật đã chốt, nên prompt mới được chấp nhận."
+      },
+      {
+        "en": "The interval still includes gains below 3 points, so the improvement may be smaller than the minimum effect.",
+        "vi": "Khoảng tin cậy vẫn chứa các mức cải thiện dưới 3 điểm, nên mức cải thiện thật có thể nhỏ hơn mức chênh tối thiểu."
+      },
+      {
+        "en": "There is a 95% probability that the true improvement is exactly 3.4 points.",
+        "vi": "Có 95% khả năng mức cải thiện thật đúng bằng 3,4 điểm."
+      },
+      {
+        "en": "The rule fails, because the lower bound of 0.6 is below the 3-point minimum effect.",
+        "vi": "Luật không đạt, vì cận dưới 0,6 thấp hơn mức chênh tối thiểu 3 điểm."
+      },
+      {
+        "en": "The result proves the new prompt is at least 3 points better on all future questions.",
+        "vi": "Kết quả chứng minh prompt mới tốt hơn ít nhất 3 điểm trên mọi câu hỏi sau này."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "meets the pre-registered rule",
+      "below 3 points"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Đạt luật (3,4 ≥ 3 và cận dưới 0,6 > 0), nhưng phải ghi rõ khoảng tin cậy còn chứa giá trị dưới 3 điểm.",
+      "why_correct_vi": "Hai điều kiện của luật đều đạt nên chấp nhận. Báo cáo trung thực cũng phải nói rằng prompt mới rất có thể tốt hơn, nhưng chưa chắc tốt hơn đủ 3 điểm, để người quyết định chấp nhận rủi ro đó một cách có ý thức.",
+      "why_wrong_vi": "C: khoảng tin cậy không nói xác suất giá trị thật bằng đúng ước lượng điểm. D: luật yêu cầu cận dưới > 0, không phải > 3; đọc sai luật. E: kết quả không 'chứng minh' mức tối thiểu, và không áp lên mọi câu tương lai.",
+      "concept_vi": "Báo cáo cần nêu cả quyết định theo luật lẫn độ bất định còn lại; tránh phóng đại mức chắc chắn.",
+      "tip_vi": "Cảnh giác các phát biểu 'chứng minh', 'chắc chắn', 'đúng bằng' khi đọc khoảng tin cậy."
+    }
+  },
+  {
+    "id": "D4.4-011",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "pass^k for consistency needs",
+    "difficulty": 1,
+    "q_en": "A hospital pharmacy is comparing two prompts for an assistant that answers nurses' questions about IV drug compatibility. Each held-out question was run 8 times per prompt. Nurses ask a question once and act on the answer, so an answer that is right on some runs and wrong on others is a safety problem. Which metric best reflects what the pharmacy needs from the assistant?",
+    "q_vi": "Một khoa dược bệnh viện so hai prompt cho trợ lý trả lời câu hỏi của điều dưỡng về tương hợp thuốc truyền tĩnh mạch. Mỗi câu held-out được chạy 8 lần cho mỗi prompt. Điều dưỡng hỏi một lần rồi làm theo câu trả lời, nên câu trả lời lúc đúng lúc sai là vấn đề an toàn. Metric nào phản ánh tốt nhất điều khoa dược cần ở trợ lý?",
+    "options": [
+      {
+        "en": "pass@8: the share of questions answered correctly in at least one of the 8 trials.",
+        "vi": "pass@8: tỉ lệ câu được trả lời đúng ở ít nhất một trong 8 trial."
+      },
+      {
+        "en": "Best-run accuracy: the highest accuracy achieved in any single full run of the set.",
+        "vi": "Độ chính xác lần tốt nhất: tỉ lệ đúng cao nhất đạt được trong một lần chạy toàn bộ."
+      },
+      {
+        "en": "pass^8: the share of questions answered correctly in all 8 trials.",
+        "vi": "pass^8: tỉ lệ câu được trả lời đúng ở cả 8 trial."
+      },
+      {
+        "en": "Median response length across all trials, as a proxy for thoroughness.",
+        "vi": "Độ dài trung vị của câu trả lời qua mọi trial, như đại diện cho độ kỹ lưỡng."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "pass^8",
+      "all 8 trials"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Cần câu trả lời đúng mọi lần, nên đo pass^k: xác suất tất cả k lần thử đều đúng.",
+      "why_correct_vi": "Điều dưỡng chỉ hỏi một lần và hành động ngay; câu lúc đúng lúc sai là rủi ro. pass^k đo tỉ lệ câu đúng ở mọi trial, tức độ nhất quán. Khi k tăng, pass^k giảm, làm lộ những câu không ổn định.",
+      "why_wrong_vi": "A: pass@k đo khả năng có ít nhất một lần đúng, hợp khi được thử nhiều lần rồi chọn; ở đây nó che giấu câu không ổn định. B: lấy lần chạy tốt nhất là chọn số đẹp, bỏ qua nhiễu. D: độ dài không đo độ đúng hay độ nhất quán.",
+      "concept_vi": "pass@k: ít nhất một lần thành công trong k lần (tăng theo k). pass^k: mọi lần đều thành công (giảm theo k).",
+      "tip_vi": "Người dùng 'hỏi một lần và làm theo' → nhất quán → pass^k."
+    }
+  },
+  {
+    "id": "D4.4-012",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "pass@k for retry-and-verify workflows",
+    "difficulty": 2,
+    "q_en": "A fintech platform is comparing two model configurations for an agent that writes database migration scripts. In production, the agent generates up to 5 candidate scripts per ticket; an automated test suite runs each candidate against a staging copy, and the first candidate that passes is proposed to an engineer for review. Failed candidates are discarded at no risk. Which metric best matches how the configurations will be used?",
+    "q_vi": "Một nền tảng fintech so hai cấu hình model cho agent viết script migration cơ sở dữ liệu. Trong production, agent sinh tối đa 5 script ứng viên cho mỗi ticket; một bộ test tự động chạy từng ứng viên trên bản sao staging, và ứng viên đầu tiên qua test được đề xuất cho kỹ sư review. Ứng viên trượt bị bỏ đi mà không gây rủi ro. Metric nào khớp nhất với cách các cấu hình sẽ được dùng?",
+    "options": [
+      {
+        "en": "pass@5: the share of tickets where at least one of 5 candidates passes the test suite.",
+        "vi": "pass@5: tỉ lệ ticket có ít nhất một trong 5 ứng viên qua bộ test."
+      },
+      {
+        "en": "pass^5: the share of tickets where all 5 candidates generated for it pass the test suite.",
+        "vi": "pass^5: tỉ lệ ticket mà cả 5 ứng viên được sinh cho nó đều qua bộ test."
+      },
+      {
+        "en": "Single-trial accuracy: the share of tickets where the first generated candidate passes the test suite.",
+        "vi": "Độ chính xác một trial: tỉ lệ ticket mà ứng viên được sinh đầu tiên qua bộ test."
+      },
+      {
+        "en": "Average judge score for script readability across all candidates generated for the tickets.",
+        "vi": "Điểm judge trung bình về độ dễ đọc của script trên mọi ứng viên được sinh cho các ticket."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "at least one of 5 candidates"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Hệ thống thử nhiều lần và tự kiểm, chỉ cần một ứng viên đạt: pass@k là thước đo phù hợp.",
+      "why_correct_vi": "Trong luồng này, ứng viên trượt bị test tự động loại mà không tốn rủi ro; giá trị nằm ở việc có ít nhất một script đạt trong 5 lần. pass@5 đo đúng điều đó. Metric phải phản ánh cách hệ thống được dùng thật.",
+      "why_wrong_vi": "B: đòi cả 5 ứng viên đạt là thước đo cho bối cảnh cần nhất quán, khắt khe quá mức ở đây. C: một trial bỏ qua cơ chế thử lại mà production có. D: độ dễ đọc không phải điều kiện quyết định; test suite mới là tiêu chí đạt.",
+      "concept_vi": "Chọn pass@k khi được thử nhiều lần và có bộ kiểm tự động chọn ra lần đạt; chọn pass^k khi mỗi lần trả lời đều phải đúng.",
+      "tip_vi": "Hỏi: người dùng thấy một lần hay hệ thống được chọn trong nhiều lần? Câu trả lời quyết định pass@k hay pass^k."
+    }
+  },
+  {
+    "id": "D4.4-013",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "single",
+    "topic": "Batch processing to fit budget",
+    "difficulty": 2,
+    "q_en": "A public library network is comparing two prompts for its catalog-search assistant. The pilot showed that 4 trials per question are needed for adequate power on the 300-question held-out set. The budget is 90 USD and results are due in two days. Cost estimate:\n```\nper question per trial (both prompts + 2 judge calls), standard: 0.12 USD\n300 questions x 4 trials x 0.12 = 144 USD\n```\nWhich plan meets the power requirement, budget and deadline?",
+    "q_vi": "Một mạng lưới thư viện công cộng so hai prompt cho trợ lý tìm kiếm danh mục sách. Lần chạy thử cho thấy cần 4 trial mỗi câu để đủ power trên bộ held-out 300 câu. Ngân sách là 90 USD và cần kết quả trong hai ngày. Ước tính chi phí như artifact phía trên. Phương án nào đáp ứng yêu cầu power, ngân sách và thời hạn?",
+    "options": [
+      {
+        "en": "Cut to 2 trials per question with standard requests, which costs 72 USD and fits within the budget.",
+        "vi": "Giảm còn 2 trial mỗi câu với request thường, tốn 72 USD và nằm trong ngân sách."
+      },
+      {
+        "en": "Keep 4 trials but cut to 150 questions with standard requests, which costs 72 USD and fits the budget.",
+        "vi": "Giữ 4 trial nhưng giảm còn 150 câu với request thường, tốn 72 USD và vừa ngân sách."
+      },
+      {
+        "en": "Replace the calibrated judge with a cheaper uncalibrated model so that all 4 trials fit within the budget.",
+        "vi": "Thay judge đã hiệu chỉnh bằng model rẻ hơn chưa hiệu chỉnh để cả 4 trial nằm trong ngân sách."
+      },
+      {
+        "en": "Submit generation and then judging through the Message Batches API at half price, about 72 USD.",
+        "vi": "Gửi bước sinh câu trả lời rồi bước chấm qua Message Batches API với giá giảm một nửa, khoảng 72 USD."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "Message Batches API"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Batches API giảm 50% chi phí; hai đợt (sinh rồi chấm) mỗi đợt tối đa 24 giờ vẫn kịp hai ngày, giữ nguyên thiết kế đủ power.",
+      "why_correct_vi": "Thí nghiệm không cần kết quả tức thời, nên xử lý bất đồng bộ qua Message Batches API là phù hợp: 144 × 50% ≈ 72 USD, dưới 90 USD. Phần lớn batch xong trong chưa tới một giờ, chậm nhất 24 giờ, nên cả hai đợt vẫn kịp hạn. Giữ đủ 300 câu × 4 trial như phân tích power yêu cầu.",
+      "why_wrong_vi": "A: 2 trial không đạt power mà lần chạy thử đã xác định. B: bỏ nửa số câu làm tăng nhiễu do chọn câu hỏi, cũng không đạt power. C: judge chưa hiệu chỉnh làm metric mất giá trị — rẻ mà đo sai.",
+      "concept_vi": "Message Batches API: gửi lô request xử lý bất đồng bộ, giá giảm 50%, hợp với eval không cần kết quả tức thì.",
+      "tip_vi": "Khi ràng buộc là chi phí còn thời hạn đủ rộng (≥ 1 ngày), nghĩ tới batch trước khi cắt cỡ mẫu."
+    }
+  },
+  {
+    "id": "D4.4-014",
+    "domain": 4,
+    "objective": "D4.4",
+    "type": "multi",
+    "topic": "Independent trials and clean state",
+    "difficulty": 2,
+    "q_en": "A construction-management company compares two agent configurations that draft change-order summaries using a project workspace. Each of 6 trials per task ran in the same sandbox, one after another. The trace below is from the comparison run.\n```\n[trial 1] task CO-118  read spec.pdf  wrote notes/CO-118.md   result=fail\n[trial 2] task CO-118  read spec.pdf  found notes/CO-118.md -> reused  result=pass\n[trial 3] task CO-118  found notes/CO-118.md -> reused  result=pass\n...\nsandbox reset: none between trials\n```\nWhich TWO actions should the team take? (Choose TWO.)",
+    "q_vi": "Một công ty quản lý xây dựng so hai cấu hình agent soạn bản tóm tắt yêu cầu thay đổi dựa trên workspace của dự án. Mỗi task chạy 6 trial nối tiếp nhau trong cùng một sandbox. Trace từ lần chạy so sánh như artifact phía trên. Đội nên làm HAI việc nào? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Start every trial from a clean, reset environment that holds no files or state from earlier trials.",
+        "vi": "Cho mỗi trial bắt đầu từ môi trường sạch, đã reset, không chứa file hay trạng thái của trial trước."
+      },
+      {
+        "en": "Treat the current results as invalid and rerun the comparison after isolating the trials.",
+        "vi": "Coi kết quả hiện tại là không hợp lệ và chạy lại phép so sau khi đã cô lập các trial."
+      },
+      {
+        "en": "Increase to 12 trials per task so that the reused-notes effect averages out across runs.",
+        "vi": "Tăng lên 12 trial mỗi task để hiệu ứng dùng lại ghi chú được trung bình hoá qua các lần chạy."
+      },
+      {
+        "en": "Keep the results but report only trial 1 for each task, since it is the only uncontaminated one.",
+        "vi": "Giữ kết quả nhưng chỉ báo trial 1 của mỗi task, vì đó là trial duy nhất không bị nhiễm."
+      },
+      {
+        "en": "Compute clustered standard errors by trial number to absorb the dependence between trials.",
+        "vi": "Tính sai số chuẩn theo cụm theo số thứ tự trial để hấp thụ sự phụ thuộc giữa các trial."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "clean, reset environment",
+      "rerun the comparison"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Trial sau dùng lại file trial trước tạo ra, nên các trial không độc lập; phải cô lập môi trường và chạy lại.",
+      "why_correct_vi": "Trial 2, 3 'đạt' nhờ ghi chú trial 1 để lại, không nhờ cấu hình. Mọi cách đọc kết quả (so theo cặp, sai số, khoảng tin cậy) chỉ đúng khi mỗi trial chạy độc lập từ môi trường sạch. Kết quả hiện tại bị nhiễm nên phải chạy lại sau khi reset sandbox giữa các trial.",
+      "why_wrong_vi": "C: thêm trial trong cùng sandbox chỉ thêm trial bị nhiễm. D: chỉ còn 1 trial mỗi task thì mất khả năng ước lượng run-to-run variance mà thiết kế cần. E: cluster SE không sửa được dữ liệu đã nhiễm; nó xử lý cụm câu hỏi, không xử lý rò rỉ trạng thái.",
+      "concept_vi": "Trial phải độc lập: mỗi lần bắt đầu từ môi trường sạch, không dùng lại kết quả hay trạng thái của lần trước.",
+      "tip_vi": "Thấy 'reused' hay 'không reset' trong trace, đáp án đúng là cô lập và chạy lại, không phải chỉnh thống kê."
+    }
+  }
+]

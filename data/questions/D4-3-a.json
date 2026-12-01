@@ -1,0 +1,301 @@
+[
+  {
+    "id": "D4.3-001",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Pairwise judge position bias",
+    "difficulty": 1,
+    "q_en": "An insurer uses Claude to draft claim-decision letters. Every week the team tests a new prompt: an LLM judge compares the new prompt's letter with the current prompt's letter for 400 claims and picks the better one. The new prompt ships if it wins at least 55% of pairs. In the pipeline, the new prompt's letter is always shown as Response 1. Five prompts in a row passed, but the claims-quality reviewers see no improvement. An analyst produced the summary below.\n```\nmetric                               judge   reviewers\npairs where Response 1 was chosen    69%     51%\nagreement judge vs reviewers         60%     -\nagreement reviewer A vs reviewer B   -       83%\n```\nWhich change addresses the cause of the false passes?",
+    "q_vi": "Một công ty bảo hiểm dùng Claude soạn thư thông báo quyết định bồi thường. Mỗi tuần đội thử một prompt mới: LLM judge so thư của prompt mới với thư của prompt đang chạy trên 400 hồ sơ và chọn thư tốt hơn. Prompt mới được phát hành nếu thắng ít nhất 55% số cặp. Trong pipeline, thư của prompt mới luôn được đặt ở vị trí Response 1. Năm prompt liên tiếp đều qua, nhưng nhóm kiểm soát chất lượng không thấy cải thiện gì. Một analyst lập bảng tóm tắt (xem artifact phía trên). Thay đổi nào xử lý đúng nguyên nhân khiến prompt qua cổng sai?",
+    "options": [
+      {
+        "en": "Move the judge to the largest model tier so it reads both letters more carefully and picks with less noise.",
+        "vi": "Chuyển judge sang bậc model lớn nhất để nó đọc kỹ cả hai thư hơn và chọn ít nhiễu hơn."
+      },
+      {
+        "en": "Judge each pair twice with the order swapped, and count a win only when both runs pick the same letter.",
+        "vi": "Chấm mỗi cặp hai lần với thứ tự đảo ngược, và chỉ tính thắng khi cả hai lần cùng chọn một thư."
+      },
+      {
+        "en": "Raise the release gate from 55% to 70% wins so that only prompts that are clearly better can pass the weekly comparison.",
+        "vi": "Nâng cổng phát hành từ 55% lên 70% số cặp thắng để chỉ những prompt tốt hơn rõ rệt mới qua được phép so sánh hằng tuần."
+      },
+      {
+        "en": "Add a sentence to the judge prompt telling it to ignore the order in which the letters appear and to focus only on content.",
+        "vi": "Thêm một câu vào prompt của judge, dặn nó bỏ qua thứ tự xuất hiện của hai thư và chỉ tập trung vào nội dung."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "order swapped",
+      "both runs pick the same letter"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Judge chọn Response 1 ở 69% số cặp trong khi người chỉ 51%: đây là position bias, sửa bằng chấm hai lần đảo thứ tự.",
+      "why_correct_vi": "Thư của prompt mới luôn đứng ở vị trí 1 và judge nghiêng về vị trí 1, nên prompt mới thắng nhờ chỗ đứng chứ không nhờ nội dung. Chấm hai lần với thứ tự đảo và chỉ tính thắng khi hai lần nhất quán triệt tiêu lợi thế vị trí; cặp cho kết quả trái nhau tính hoà. Sau đó đo lại mức khớp với reviewer.",
+      "why_wrong_vi": "A: model lớn hơn không nhắm vào thói quen chọn vị trí, và không có bằng chứng kích thước judge là nguyên nhân. C: nâng ngưỡng chỉ làm prompt qua cổng sai ít đi, lợi thế vị trí vẫn còn trong mọi lần chấm. D: câu dặn trong prompt không phải cơ chế; bias vị trí vẫn có thể còn nguyên và không ai kiểm được.",
+      "concept_vi": "Position bias: trong so cặp, judge thiên về câu ở một vị trí cố định. Cách sửa chuẩn là đảo thứ tự (hoặc xếp ngẫu nhiên) và chỉ tính kết quả khi hai lần chấm đồng ý.",
+      "tip_vi": "Thấy tỉ lệ chọn 'câu đứng trước' của judge cao hơn hẳn của người, nghĩ ngay tới đảo thứ tự; đừng bị hút vào 'model lớn hơn' hay 'nâng ngưỡng'."
+    }
+  },
+  {
+    "id": "D4.3-002",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Verbosity bias in rubric scoring",
+    "difficulty": 2,
+    "q_en": "An online furniture retailer generates product descriptions with Claude. Merchandisers want descriptions of 60 words or fewer because they appear on mobile listing cards. A rubric-based LLM judge scores each description 1-5 in a single call covering accuracy, key features, brand voice and the 60-word limit. Each new prompt that makes descriptions longer scores higher on the judge, yet merchandisers rate it lower. A monthly calibration sample shows:\n```\nlength bucket   n    judge_mean   human_mean\n25-40 words     80   3.6          4.2\n41-60 words     90   4.0          4.0\n61-90 words     70   4.5          3.3\n```\nWhich redesign best removes the bias the data shows?",
+    "q_vi": "Một nhà bán lẻ nội thất trực tuyến dùng Claude viết mô tả sản phẩm. Bộ phận merchandising muốn mô tả không quá 60 từ vì hiển thị trên thẻ sản phẩm di động. Một LLM judge chấm theo rubric cho điểm 1-5 trong một lần gọi duy nhất, gồm độ chính xác, tính năng chính, giọng thương hiệu và giới hạn 60 từ. Prompt mới nào làm mô tả dài hơn đều được judge chấm cao hơn, nhưng merchandiser lại chấm thấp hơn. Mẫu hiệu chỉnh hằng tháng cho số liệu như artifact phía trên. Cách thiết kế lại nào loại bỏ tốt nhất kiểu bias mà dữ liệu cho thấy?",
+    "options": [
+      {
+        "en": "Normalize every judge score by dividing it by the description's word count before comparing prompts.",
+        "vi": "Chuẩn hoá mọi điểm của judge bằng cách chia cho số từ của mô tả trước khi so các prompt."
+      },
+      {
+        "en": "Replace the judge with merchandiser review of every description generated for each new prompt.",
+        "vi": "Thay judge bằng việc merchandiser duyệt mọi mô tả sinh ra cho mỗi prompt mới."
+      },
+      {
+        "en": "Switch the judge from absolute 1-5 scores to pairwise comparison against the current prompt's description.",
+        "vi": "Đổi judge từ chấm điểm tuyệt đối 1-5 sang so cặp với mô tả của prompt đang chạy."
+      },
+      {
+        "en": "Check the 60-word limit in code, state in the rubric that length earns no credit, and score each criterion in a separate judge call.",
+        "vi": "Kiểm giới hạn 60 từ bằng code, ghi rõ trong rubric rằng độ dài không được cộng điểm, và chấm mỗi tiêu chí bằng một lần gọi judge riêng."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "length earns no credit",
+      "separate judge call"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Judge cho bản dài cao hơn người 1,2 điểm và bản ngắn thấp hơn 0,6 điểm: verbosity bias; sửa rubric, tách tiêu chí, đưa luật cứng sang code.",
+      "why_correct_vi": "Giới hạn 60 từ là luật cứng, code kiểm nhanh và chắc hơn judge. Rubric nói rõ độ dài không cộng điểm khiến judge không thưởng cho bản dài, và chấm từng tiêu chí riêng giúp mỗi điểm bám đúng một tiêu chí, so được với nhãn người theo từng tiêu chí. Sau đó vẫn so judge với người trên từng nhóm độ dài.",
+      "why_wrong_vi": "A: chia cho số từ là phạt độ dài một cách máy móc, tạo bias ngược và làm điểm mất ý nghĩa. B: người chấm mọi mô tả quá chậm và đắt; nhãn người dùng để hiệu chỉnh judge chứ không thay judge. C: so cặp vẫn để judge thưởng cho bản dài, lại thêm rủi ro position bias; không nhắm vào nguyên nhân.",
+      "concept_vi": "Verbosity bias: judge cho câu dài điểm cao hơn dù câu ngắn đúng hơn. Cách sửa: rubric nói rõ độ dài không phải tiêu chí, chấm từng tiêu chí, luật đếm được thì để code kiểm.",
+      "tip_vi": "Dấu hiệu là chênh lệch judge trừ người tăng theo độ dài. Phương án 'chuẩn hoá theo số từ' nghe định lượng nhưng chỉ đổi bias này lấy bias khác."
+    }
+  },
+  {
+    "id": "D4.3-003",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Self-preference in judge selection",
+    "difficulty": 2,
+    "q_en": "A hospital network uses Claude to draft patient discharge summaries, and physicians sometimes rewrite them. To decide whether a new prompt is good enough, the team runs a pairwise judge that compares the model's draft with a physician-written summary of the same stay. The eval config is shown below. Physicians prefer the model draft in 44% of pairs; the judge prefers it in 71%. Position is randomized and both versions have similar length.\n```yaml\ngenerator:\n  model: mid-tier-model-2026-05\njudge:\n  model: mid-tier-model-2026-05\n  mode: pairwise\n  order: randomized\n  author_labels: hidden\n```\nWhat should the team change first?",
+    "q_vi": "Một chuỗi bệnh viện dùng Claude soạn bản tóm tắt ra viện, và bác sĩ đôi khi viết lại. Để quyết định prompt mới đã đủ tốt chưa, đội dùng judge so cặp giữa bản nháp của model và bản tóm tắt do bác sĩ viết cho cùng một lượt điều trị. Cấu hình eval như artifact phía trên. Bác sĩ chọn bản của model ở 44% số cặp; judge chọn ở 71%. Thứ tự đã được xếp ngẫu nhiên và hai bản có độ dài tương đương. Đội nên thay đổi gì trước tiên?",
+    "options": [
+      {
+        "en": "Run the judge on a different model from the one that generates the summaries, then re-measure agreement with physicians.",
+        "vi": "Chạy judge trên một model khác với model sinh bản tóm tắt, rồi đo lại mức khớp với bác sĩ."
+      },
+      {
+        "en": "Keep the same judge model but also strip formatting and headings so the judge cannot tell which summary came from a model.",
+        "vi": "Giữ nguyên model judge nhưng bỏ cả định dạng và tiêu đề để judge không nhận ra bản tóm tắt nào do model viết."
+      },
+      {
+        "en": "Ask the same judge to score each pair three times with fresh sampling and take the majority vote as the final result.",
+        "vi": "Yêu cầu chính judge đó chấm mỗi cặp ba lần với lấy mẫu mới và lấy đa số phiếu làm kết quả cuối cùng."
+      },
+      {
+        "en": "Add a rubric line instructing the judge to be equally strict with machine-written and human-written text, whatever the source.",
+        "vi": "Thêm một dòng vào rubric dặn judge nghiêm khắc như nhau với văn bản do máy viết và do người viết, bất kể nguồn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "different model from the one that generates"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Judge và generator cùng một model, judge chấm dễ cho văn của chính nó: self-preference, sửa bằng judge khác model.",
+      "why_correct_vi": "Thứ tự đã ngẫu nhiên và độ dài tương đương nên loại được position và verbosity bias. Còn lại judge trùng model với generator và chọn bản của model nhiều hơn bác sĩ 27 điểm, đúng dấu hiệu self-preference. Đổi judge sang model khác với model đã viết rồi đo lại mức khớp với bác sĩ là cách nhắm đúng nguyên nhân.",
+      "why_wrong_vi": "B: nhãn tác giả đã ẩn sẵn; judge vẫn nhận ra văn phong của chính nó qua nội dung, bỏ định dạng không đổi được điều đó. C: lấy đa số của cùng một judge chỉ giảm nhiễu, bias có hệ thống vẫn còn nguyên. D: câu dặn trong rubric không phải cơ chế, không có gì đảm bảo judge làm theo.",
+      "concept_vi": "Self-preference: judge chấm dễ cho câu do chính model của nó viết. Cách sửa là dùng judge khác model đã sinh câu trả lời, không phải vì model khác 'giỏi hơn' mà vì nó không còn là tác giả.",
+      "tip_vi": "Trong artifact, so dòng model của generator và judge; trùng nhau mà judge thiên về output của model thì nghĩ ngay tới self-preference."
+    }
+  },
+  {
+    "id": "D4.3-004",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Judge drift on anchor set",
+    "difficulty": 2,
+    "q_en": "A logistics company scores its shipment-exception summaries with an LLM judge. It keeps an anchor set of 120 summaries whose outputs were frozen in March and never edited. Rescoring the anchor set in September gives a mean of 4.2, versus 3.8 in March. Nobody changed the summarization prompt. The team's records show:\n```\neval-config.yaml   judge_model: ${PLATFORM_DEFAULT_MODEL}\nrubric.md          last edited 2026-07-02 (added 'proactive tone'), no version tag\nplatform changelog 2026-08-14 PLATFORM_DEFAULT_MODEL -> newer model\n```\nThe product owner wants to report that summary quality rose 0.4 points since March. What should the architect do?",
+    "q_vi": "Một công ty logistics chấm các bản tóm tắt sự cố lô hàng bằng một LLM judge. Đội giữ một bộ neo 120 bản tóm tắt có output được lưu cố định từ tháng 3 và không ai sửa. Chấm lại bộ neo vào tháng 9 cho điểm trung bình 4,2, so với 3,8 hồi tháng 3. Không ai đổi prompt tóm tắt. Hồ sơ của đội như artifact phía trên. Product owner muốn báo cáo rằng chất lượng tóm tắt đã tăng 0,4 điểm từ tháng 3. Kiến trúc sư nên làm gì?",
+    "options": [
+      {
+        "en": "Report the 0.4 gain as real, since the anchor set confirms that the judge has become more sensitive to good summaries.",
+        "vi": "Báo cáo mức tăng 0,4 là thật, vì bộ neo xác nhận rằng judge đã nhạy hơn với các bản tóm tắt tốt."
+      },
+      {
+        "en": "Average the March and September scores so that the trend line absorbs the change in the judge, then publish the blended figure.",
+        "vi": "Lấy trung bình điểm tháng Ba và tháng Chín để đường xu hướng hấp thụ sự thay đổi của judge, rồi công bố con số pha trộn đó."
+      },
+      {
+        "en": "Block the claim, pin the judge to an explicit model ID, version the rubric, and rescore the anchor set on every change.",
+        "vi": "Chặn tuyên bố này, ghim judge vào một model ID tường minh, đánh phiên bản rubric, và chấm lại bộ neo sau mỗi thay đổi."
+      },
+      {
+        "en": "Increase the nightly sample of live traffic that the judge scores so that the trend becomes statistically reliable.",
+        "vi": "Tăng mẫu traffic thật mà judge chấm mỗi đêm để xu hướng trở nên đáng tin về mặt thống kê."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "explicit model ID",
+      "version the rubric",
+      "rescore the anchor set"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Output của bộ neo không đổi mà điểm tăng 0,4: đây là judge drift do model và rubric của judge đổi, không phải chất lượng tăng.",
+      "why_correct_vi": "Bộ neo giữ output cố định nên mọi thay đổi điểm đến từ judge. Cấu hình trỏ qua biến dùng chung đã đổi model, và rubric bị thêm tiêu chí không ghi version. Điểm từ hai judge khác nhau không so thẳng được, nên phải chặn kết luận, ghi thẳng model ID, đánh version rubric và chấm lại bộ neo mỗi khi judge đổi.",
+      "why_wrong_vi": "A: ngược logic — output không đổi thì 'tăng điểm' chính là bằng chứng judge trôi. B: trung bình hai thang đo khác nhau không cho con số có nghĩa. D: mẫu traffic thật đo drift của đầu vào/hệ thống, không phát hiện hay sửa được việc chính judge đổi.",
+      "concept_vi": "Judge drift: chấm lại cùng output mà điểm đổi theo thời gian vì model hoặc rubric của judge đổi. Chống bằng model ID cố định, rubric có version, chấm lại bộ neo định kỳ.",
+      "tip_vi": "Khi đề nhắc tới 'bộ output cố định' mà điểm đổi, loại ngay mọi đáp án kết luận về chất lượng hệ thống."
+    }
+  },
+  {
+    "id": "D4.3-005",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Calibrate judge before gating",
+    "difficulty": 1,
+    "q_en": "A public-sector agency is building an assistant that answers residents' questions about permit requirements. The team has written an LLM judge with a rubric for correctness and completeness, and plans to make it a release gate: a new prompt is blocked automatically if its judge score drops below the current prompt's. Two permit officers can label about 150 answers per month. No one has yet compared the judge's scores with officers' labels. Before giving the judge authority to block releases, what should the team do?",
+    "q_vi": "Một cơ quan nhà nước đang xây trợ lý trả lời câu hỏi của người dân về yêu cầu cấp phép. Đội đã viết một LLM judge với rubric về độ đúng và độ đầy đủ, và định biến nó thành cổng phát hành: prompt mới tự động bị chặn nếu điểm judge thấp hơn prompt đang chạy. Hai cán bộ cấp phép có thể gán nhãn khoảng 150 câu trả lời mỗi tháng. Chưa ai so điểm của judge với nhãn của cán bộ. Trước khi giao cho judge quyền chặn phát hành, đội nên làm gì?",
+    "options": [
+      {
+        "en": "Have the officers review every answer of each new prompt in place of the judge, since human review is the more reliable measure.",
+        "vi": "Để các cán bộ xem xét mọi câu trả lời của mỗi prompt mới thay cho judge, vì chấm bằng người là thước đo đáng tin hơn."
+      },
+      {
+        "en": "Measure the judge's agreement with officer labels on a shared sample, using officer-to-officer agreement as the realistic ceiling.",
+        "vi": "Đo mức khớp của judge với nhãn của cán bộ trên cùng một mẫu, lấy mức khớp giữa hai cán bộ làm mức trần thực tế."
+      },
+      {
+        "en": "Run the judge on the largest model tier, since larger models carry less bias and calibration against human labels is then unnecessary here.",
+        "vi": "Chạy judge trên bậc model lớn nhất, vì model lớn ít bias hơn nên không cần hiệu chỉnh theo nhãn của người trong trường hợp này."
+      },
+      {
+        "en": "Ask the judge to output a confidence value and let it block releases only when its confidence exceeds 0.9 on a given case.",
+        "vi": "Yêu cầu judge xuất một giá trị độ tin cậy và chỉ cho nó chặn phát hành khi độ tin cậy vượt 0,9 ở một trường hợp."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "agreement with officer labels",
+      "realistic ceiling"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Đo mức khớp của judge với nhãn người (calibration) trước, so với mức khớp giữa hai người chấm.",
+      "why_correct_vi": "Judge chỉ đáng tin khi đã được đối chiếu với người chấm chuyên môn. Cho judge và cán bộ chấm cùng một mẫu, so mức khớp; hai cán bộ cũng lệch nhau một phần, nên mức khớp giữa họ là trần thực tế. Đạt gần trần thì mới giao quyền chặn phát hành, sau đó người chỉ cần kiểm định kỳ.",
+      "why_wrong_vi": "A: 150 nhãn/tháng không đủ chấm mọi câu trả lời; nhãn người dùng để hiệu chỉnh judge chứ không thay judge. C: model lớn không miễn được bias, vẫn phải đo. D: độ tin cậy do model tự báo không phải bằng chứng về mức khớp với người.",
+      "concept_vi": "Calibration: so judge với nhãn người trên cùng mẫu, sửa judge cho tới khi ít lệch; inter-annotator agreement là mức trần thực tế của judge.",
+      "tip_vi": "Câu hỏi 'trước khi giao quyền...' thường có đáp án là đo/xác định trước; loại các đáp án dựa vào 'model to hơn' hay 'tự báo độ tin cậy'."
+    }
+  },
+  {
+    "id": "D4.3-006",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "multi",
+    "topic": "Diagnosing multiple judge biases",
+    "difficulty": 3,
+    "q_en": "A law firm uses a pairwise LLM judge to compare clause-risk explanations from two prompt versions before releasing either to associates. The judge runs on a different model family than the generator, and its model ID and rubric version have been pinned since January; anchor-set rescoring is flat. Agreement with senior-associate labels is 62%, while two senior associates agree with each other 81%. The candidate's explanation is always shown first. A slice of the labeled sample:\n```\nslice                              judge picks A   associates pick A\ncandidate shown first (A)          70%             52%\nA longer than B by >40%            78%             49%\nA shorter than B by >40%           55%             58%\n```\nWhich TWO changes target the biases shown in the data? (Choose TWO.)",
+    "q_vi": "Một công ty luật dùng LLM judge so cặp để so phần giải thích rủi ro điều khoản của hai bản prompt trước khi phát hành cho luật sư. Judge chạy trên một dòng model khác với generator, model ID và version rubric được cố định từ tháng 1; chấm lại bộ neo không thấy thay đổi. Mức khớp với nhãn của luật sư cấp cao là 62%, trong khi hai luật sư cấp cao khớp nhau 81%. Bản giải thích của prompt ứng viên luôn được đặt trước. Lát cắt của mẫu có nhãn như artifact phía trên. HAI thay đổi nào nhắm đúng các kiểu bias mà dữ liệu cho thấy? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Judge each pair in both orders, randomize the first order, and count a pair as a tie when the two verdicts disagree.",
+        "vi": "Chấm mỗi cặp theo cả hai thứ tự, xếp ngẫu nhiên thứ tự lần đầu, và tính hoà khi hai kết quả trái nhau."
+      },
+      {
+        "en": "Rewrite the rubric so that length earns no credit and a concise explanation with the same substance ranks higher.",
+        "vi": "Viết lại rubric để độ dài không được cộng điểm và bản giải thích ngắn gọn cùng nội dung được xếp cao hơn."
+      },
+      {
+        "en": "Switch the judge to a model from the same family as the generator so it understands the drafting style.",
+        "vi": "Đổi judge sang model cùng dòng với generator để nó hiểu phong cách soạn thảo."
+      },
+      {
+        "en": "Rescore the anchor set weekly instead of monthly and freeze releases whenever its mean moves.",
+        "vi": "Chấm lại bộ neo hằng tuần thay vì hằng tháng và dừng phát hành mỗi khi điểm trung bình xê dịch."
+      },
+      {
+        "en": "Upgrade the judge to the largest model tier and keep the current single-order pairwise procedure.",
+        "vi": "Nâng judge lên bậc model lớn nhất và giữ cách so cặp một chiều như hiện tại."
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "keywords": [
+      "both orders",
+      "length earns no credit"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Dữ liệu cho thấy position bias (chọn vị trí đầu 70% vs 52%) và verbosity bias (bản dài hơn được chọn 78% vs 49%).",
+      "why_correct_vi": "Vị trí đầu luôn là ứng viên và judge chọn nó nhiều hơn người 18 điểm: chấm hai chiều, tính hoà khi trái nhau xử lý position bias. Khi A dài hơn hẳn, judge chọn A 78% trong khi luật sư chỉ 49%: rubric phải nói rõ độ dài không được cộng điểm.",
+      "why_wrong_vi": "C: judge đã khác dòng model, đổi về cùng dòng sẽ tạo ra self-preference. D: model ID và rubric đã cố định, bộ neo phẳng, nên không có dấu hiệu judge drift; chấm dày hơn không sửa hai bias đang có. E: model lớn hơn không nhắm vào bias, và giữ so cặp một chiều thì position bias vẫn còn.",
+      "concept_vi": "Mỗi kiểu bias có dấu hiệu riêng trong dữ liệu chấm và cách sửa riêng; một judge có thể mắc cùng lúc nhiều kiểu.",
+      "tip_vi": "Đọc từng dòng lát cắt và gọi tên bias; đáp án nào sửa bias không có dấu hiệu (ở đây là drift, self-preference) thì loại."
+    }
+  },
+  {
+    "id": "D4.3-007",
+    "domain": 4,
+    "objective": "D4.3",
+    "type": "single",
+    "topic": "Inter-annotator agreement ceiling",
+    "difficulty": 3,
+    "q_en": "An HR-tech company uses an LLM judge to grade the quality of interview-feedback summaries for hiring managers. After fixing position and verbosity bias, the judge agrees with expert recruiter labels on 76% of items. Two expert recruiters labelling the same items agree with each other on 79%. Most of the remaining disagreements sit in the 'constructive tone' criterion, where recruiters also disagree most among themselves. The engineering lead proposes a three-month project to push judge agreement to 95% before restoring the judge's release-gating role. What is the best response?",
+    "q_vi": "Một công ty HR-tech dùng LLM judge chấm chất lượng bản tóm tắt phản hồi phỏng vấn gửi cho quản lý tuyển dụng. Sau khi sửa position và verbosity bias, judge khớp với nhãn của chuyên gia tuyển dụng ở 76% số mục. Hai chuyên gia chấm cùng các mục thì khớp nhau 79%. Phần lớn chỗ lệch còn lại nằm ở tiêu chí 'giọng văn mang tính xây dựng', cũng là tiêu chí mà hai chuyên gia lệch nhau nhiều nhất. Trưởng nhóm kỹ thuật đề xuất một dự án ba tháng để đẩy mức khớp của judge lên 95% trước khi trả lại vai trò cổng phát hành. Phản hồi tốt nhất là gì?",
+    "options": [
+      {
+        "en": "Treat 76% as near the human ceiling, restore gating with periodic human spot checks, and sharpen the tone criterion if needed.",
+        "vi": "Coi 76% là gần trần của người, khôi phục cổng chặn kèm kiểm tra mẫu định kỳ bằng người, và làm rõ định nghĩa tiêu chí giọng văn nếu cần."
+      },
+      {
+        "en": "Approve the project, because a release gate should not rely on a judge that disagrees with experts on a quarter of items.",
+        "vi": "Duyệt dự án, vì cổng phát hành không nên dựa vào judge lệch với chuyên gia ở một phần tư số mục."
+      },
+      {
+        "en": "Drop the tone criterion from the rubric entirely, since any criterion on which humans and the judge disagree cannot be evaluated.",
+        "vi": "Bỏ hẳn tiêu chí giọng văn khỏi rubric, vì tiêu chí nào người và judge bất đồng thì không đánh giá được."
+      },
+      {
+        "en": "Replace the expert labels with labels from the judge itself so that future agreement measurements are consistent over time.",
+        "vi": "Thay nhãn của chuyên gia bằng nhãn do chính judge tạo ra để các phép đo mức khớp sau này nhất quán theo thời gian."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "near the human ceiling",
+      "periodic human spot checks"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Hai chuyên gia chỉ khớp nhau 79%, nên 76% đã sát mức trần thực tế; đòi 95% là mục tiêu không đạt được.",
+      "why_correct_vi": "Judge được đo bằng cách so với người, mà chính người còn lệch nhau 21%, nên khó mong judge khớp hơn mức đó. Chỗ lệch còn lại tập trung ở tiêu chí mà người cũng lệch, tức vấn đề nằm ở định nghĩa tiêu chí chứ không ở judge. Trả lại quyền chặn kèm kiểm tra định kỳ là đúng; làm rõ tiêu chí sẽ nâng cả trần.",
+      "why_wrong_vi": "B: đặt mục tiêu vượt xa mức khớp giữa người với người là cam kết không thể đạt và lãng phí ba tháng. C: bỏ tiêu chí là làm quá tay; tiêu chí có ích, chỉ cần định nghĩa rõ hơn. D: so judge với chính nó luôn khớp, không còn đo được gì.",
+      "concept_vi": "Inter-annotator agreement là mức trần thực tế cho mức khớp judge–người; judge đạt gần trần thì được xem là đã hiệu chỉnh.",
+      "tip_vi": "Luôn so mức khớp của judge với mức khớp người–người trước khi kết luận judge 'kém'."
+    }
+  }
+]

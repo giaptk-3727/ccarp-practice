@@ -1,0 +1,204 @@
+[
+  {
+    "id": "D2.4-011",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Measuring with token counting",
+    "difficulty": 1,
+    "q_en": "Before redesigning a claims-handling agent's context, an architect wants token counts for each component (tool definitions, system prompt, retrieved policy excerpts and conversation history) without running live traffic through the agent. The figures will be multiplied by the planned monthly call volume to find where the money goes. Which approach fits?",
+    "q_vi": "Trước khi thiết kế lại context của một agent xử lý hồ sơ bồi thường, kiến trúc sư muốn biết số token của từng phần (định nghĩa tool, system prompt, đoạn trích điều khoản truy xuất được và lịch sử hội thoại) mà không phải cho lưu lượng thật chạy qua agent. Các con số sẽ được nhân với khối lượng gọi dự kiến mỗi tháng để biết tiền đang đi về đâu. Cách nào phù hợp?",
+    "options": [
+      {"en": "Call the token counting endpoint with the same system, tools and messages shape, treating each result as an estimate.", "vi": "Gọi endpoint token counting với cùng dạng system, tools và messages, coi mỗi kết quả là con số ước lượng."},
+      {"en": "Estimate tokens as characters divided by four for each component, since tool definitions add no hidden tokens.", "vi": "Ước lượng token bằng số ký tự chia bốn cho từng phần, vì định nghĩa tool không thêm token ẩn nào."},
+      {"en": "Ask the model in a normal request to report how many tokens each section of its own prompt contains.", "vi": "Hỏi model trong một request bình thường xem mỗi phần trong prompt của nó chứa bao nhiêu token."},
+      {"en": "Send each component as a separate live request to production and read the billed usage from the monthly invoice.", "vi": "Gửi từng phần thành một request thật riêng lên production rồi đọc usage bị tính tiền trên hoá đơn tháng."}
+    ],
+    "answer": [0],
+    "keywords": ["token counting endpoint"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Endpoint token counting nhận cùng dạng đầu vào với request thật, miễn phí và cho số ước lượng của từng phần trước khi gửi.",
+      "why_correct_vi": "Endpoint này nhận system prompt, tool và message giống một request tạo message, không tính tiền và có rate limit riêng. Kết quả là ước lượng, có thể lệch chút so với lúc gửi thật, nhưng đủ để tách chi phí theo từng phần rồi nhân với khối lượng gọi. Nó cũng tính cả phần system prompt mà API tự thêm khi request có tool.",
+      "why_wrong_vi": "B: khi có tool, API tự thêm một system prompt riêng cho việc dùng tool, nên nói 'không có token ẩn' là sai và phép chia bốn chỉ là ước đoán thô. C: model không đo được chính xác token của prompt; con số nó báo không đáng tin. D: tốn tiền thật, chạy trên production, và hoá đơn tháng không tách theo từng phần.",
+      "concept_vi": "Đo trước khi cắt: đếm từng phần bằng token counting, nhân với số request mỗi tháng và giá của model.",
+      "tip_vi": "Câu hỏi 'đo trước khi đổi thiết kế' → chọn công cụ đo đúng (token counting / usage), không chọn ước đoán hay hỏi model."
+    }
+  },
+  {
+    "id": "D2.4-012",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Context rot vs window size",
+    "difficulty": 3,
+    "q_en": "An HR policy assistant runs on a model with a 1-million-token context window. Because the full policy library (about 600,000 tokens) now fits, a manager proposes dropping retrieval and sending the whole library with every question. A pilot measured:\n```\ncontext per question        accuracy (300 Qs)   input tokens\nretrieved top-4 excerpts          92%               9,000\nhalf the library                  87%             300,000\nfull library                      83%             600,000\n```\nThe library changes monthly, and questions arrive at about 20,000 a month. What should the architect conclude?",
+    "q_vi": "Trợ lý chính sách nhân sự chạy trên model có context window 1 triệu token. Vì toàn bộ thư viện chính sách (khoảng 600.000 token) giờ đã vừa, một quản lý đề xuất bỏ truy xuất và gửi cả thư viện kèm mỗi câu hỏi. Đợt chạy thử đo được như artifact phía trên. Thư viện đổi hằng tháng, và có khoảng 20.000 câu hỏi mỗi tháng. Kiến trúc sư nên kết luận gì?",
+    "options": [
+      {"en": "Send the full library and cache it, since caching makes the input cost negligible and accuracy will recover after tuning.", "vi": "Gửi cả thư viện và cache nó, vì cache làm chi phí đầu vào không đáng kể và độ chính xác sẽ hồi lại sau khi tinh chỉnh."},
+      {"en": "Send the full library at higher effort, because the accuracy loss comes from too little reasoning over a larger input.", "vi": "Gửi cả thư viện ở effort cao hơn, vì độ chính xác giảm là do suy luận chưa đủ trên đầu vào lớn hơn."},
+      {"en": "Send half the library as a compromise, balancing the cost of retrieval against the accuracy of full context.", "vi": "Gửi một nửa thư viện như phương án dung hoà, cân giữa chi phí truy xuất và độ chính xác của context đầy đủ."},
+      {"en": "Keep retrieval: accuracy falls as context grows, so fitting in the window does not justify loading more tokens.", "vi": "Giữ truy xuất: độ chính xác giảm khi context tăng, nên vừa cửa sổ không phải lý do để nạp thêm token."}
+    ],
+    "answer": [3],
+    "keywords": ["Keep retrieval"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Nhiều context hơn không tự động tốt hơn; số liệu cho thấy context rot, và truy xuất vừa chính xác hơn vừa ít token hơn gần 67 lần.",
+      "why_correct_vi": "Độ chính xác giảm đều từ 92% xuống 83% khi context tăng từ 9.000 lên 600.000 token, đúng hiện tượng context rot: số token càng nhiều, khả năng nhớ lại và độ chính xác càng giảm. Câu hỏi đúng là 'việc cần thông tin gì' chứ không phải 'cửa sổ còn bao nhiêu chỗ'. Truy xuất giữ thông tin cần cho việc với chi phí thấp hơn rất nhiều.",
+      "why_wrong_vi": "A: cache có thể giảm giá đầu vào, nhưng không sửa được độ chính xác thấp hơn; 'sẽ hồi lại sau tinh chỉnh' là giả định không có căn cứ. B: không có dữ liệu cho thấy effort sửa được việc model bị loãng giữa 600.000 token, và effort cao còn tốn thêm đầu ra. C: một nửa thư viện vẫn kém truy xuất cả về độ chính xác lẫn chi phí, không 'dung hoà' gì cả.",
+      "concept_vi": "Context rot: độ chính xác và khả năng nhớ lại giảm khi số token tăng; chọn đưa gì vào context quan trọng như việc context còn chỗ trống.",
+      "tip_vi": "'Giờ đã vừa context window' không phải lý do; xem số liệu chất lượng theo kích thước context."
+    }
+  },
+  {
+    "id": "D2.4-013",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "multi",
+    "topic": "Token tactics by request stage",
+    "difficulty": 2,
+    "q_en": "A media company is documenting where each token-saving measure lives in its request pipeline, using three stages: input preparation, prompt construction and output handling. Reviewers must check that each measure is owned by the right team. Which TWO placements are correct? (Choose TWO.)",
+    "q_vi": "Một công ty truyền thông ghi lại mỗi cách tiết kiệm token nằm ở bước nào trong pipeline request, theo ba bước: chuẩn bị đầu vào (input preparation), dựng prompt (prompt construction) và xử lý đầu ra (output handling). Người rà soát phải kiểm mỗi cách được giao đúng đội phụ trách. Hai cách xếp nào đúng? (Chọn HAI.)",
+    "options": [
+      {"en": "Validating the model's structured output against the schema before storing it belongs to prompt construction.", "vi": "Kiểm output có cấu trúc của model theo schema trước khi lưu thuộc bước dựng prompt."},
+      {"en": "Trimming retrieved articles to the relevant paragraphs belongs to output handling, since it happens after retrieval returns.", "vi": "Cắt bài truy xuất được về các đoạn liên quan thuộc bước xử lý đầu ra, vì nó diễn ra sau khi truy xuất trả kết quả."},
+      {"en": "Summarizing older conversation turns before they are included in the prompt belongs to input preparation.", "vi": "Tóm tắt các lượt hội thoại cũ trước khi đưa vào prompt thuộc bước chuẩn bị đầu vào."},
+      {"en": "Placing stable tool and system content ahead of per-request content belongs to input preparation.", "vi": "Đặt nội dung tool và system ổn định lên trước nội dung đổi theo request thuộc bước chuẩn bị đầu vào."},
+      {"en": "Ordering cacheable sections before per-request content and setting the breakpoint belongs to prompt construction.", "vi": "Xếp các phần cache được lên trước phần đổi theo request và đặt breakpoint thuộc bước dựng prompt."}
+    ],
+    "answer": [2, 4],
+    "keywords": ["input preparation", "prompt construction"],
+    "explain": {
+      "answer_vi": "Đáp án: C, E — Tóm tắt lịch sử là chọn lại nội dung đi vào prompt (chuẩn bị đầu vào); xếp thứ tự và đặt breakpoint là dựng prompt.",
+      "why_correct_vi": "Chuẩn bị đầu vào là chọn và rút gọn nội dung trước khi ghép prompt, nên tóm tắt lịch sử thuộc bước này. Dựng prompt là sắp xếp các phần đã có và đặt cache, nên đưa phần ổn định lên đầu và đặt breakpoint thuộc bước dựng prompt.",
+      "why_wrong_vi": "A: kiểm output theo schema rồi lưu là việc sau khi model trả về, thuộc xử lý đầu ra. B: cắt bài truy xuất là chọn nội dung trước khi ghép prompt, thuộc chuẩn bị đầu vào; 'sau khi truy xuất' không phải 'sau khi model trả về'. D: sắp xếp các phần đã có để cache là dựng prompt, không phải chuẩn bị đầu vào.",
+      "concept_vi": "Chuẩn bị đầu vào = chọn/rút gọn nội dung; dựng prompt = xếp thứ tự và đặt cache; xử lý đầu ra = kiểm và lưu kết quả.",
+      "tip_vi": "Phân biệt bằng câu hỏi: đang đổi nội dung (chuẩn bị đầu vào) hay chỉ đổi thứ tự (dựng prompt)?"
+    }
+  },
+  {
+    "id": "D2.4-014",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Largest saving from usage",
+    "difficulty": 3,
+    "q_en": "An airline's rebooking assistant handles 200,000 requests a month on a mid-tier model (input $3/MTok, 5-minute cache write $3.75/MTok, cache read $0.30/MTok, output $15/MTok). Requests arrive every few seconds during the day. Per-request composition and usage:\n```\ncomponent                          tokens  changes per request?\ntools + system (breakpoint at end)  20,000  no, except line 1: 'req_id: {uuid}'\nretrieved fare rules (3 excerpts)    8,000  yes\nconversation history                 6,000  yes\nusage, every request: cache_creation=20,000  cache_read=0\n```\nEval shows the smallest tier misses the quality floor, and rebooking needs passenger details given early in the conversation. Which single change yields the largest monthly saving without losing task-relevant information?",
+    "q_vi": "Trợ lý đổi chuyến của một hãng hàng không xử lý 200.000 request mỗi tháng trên model bậc trung (đầu vào 3 USD/MTok, ghi cache 5 phút 3,75 USD/MTok, đọc cache 0,30 USD/MTok, đầu ra 15 USD/MTok). Ban ngày request đến cách nhau vài giây. Thành phần và usage của mỗi request như artifact phía trên. Eval cho thấy bậc model nhỏ nhất không đạt ngưỡng chất lượng, và việc đổi chuyến cần thông tin hành khách nói từ đầu hội thoại. Thay đổi đơn lẻ nào tiết kiệm nhiều nhất mỗi tháng mà không mất thông tin cần cho việc?",
+    "options": [
+      {"en": "Trim the three fare-rule excerpts to half their length, saving about 4,000 input tokens on every request that includes them.", "vi": "Cắt ba đoạn trích quy tắc giá vé còn một nửa, bớt khoảng 4.000 token đầu vào ở mọi request có chứa chúng."},
+      {"en": "Move the req_id line after the breakpoint so the 20,000-token prefix is read from cache instead of rewritten.", "vi": "Dời dòng req_id ra sau breakpoint để prefix 20.000 token được đọc từ cache thay vì ghi mới."},
+      {"en": "Truncate the conversation history to the latest turn only, removing about 6,000 input tokens per request.", "vi": "Cắt lịch sử hội thoại chỉ còn đúng lượt mới nhất, bớt khoảng 6.000 token đầu vào mỗi request."},
+      {"en": "Switch the prefix to the 1-hour TTL so each cache entry lives longer between consecutive requests of the same session.", "vi": "Chuyển prefix sang TTL 1 giờ để mỗi bản cache sống lâu hơn giữa các request liền nhau của cùng một phiên."}
+    ],
+    "answer": [1],
+    "keywords": ["Move the req_id line after the breakpoint"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Sửa prefix để cache đọc lại được tiết kiệm khoảng 13.700 USD mỗi tháng, gấp nhiều lần mọi phương án cắt khác.",
+      "why_correct_vi": "Hiện mỗi request ghi mới 20.000 token: 4 tỷ token × 3,75 USD/MTok = 15.000 USD mỗi tháng. Dời req_id ra sau breakpoint, phần này chủ yếu được đọc từ cache: khoảng 4 tỷ × 0,30 = 1.200 USD cộng vài lần ghi lại, tiết kiệm khoảng 13.700 USD. Không có thông tin nào bị bỏ, chỉ đổi vị trí một dòng.",
+      "why_wrong_vi": "A: bớt 4.000 token × 200.000 request × 3 USD/MTok chỉ khoảng 2.400 USD, và cắt đôi quy tắc giá vé có thể mất điều khoản cần cho việc. C: khoảng 3.600 USD nhưng bỏ thông tin hành khách nói từ đầu, vi phạm điều kiện đề. D: prefix vẫn đổi ở mọi request nên TTL dài hơn không giúp, lại làm mỗi lần ghi đắt hơn.",
+      "concept_vi": "Ghi cache ở mọi request đắt hơn cả không dùng cache (1,25 lần giá đầu vào); sửa prefix thường là khoản tiết kiệm lớn nhất và không mất thông tin.",
+      "tip_vi": "Tính từng phương án bằng token × số request × giá; thấy cache_read = 0 trên prefix lớn thì đó gần như luôn là chỗ sửa đầu tiên."
+    }
+  },
+  {
+    "id": "D2.4-015",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Oversized tool results",
+    "difficulty": 2,
+    "q_en": "A property-management agent calls a get_lease tool that returns the full lease record as JSON, about 7,000 tokens including scanned-page OCR text. The agent typically calls it three or four times per conversation, and the results stay in the history for later turns. Answers only use a handful of fields such as rent, term dates and the pet clause. Token counting shows history is now the largest input component. Which change reduces tokens without losing task-relevant information?",
+    "q_vi": "Một agent quản lý bất động sản gọi tool get_lease, tool này trả toàn bộ hồ sơ hợp đồng thuê dưới dạng JSON, khoảng 7.000 token kể cả văn bản OCR của các trang scan. Agent thường gọi tool này ba bốn lần mỗi hội thoại, và kết quả nằm lại trong lịch sử cho các lượt sau. Câu trả lời chỉ dùng vài trường như tiền thuê, ngày bắt đầu và kết thúc, điều khoản vật nuôi. Token counting cho thấy lịch sử giờ là phần đầu vào lớn nhất. Thay đổi nào giảm token mà không mất thông tin cần cho việc?",
+    "options": [
+      {"en": "Remove get_lease from the tool list and include every lease for the property in the system prompt instead.", "vi": "Bỏ get_lease khỏi danh sách tool và đưa mọi hợp đồng thuê của toà nhà vào system prompt."},
+      {"en": "Drop all tool_result blocks from the history after each turn, since they stop counting once the turn ends.", "vi": "Xoá mọi khối tool_result khỏi lịch sử sau mỗi lượt, vì chúng không còn được tính khi lượt kết thúc."},
+      {"en": "Have the tool return only the fields the task uses, with full OCR text available through a separate call on request.", "vi": "Cho tool chỉ trả các trường việc cần dùng, còn văn bản OCR đầy đủ lấy qua một lời gọi riêng khi cần."},
+      {"en": "Move the history before the cache breakpoint so that tool results are cached and stop counting toward input.", "vi": "Dời lịch sử lên trước cache breakpoint để kết quả tool được cache và không còn tính vào đầu vào."}
+    ],
+    "answer": [2],
+    "keywords": ["only the fields the task uses"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Rút gọn kết quả tool về đúng các trường việc cần, phần OCR đầy đủ vẫn lấy được khi thật sự cần.",
+      "why_correct_vi": "Khối tool_use và tool_result trong lịch sử tính token như mọi nội dung khác, nên mỗi lần gọi get_lease để lại khoảng 7.000 token cho mọi lượt sau. Câu trả lời chỉ cần vài trường, nên trả về đúng các trường đó cắt phần lớn số token mà không mất gì; văn bản OCR vẫn lấy được qua lời gọi riêng cho ca hiếm cần đến.",
+      "why_wrong_vi": "A: đưa mọi hợp đồng vào system prompt làm context phình to hơn nhiều, dù có cache thì vẫn kéo theo context rot. B: tool_result vẫn tính token khi nằm trong lịch sử; xoá hết là mất dữ kiện các lượt sau còn cần. D: lịch sử đổi theo từng request; cache không làm token biến mất khỏi đầu vào mà chỉ đổi giá, và cấu trúc lịch sử không thể dời lên trước system.",
+      "concept_vi": "Kết quả tool là một phần của context và tính token ở mọi lượt sau; rút gọn ở bước chuẩn bị đầu vào (trả đúng trường cần) là cách giảm mà không mất thông tin.",
+      "tip_vi": "Lịch sử phình to vì tool trả dư → sửa ở tool (trả ít hơn), không phải xoá lịch sử."
+    }
+  },
+  {
+    "id": "D2.4-016",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "multi",
+    "topic": "Ordering sections for caching",
+    "difficulty": 2,
+    "q_en": "A gaming company's player-support assistant assembles its prompt in the order shown, with one cache breakpoint after section 5:\n```\n1 tool definitions (14 tools, fixed)\n2 support policy and refund rules (fixed)\n3 current server time\n4 game glossary (fixed, updated quarterly)\n5 player ID and account tier\n--- cache breakpoint ---\n6 conversation messages\n```\nUsage shows a fresh cache write on every request. Which TWO sections should move after the breakpoint? (Choose TWO.)",
+    "q_vi": "Trợ lý hỗ trợ người chơi của một công ty game ghép prompt theo thứ tự như artifact phía trên, với một cache breakpoint sau phần 5. Usage cho thấy request nào cũng ghi cache mới. Hai phần nào nên dời ra sau breakpoint? (Chọn HAI.)",
+    "options": [
+      {"en": "Section 3, the current server time", "vi": "Phần 3, giờ hiện tại của server"},
+      {"en": "Section 1, the tool definitions", "vi": "Phần 1, định nghĩa tool"},
+      {"en": "Section 2, the support policy and refund rules", "vi": "Phần 2, chính sách hỗ trợ và quy tắc hoàn tiền"},
+      {"en": "Section 5, the player ID and account tier", "vi": "Phần 5, ID người chơi và hạng tài khoản"},
+      {"en": "Section 4, the game glossary", "vi": "Phần 4, bảng thuật ngữ game"}
+    ],
+    "answer": [0, 3],
+    "keywords": ["current server time", "player ID"],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Giờ server và thông tin người chơi đổi theo request; nằm trước breakpoint thì prefix đổi ở mọi request.",
+      "why_correct_vi": "Cache chỉ đọc lại được khi prefix khớp y nguyên tới breakpoint. Giờ server đổi ở mọi request, còn ID và hạng tài khoản đổi theo người chơi, nên cả hai làm prefix đổi liên tục. Dời chúng ra sau breakpoint (vào phần message), các phần tool, chính sách và thuật ngữ thành prefix ổn định đọc lại được.",
+      "why_wrong_vi": "B: tool cố định và đứng đầu thứ tự là đúng chỗ; dời đi không cần và tool phải giữ y nguyên. C: chính sách cố định, là nội dung nên được cache. E: thuật ngữ chỉ đổi mỗi quý, gần như ổn định; giữ trong prefix thì chỉ ghi lại cache vài lần mỗi năm.",
+      "concept_vi": "Stable before dynamic: phần ổn định đứng trước breakpoint, mọi thứ đổi theo request hay theo người dùng đứng sau.",
+      "tip_vi": "Quét từng phần trước breakpoint với câu hỏi 'có đổi giữa hai request liền nhau không?'."
+    }
+  },
+  {
+    "id": "D2.4-017",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Measure before switching tier",
+    "difficulty": 1,
+    "q_en": "A regional hospital network's appointment-scheduling assistant cost twice its monthly budget last month. The engineering lead wants to move immediately to a smaller model tier to halve the bill. Nobody has yet looked at what each request contains, how large each part is, or whether the prompt cache is actually being read. What should the architect do first?",
+    "q_vi": "Trợ lý đặt lịch khám của một mạng lưới bệnh viện khu vực tháng trước tiêu gấp đôi ngân sách. Trưởng nhóm kỹ thuật muốn chuyển ngay sang bậc model nhỏ hơn để giảm một nửa hoá đơn. Chưa ai xem mỗi request chứa gì, từng phần lớn cỡ nào, hay prompt cache có thật sự được đọc không. Kiến trúc sư nên làm gì trước?",
+    "options": [
+      {"en": "Break down per-request tokens by component, multiply by monthly volume and price, and check the cache usage fields.", "vi": "Tách token mỗi request theo từng phần, nhân với khối lượng gọi hằng tháng và giá, rồi kiểm các trường usage của cache."},
+      {"en": "Switch to the smaller tier for a week and compare the bill, since cost is the binding constraint here.", "vi": "Chuyển sang bậc nhỏ hơn trong một tuần rồi so hoá đơn, vì chi phí là ràng buộc cứng ở đây."},
+      {"en": "Cut the system prompt in half, because instructions are the part of every request the team fully controls.", "vi": "Cắt system prompt còn một nửa, vì chỉ dẫn là phần đội kiểm soát hoàn toàn trong mọi request."},
+      {"en": "Set a lower max_tokens on every request so that output cost alone falls below the budget line.", "vi": "Đặt max_tokens thấp hơn cho mọi request để riêng chi phí đầu ra đã xuống dưới ngân sách."}
+    ],
+    "answer": [0],
+    "keywords": ["Break down per-request tokens by component"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Chưa biết tiền nằm ở phần nào thì chưa chọn được chỗ cắt; đo từng phần và kiểm cache trước.",
+      "why_correct_vi": "Ở nhiều hệ thống, phần lớn chi phí nằm ở token đầu vào, gồm nhiều phần rất khác nhau. Tách từng phần, nhân với khối lượng gọi và giá, rồi đọc cache_creation và cache_read sẽ cho biết cache có hỏng không và phần động nào tốn nhất. Có thể chỉ sửa cache hay cắt phần truy xuất đã đủ, không phải đổi model và chịu rủi ro chất lượng.",
+      "why_wrong_vi": "B: đổi bậc model khi chưa đo là đoán; chưa có eval chất lượng cho một trợ lý y tế, và có thể bỏ qua chỗ lãng phí thật. C: system prompt thường nằm trong prefix đã cache, cắt nó tiết kiệm ít và có thể mất chỉ dẫn. D: max_tokens thấp làm câu trả lời bị cắt, mà đầu ra có thể chỉ là phần nhỏ của hoá đơn.",
+      "concept_vi": "Thứ tự: đo từng phần → cache đúng phần lặp lại → cắt phần động mà việc không cần; đổi model không phải bước đầu tiên.",
+      "tip_vi": "Câu hỏi 'làm gì trước' về chi phí → chọn đo và phân tích thành phần, không chọn hành động cắt ngay."
+    }
+  },
+  {
+    "id": "D2.4-018",
+    "domain": 2,
+    "objective": "D2.4",
+    "type": "single",
+    "topic": "Breakpoint on unique content",
+    "difficulty": 3,
+    "q_en": "A research publisher runs a nightly batch that summarizes 30,000 distinct manuscripts. Each request contains a 2,500-token shared instruction block followed by one manuscript of about 40,000 tokens. A cache breakpoint was placed at the end of the manuscript. Batch usage totals:\n```\ncache_creation_input_tokens   1,275,000,000\ncache_read_input_tokens                  ~0\ninput_tokens                       ~150,000\n```\nEach manuscript is summarized exactly once. What should the team change?",
+    "q_vi": "Một nhà xuất bản học thuật chạy batch hằng đêm tóm tắt 30.000 bản thảo khác nhau. Mỗi request gồm một khối chỉ dẫn dùng chung 2.500 token, theo sau là một bản thảo khoảng 40.000 token. Cache breakpoint được đặt ở cuối bản thảo. Tổng usage của batch như artifact phía trên. Mỗi bản thảo chỉ được tóm tắt đúng một lần. Đội nên thay đổi gì?",
+    "options": [
+      {"en": "Switch to the 1-hour TTL so that the manuscripts stay cached long enough for the rest of the batch to read them back.", "vi": "Chuyển sang TTL 1 giờ để các bản thảo được cache đủ lâu cho phần còn lại của batch đọc lại."},
+      {"en": "Keep the breakpoint and run the batch faster, so that more requests fall within the 5-minute cache window of each write.", "vi": "Giữ breakpoint và chạy batch nhanh hơn để nhiều request rơi vào khung cache 5 phút của mỗi lần ghi hơn."},
+      {"en": "Combine manuscripts into fewer, larger requests, so that fewer separate cache writes occur during the whole batch run.", "vi": "Gộp bản thảo thành ít request lớn hơn, để toàn bộ lượt chạy batch có ít lần ghi cache riêng lẻ hơn."},
+      {"en": "Move the breakpoint to the end of the shared instructions, so unique manuscripts stop paying the cache write premium.", "vi": "Dời breakpoint về cuối khối chỉ dẫn dùng chung, để bản thảo không lặp lại thôi phải trả phụ phí ghi cache."}
+    ],
+    "answer": [3],
+    "keywords": ["end of the shared instructions"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Breakpoint đặt sau nội dung không bao giờ lặp lại nên batch trả phụ phí ghi cho 1,275 tỷ token mà không đọc lại lần nào.",
+      "why_correct_vi": "30.000 × 42.500 token = 1,275 tỷ token bị ghi vào cache, mỗi token trả 1,25 lần giá đầu vào, trong khi mỗi bản thảo chỉ dùng một lần nên không có lần đọc nào. Chỉ khối chỉ dẫn là thật sự lặp lại; đặt breakpoint ở cuối khối đó thì phần lặp được đọc lại, còn bản thảo tính giá đầu vào thường, không còn phụ phí ghi.",
+      "why_wrong_vi": "A: bản thảo không bao giờ được yêu cầu lại, nên giữ cache lâu hơn chẳng có ai đọc, mà ghi 1 giờ còn đắt hơn (2 lần giá đầu vào). B: chạy nhanh không tạo ra lần đọc nào vì mỗi prefix tới breakpoint đều khác nhau. C: gộp bản thảo vẫn ghi cùng lượng token không dùng lại, lại làm context dài hơn và dễ giảm chất lượng tóm tắt.",
+      "concept_vi": "Cache chỉ có lời khi prefix được đọc lại; đặt breakpoint sau nội dung duy nhất là trả phụ phí ghi 1,25 lần mà không thu về gì, tệ hơn không cache.",
+      "tip_vi": "Usage có cache_creation khổng lồ và cache_read gần 0 trên nội dung dùng một lần → dời breakpoint về cuối phần dùng chung."
+    }
+  }
+]

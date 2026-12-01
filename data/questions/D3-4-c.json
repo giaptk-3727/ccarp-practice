@@ -1,0 +1,137 @@
+[
+ {
+  "id": "D3.4-021",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "multi",
+  "topic": "Feeding production findings back to eval",
+  "difficulty": 2,
+  "q_en": "A national library's cataloging agent creates records for newly acquired books. Its fixed regression eval passes, but a new production metric, the rate at which catalogers correct records sliced by material type, flagged that multi-volume series often get the wrong volume number. No case like this exists in the eval set. The team wants the failure to be caught before release next time, not only after it reaches the catalog. Which TWO steps should come next? (Choose TWO.)",
+  "q_vi": "Agent biên mục của một thư viện quốc gia tạo bản ghi cho sách mới nhập. Bộ regression eval cố định của nó vẫn đạt, nhưng một metric production mới — tỉ lệ cán bộ biên mục sửa bản ghi, chia theo loại tài liệu — báo rằng các bộ sách nhiều tập thường bị ghi sai số tập. Bộ eval không có ca nào như vậy. Đội muốn lần sau lỗi này bị bắt trước khi phát hành, chứ không chỉ sau khi đã vào danh mục. HAI bước nào nên làm tiếp theo? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Read transcripts of the failing records to see what the failure actually looks like.",
+    "vi": "Đọc transcript của các bản ghi lỗi để thấy lỗi thật sự trông ra sao."
+   },
+   {
+    "en": "Add representative multi-volume cases to the fixed regression eval set.",
+    "vi": "Thêm các ca bộ sách nhiều tập tiêu biểu vào bộ regression eval cố định."
+   },
+   {
+    "en": "Replace the eval set with a fresh random sample on each run so it stays current.",
+    "vi": "Thay bộ eval bằng một mẫu ngẫu nhiên mới ở mỗi lần chạy để luôn cập nhật."
+   },
+   {
+    "en": "Retire the production metric once the eval set covers this case.",
+    "vi": "Bỏ metric production khi bộ eval đã bao ca này."
+   },
+   {
+    "en": "Wait for patron complaints to estimate how widespread the issue is.",
+    "vi": "Chờ khiếu nại của bạn đọc để ước tính vấn đề lan rộng tới đâu."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "Read transcripts",
+   "fixed regression eval set"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Đọc transcript để hiểu kiểu lỗi, rồi đưa đúng kiểu ca đó vào bộ eval cố định để lần sau chặn được trước khi phát hành.",
+   "why_correct_vi": "Giám sát production bắt được ca bộ eval chưa nghĩ tới, nhưng chỉ sau khi lỗi đã xảy ra. Đọc transcript các bản ghi lỗi cho thấy lỗi trông ra sao (ví dụ model lấy số tập từ trường nào), từ đó dựng các ca tiêu biểu đưa vào bộ eval cố định. Từ đó mọi lần đổi model hay prompt đều được kiểm trên kiểu ca này trước khi lên production.",
+   "why_wrong_vi": "C: thay bộ eval mỗi lần làm mất khả năng so sánh giữa các version. D: hai lớp bù cho nhau; bỏ metric production thì mất khả năng bắt các ca mới tiếp theo. E: khiếu nại của bạn đọc thưa và đến muộn, trong khi đội đã có tín hiệu tốt hơn.",
+   "concept_vi": "Vòng phản hồi: giám sát production phát hiện → đọc transcript để hiểu → bổ sung ca vào bộ eval cố định. Phản hồi người dùng có giá trị nhưng thưa và muộn.",
+   "tip_vi": "Đáp án nói \"bỏ một lớp vì đã có lớp kia\" hay \"thay bộ eval liên tục\" gần như luôn sai."
+  }
+ },
+ {
+  "id": "D3.4-022",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Shared service name hides changes",
+  "difficulty": 1,
+  "q_en": "A telecom operator runs three separately deployed agent services: plan recommendations, billing explanations and outage notices. Last week someone changed the prompt in one of them, and the error-correction rate on the shared dashboard rose, but the team cannot tell which service changed or when. Their OpenTelemetry resource configuration:\n```\nplans-agent:   OTEL_SERVICE_NAME=agent-platform\nbilling-agent: OTEL_SERVICE_NAME=agent-platform\noutage-agent:  OTEL_SERVICE_NAME=agent-platform\nall three:     OTEL_RESOURCE_ATTRIBUTES=deployment.environment=prod\n```\nWhich change best closes this gap?",
+  "q_vi": "Một nhà mạng viễn thông chạy ba service agent triển khai riêng: gợi ý gói cước, giải thích hoá đơn và thông báo sự cố mạng. Tuần trước có người đổi prompt ở một trong ba service, và tỉ lệ phải sửa lỗi trên dashboard chung tăng lên, nhưng đội không biết service nào đã đổi hay đổi khi nào. Cấu hình resource OpenTelemetry của họ như artifact phía trên. Thay đổi nào lấp lỗ hổng này tốt nhất?",
+  "options": [
+   {
+    "en": "Give each service its own OTEL_SERVICE_NAME and set service.version in the resource attributes.",
+    "vi": "Cho mỗi service một OTEL_SERVICE_NAME riêng và đặt service.version trong resource attribute."
+   },
+   {
+    "en": "Merge the three services into one deployment so that the single name is accurate.",
+    "vi": "Gộp ba service vào một bản triển khai để một tên chung trở nên chính xác."
+   },
+   {
+    "en": "Add the service name to every log message body as free text so that people can search it.",
+    "vi": "Thêm tên service vào thân mọi thông điệp log dưới dạng văn bản tự do để mọi người tìm kiếm được."
+   },
+   {
+    "en": "Create a separate dashboard for each team that reads the shared service name and filters by hand.",
+    "vi": "Tạo dashboard riêng cho từng đội, đọc cùng một tên service dùng chung và lọc thủ công."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "service.version"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Tên service riêng và service.version làm mỗi lần đổi cấu hình hiện ra như một version mới của đúng service đó.",
+   "why_correct_vi": "Ba service cùng một tên nên mọi metric bị gộp, không chia được theo service. Đặt OTEL_SERVICE_NAME khác nhau tách dữ liệu theo service; thêm service.version vào resource attributes cho phép thấy tỉ lệ sửa thay đổi đúng ở version nào, tức đúng lần đổi prompt nào.",
+   "why_wrong_vi": "B: gộp kiến trúc để khớp với telemetry là làm ngược và vẫn không có version. C: văn bản tự do trong log khó truy vấn, không thành thuộc tính để chia lát cắt metric. D: dashboard riêng vẫn đọc cùng một tên nên vẫn không tách được dữ liệu.",
+   "concept_vi": "Thuộc tính resource (service.name, service.version) là chiều chia lát cắt cơ bản; thiếu chúng thì một thay đổi cấu hình không để lại dấu vết trên dashboard.",
+   "tip_vi": "Khi mọi service dùng chung một tên, đáp án là đặt tên riêng và gắn version."
+  }
+ },
+ {
+  "id": "D3.4-023",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "multi",
+  "topic": "Empty tool results in a multi-agent system",
+  "difficulty": 2,
+  "q_en": "A market-research firm runs a multi-agent system: an orchestrator dispatches subagents that search news and filings, then synthesizes a report. For nine days a subagent's search tool silently hit its quota and returned empty result lists with a success status; the orchestrator kept producing confident reports from the model's prior knowledge. HTTP errors, latency and daily token totals looked normal. Which TWO instrumentation additions would have surfaced the failure and let the team trace affected reports? (Choose TWO.)",
+  "q_vi": "Một công ty nghiên cứu thị trường chạy hệ thống nhiều agent: orchestrator giao việc cho các subagent tìm tin tức và hồ sơ công bố, rồi tổng hợp thành báo cáo. Trong chín ngày, tool tìm kiếm của một subagent âm thầm chạm hạn mức và trả về danh sách kết quả rỗng với trạng thái thành công; orchestrator vẫn tạo báo cáo đầy tự tin dựa vào kiến thức sẵn có của model. Lỗi HTTP, độ trễ và tổng token mỗi ngày trông bình thường. HAI bổ sung gắn đo nào lẽ ra đã làm lỗi lộ ra và giúp đội lần ra các báo cáo bị ảnh hưởng? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Record each tool call's outcome, including empty results, as a metric sliced by tool and subagent.",
+    "vi": "Ghi kết quả của mỗi tool call, kể cả kết quả rỗng, thành metric chia theo tool và subagent."
+   },
+   {
+    "en": "Nest subagent spans under the orchestrator's trace so each report links to the tool calls behind it.",
+    "vi": "Lồng span của subagent dưới trace của orchestrator để mỗi báo cáo nối được với các tool call đứng sau nó."
+   },
+   {
+    "en": "Alert on HTTP 5xx errors returned by the orchestrator.",
+    "vi": "Cảnh báo khi orchestrator trả về lỗi HTTP 5xx."
+   },
+   {
+    "en": "Track the p95 end-to-end latency of report generation.",
+    "vi": "Theo dõi p95 độ trễ đầu cuối của việc tạo báo cáo."
+   },
+   {
+    "en": "Track total daily tokens across all agents.",
+    "vi": "Theo dõi tổng token mỗi ngày trên mọi agent."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "empty results",
+   "Nest subagent spans"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Metric kết quả tool (kể cả rỗng) theo từng tool và subagent làm lỗi lộ ra; trace lồng nhau cho biết báo cáo nào bị ảnh hưởng.",
+   "why_correct_vi": "Tool trả về thành công với danh sách rỗng là lỗi lặng lẽ: không có lỗi HTTP, độ trễ còn giảm. Ghi kết quả từng tool call thành metric chia theo tool và subagent sẽ thấy tỉ lệ kết quả rỗng nhảy vọt ngay ngày đầu. Lồng span của subagent dưới trace của orchestrator cho phép đi từ một báo cáo tới đúng các lời gọi tìm kiếm phía sau, để xác định các báo cáo cần thu hồi.",
+   "why_wrong_vi": "C: tool trả về trạng thái thành công nên không có lỗi 5xx. D: tìm kiếm rỗng không làm chậm, độ trễ không phản ánh lỗi. E: tổng token cộng chung mọi agent bị pha loãng và hầu như không đổi.",
+   "concept_vi": "Trong hệ thống nhiều agent, lỗi của một bước cộng dồn qua các bước sau. Cần tín hiệu theo từng tool/subagent (kể cả \"thành công nhưng rỗng\") và trace nối cả chuỗi giao việc.",
+   "tip_vi": "\"Thành công nhưng rỗng\" là dấu hiệu cần metric theo kết quả nội dung, không phải theo mã trạng thái."
+  }
+ }
+]

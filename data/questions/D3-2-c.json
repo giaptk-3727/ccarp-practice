@@ -1,0 +1,77 @@
+[
+  {
+    "id": "D3.2-021",
+    "domain": 3,
+    "objective": "D3.2",
+    "type": "single",
+    "topic": "Secrets in tool results",
+    "difficulty": 2,
+    "q_en": "An online gaming platform's SRE agent helps on-call engineers diagnose outages. One of its tools returns a service's configuration. A trace excerpt:\n```\ntool_call   get_service_config service=matchmaking\ntool_result {'replicas': 12,\n             'db_url': 'postgres://mm_admin:<password>@db7:5432/mm',\n             'cache_ttl': 30, 'queue': 'mm-events'}\n```\nTraces are retained for 90 days and are readable by the whole engineering organisation. The agent never needs to connect to the database itself. What should change?",
+    "q_vi": "Agent SRE của một nền tảng game trực tuyến giúp kỹ sư trực sự cố chẩn đoán lỗi. Một tool của nó trả về cấu hình của dịch vụ. Đoạn trace ở artifact phía trên. Trace được giữ 90 ngày và cả khối kỹ thuật đọc được. Agent không bao giờ cần tự kết nối vào cơ sở dữ liệu. Cần đổi gì?",
+    "options": [
+      {"en": "Shorten trace retention to 7 days so that the password stays exposed for less time.", "vi": "Rút thời gian giữ trace xuống 7 ngày để mật khẩu bị lộ trong thời gian ngắn hơn."},
+      {"en": "Change the tool to return the configuration with credentials removed; secrets stay on the server side.", "vi": "Sửa tool để trả cấu hình đã bỏ credential; secret ở lại phía server."},
+      {"en": "Tell the agent never to repeat connection strings in its answers to on-call engineers.", "vi": "Dặn agent không bao giờ nhắc lại chuỗi kết nối trong câu trả lời cho kỹ sư trực."},
+      {"en": "Restrict trace access to the SRE team while keeping the tool's output unchanged.", "vi": "Giới hạn quyền đọc trace cho đội SRE, giữ nguyên đầu ra của tool."}
+    ],
+    "answer": [1],
+    "keywords": ["credentials removed"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Kết quả tool cũng là context và cũng vào trace; tool không được trả secret mà agent không cần.",
+      "why_correct_vi": "Mật khẩu mm_admin đi vào context qua kết quả tool, rồi nằm trong trace cả khối kỹ thuật đọc được trong 90 ngày. Agent chỉ cần số replica, TTL, tên queue để chẩn đoán, không cần kết nối DB, nên tool trả cấu hình đã bỏ credential là bịt tận gốc: secret không bao giờ rời phía server.",
+      "why_wrong_vi": "A: rút thời gian giữ chỉ giảm cửa sổ lộ, mật khẩu vẫn vào context và trace mỗi lần gọi. C: mật khẩu vẫn trong context, lời dặn không chống được prompt injection. D: thu hẹp người đọc trace vẫn để secret nằm trong trace và trong context của model.",
+      "concept_vi": "Chỗ lộ credential không chỉ là prompt và tham số tool mà còn là kết quả tool, log và trace; mọi thứ model thấy đều có thể bị ghi lại hay bị dụ chép ra.",
+      "tip_vi": "Hãy rà cả chiều về của tool: kết quả trả về có mang secret không?"
+    }
+  },
+  {
+    "id": "D3.2-022",
+    "domain": 3,
+    "objective": "D3.2",
+    "type": "single",
+    "topic": "Per-customer credentials",
+    "difficulty": 3,
+    "q_en": "An accounting-software vendor offers an AI bookkeeping agent to 900 small-business customers and runs it on Claude Managed Agents. Today all agents reach the ledger API through one integration credential that can read every customer's books; each agent is told which customer it serves through its system prompt. A support case shows one customer's agent answering with another customer's invoice totals after a user typed a different company's name into the chat. What is the most direct fix?",
+    "q_vi": "Một nhà cung cấp phần mềm kế toán cung cấp agent ghi sổ cho 900 khách hàng doanh nghiệp nhỏ, chạy trên Claude Managed Agents. Hiện mọi agent gọi API sổ cái qua một credential tích hợp duy nhất đọc được sổ sách của mọi khách hàng; mỗi agent được cho biết nó phục vụ khách hàng nào qua system prompt. Một ca hỗ trợ cho thấy agent của một khách hàng trả lời bằng tổng hoá đơn của khách hàng khác sau khi người dùng gõ tên một công ty khác vào khung chat. Cách sửa trực tiếp nhất là gì?",
+    "options": [
+      {"en": "Have the system prompt check that any company name typed by the user matches the customer the session serves.", "vi": "Cho system prompt kiểm tên công ty do người dùng gõ có khớp với khách hàng mà session phục vụ không."},
+      {"en": "Add an output filter that blocks invoice totals belonging to customers other than the session's own customer, before display.", "vi": "Thêm bộ lọc đầu ra chặn tổng hoá đơn thuộc khách hàng khác với khách của session, trước khi hiển thị."},
+      {"en": "Give each customer a credential reaching only its own ledger, kept in a per-customer vault attached at session creation.", "vi": "Cấp cho mỗi khách hàng một credential chỉ với tới sổ cái của chính họ, lưu trong vault riêng của khách đó và gắn khi tạo session."},
+      {"en": "Log the customer ID on every ledger call and review cross-customer access in a weekly report sent to the security team.", "vi": "Ghi mã khách hàng vào mỗi lệnh gọi sổ cái và rà truy cập chéo khách hàng trong báo cáo hằng tuần gửi đội bảo mật."}
+    ],
+    "answer": [2],
+    "keywords": ["per-customer vault"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Ranh giới giữa khách hàng phải nằm ở credential, không ở system prompt; vault theo từng khách gắn lúc tạo session.",
+      "why_correct_vi": "Một credential đọc được mọi sổ sách nghĩa là mọi agent có quyền của toàn hệ thống, và ranh giới duy nhất là một câu trong prompt; người dùng gõ tên khác là vượt được. Credential theo khách hàng chỉ với tới sổ cái của khách đó, gắn vào session qua vault_ids, thì API sổ cái tự từ chối dữ liệu của người khác, bất kể model bị dụ thế nào.",
+      "why_wrong_vi": "A: vẫn là kiểm soát bằng lời dặn với model. B: lọc sau là quá muộn, dữ liệu khách khác đã vào context và có thể lộ dưới dạng tổng hợp. D: ghi log và rà hằng tuần chỉ phát hiện sau khi lộ, không chặn được.",
+      "concept_vi": "Leo thang quyền giữa các tenant xảy ra khi mọi request dùng chung một danh tính mạnh; mỗi tenant hay người dùng cần credential riêng, phạm vi riêng.",
+      "tip_vi": "Khi ranh giới giữa khách hàng chỉ được giữ bằng 'system prompt cho biết khách nào', đó là lỗ hổng cần chỉ ra."
+    }
+  },
+  {
+    "id": "D3.2-023",
+    "domain": 3,
+    "objective": "D3.2",
+    "type": "single",
+    "topic": "Priority gap before external access",
+    "difficulty": 2,
+    "q_en": "A university is about to open its admissions assistant, used so far only by internal staff, to counsellors at partner high schools. Before go-live the architect has one review session. The integration design:\n```\nUsers:            staff (SSO), partner counsellors (new, federated SSO)\nAdmissions calls: identity = svc_admissions (reads all applicants)\nDoc retrieval:    whole store; prompt says partners see only their own applicants\nCredentials:      held in a secrets manager, injected server-side by the tools\n```\nWhich gap should the review prioritise?",
+    "q_vi": "Một trường đại học sắp mở trợ lý tuyển sinh, tới nay chỉ cán bộ nội bộ dùng, cho cán bộ tư vấn ở các trường THPT đối tác. Trước khi chạy thật, kiến trúc sư có một buổi rà duy nhất. Thiết kế tích hợp ở artifact phía trên. Đợt rà nên ưu tiên lỗ hổng nào?",
+    "options": [
+      {"en": "Credential exposure, because a secrets manager can leak values if it is ever misconfigured or if its access policy is too wide.", "vi": "Lộ credential, vì kho secret có thể làm lộ giá trị nếu bị cấu hình sai hoặc chính sách truy cập quá rộng."},
+      {"en": "Prompt wording, because the partner rule should be repeated in every user turn as well as in the system prompt.", "vi": "Câu chữ của prompt, vì luật cho đối tác nên được nhắc lại ở mọi lượt người dùng chứ không chỉ trong system prompt."},
+      {"en": "Logging, because partner usage needs its own dashboard and alerts before the launch date next month.", "vi": "Ghi log, vì việc sử dụng của đối tác cần dashboard và cảnh báo riêng trước ngày ra mắt tháng sau."},
+      {"en": "Authorization: run tool calls as each user and enforce partner scope at retrieval, or partners reach every applicant.", "vi": "Phân quyền: chạy tool call bằng danh tính từng người và áp phạm vi đối tác ở lớp truy xuất, nếu không đối tác với tới mọi thí sinh."}
+    ],
+    "answer": [3],
+    "keywords": ["enforce partner scope at retrieval"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Credential đã xử lý đúng; lỗ hổng lớn là leo thang quyền khi người ngoài dùng tài khoản dịch vụ đọc mọi thí sinh và RBAC bằng lời dặn.",
+      "why_correct_vi": "Dòng credential đã đúng mẫu: secret trong kho, tool chèn phía server. Hai dòng còn lại khiến cán bộ tư vấn của trường đối tác, người ngoài tổ chức, có quyền của svc_admissions và đọc được mọi tài liệu, chỉ bị chặn bằng một câu trong prompt. Mở cho người ngoài làm rủi ro này thành rò rỉ dữ liệu thí sinh, nên phải chạy bằng danh tính từng người và lọc ở lớp truy xuất trước khi ra mắt.",
+      "why_wrong_vi": "A: thiết kế credential đã đúng; rủi ro 'nếu cấu hình sai' là chung chung, không phải lỗ hổng trong bản thiết kế. B: nhắc lời dặn nhiều lần vẫn không phải kiểm soát truy cập. C: dashboard là việc làm sau; nó không chặn được việc đối tác đọc hồ sơ ngoài quyền.",
+      "concept_vi": "Rà thiết kế bằng hai câu hỏi (credential nằm đâu, request chạy bằng danh tính của ai) để tìm đúng lỗ hổng, rồi ưu tiên cái biến thành sự cố ngay khi mở cho người ngoài.",
+      "tip_vi": "Đừng chọn rủi ro ở dòng đã làm đúng chỉ vì nghe 'bảo mật'; tìm dòng còn sai."
+    }
+  }
+]

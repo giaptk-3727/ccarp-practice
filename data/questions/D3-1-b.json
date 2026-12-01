@@ -1,0 +1,255 @@
+[
+  {
+    "id": "D3.1-011",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "multi",
+    "topic": "SDK permission evaluation order",
+    "difficulty": 2,
+    "q_en": "An edtech company's essay-feedback agent runs on the Claude Agent SDK with a PreToolUse hook, allowedTools, disallowedTools and a canUseTool callback. Students' essays sometimes contain text that tries to steer the agent, so the team wants to be sure which layer actually stops a forbidden call such as deleting a gradebook entry. During the design review the team debates how a tool call is evaluated. Which TWO statements are correct? (Choose TWO.)",
+    "q_vi": "Agent nhận xét bài luận của một công ty edtech chạy trên Claude Agent SDK, có hook PreToolUse, allowedTools, disallowedTools và callback canUseTool. Bài luận của học sinh đôi khi chứa câu cố lái agent, nên đội muốn chắc lớp nào thật sự chặn được một lệnh gọi bị cấm, như xoá một mục trong sổ điểm. Trong buổi rà thiết kế, đội tranh luận về cách một lệnh gọi tool được xét. Hai phát biểu nào đúng? (Chọn HAI.)",
+    "options": [
+      {"en": "A matching deny rule in disallowedTools rejects the call even if the PreToolUse hook returned allow.", "vi": "Deny rule khớp trong disallowedTools từ chối lệnh gọi kể cả khi hook PreToolUse đã trả về allow."},
+      {"en": "A tool missing from allowedTools is hidden from Claude, so it cannot be requested at all.", "vi": "Tool không có trong allowedTools bị ẩn khỏi Claude, nên không thể được gọi tới."},
+      {"en": "Under bypassPermissions, a matching deny rule in disallowedTools still blocks the call.", "vi": "Ở bypassPermissions, deny rule khớp trong disallowedTools vẫn chặn lệnh gọi."},
+      {"en": "The canUseTool callback is consulted before deny rules, so the app can override any deny.", "vi": "Callback canUseTool được xét trước deny rule, nên app có thể ghi đè mọi deny."},
+      {"en": "Under bypassPermissions, only the tools listed in allowedTools are able to run.", "vi": "Ở bypassPermissions, chỉ tool có trong allowedTools mới chạy được."}
+    ],
+    "answer": [0, 2],
+    "keywords": ["even if the PreToolUse hook returned allow", "still blocks"],
+    "explain": {
+      "answer_vi": "Đáp án: A, C — Deny rule thắng cả hook trả allow lẫn bypassPermissions.",
+      "why_correct_vi": "Thứ tự xét là hook, deny rule, ask rule, permission mode, allow rule, rồi canUseTool. Hook trả allow vẫn đi tiếp tới bước deny rule, và deny khớp thì lệnh gọi bị từ chối. Deny rule nằm trước permission mode nên chặn được cả ở bypassPermissions. Vì vậy thao tác cấm như xoá sổ điểm nên đặt ở disallowedTools.",
+      "why_wrong_vi": "B: allowedTools chỉ tự duyệt trước, không ẩn tool; muốn ẩn hẳn thì đưa vào disallowedTools. D: canUseTool là bước cuối cùng, sau deny rule, nên không ghi đè được deny. E: bypassPermissions duyệt cả tool ngoài allowedTools ở bước permission mode.",
+      "concept_vi": "Hook → deny → ask → permission mode → allow → canUseTool. Thứ chặn chắc chắn là deny rule.",
+      "tip_vi": "Nhớ 'deny đứng thứ hai, allow đứng thứ năm' là gỡ được hầu hết câu hỏi về thứ tự xét quyền."
+    }
+  },
+  {
+    "id": "D3.1-012",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Tools that reduce handoffs",
+    "difficulty": 2,
+    "q_en": "An HR shared-services agent answers employee questions about leave and benefits and files leave requests for manager approval. During a least-privilege review, the architect has this usage data:\n```\ntool                   needed for task?  calls/week  note\nget_leave_balance      yes               8,300\nsubmit_leave_request   yes               2,150\nget_own_payslip_pdf    no                3,900       without it, ~3,900 tickets/wk go to payroll staff\npost_company_announce  no                4           used once for a holiday notice\nscreen_candidate_cv    no                0           'for recruiting later'\n```\nWhich of the tools not strictly needed for the task should be kept?",
+    "q_vi": "Agent dịch vụ nhân sự dùng chung trả lời nhân viên về phép năm, phúc lợi và nộp đơn nghỉ phép để quản lý duyệt. Trong đợt rà quyền tối thiểu, kiến trúc sư có số liệu dùng tool ở artifact phía trên. Trong các tool không bắt buộc cho việc được giao, tool nào nên giữ?",
+    "options": [
+      {"en": "post_company_announce, because it has a legitimate business use and was used without incident.", "vi": "post_company_announce, vì nó có công dụng hợp lệ và đã dùng mà không gây sự cố."},
+      {"en": "get_own_payslip_pdf, because it is used daily and removing it would push thousands of requests to payroll staff.", "vi": "get_own_payslip_pdf, vì ngày nào cũng dùng và bỏ đi sẽ đẩy hàng nghìn yêu cầu sang nhân viên tính lương."},
+      {"en": "screen_candidate_cv, because recruiting is a likely next use case for the same agent.", "vi": "screen_candidate_cv, vì tuyển dụng nhiều khả năng là việc tiếp theo của chính agent này."},
+      {"en": "None of them; least privilege allows only tools strictly required to complete the defined task.", "vi": "Không giữ tool nào; quyền tối thiểu chỉ cho phép tool bắt buộc để làm xong việc được giao."}
+    ],
+    "answer": [1],
+    "keywords": ["get_own_payslip_pdf"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Tool dùng thường xuyên và giúp bớt chuyển tay thì giữ, dù không bắt buộc.",
+      "why_correct_vi": "get_own_payslip_pdf thuộc nhóm 'dùng thường xuyên, bớt chuyển tay': khoảng 3.900 lần mỗi tuần, thiếu nó thì từng ấy yêu cầu chuyển sang người. Tên tool cũng cho thấy nó đã được thu hẹp về phiếu lương của chính người hỏi. Giữ tool này đúng với nguyên tắc tác động tối thiểu vì quyền vẫn hẹp mà công việc không bị đẩy về người.",
+      "why_wrong_vi": "A: đăng thông báo toàn công ty thuộc nhóm 'thỉnh thoảng có ích cho việc khác', bốn lần một tuần cho một thông báo nghỉ lễ; bỏ. C: để dành cho tương lai, chưa việc nào gọi; bỏ. D: làm quá tay; định nghĩa đúng của quyền tối thiểu vẫn giữ tool dùng thường xuyên giúp bớt chuyển tay.",
+      "concept_vi": "Giữ hai nhóm: cần cho việc được giao, và dùng thường xuyên giúp bớt chuyển tay. Bỏ hai nhóm: thỉnh thoảng có ích cho việc khác, và để dành cho tương lai.",
+      "tip_vi": "Đáp án 'bỏ hết mọi thứ không bắt buộc' nghe rất 'an toàn' nhưng là bẫy làm quá tay."
+    }
+  },
+  {
+    "id": "D3.1-013",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Endpoint-wrapping tool replacement",
+    "difficulty": 3,
+    "q_en": "A news publisher's agent checks whether a pitched story overlaps recent coverage. Its tool list_articles(section) wraps the CMS endpoint directly and returns full article bodies; a typical call returns about 400 articles, roughly 380,000 tokens, and runs often hit the context limit. The agent only needs to know which articles from the last 30 days match the pitch's topic, with headline, date and link. Editors run the check on every pitch, many times a day. Which replacement fits best?",
+    "q_vi": "Agent của một toà soạn kiểm xem đề tài được đề xuất có trùng với bài đã đăng gần đây không. Tool list_articles(section) của nó bọc thẳng endpoint của CMS và trả về toàn văn bài viết; một lần gọi thường trả về khoảng 400 bài, chừng 380.000 token, và nhiều lần chạy chạm giới hạn context. Agent chỉ cần biết những bài nào trong 30 ngày qua khớp chủ đề đề xuất, kèm tiêu đề, ngày và đường dẫn. Biên tập viên chạy kiểm tra cho mọi đề xuất, nhiều lần mỗi ngày. Cách thay nào phù hợp nhất?",
+    "options": [
+      {"en": "Defer the tool with tool search so that its large output loads only for the pitches that actually need a coverage check.", "vi": "Hoãn nạp tool bằng tool search để kết quả lớn của nó chỉ nạp cho những đề xuất thật sự cần kiểm tra mức độ phủ."},
+      {"en": "Keep the tool and use context editing to clear the old tool results after each pitch has been checked.", "vi": "Giữ tool và dùng context editing để xoá kết quả tool cũ sau khi mỗi đề xuất đã được kiểm tra."},
+      {"en": "A search_coverage(topic, days) tool that matches server-side and returns only headline, date and link.", "vi": "Một tool search_coverage(topic, days) so khớp ở phía server và chỉ trả về tiêu đề, ngày, đường dẫn."},
+      {"en": "A model tier with a larger context window so that all 400 article bodies fit comfortably in a single call.", "vi": "Một bậc model có context window lớn hơn để cả 400 bài viết vừa thoải mái trong một lần gọi."}
+    ],
+    "answer": [2],
+    "keywords": ["search_coverage"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Thay tool bọc nguyên endpoint bằng tool gộp đúng việc cần làm, lọc trước khi tới context.",
+      "why_correct_vi": "Tool nên gộp các thao tác bên dưới thành một việc có ý nghĩa thay vì bọc nguyên một endpoint trả mọi thứ. search_coverage làm việc so khớp ở phía server, chỉ trả vài dòng tiêu đề, ngày và link, nên mỗi lần kiểm chỉ tốn vài trăm token thay vì 380.000, và không còn chạm giới hạn context.",
+      "why_wrong_vi": "A: tool search hoãn nạp định nghĩa tool, không làm kết quả trả về nhỏ đi. B: context editing dọn kết quả sau khi đã nạp, mỗi lần gọi vẫn đổ 380.000 token và vẫn có thể vượt giới hạn trong chính lượt đó. D: tăng context chỉ chứa được khối dữ liệu thừa, tốn chi phí và độ trễ mà không thêm thông tin agent cần.",
+      "concept_vi": "Thay bằng cách truy cập gọn (context-efficient access pattern) khi tool cần nhưng trả khối lớn mà agent chỉ dùng một phần: cho tool tự lọc hay tổng hợp.",
+      "tip_vi": "Câu hỏi về kết quả tool quá lớn mà đáp án nói về 'định nghĩa tool' hay 'context to hơn' thì đó là bẫy."
+    }
+  },
+  {
+    "id": "D3.1-014",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Subagent inherits permission mode",
+    "difficulty": 2,
+    "q_en": "A game studio runs Claude Code in CI with permissionMode set to bypassPermissions so build fixes need no prompts. A localisation subagent is declared with tools: Read, Edit, Bash so it can run a string-extraction script. During a run, the subagent executed a Bash command that deleted cached build artifacts shared by other pipelines, and no approval was asked. The team is surprised because the subagent definition sets no permission mode at all. What explains this, and what is the fix?",
+    "q_vi": "Một studio game chạy Claude Code trong CI với permissionMode là bypassPermissions để các bản sửa build không cần hỏi. Một subagent bản địa hoá được khai báo tools: Read, Edit, Bash để chạy script trích chuỗi. Trong một lần chạy, subagent chạy một lệnh Bash xoá bộ đệm build dùng chung với các pipeline khác, và không có bước hỏi duyệt nào. Đội ngạc nhiên vì định nghĩa subagent không đặt permission mode nào. Điều gì giải thích chuyện này, và sửa thế nào?",
+    "options": [
+      {"en": "Subagents always run in bypassPermissions whatever mode the parent uses; remove Bash from every subagent definition.", "vi": "Subagent luôn chạy bypassPermissions bất kể session chính dùng mode nào; bỏ Bash khỏi mọi định nghĩa subagent."},
+      {"en": "The tools field is ignored in CI runs, so move the restriction into the subagent's system prompt instead of its definition.", "vi": "Trường tools bị bỏ qua khi chạy CI, nên chuyển giới hạn vào system prompt của subagent thay vì định nghĩa của nó."},
+      {"en": "Bash cannot be governed by permission rules; replace the script with a manual localisation step done by a person.", "vi": "Bash không thể bị luật quyền quản lý; thay script bằng bước bản địa hoá do người làm tay."},
+      {"en": "The subagent inherits the parent's bypassPermissions; switch to dontAsk and add deny rules for destructive commands.", "vi": "Subagent thừa hưởng bypassPermissions của session chính; chuyển sang dontAsk và thêm deny rule cho lệnh phá huỷ."}
+    ],
+    "answer": [3],
+    "keywords": ["inherits the parent's bypassPermissions"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Subagent thừa hưởng permission mode của session chính; bypassPermissions ở trên thì subagent cũng tự chạy toàn quyền.",
+      "why_correct_vi": "Subagent có tools hẹp hơn nhưng vẫn mang permission mode của session chính, nên mọi lệnh Bash đều được duyệt. Sửa ở gốc: bỏ bypassPermissions, dùng dontAsk cho CI không người trông (tool chưa duyệt trước bị từ chối), và thêm deny rule cho các lệnh phá huỷ để chặn bất kể mode.",
+      "why_wrong_vi": "A: subagent không 'luôn' chạy bypassPermissions, nó thừa hưởng từ session chính; bỏ Bash khỏi mọi subagent là quá tay vì script cần Bash. B: trường tools không bị bỏ qua; và lời dặn trong prompt không phải kiểm soát. C: lệnh Bash vẫn chịu deny rule và permission mode; bỏ tự động hoá là làm quá tay.",
+      "concept_vi": "Subagent thừa hưởng permission mode của session chính, trong khi có system prompt riêng và có thể ít ràng buộc hơn. bypassPermissions ở session chính lan xuống mọi subagent.",
+      "tip_vi": "Khi đề hỏi vì sao subagent làm được việc 'không ai cho phép', kiểm hai thứ: có trường tools không, và session chính chạy mode gì."
+    }
+  },
+  {
+    "id": "D3.1-015",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "multi",
+    "topic": "Full configuration review",
+    "difficulty": 3,
+    "q_en": "A law firm's e-discovery agent tags documents in a matter for privilege review, one document at a time. A partner must approve any production to opposing counsel. The configuration under review:\n```\npermissionMode: bypassPermissions\nmcpServers:     dms (38 tools: search, read, tag, export_production, delete_doc, ...)\nallowedTools:   [mcp__dms__search, mcp__dms__read, mcp__dms__tag]\nsubagent privilege-check: (no tools field)\ntool get_matter_corpus: returns full text of every document in the matter\n```\nWhich THREE changes should the review require? (Choose THREE.)",
+    "q_vi": "Agent e-discovery của một hãng luật gắn nhãn tài liệu trong một vụ việc để rà đặc quyền luật sư–khách hàng, mỗi lần một tài liệu. Mọi lần chuyển tài liệu cho phía đối tụng phải được luật sư thành viên duyệt. Cấu hình đang được rà ở artifact phía trên. Ba thay đổi nào đợt rà nên yêu cầu? (Chọn BA.)",
+    "options": [
+      {"en": "Connect a scoped DMS server with only search, read and tag, so export_production and delete_doc are unreachable.", "vi": "Nối vào một server DMS đã thu hẹp chỉ có search, read và tag, để export_production và delete_doc không còn với tới được."},
+      {"en": "Declare a tools field on the privilege-check subagent listing only the read tools it needs.", "vi": "Khai báo trường tools cho subagent privilege-check, chỉ liệt kê các tool đọc nó cần."},
+      {"en": "Replace bypassPermissions with dontAsk so tools that are not pre-approved are refused, not auto-approved.", "vi": "Thay bypassPermissions bằng dontAsk để tool chưa duyệt trước bị từ chối thay vì được tự duyệt."},
+      {"en": "Keep get_matter_corpus but enable prompt caching so the full corpus is cheaper to resend each time.", "vi": "Giữ get_matter_corpus nhưng bật prompt caching để gửi lại toàn bộ kho tài liệu rẻ hơn."},
+      {"en": "Add a system prompt rule that productions need partner approval and that deletion is forbidden.", "vi": "Thêm luật trong system prompt rằng chuyển tài liệu cần luật sư thành viên duyệt và cấm xoá."}
+    ],
+    "answer": [0, 1, 2],
+    "keywords": ["scoped DMS server", "tools field", "Replace bypassPermissions with dontAsk"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B, C — Thu hẹp server, khai báo tools cho subagent, bỏ bypassPermissions.",
+      "why_correct_vi": "export_production là bước quy trình giao cho luật sư thành viên và delete_doc là thao tác không đảo ngược; agent chỉ gắn nhãn nên chỉ cần search, read, tag, vì vậy thu hẹp về server có đúng ba tool. Subagent không có trường tools đang hưởng mọi tool của session chính, gồm cả export và delete. bypassPermissions làm allowedTools vô dụng, và subagent còn thừa hưởng mode này.",
+      "why_wrong_vi": "D: get_matter_corpus đổ cả vụ việc vào context trong khi agent xử lý từng tài liệu một; caching chỉ làm rẻ khối dữ liệu thừa chứ không thay bằng cách truy cập gọn, và vẫn đưa toàn bộ tài liệu vào context. E: lời dặn trong prompt không chặn được lệnh gọi export hay delete.",
+      "concept_vi": "Rà một cấu hình theo thứ tự: tool vượt vai trò → server quá rộng → subagent thiếu tools → permission mode → tool trả khối dữ liệu lớn.",
+      "tip_vi": "Câu Chọn BA về cấu hình tool: đáp án đúng đều là thay đổi cấu hình; câu nào chỉ là lời dặn hay làm rẻ dữ liệu thừa thì loại."
+    }
+  },
+  {
+    "id": "D3.1-016",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Minimal data footprint",
+    "difficulty": 1,
+    "q_en": "A city government's permit-status agent answers residents who ask where their building permit stands. Its tool get_permit_file(permit_id) returns the whole application file: architectural plans, contractor licences, the applicant's ID scans and stored payment details. The agent only ever reports the status, the next inspection date and any outstanding item the resident must supply. Which change best applies the minimal-footprint principle?",
+    "q_vi": "Agent tra trạng thái giấy phép của chính quyền một thành phố trả lời người dân hỏi giấy phép xây dựng của họ đang ở bước nào. Tool get_permit_file(permit_id) trả về toàn bộ hồ sơ: bản vẽ kiến trúc, giấy phép nhà thầu, bản scan giấy tờ tuỳ thân của người nộp và thông tin thanh toán đã lưu. Agent chỉ báo trạng thái, ngày kiểm tra tiếp theo và các mục người dân còn phải bổ sung. Thay đổi nào áp dụng nguyên tắc tác động tối thiểu tốt nhất?",
+    "options": [
+      {"en": "Keep the tool and tell the agent in its system prompt never to repeat ID or payment details.", "vi": "Giữ tool và dặn agent trong system prompt không bao giờ nhắc lại giấy tờ tuỳ thân hay thông tin thanh toán."},
+      {"en": "Replace it with a get_permit_status tool that returns only status, next inspection date and outstanding items.", "vi": "Thay bằng tool get_permit_status chỉ trả về trạng thái, ngày kiểm tra tiếp theo và các mục còn thiếu."},
+      {"en": "Keep the tool and redact ID numbers from the agent's final answer with an output filter.", "vi": "Giữ tool và dùng bộ lọc đầu ra xoá số giấy tờ khỏi câu trả lời cuối của agent."},
+      {"en": "Remove the tool and have residents phone the permit office for status updates.", "vi": "Bỏ tool và để người dân gọi điện cho phòng cấp phép hỏi trạng thái."}
+    ],
+    "answer": [1],
+    "keywords": ["get_permit_status"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Agent chỉ giữ lượng dữ liệu vừa đủ cho việc: tool trả đúng ba trường cần dùng.",
+      "why_correct_vi": "Tool cần cho việc nhưng đang trả rộng hơn nhiều so với nhu cầu, gồm cả giấy tờ tuỳ thân và thông tin thanh toán. Thay bằng tool chỉ trả trạng thái, ngày kiểm tra và mục còn thiếu thì dữ liệu nhạy cảm không bao giờ vào context, token cũng giảm hẳn.",
+      "why_wrong_vi": "A: dữ liệu vẫn vào context, lời dặn không ngăn được prompt khéo hay lỗi suy luận. C: lọc đầu ra là quá muộn, dữ liệu đã nằm trong context và có thể lộ dưới dạng khác. D: bỏ tool cần cho việc là làm quá tay, đẩy việc về cho người.",
+      "concept_vi": "Minimal footprint: agent chỉ giữ số tool, số quyền và lượng dữ liệu vừa đủ cho việc được giao.",
+      "tip_vi": "Khi đề cho tool 'cần nhưng trả quá nhiều', đáp án đúng là thu gọn đầu ra của tool, không phải dặn model hay lọc sau."
+    }
+  },
+  {
+    "id": "D3.1-017",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Overlapping tools",
+    "difficulty": 2,
+    "q_en": "A telecom's customer-care agent has grown to 46 tools contributed by different teams. An eval of 300 billing cases produced this failure breakdown:\n```\nfailure type                                   cases\nwrong tool: find_order vs search_orders_v2      41\nwrong tool: get_bill vs billing_lookup          23\nwrong arguments                                  9\nother                                            6\n```\nfind_order and search_orders_v2 return the same order data from two legacy systems; get_bill and billing_lookup also overlap. What should the architect do first?",
+    "q_vi": "Agent chăm sóc khách hàng của một nhà mạng đã tăng lên 46 tool do nhiều đội đóng góp. Một lần chạy eval 300 ca về hoá đơn cho bảng phân loại lỗi ở artifact phía trên. find_order và search_orders_v2 trả cùng dữ liệu đơn hàng từ hai hệ thống cũ; get_bill và billing_lookup cũng chồng chéo. Kiến trúc sư nên làm gì trước?",
+    "options": [
+      {"en": "Add few-shot examples to the system prompt showing which tool of each overlapping pair the agent should choose.", "vi": "Thêm ví dụ few-shot vào system prompt chỉ ra agent nên chọn tool nào trong mỗi cặp chồng chéo."},
+      {"en": "Move the agent to the largest model tier so that it disambiguates the similar-sounding tools better than today.", "vi": "Chuyển agent sang bậc model lớn nhất để nó phân biệt các tool tên giống nhau tốt hơn hiện nay."},
+      {"en": "Consolidate each overlapping pair into one clearly named tool with a service prefix, then re-run the eval.", "vi": "Gộp mỗi cặp chồng chéo thành một tool tên rõ ràng có tiền tố theo dịch vụ, rồi chạy lại eval."},
+      {"en": "Enable tool search so only a few tools load per request, while leaving both overlapping pairs in the catalog.", "vi": "Bật tool search để mỗi request chỉ nạp vài tool, đồng thời vẫn giữ cả hai cặp chồng chéo trong danh mục."}
+    ],
+    "answer": [2],
+    "keywords": ["Consolidate each overlapping pair"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Tool chồng chéo chức năng làm agent chọn nhầm; gộp hoặc bỏ bản trùng, đặt tên theo tiền tố, kiểm lại bằng eval.",
+      "why_correct_vi": "64 trên 79 ca lỗi là chọn nhầm giữa hai tool trả cùng dữ liệu, nên nguyên nhân nằm ở bộ tool chứ không ở model. Gộp mỗi cặp thành một tool (bỏ bản trùng) xoá hẳn lựa chọn mơ hồ, đặt tiền tố theo dịch vụ giúp phân biệt khi danh sách dài, và chạy lại eval để chắc cách đặt tên hợp với model đang dùng.",
+      "why_wrong_vi": "A: few-shot chỉ giảm tần suất chọn nhầm, cặp tool trùng vẫn còn và tốn thêm token. B: model lớn hơn tốn hơn mà không sửa nguyên nhân. D: tool search vẫn có thể nạp cả hai tool trùng cho cùng một request, nhầm lẫn còn nguyên.",
+      "concept_vi": "Tool chồng chéo hay mục đích mơ hồ làm agent rối khi chọn; thêm tool chưa chắc tốt hơn. Namespacing theo dịch vụ giúp phân biệt, nhưng chọn kiểu đặt tên nên dựa vào eval.",
+      "tip_vi": "Bảng lỗi cho thấy phần lớn là 'wrong tool' giữa hai tool tương tự: sửa bộ tool, đừng sửa model hay prompt."
+    }
+  },
+  {
+    "id": "D3.1-018",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Out-of-role actuation tool",
+    "difficulty": 2,
+    "q_en": "An agribusiness built an irrigation-planning agent: it reads soil-moisture sensors and weather forecasts, then drafts a watering schedule that an agronomist approves before field crews apply it. The agent also has set_valve_state, added during a pilot so it could 'test' schedules, which opens and closes field valves directly. Six months of logs show no misuse, and evals score the agent 94%. The operations lead argues that since nothing has gone wrong, the tool can stay. What should the architect recommend?",
+    "q_vi": "Một doanh nghiệp nông nghiệp dựng agent lập kế hoạch tưới: đọc cảm biến độ ẩm đất và dự báo thời tiết, rồi soạn lịch tưới để kỹ sư nông học duyệt trước khi đội đồng ruộng áp dụng. Agent còn có set_valve_state, thêm vào hồi thử nghiệm để 'test' lịch tưới, tool này mở và đóng van trực tiếp. Log sáu tháng không thấy dùng sai, eval chấm agent 94%. Trưởng vận hành cho rằng chưa có gì sai thì cứ giữ tool. Kiến trúc sư nên đề xuất gì?",
+    "options": [
+      {"en": "Keep it, but log every valve change so that the field crews can reverse any mistakes during the next shift.", "vi": "Giữ, nhưng ghi log mọi lần đổi van để đội đồng ruộng sửa mọi sai sót trong ca sau."},
+      {"en": "Keep it and add a prompt instruction to use it only after the agronomist has approved the schedule.", "vi": "Giữ và thêm chỉ dẫn trong prompt chỉ dùng sau khi kỹ sư nông học đã duyệt lịch."},
+      {"en": "Keep it but load it through tool search so that it rarely appears in the agent's context, cutting its exposure.", "vi": "Giữ nhưng nạp qua tool search để nó hiếm khi xuất hiện trong context của agent, giảm mức tiếp xúc."},
+      {"en": "Remove it; applying schedules belongs to people in this process, and a bug or injected instruction could use it.", "vi": "Bỏ; áp dụng lịch tưới là việc của người trong quy trình này, và một lỗi hay chỉ dẫn độc có thể dùng tới nó."}
+    ],
+    "answer": [3],
+    "keywords": ["Remove it"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Tool cho agent làm bước quy trình giao cho người thì bỏ, dù chưa từng gây sự cố.",
+      "why_correct_vi": "Việc của agent là soạn lịch; áp dụng lịch là việc của đội đồng ruộng sau khi kỹ sư duyệt. set_valve_state cho agent đi vòng qua bước duyệt, và chỉ cần một lỗi suy luận hay một dữ liệu dự báo bị cài chỉ dẫn là van mở sai, gây ngập hay thiếu nước. Không có sự cố trong sáu tháng và eval 94% không đo rủi ro này.",
+      "why_wrong_vi": "A: log để sửa sau là kiểm sau một tác động vật lý khó đảo ngược. B: lời dặn không chặn được lệnh gọi. C: tool hoãn nạp vẫn gọi được, quyền vẫn còn nguyên.",
+      "concept_vi": "Tool cho agent làm việc mà quy trình giao cho người, hay quản trị hệ thống không liên quan, thì bỏ trước tiên, bất kể lịch sử sử dụng.",
+      "tip_vi": "'Chưa có sự cố' và 'eval cao' là luận điểm giữ tool hay gặp trong đề; cả hai đều không trả lời câu hỏi tool có thuộc vai trò của agent không."
+    }
+  },
+  {
+    "id": "D3.1-019",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "single",
+    "topic": "Review starting point",
+    "difficulty": 3,
+    "q_en": "A property-management company asks an architect to tighten the tool configuration of its tenant-maintenance agent, which has accumulated 37 tools and 4 MCP servers over two years. The agent's job is to log tenant repair requests, check warranty coverage, and book contractors from an approved list. Several teams each insist their tools are essential, and leadership wants a defensible result rather than a negotiated one. Before changing any tool, what should the architect do first?",
+    "q_vi": "Một công ty quản lý bất động sản nhờ kiến trúc sư siết lại cấu hình tool của agent bảo trì cho người thuê, agent đã tích luỹ 37 tool và 4 MCP server sau hai năm. Việc của agent là ghi nhận yêu cầu sửa chữa, kiểm bảo hành, và đặt lịch thợ từ danh sách đã duyệt. Nhiều đội khẳng định tool của mình là thiết yếu, còn ban lãnh đạo muốn một kết quả có căn cứ chứ không phải kết quả thương lượng. Trước khi đổi bất kỳ tool nào, kiến trúc sư nên làm gì trước?",
+    "options": [
+      {"en": "Write down the agent's defined task as steps and map each tool to the step it serves, or to none.", "vi": "Viết ra việc được giao của agent thành các bước, rồi gắn mỗi tool với bước nó phục vụ, hoặc không bước nào."},
+      {"en": "Measure tool-definition tokens per request and remove the tools with the largest definitions first, whichever team owns them.", "vi": "Đo token định nghĩa tool mỗi request và bỏ trước các tool có định nghĩa lớn nhất, bất kể đội nào sở hữu."},
+      {"en": "Enable tool search so the tool count stops mattering while the teams negotiate which of their tools to keep.", "vi": "Bật tool search để số lượng tool không còn quan trọng trong lúc các đội thương lượng giữ tool nào."},
+      {"en": "Run a red-team exercise against all 37 tools to find out which ones are exploitable by an attacker.", "vi": "Chạy red-team trên cả 37 tool để tìm ra tool nào có thể bị kẻ tấn công khai thác."}
+    ],
+    "answer": [0],
+    "keywords": ["map each tool to the step it serves"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Bắt đầu từ việc được giao, không bắt đầu từ danh sách tool.",
+      "why_correct_vi": "Căn cứ để giữ, bỏ, thu hẹp hay thay một tool là nó phục vụ bước nào của việc được giao. Viết rõ ba bước (ghi nhận, kiểm bảo hành, đặt thợ) rồi đối chiếu từng tool cho ra kết quả có căn cứ, thay cho việc các đội tự khẳng định. Các bước đo token hay red-team làm sau, trên bộ tool đã xếp nhóm.",
+      "why_wrong_vi": "B: định nghĩa lớn chưa chắc là tool thừa; bỏ theo kích thước có thể bỏ nhầm tool cần. C: tool search không giảm quyền và chỉ hoãn quyết định. D: red-team tốn kém và trả lời câu hỏi khác; tool có thể không bị khai thác mà vẫn thừa.",
+      "concept_vi": "Quy trình rà: việc được giao → các bước → xếp mỗi tool vào bốn nhóm → bỏ, thu hẹp hay thay → mỗi tool còn lại ứng với một bước với quyền hẹp nhất đủ dùng.",
+      "tip_vi": "Câu hỏi 'trước khi…' thường có đáp án là xác định yêu cầu hay ranh giới; đo đạc và kiểm thử là bước sau."
+    }
+  },
+  {
+    "id": "D3.1-020",
+    "domain": 3,
+    "objective": "D3.1",
+    "type": "multi",
+    "topic": "Hard-blocking a subagent tool",
+    "difficulty": 2,
+    "q_en": "An airline's disruption agent delegates fare-rule research to a subagent. The main session can call mcp__pss__rebook_passenger and mcp__pss__cancel_booking, which it needs for approved rebookings. The research subagent only reads fare rules and must never call cancel_booking, even if someone later changes the main session's permission mode or adds tools to it. Which TWO changes enforce this? (Choose TWO.)",
+    "q_vi": "Agent xử lý sự cố chuyến bay của một hãng hàng không giao việc tra quy định giá vé cho một subagent. Session chính gọi được mcp__pss__rebook_passenger và mcp__pss__cancel_booking, cần cho các lần đổi vé đã duyệt. Subagent tra cứu chỉ đọc quy định giá vé và không bao giờ được gọi cancel_booking, kể cả khi sau này có người đổi permission mode của session chính hay thêm tool vào đó. Hai thay đổi nào đảm bảo điều này? (Chọn HAI.)",
+    "options": [
+      {"en": "In the subagent definition, declare a tools field listing only the fare-rule read tools.", "vi": "Trong định nghĩa subagent, khai báo trường tools chỉ gồm các tool đọc quy định giá vé."},
+      {"en": "Add mcp__pss__cancel_booking to the subagent's disallowedTools.", "vi": "Thêm mcp__pss__cancel_booking vào disallowedTools của subagent."},
+      {"en": "Remove cancel_booking from the main session's allowedTools so the subagent cannot see it.", "vi": "Bỏ cancel_booking khỏi allowedTools của session chính để subagent không thấy nó."},
+      {"en": "Add a PostToolUse hook that alerts operations whenever cancel_booking is called.", "vi": "Thêm hook PostToolUse cảnh báo bộ phận vận hành mỗi khi cancel_booking được gọi."},
+      {"en": "State in the subagent's system prompt that it is a read-only researcher.", "vi": "Ghi trong system prompt của subagent rằng nó là người tra cứu chỉ đọc."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["tools field", "disallowedTools"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Trường tools làm allowlist, disallowedTools làm denylist cho subagent; cả hai là cấu hình, không phụ thuộc mode.",
+      "why_correct_vi": "Khai báo tools thì subagent không còn thừa hưởng mọi tool của session chính, nên tool mới thêm vào session chính cũng không lan xuống. disallowedTools bỏ cancel_booking trước khi tools chọn trong phần còn lại, và deny rule chặn kể cả khi mode đổi sang bypassPermissions. Hai lớp cùng chặn đúng một thao tác không đảo ngược.",
+      "why_wrong_vi": "C: allowedTools không ẩn tool, bỏ khỏi đó không làm subagent hết thấy tool, lại làm session chính mất quyền tự duyệt tool nó cần. D: hook sau khi gọi chỉ báo khi vé đã bị huỷ. E: lời dặn không phải kiểm soát.",
+      "concept_vi": "Subagent: tools là allowlist, disallowedTools là denylist; khai báo cả hai thì disallowedTools bỏ trước, tools chọn trong phần còn lại.",
+      "tip_vi": "Yêu cầu 'kể cả khi mode thay đổi' là gợi ý: chỉ cấu hình tool và deny rule mới đứng vững qua thay đổi mode."
+    }
+  }
+]

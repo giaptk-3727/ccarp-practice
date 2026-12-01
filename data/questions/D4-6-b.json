@@ -1,0 +1,436 @@
+[
+  {
+    "id": "D4.6-011",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "single",
+    "topic": "Don't trim cached examples",
+    "difficulty": 2,
+    "q_en": "A customs brokerage's tariff-classification assistant suggests codes while brokers wait. After the team fixed its prompt caching, an engineer proposes removing 10 of the 25 worked examples from the cached prefix to save more. Current telemetry and eval results:\n```\nflow: tariff_classify   cached prefix: 14,000 tokens (rules + 25 worked examples)\ncache hit rate: 93%\nspend split per request: cache reads 4% | uncached input 6% | output 90%\neval (floor 92% agreement with licensed brokers)\n  current                       95%\n  10 examples removed           90%\n```\nWhat should the architect decide?",
+    "q_vi": "Trợ lý phân loại mã thuế của một công ty môi giới hải quan gợi ý mã trong lúc nhân viên môi giới chờ. Sau khi đội sửa xong prompt caching, một kỹ sư đề xuất bỏ 10 trong 25 ví dụ mẫu khỏi prefix đã cache để tiết kiệm thêm. Telemetry và eval hiện tại ở trên (xem artifact phía trên). Kiến trúc sư nên quyết thế nào?",
+    "options": [
+      {
+        "en": "Reject the cut: cached input is a small share of spend and the cut breaks the floor; target output tokens instead, checked on the eval.",
+        "vi": "Bác đề xuất: input đọc từ cache chỉ là phần nhỏ của chi phí và việc cắt làm tụt sàn; nhắm vào token output, kiểm bằng eval."
+      },
+      {
+        "en": "Accept the cut, since it reduces the cached prefix by about 40% and therefore lowers the input cost of every classification request.",
+        "vi": "Chấp nhận cắt, vì nó giảm prefix cache khoảng 40% và do đó giảm chi phí input của mọi request phân loại."
+      },
+      {
+        "en": "Accept the cut and move the flow to the largest tier, whose stronger reasoning should make up for the examples that were removed.",
+        "vi": "Chấp nhận cắt và chuyển luồng sang bậc lớn nhất, vì suy luận mạnh hơn sẽ bù cho các ví dụ bị bỏ."
+      },
+      {
+        "en": "Accept the cut and send the classifications through the Message Batches API to halve the remaining cost.",
+        "vi": "Chấp nhận cắt và gửi việc phân loại qua Message Batches API để giảm nửa chi phí còn lại."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "breaks the floor",
+      "target output tokens"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Sau khi cache trúng, 14k token cố định rất rẻ; cắt chúng tiết kiệm ít mà làm tụt xuống 90%, dưới sàn 92%.",
+      "why_correct_vi": "Tiền giờ dồn vào output (90%), không vào phần prefix đã cache (4%). Cắt ví dụ vừa nhắm sai chỗ vừa phá sàn chất lượng theo chính bảng eval. Hướng đúng là giảm token output, ví dụ so các mức effort hoặc yêu cầu định dạng ngắn hơn, và chỉ giữ cấu hình còn trên sàn.",
+      "why_wrong_vi": "B: 40% của một khoản chỉ chiếm 4% chi phí là tiết kiệm rất nhỏ, đổi lại tụt sàn. C: chuyển sang model lớn nhất làm tăng chi phí, đi ngược mục tiêu, và chưa có eval cho cấu hình đó. D: nhân viên đang chờ kết quả nên không dùng Batches được, và việc cắt vẫn phá sàn.",
+      "concept_vi": "Sau khi cache trúng, phần cố định rất rẻ; tối ưu tiếp phải nhắm vào khoản đang tốn nhất và mọi thay đổi nội dung đều phải qua eval với sàn chất lượng.",
+      "tip_vi": "Đọc bảng tỉ trọng chi phí trước khi chọn cách cắt; đừng cắt phần đã rẻ."
+    }
+  },
+  {
+    "id": "D4.6-012",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "single",
+    "topic": "max_tokens cut breaks output",
+    "difficulty": 2,
+    "q_en": "An insurer's claims assistant drafts decision letters with adaptive thinking enabled at effort high. To cut output cost, an engineer lowered max_tokens from 4,000 to 1,200. The next day's telemetry:\n```\nflow: claim_letters   max_tokens: 1,200 (was 4,000)   effort: high\nstop_reason=max_tokens on 18% of requests\naffected responses: thinking present, letter text missing or cut off\nquality floor: 95% of letters approved by adjusters (was 97%, now 79%)\n```\nWhat is the right correction?",
+    "q_vi": "Trợ lý bồi thường của một hãng bảo hiểm soạn thư quyết định, bật adaptive thinking ở effort high. Để giảm chi phí output, một kỹ sư hạ max_tokens từ 4.000 xuống 1.200. Telemetry ngày hôm sau ở trên (xem artifact phía trên). Cách sửa đúng là gì?",
+    "options": [
+      {
+        "en": "Keep max_tokens at 1,200 and automatically retry every response that stops with stop_reason=max_tokens until a complete letter is produced.",
+        "vi": "Giữ max_tokens 1.200 và tự động thử lại mọi response dừng với stop_reason=max_tokens cho tới khi ra được bức thư đầy đủ."
+      },
+      {
+        "en": "Restore a max_tokens covering thinking plus the letter, and cut output via an effort sweep on the eval, keeping the lowest effort above the floor.",
+        "vi": "Khôi phục max_tokens đủ cho cả phần suy nghĩ lẫn bức thư, và giảm output bằng cách so các mức effort trên eval, giữ mức thấp nhất còn trên sàn."
+      },
+      {
+        "en": "Disable prompt caching for this flow, since cached prefixes leave less room for output.",
+        "vi": "Tắt prompt caching cho luồng này, vì prefix được cache làm giảm chỗ cho output."
+      },
+      {
+        "en": "Add an instruction asking the model to keep its thinking brief and focused so that the full decision letter always fits within the new 1,200-token limit.",
+        "vi": "Thêm chỉ dẫn yêu cầu model nghĩ ngắn gọn, tập trung để bức thư quyết định luôn vừa trong giới hạn mới 1.200 token."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "covering thinking plus the letter",
+      "effort sweep"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Phần suy nghĩ cũng tính vào max_tokens; trần 1.200 làm thư bị cắt. Muốn giảm output thì điều chỉnh effort và kiểm bằng eval.",
+      "why_correct_vi": "stop_reason=max_tokens ở 18% request và tỉ lệ duyệt tụt xuống 79% cho thấy thay đổi đã phá sàn 95%. Phần suy nghĩ không trả về nhưng vẫn tính vào max_tokens, nên trần phải chừa đủ cho cả hai. Đòn bẩy đúng để giảm token output là effort: so các mức trên eval và chọn mức thấp nhất còn trên sàn.",
+      "why_wrong_vi": "A: thử lại với cùng trần vẫn bị cắt và còn tốn thêm tiền mỗi lần thử. C: cache chỉ liên quan tới input, không chiếm chỗ của output. D: lời dặn không bảo đảm được độ dài phần suy nghĩ; effort mới là tham số điều khiển việc đó.",
+      "concept_vi": "max_tokens là trần output, gồm cả phần suy nghĩ. Effort điều chỉnh lượng token model dùng; đổi effort phải qua eval với sàn chất lượng.",
+      "tip_vi": "Hạ max_tokens để tiết kiệm thường chỉ cắt cụt output; giảm token đúng cách là qua effort hoặc định dạng ngắn hơn."
+    }
+  },
+  {
+    "id": "D4.6-013",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "multi",
+    "topic": "Which changes need eval",
+    "difficulty": 2,
+    "q_en": "A hospital network's discharge-instructions assistant must keep at least 94% of instructions approved by nurse reviewers on a 250-case eval. The team has five cost proposals on the table and wants to run the eval only where it is actually needed before rollout, because each eval run takes reviewer time. Which THREE proposals must be validated against the quality floor before rollout? (Choose THREE.)",
+    "q_vi": "Trợ lý soạn hướng dẫn xuất viện của một mạng lưới bệnh viện phải giữ ít nhất 94% hướng dẫn được điều dưỡng duyệt trên bộ eval 250 ca. Đội có năm đề xuất giảm chi phí và chỉ muốn chạy eval ở chỗ thật sự cần trước khi triển khai, vì mỗi lần chạy eval tốn thời gian của người duyệt. BA đề xuất nào phải kiểm theo sàn chất lượng trước khi triển khai? (Chọn BA.)",
+    "options": [
+      {
+        "en": "Move the overnight batch of follow-up reminder letters to the Message Batches API with the same model and prompt.",
+        "vi": "Chuyển đợt thư nhắc tái khám chạy ban đêm sang Message Batches API, giữ nguyên model và prompt."
+      },
+      {
+        "en": "Switch the assistant from the mid tier to the smallest tier.",
+        "vi": "Chuyển trợ lý từ bậc model trung sang bậc nhỏ nhất."
+      },
+      {
+        "en": "Lower the effort level from high to medium.",
+        "vi": "Hạ mức effort từ high xuống medium."
+      },
+      {
+        "en": "Give each hospital its own API key so that spend can be attributed per site.",
+        "vi": "Cấp cho mỗi bệnh viện một API key riêng để phân bổ chi phí theo từng nơi."
+      },
+      {
+        "en": "Remove half of the worked examples from the system prompt.",
+        "vi": "Bỏ một nửa số ví dụ mẫu trong system prompt."
+      }
+    ],
+    "answer": [
+      1,
+      2,
+      4
+    ],
+    "keywords": [
+      "smallest tier",
+      "effort level",
+      "worked examples"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B, C, E — Ba đề xuất này đổi model, effort hoặc nội dung prompt, nên có thể đổi chất lượng và phải qua eval.",
+      "why_correct_vi": "Đổi bậc model, đổi effort hay cắt ví dụ đều thay đổi thứ model nhận hoặc cách model làm việc. Không chạy eval thì không biết còn trên sàn 94% không, mà đây là nội dung y tế người bệnh mang về nhà.",
+      "why_wrong_vi": "A: Batches giữ nguyên model và prompt, chỉ đổi cách xử lý và giá; chất lượng không đổi, chỉ cần kiểm thời hạn. D: tách API key là việc đo lường, không chạm vào output.",
+      "concept_vi": "Ưu tiên cách tối ưu không đổi thứ model nhận; mọi cách đổi model, effort hay nội dung prompt đều phải qua eval với sàn chất lượng.",
+      "tip_vi": "Phân loại đề xuất: 'đổi cái model thấy/làm' thì cần eval; 'đổi cách gửi, cách đo' thì không."
+    }
+  },
+  {
+    "id": "D4.6-014",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "single",
+    "topic": "Workload fit for Batches",
+    "difficulty": 1,
+    "q_en": "An online marketplace is reviewing its Claude workloads for candidates to move to the Message Batches API, which costs half the standard price but can take up to 24 hours to return results. The marketplace's quality floors are unchanged by this move because the model and prompts stay the same. The four workloads below all run on the real-time API today. Which one is the best candidate?",
+    "q_vi": "Một sàn thương mại trực tuyến đang rà các workload Claude để tìm việc có thể chuyển sang Message Batches API, vốn rẻ một nửa nhưng có thể mất tới 24 giờ mới trả kết quả. Các ngưỡng chất lượng tối thiểu của sàn không đổi khi chuyển, vì model và prompt giữ nguyên. Bốn workload dưới đây hiện đều chạy trên API thời gian thực. Workload nào phù hợp nhất?",
+    "options": [
+      {
+        "en": "The buyer chat assistant that answers shipping questions while customers wait on the product page.",
+        "vi": "Trợ lý chat cho người mua trả lời câu hỏi giao hàng trong lúc khách đang ở trang sản phẩm."
+      },
+      {
+        "en": "The fraud check that scores each order during checkout before payment is captured.",
+        "vi": "Bước kiểm gian lận chấm điểm từng đơn trong lúc thanh toán, trước khi trừ tiền."
+      },
+      {
+        "en": "The weekly classification of 200,000 seller support tickets for a Monday trend report.",
+        "vi": "Việc phân loại hằng tuần 200.000 ticket hỗ trợ người bán cho báo cáo xu hướng sáng thứ Hai."
+      },
+      {
+        "en": "The listing-title suggestions shown to sellers as they type a new product name.",
+        "vi": "Gợi ý tiêu đề sản phẩm hiện cho người bán trong lúc họ gõ tên sản phẩm mới."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "weekly classification"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — Không ai chờ từng ticket; báo cáo tuần có đủ thời gian cho batch, nên giảm nửa giá mà không ảnh hưởng ai.",
+      "why_correct_vi": "Batches hợp với việc khối lượng lớn, không có người chờ kết quả ngay và có hạn đủ xa. Phân loại ticket cho báo cáo sáng thứ Hai thoả cả ba điều kiện, chỉ cần gửi đủ sớm.",
+      "why_wrong_vi": "A: khách đang chờ trên trang, cần trả lời trong vài giây. B: kiểm gian lận nằm trên đường thanh toán, không thể chờ hàng giờ. D: gợi ý khi đang gõ đòi độ trễ rất thấp.",
+      "concept_vi": "Message Batches API: nửa giá, bất đồng bộ, có thể tới 24 giờ; chỉ dùng cho việc không ai chờ.",
+      "tip_vi": "Hỏi 'có ai đang ngồi chờ kết quả này không?' — có thì loại Batches."
+    }
+  },
+  {
+    "id": "D4.6-015",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "single",
+    "topic": "TTFT target via caching",
+    "difficulty": 3,
+    "q_en": "A telecom operator's voice billing agent must start speaking quickly; audio output already streams as tokens arrive. Telemetry and eval results:\n```\nflow: voice_billing_agent   target: p95 TTFT <= 1.0s   floor: 90% resolution on eval\ncurrent   mid tier, 18k-token stable prompt (policies + tool definitions), no caching\n          p95 TTFT 2.4s, eval 93%\noption    smallest tier, no other change: p95 TTFT 0.8s, eval 81%\noption    prompt trimmed to 6k tokens: not yet evaluated\n```\nWhich change should the team make first?",
+    "q_vi": "Agent tính cước bằng giọng nói của một nhà mạng phải bắt đầu nói nhanh; âm thanh đã được phát dần khi token về. Telemetry và kết quả eval ở trên (xem artifact phía trên). Đội nên làm thay đổi nào trước?",
+    "options": [
+      {
+        "en": "Switch to the smallest tier, since it is the only measured option that already meets the 1.0-second target.",
+        "vi": "Chuyển sang bậc nhỏ nhất, vì đây là phương án duy nhất đã đo mà đạt mục tiêu 1,0 giây."
+      },
+      {
+        "en": "Trim the prompt to 6k tokens and deploy it, since a shorter prompt is always processed faster.",
+        "vi": "Rút prompt còn 6k token và triển khai luôn, vì prompt ngắn hơn luôn được xử lý nhanh hơn."
+      },
+      {
+        "en": "Move the billing conversations to the Message Batches API to free real-time capacity.",
+        "vi": "Chuyển các cuộc hội thoại tính cước sang Message Batches API để giải phóng năng lực thời gian thực."
+      },
+      {
+        "en": "Cache the stable 18k-token prefix so that it is not reprocessed on each turn, then re-measure TTFT.",
+        "vi": "Cache phần prefix cố định 18k token để không phải xử lý lại ở mỗi lượt, rồi đo lại TTFT."
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "keywords": [
+      "Cache the stable 18k-token prefix"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: D — Prompt dài cố định chưa cache là nguồn TTFT; cache giữ nguyên nội dung nên giữ 93%, rồi đo lại xem đạt 1,0 giây chưa.",
+      "why_correct_vi": "Hai ràng buộc: TTFT ≤ 1,0 giây và sàn 90%. Bậc nhỏ nhất đạt độ trễ nhưng 81% là phá sàn, nên bị loại. Cache 18k token cố định giúp API dùng lại prefix đã xử lý, thường rút ngắn TTFT với prompt dài, mà không đổi gì ở thứ model nhận. Làm việc này trước, đo lại, rồi mới xét các cách đổi nội dung nếu vẫn chưa đạt.",
+      "why_wrong_vi": "A: đạt độ trễ bằng cách phá sàn chất lượng. B: rút prompt đổi nội dung model nhận và chưa qua eval; triển khai luôn là bỏ qua sàn. C: cuộc gọi đang diễn ra không thể chờ batch.",
+      "concept_vi": "Với prompt dài lặp lại, prompt caching giảm cả chi phí input lẫn TTFT mà không đổi chất lượng; đổi model hay cắt prompt phải qua eval.",
+      "tip_vi": "Phương án 'đạt mục tiêu duy nhất đã đo' nhưng dưới sàn chất lượng là bẫy kinh điển."
+    }
+  },
+  {
+    "id": "D4.6-016",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "single",
+    "topic": "Breakpoint on changing block",
+    "difficulty": 2,
+    "q_en": "A mortgage lender's underwriting assistant was set up with prompt caching, but the cache never hits. The request layout and typical usage:\n```\ntools:    22 tool definitions                 (identical on every request)\nsystem:   9,000-token underwriting guide      (identical on every request)\nmessages: applicant file + underwriter question (different on every request)  <- cache_control here\nusage (typical): cache_creation_input_tokens=13,600  cache_read_input_tokens=0\n```\nUnderwriters must get exactly the same answers as today. What should change?",
+    "q_vi": "Trợ lý thẩm định của một công ty cho vay thế chấp đã cấu hình prompt caching nhưng cache không bao giờ trúng. Bố cục request và usage điển hình ở trên (xem artifact phía trên). Chuyên viên thẩm định phải nhận đúng những câu trả lời như hiện nay. Cần thay đổi gì?",
+    "options": [
+      {
+        "en": "Put the cache breakpoint at the end of the system block, the last block that is identical across requests.",
+        "vi": "Đặt breakpoint ở cuối khối system, là khối cuối cùng còn giống hệt nhau giữa các request."
+      },
+      {
+        "en": "Remove cache_control entirely, since this workload does not benefit from caching.",
+        "vi": "Bỏ hẳn cache_control, vì workload này không hưởng lợi từ cache."
+      },
+      {
+        "en": "Move the applicant file before the underwriting guide so that the changing part of the prompt is cached first.",
+        "vi": "Đưa hồ sơ người vay lên trước hướng dẫn thẩm định để phần thay đổi của prompt được cache trước."
+      },
+      {
+        "en": "Send the requests through the Message Batches API, where cache entries are kept longer.",
+        "vi": "Gửi request qua Message Batches API, nơi mục cache được giữ lâu hơn."
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "keywords": [
+      "end of the system block"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A — Breakpoint đang nằm ở khối đổi mỗi lần nên mỗi mục cache là duy nhất; đặt nó ở cuối phần cố định thì tools + system được đọc lại từ cache.",
+      "why_correct_vi": "Cache chỉ trúng khi phần prompt tính tới breakpoint giống hệt lần trước. Tools và system giống hệt ở mọi request; khối messages thì khác. Đặt breakpoint ở cuối khối system cho phép khoảng 13k token cố định được ghi một lần rồi đọc lại, mà model vẫn nhận đúng những token như cũ.",
+      "why_wrong_vi": "B: workload này có hơn 13k token lặp lại mỗi request, rất hợp để cache; tắt đi là bỏ phí. C: đưa phần đổi lên trước làm prefix luôn khác nhau, cache càng không trúng, và đổi thứ tự nội dung. D: hồ sơ thẩm định có người đang chờ, và chuyển sang batch không sửa được vị trí breakpoint.",
+      "concept_vi": "Breakpoint phải nằm ở khối cuối cùng mà tính tới đó prompt vẫn giống hệt nhau giữa các request; thứ tự chuẩn là tools, system, rồi messages.",
+      "tip_vi": "cache_control trên khối thay đổi mỗi lần là lỗi cấu hình hay gặp nhất."
+    }
+  },
+  {
+    "id": "D4.6-017",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "multi",
+    "topic": "Read a cost-quality sweep",
+    "difficulty": 3,
+    "q_en": "A B2B software company's support assistant must keep at least 88% of answers rated acceptable on a 400-case eval, and the monthly budget for this flow is 5,000 USD. The team ran a sweep:\n```\nconfig                          eval (floor 88%)  output tok/req  est. cost/mo (USD)\nlargest tier, effort high       93%               2,600           14,200\nmid tier, effort high           91%               2,100            6,900\nmid tier, effort medium         89%               1,400            4,800\nmid tier, effort low            85%                 800            3,300\nsmallest tier, effort medium    82%               1,300            1,500\n```\nWhich TWO conclusions are supported by the data? (Choose TWO.)",
+    "q_vi": "Trợ lý hỗ trợ của một công ty phần mềm B2B phải giữ ít nhất 88% câu trả lời được chấm đạt trên bộ eval 400 ca, và ngân sách hằng tháng cho luồng này là 5.000 USD. Đội chạy một đợt so cấu hình (xem artifact phía trên). HAI kết luận nào được dữ liệu ủng hộ? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Mid tier at effort medium is the only configuration that meets both the quality floor and the budget.",
+        "vi": "Bậc trung ở effort medium là cấu hình duy nhất đạt cả sàn chất lượng lẫn ngân sách."
+      },
+      {
+        "en": "Mid tier at effort low is acceptable, because it is only three points below the floor and saves the most among mid-tier settings.",
+        "vi": "Bậc trung ở effort low chấp nhận được, vì chỉ thấp hơn sàn ba điểm và tiết kiệm nhất trong các mức của bậc trung."
+      },
+      {
+        "en": "The largest tier should be chosen, because it gives the highest quality of all configurations.",
+        "vi": "Nên chọn bậc lớn nhất, vì nó cho chất lượng cao nhất trong mọi cấu hình."
+      },
+      {
+        "en": "The smallest tier is rejected despite the lowest cost, because it falls below the quality floor.",
+        "vi": "Bậc nhỏ nhất bị loại dù rẻ nhất, vì nó dưới sàn chất lượng."
+      },
+      {
+        "en": "Effort does not change output tokens, so meeting the budget requires removing examples from the prompt.",
+        "vi": "Effort không làm đổi token output, nên muốn đạt ngân sách phải bỏ ví dụ khỏi prompt."
+      }
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "keywords": [
+      "meets both the quality floor and the budget",
+      "falls below the quality floor"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Chỉ mid tier medium vừa trên 88% vừa dưới 5.000 USD; bậc nhỏ nhất rẻ nhất nhưng 82% là phá sàn.",
+      "why_correct_vi": "Áp hai ràng buộc cứng lần lượt: sàn 88% loại mid low (85%) và smallest (82%); ngân sách 5.000 USD loại largest high (14.200) và mid high (6.900). Còn lại đúng một cấu hình là mid medium (89%, 4.800). Bậc nhỏ nhất bị loại vì sàn, bất kể rẻ tới đâu.",
+      "why_wrong_vi": "B: sàn là ràng buộc cứng, thiếu ba điểm vẫn là không đạt. C: chất lượng cao nhất nhưng vượt ngân sách gần ba lần; vượt sàn là đủ, không cần tối đa. E: bảng cho thấy effort làm output giảm từ 2.100 xuống 1.400 và 800 token, nên kết luận này sai với chính dữ liệu.",
+      "concept_vi": "Chọn cấu hình rẻ nhất còn trên sàn chất lượng; sàn và ngân sách là ràng buộc cứng, không đánh đổi qua lại.",
+      "tip_vi": "Với bảng sweep, gạch theo từng ràng buộc cứng trước, rồi mới so phần còn lại."
+    }
+  },
+  {
+    "id": "D4.6-018",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "single",
+    "topic": "Cache long shared document",
+    "difficulty": 1,
+    "q_en": "A commercial real-estate firm's analysts load a 90,000-token master lease agreement and then ask Claude about 40 questions about it within an hour. Each request currently sends the whole agreement followed by the new question, without caching, and this flow has become the firm's largest Claude cost. Analysts are waiting for each answer, and the firm will not accept answers based on anything other than the full agreement text. Which optimization fits?",
+    "q_vi": "Chuyên viên phân tích của một công ty bất động sản thương mại nạp một hợp đồng thuê tổng 90.000 token rồi hỏi Claude khoảng 40 câu về nó trong vòng một giờ. Hiện mỗi request gửi lại toàn bộ hợp đồng rồi tới câu hỏi mới, không cache, và luồng này đã thành khoản chi Claude lớn nhất của công ty. Chuyên viên đang chờ từng câu trả lời, và công ty không chấp nhận câu trả lời dựa trên thứ gì khác ngoài toàn văn hợp đồng. Cách tối ưu nào phù hợp?",
+    "options": [
+      {
+        "en": "Summarize the agreement once into a 5,000-token digest and send the digest with each question, not the full text.",
+        "vi": "Tóm tắt hợp đồng một lần thành bản 5.000 token và gửi bản đó kèm mỗi câu hỏi, không gửi toàn văn."
+      },
+      {
+        "en": "Place the agreement first as a stable prefix with a cache breakpoint after it, and each question after the breakpoint.",
+        "vi": "Đặt hợp đồng ở đầu làm prefix cố định với breakpoint ngay sau nó, và mỗi câu hỏi nằm sau breakpoint."
+      },
+      {
+        "en": "Collect the analysts' questions during the day and submit them together via the Message Batches API each evening.",
+        "vi": "Gom câu hỏi của chuyên viên trong ngày rồi gửi chung qua Message Batches API mỗi tối."
+      },
+      {
+        "en": "Move the flow to the smallest tier, since reading a document needs little reasoning.",
+        "vi": "Chuyển luồng sang bậc model nhỏ nhất, vì đọc tài liệu không cần suy luận nhiều."
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "keywords": [
+      "stable prefix",
+      "cache breakpoint after it"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: B — Một tài liệu dài được hỏi nhiều lần thì cache tài liệu đó làm prefix; model vẫn đọc toàn văn mà chi phí input giảm mạnh.",
+      "why_correct_vi": "Ràng buộc: phải dựa trên toàn văn, chuyên viên đang chờ. 40 câu hỏi trong một giờ dùng chung 90k token giống hệt nhau, khoảng cách giữa các câu ngắn nên cache giữ được. Cache hợp đồng làm prefix thì chỉ lần đầu phải ghi, các lần sau đọc với giá rẻ hơn nhiều và TTFT cũng ngắn hơn.",
+      "why_wrong_vi": "A: bản tóm tắt vi phạm yêu cầu dựa trên toàn văn và có thể bỏ sót điều khoản. C: chuyên viên đang chờ từng câu trả lời. D: đổi model chưa qua eval, và không nhắm vào chỗ tốn là 90k token gửi lặp lại.",
+      "concept_vi": "Tài liệu dài hỏi nhiều lần: đặt nó làm prefix ổn định và cache, câu hỏi đổi theo request nằm sau breakpoint.",
+      "tip_vi": "Đề nhắc 'toàn văn' hoặc 'không đổi nội dung' thì loại ngay đáp án tóm tắt hay cắt bớt."
+    }
+  },
+  {
+    "id": "D4.6-019",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "single",
+    "topic": "Output-dominated spend",
+    "difficulty": 3,
+    "q_en": "A grid operator's incident team uses Claude to draft post-incident reports for engineers to review. The flow is over budget, and a team member proposes spending the next sprint on improving caching. Telemetry:\n```\nflow: incident_report_drafts   cache hit rate: 91%\nspend split: cache reads 3% | cache writes 2% | uncached input 5% | output 90%\noutput tokens/request: ~3,800 (thinking ~2,600 + draft ~1,200)   effort: high (default)\nquality floor: >= 85% of drafts accepted by reviewing engineers (current 90%)\n```\nWhich optimization targets where the money is going without risking the floor?",
+    "q_vi": "Đội xử lý sự cố của một đơn vị vận hành lưới điện dùng Claude soạn báo cáo sau sự cố cho kỹ sư duyệt. Luồng này vượt ngân sách, và một thành viên đề xuất dành sprint tới để cải thiện cache. Telemetry ở trên (xem artifact phía trên). Cách tối ưu nào nhắm đúng chỗ tiền đang dồn mà không liều với sàn chất lượng?",
+    "options": [
+      {
+        "en": "Add more cache breakpoints to push the cache hit rate from 91% towards 99%, since caching is the optimization where the team has already seen the biggest savings.",
+        "vi": "Thêm breakpoint để đẩy tỉ lệ cache hit từ 91% lên gần 99%, vì cache là cách tối ưu đội đã thấy tiết kiệm nhiều nhất."
+      },
+      {
+        "en": "Trim the cached prefix of reference procedures so that each request sends fewer tokens.",
+        "vi": "Cắt bớt phần quy trình tham chiếu trong prefix đã cache để mỗi request gửi ít token hơn."
+      },
+      {
+        "en": "Run an effort sweep on the eval, adopt the lowest effort that keeps acceptance at or above 85%, and keep max_tokens large enough for thinking.",
+        "vi": "So các mức effort trên eval, dùng mức thấp nhất mà tỉ lệ chấp nhận vẫn từ 85% trở lên, và giữ max_tokens đủ lớn cho phần suy nghĩ."
+      },
+      {
+        "en": "Switch to the smallest tier immediately, since its output price is much lower and output is 90% of the spend on this flow.",
+        "vi": "Chuyển ngay sang bậc model nhỏ nhất, vì giá output của nó thấp hơn nhiều và output chiếm 90% chi phí luồng này."
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "keywords": [
+      "effort sweep",
+      "lowest effort"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C — 90% chi phí là output, phần lớn là suy nghĩ ở effort high mặc định; giảm effort có kiểm eval là đòn bẩy đúng.",
+      "why_correct_vi": "Cache đã trúng 91% và toàn bộ input chỉ còn 10% chi phí, nên cải thiện cache tiết kiệm rất ít. Output 3.800 token mỗi request, trong đó khoảng 2.600 là suy nghĩ, chịu ảnh hưởng trực tiếp của effort. Chạy sweep trên eval và chọn mức thấp nhất còn trên sàn 85% giảm đúng khoản lớn nhất; max_tokens vẫn phải đủ cho phần suy nghĩ để không cắt cụt bản nháp.",
+      "why_wrong_vi": "A: cố tăng hit rate từ 91% chỉ chạm vào vài phần trăm chi phí. B: cắt prefix đã cache vừa tiết kiệm ít vừa đổi nội dung, có thể làm tụt chất lượng. D: đổi model chưa qua eval có thể phá sàn; 'ngay' là bỏ qua bước kiểm.",
+      "concept_vi": "Đọc tỉ trọng chi phí theo loại token: khi output chiếm phần lớn, cache không còn là đòn bẩy; effort điều chỉnh lượng suy nghĩ và output, phải đi kèm eval.",
+      "tip_vi": "Hit rate đã cao mà vẫn vượt ngân sách: nhìn sang output và effort."
+    }
+  },
+  {
+    "id": "D4.6-020",
+    "domain": 4,
+    "objective": "D4.6",
+    "type": "multi",
+    "topic": "Why cache reads are zero",
+    "difficulty": 3,
+    "q_en": "A freight dispatcher's assistant receives a steady stream of about 40 requests per minute. Telemetry shows cache_read_input_tokens = 0 on every request, even though most of the prompt is meant to be stable:\n```\nprompt layout: tools -> system -> conversation\ncache breakpoint: end of system block\ntools: built at request time from the dispatcher's enabled integrations (a set)\nsystem line 1: \"Shift time: <current time>. Dispatcher: <name>.\"\nresponses: streamed; average output 350 tokens\n```\nWhich TWO causes explain why the cache is never read? (Choose TWO.)",
+    "q_vi": "Trợ lý điều phối của một công ty vận tải nhận đều khoảng 40 request mỗi phút. Telemetry cho thấy cache_read_input_tokens = 0 ở mọi request, dù phần lớn prompt được thiết kế là cố định (xem artifact phía trên). HAI nguyên nhân nào giải thích vì sao cache không bao giờ được đọc? (Chọn HAI.)",
+    "options": [
+      {
+        "en": "Responses are streamed, and streamed responses cannot read from the prompt cache.",
+        "vi": "Response được stream, mà response stream thì không đọc được từ prompt cache."
+      },
+      {
+        "en": "Average output of 350 tokens is too long for the cached prefix to be reused.",
+        "vi": "Output trung bình 350 token là quá dài để prefix được cache dùng lại."
+      },
+      {
+        "en": "The first line of the system prompt includes the current time and dispatcher name, so the prefix before the breakpoint differs on every request.",
+        "vi": "Dòng đầu của system prompt chứa thời gian hiện tại và tên nhân viên điều phối, nên prefix trước breakpoint khác nhau ở mọi request."
+      },
+      {
+        "en": "Requests arrive about every 1.5 seconds, which is too frequent for cache entries to be written and read.",
+        "vi": "Request tới khoảng 1,5 giây một lần, quá dày để mục cache kịp được ghi rồi đọc."
+      },
+      {
+        "en": "Tool definitions are built from an unordered set, so their order can differ between requests and change the cached prefix.",
+        "vi": "Định nghĩa tool được dựng từ một tập không có thứ tự, nên thứ tự có thể khác giữa các request và làm đổi prefix được cache."
+      }
+    ],
+    "answer": [
+      2,
+      4
+    ],
+    "keywords": [
+      "current time and dispatcher name",
+      "unordered set"
+    ],
+    "explain": {
+      "answer_vi": "Đáp án: C, E — Cả hai làm phần prompt trước breakpoint không giống hệt nhau giữa các request, nên mỗi lần đều ghi mục mới mà không đọc được.",
+      "why_correct_vi": "Cache trúng khi toàn bộ prefix tới breakpoint giống hệt, theo thứ tự tools rồi system. Dòng thời gian và tên ở đầu system đổi mỗi request. Tool dựng từ tập không thứ tự có thể đổi thứ tự định nghĩa, cũng làm prefix khác. Cần dựng tool theo thứ tự cố định và chuyển dòng động xuống sau breakpoint.",
+      "why_wrong_vi": "A: streaming chỉ ảnh hưởng cách nhận output, không ngăn đọc cache. B: độ dài output không liên quan tới việc trúng cache của input. D: request dày đặc là điều kiện tốt cho cache; mục cache còn được làm mới mỗi lần được đọc.",
+      "concept_vi": "Bất cứ thứ gì đổi giữa các request mà nằm trước breakpoint (thời gian, tên, thứ tự tool) đều phá cache. Giữ prefix xác định và ổn định.",
+      "tip_vi": "Khi cache_read bằng 0, rà từng khối trước breakpoint xem có gì đổi giữa các request, kể cả thứ tự."
+    }
+  }
+]

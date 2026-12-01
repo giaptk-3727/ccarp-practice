@@ -1,0 +1,67 @@
+{
+  "objective": "D7.1",
+  "title_vi": "Đóng gói và phân phối workflow Claude Code",
+  "summary_vi": "Mục tiêu này hỏi cách đưa một workflow Claude Code đã chạy tốt ở một đội ra cả tổ chức: plugin chứa gì, phân phối qua marketplace nào, và kiểm soát nào khoá bằng managed settings, kiểm soát nào để từng đội quyết. Đề thường đưa cây thư mục .claude/, file managed settings, bảng xếp scope hay log CI rồi hỏi thứ gì sai chỗ, thiếu gì, hay làm gì trước.",
+  "key_points_vi": [
+    "Chép tay thư mục .claude/ giữa các repo làm mỗi đội trôi thành một bản. Plugin gom skill, subagent (agents/), hook (hooks/hooks.json), MCP server (.mcp.json) và manifest có version, được cài và cập nhật như một khối từ marketplace (repo có .claude-plugin/marketplace.json, cài theo dạng tên@marketplace). Command là định dạng cũ, phần mới nên viết thành skill.",
+    "Plugin chạy với quyền của người dùng và chạy được code tuỳ ý, nên chỉ cài từ nguồn đã review. Quản trị marketplace kiểu liên kết: các đội tự viết trong thư mục của mình, mọi thay đổi qua cổng review chung (nền tảng + bảo mật), soát kỹ nhất hook, MCP server mới và script.",
+    "Thứ tự scope từ cao xuống: managed → command line (--settings) → local → project → user. Key thường lấy giá trị scope cao nhất, nhưng key dạng list như permissions.allow được gộp từ mọi file; muốn chỉ dùng rule của managed thì bật allowManagedPermissionRulesOnly. Allow không mở được ngoại lệ trong deny.",
+    "Câu xếp scope: nếu ai đó làm khác đi ở đây thì hậu quả là gì? Hại cả tổ chức (deny bảo mật, tắt bypass, chỉ marketplace đã duyệt, plugin bảo mật bắt buộc) → managed. Cách làm của một repo (MCP server, allow cho lệnh test, CLAUDE.md, bật plugin của đội) → project. Đang thử → local. Sở thích cá nhân → user. Credential → secret store qua ${VAR}.",
+    "Các key managed hay gặp: strictKnownMarketplaces (allowlist nguồn, nhớ mục skills-dir), blockedMarketplaces (chặn vài nguồn), extraKnownMarketplaces + enabledPlugins (ép cài plugin), disableSideloadFlags (chặn --plugin-dir), strictPluginOnlyCustomization (chỉ cho tuỳ biến qua plugin), allowManagedHooksOnly (chỉ hook managed và plugin được ép bật). Khoá càng chặt càng có giá phải trả.",
+    "Managed settings tới máy qua server-managed (admin console claude.ai, cần Owner, áp được cả Claude Code on the web), MDM, hay file managed-settings.json. Job CI dùng API key của Claude Console không nhận server-managed, nên image runner phải mang file managed riêng.",
+    "CI không người trông: dontAsk + allowedTools hẹp; runner không ra mạng thì seed plugin trong image (CLAUDE_CODE_PLUGIN_SEED_DIR, vẫn phải bật bằng enabledPlugins); cài lúc chạy thì đặt CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1; bypass chỉ trong container riêng, giữ deny rule vì deny vẫn chặn ở bypass."
+  ],
+  "choose_table": [
+    {
+      "situation_vi": "Khi đề cho workflow chép tay sang nhiều repo, mỗi đội một bản khác nhau",
+      "choose_vi": "Chọn đóng gói thành plugin có version, phân phối qua marketplace nội bộ có cổng review"
+    },
+    {
+      "situation_vi": "Khi một thiết lập mà bị tắt thì hại cả tổ chức (deny bảo mật, tắt bypass, nguồn plugin)",
+      "choose_vi": "Chọn managed settings"
+    },
+    {
+      "situation_vi": "Khi thiết lập chỉ là cách làm việc chung của một repo hay một đội",
+      "choose_vi": "Chọn project scope, commit vào .claude/settings.json hay .mcp.json của repo"
+    },
+    {
+      "situation_vi": "Khi công ty không có MDM và có người dùng Claude Code on the web",
+      "choose_vi": "Chọn server-managed settings từ admin console của claude.ai"
+    },
+    {
+      "situation_vi": "Khi job CI dùng API key Console mà chính sách đi qua claude.ai",
+      "choose_vi": "Chọn đưa managed-settings.json có cùng deny rule vào image của runner"
+    },
+    {
+      "situation_vi": "Khi plugin bảo mật phải có mặt ở mọi session, kể cả khi người dùng tắt",
+      "choose_vi": "Chọn extraKnownMarketplaces + enabledPlugins ở managed"
+    },
+    {
+      "situation_vi": "Khi CI sideload plugin chưa review bằng --plugin-dir",
+      "choose_vi": "Chọn disableSideloadFlags trong image runner, để laptop giữ --plugin-dir cho người viết plugin"
+    },
+    {
+      "situation_vi": "Khi đề hỏi việc gì trước khi pilot",
+      "choose_vi": "Chọn xác định ranh giới bảo mật, chia managed/project và dựng baseline project trên repo mẫu"
+    }
+  ],
+  "traps_vi": [
+    "Đặt kiểm soát bảo mật ở project settings 'vì có review PR': đội vẫn tự sửa được file đó, nên kiểm soát cả tổ chức phải ở managed.",
+    "Tưởng managed đứng trên nên allow của user bị bỏ: key dạng list được gộp, phải bật allowManagedPermissionRulesOnly nếu muốn khoá nguồn rule.",
+    "Bật allowManagedHooksOnly cho 'chặt nhất': hook của plugin do đội tự bật sẽ ngừng chạy, mất luôn lớp bảo vệ của đội.",
+    "Ép mọi plugin bằng managed để đồng nhất: plugin tuỳ đội phải để đội bật ở project, ép hết là làm quá tay.",
+    "Sửa lỗi cài plugin trong CI bằng sleep, retry hay mở mạng ra ngoài: đó là giảm tần suất hoặc nới ràng buộc, không phải sửa cơ chế."
+  ],
+  "examples": [
+    {
+      "title_vi": "Chuỗi khách sạn và hook bắt buộc",
+      "scenario_vi": "Một chuỗi khách sạn có 8 đội làm hệ thống đặt phòng. Đội thanh toán viết hook chặn Claude sửa file cấu hình cổng thanh toán, và muốn mọi đội đều có hook này. Một số đội cũng muốn plugin 'tối ưu giá phòng' của riêng mình. Công ty dùng gói Teams, không có MDM.",
+      "analysis_vi": "Ràng buộc cứng: hook thanh toán phải có mặt ở mọi session, không ai tắt được. Vì vậy đặt hook vào một plugin nền chung, đăng ký marketplace bằng extraKnownMarketplaces và ép bật bằng enabledPlugins ở managed, giao chính sách qua server-managed settings vì không có MDM. Plugin tối ưu giá phòng chỉ liên quan vài đội nên để họ bật ở project. Loại hướng 'dặn trong CLAUDE.md' (không phải kiểm soát) và hướng 'bật allowManagedHooksOnly' (làm mất hook riêng của đội)."
+    },
+    {
+      "title_vi": "Cảng container và runner CI không ra mạng",
+      "scenario_vi": "Một công ty phần mềm cảng biển chạy job Claude Code mỗi đêm trên runner chỉ vào được mạng nội bộ. Chính sách của công ty đi qua server-managed settings. Job đăng nhập bằng API key của Claude Console và cần plugin 'kiem-tra-lich-tau' từ marketplace nội bộ trên GitHub.\n```\ninit plugins_loaded=[]\nauth=console_api_key\n```",
+      "analysis_vi": "Có hai lỗ hổng riêng. Một: runner không clone được marketplace, nên phải seed plugin vào image và trỏ CLAUDE_CODE_PLUGIN_SEED_DIR tới đó, rồi bật bằng enabledPlugins và kiểm bằng sự kiện init. Hai: job dùng API key Console nên không nhận server-managed settings, phải đưa managed-settings.json có cùng deny rule vào image. Mode chạy là dontAsk với allowedTools hẹp. Loại hướng mở mạng ra ngoài (phá ràng buộc) và hướng chuyển sang bypass trên runner dùng chung."
+    }
+  ]
+}

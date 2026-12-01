@@ -1,0 +1,424 @@
+[
+ {
+  "id": "D3.4-001",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Silent content failures",
+  "difficulty": 1,
+  "q_en": "A recruiting platform uses an agent to turn uploaded resumes into structured candidate profiles. After a prompt revision, the \"skills\" field started listing tools a candidate had only mentioned in passing, and recruiters shortlisted poorly matched candidates for three weeks before a client complained. During those weeks every dashboard stayed green: HTTP error rate near zero, p95 latency flat, token usage normal, and every profile passed JSON schema validation. Which monitoring would most likely have surfaced the problem early?",
+  "q_vi": "Một nền tảng tuyển dụng dùng agent chuyển CV được tải lên thành hồ sơ ứng viên có cấu trúc. Sau một lần sửa prompt, trường \"skills\" bắt đầu liệt kê cả những công cụ ứng viên chỉ nhắc qua, và recruiter đưa vào danh sách ngắn những ứng viên không phù hợp suốt ba tuần trước khi một khách hàng phàn nàn. Trong ba tuần đó, mọi dashboard đều xanh: tỉ lệ lỗi HTTP gần bằng 0, p95 độ trễ không đổi, lượng token bình thường, và mọi hồ sơ đều qua kiểm tra JSON schema. Cách giám sát nào nhiều khả năng đã làm lỗi lộ ra sớm nhất?",
+  "options": [
+   {
+    "en": "Lower the alert threshold on the HTTP 5xx error rate from 2% to 0.5% so smaller error bursts page the team.",
+    "vi": "Hạ ngưỡng cảnh báo tỷ lệ lỗi HTTP 5xx từ 2% xuống 0,5% để các đợt lỗi nhỏ hơn cũng báo cho đội."
+   },
+   {
+    "en": "Add a p99 latency alert alongside the existing p95 latency alert to catch the slowest requests.",
+    "vi": "Thêm cảnh báo độ trễ p99 bên cạnh cảnh báo độ trễ p95 hiện có để bắt các request chậm nhất."
+   },
+   {
+    "en": "Track a quality signal, such as how often recruiters correct fields, sliced by prompt version.",
+    "vi": "Theo dõi một tín hiệu chất lượng, chẳng hạn tần suất nhà tuyển dụng sửa các trường, chia theo version prompt."
+   },
+   {
+    "en": "Alert when daily token usage moves more than 10% from its weekly mean, and page the on-call engineer.",
+    "vi": "Cảnh báo khi lượng token hằng ngày lệch hơn 10% so với trung bình tuần, và gọi kỹ sư trực."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "quality signal",
+   "prompt version"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Lỗi nằm ở nội dung, nên chỉ tín hiệu chất lượng (tỉ lệ người sửa) chia theo phiên bản prompt mới bắt được.",
+   "why_correct_vi": "Đây là lỗi lặng lẽ: request thành công, đầu ra đúng schema, chỉ có nội dung sai. Mọi tín hiệu đang đo đều là tín hiệu của lỗi ồn ào (lỗi hạ tầng, độ trễ, token) nên không nhích. Ghi lại lần recruiter sửa trường hồ sơ thành metric và chia theo phiên bản prompt sẽ thấy tỉ lệ sửa tăng ngay sau lần sửa prompt.",
+   "why_wrong_vi": "A, B: lỗi HTTP và độ trễ không đổi vì mọi lời gọi đều thành công; chỉnh ngưỡng không làm lỗi nội dung hiện ra. D: lượng token không đổi khi nội dung sai, nên cảnh báo này cũng im lặng.",
+   "concept_vi": "Hệ thống agent hay hỏng lặng lẽ: đúng định dạng, sai nội dung. Cần tín hiệu chất lượng (người sửa, eval) bên cạnh metric hạ tầng.",
+   "tip_vi": "Khi đề nói \"mọi dashboard đều xanh\", loại mọi đáp án chỉnh ngưỡng lỗi, độ trễ hay token."
+  }
+ },
+ {
+  "id": "D3.4-002",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Aggregate metric hides a slice",
+  "difficulty": 2,
+  "q_en": "An insurer's agent assigns damage codes to auto claims; adjusters review a sample and correct wrong codes. On the day the coding subagent's model was changed, nothing alarming showed up on the weekly report, which tracks one overall correction rate with an alert at 4%. Two months later, an audit produced this breakdown:\n```\nsegment       share of claims   correction rate before   after change\nauto glass    10%               2%                       10%\nall other     90%               2%                       2%\noverall       100%              2%                       2.8%\n```\nWhich monitoring change would have surfaced the regression?",
+  "q_vi": "Agent của một công ty bảo hiểm gán mã thiệt hại cho hồ sơ bồi thường xe; giám định viên duyệt một mẫu và sửa các mã sai. Vào ngày model của subagent gán mã được thay, báo cáo tuần không có gì đáng chú ý; báo cáo này theo dõi một tỉ lệ sửa tổng chung với ngưỡng cảnh báo 4%. Hai tháng sau, một đợt kiểm toán cho ra bảng chia nhỏ như artifact phía trên. Thay đổi giám sát nào lẽ ra đã làm lộ sự suy giảm?",
+  "options": [
+   {
+    "en": "Chart the correction rate per claim segment and per model version, alerting on each slice.",
+    "vi": "Vẽ biểu đồ tỷ lệ sửa theo từng nhóm hồ sơ và từng version model, cảnh báo trên mỗi lát cắt."
+   },
+   {
+    "en": "Tighten the alert on the overall correction rate from 4% to 3% so smaller regressions trip it.",
+    "vi": "Siết cảnh báo tỷ lệ sửa tổng thể từ 4% xuống 3% để các suy giảm nhỏ hơn cũng kích hoạt."
+   },
+   {
+    "en": "Increase the human review sample from 10% to 12% across all claims to catch more bad answers.",
+    "vi": "Tăng mẫu duyệt thủ công từ 10% lên 12% trên toàn bộ hồ sơ để bắt thêm câu trả lời sai."
+   },
+   {
+    "en": "Add a weekly report of the number of claims processed per segment to spot shifts in traffic mix.",
+    "vi": "Thêm báo cáo hằng tuần về số hồ sơ xử lý theo từng nhóm để phát hiện thay đổi cơ cấu lưu lượng."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "per claim segment",
+   "per model version"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Tỉ lệ tổng bị pha loãng; chỉ khi chia theo nhóm hồ sơ và model thì bước nhảy từ 2% lên 10% mới hiện ra.",
+   "why_correct_vi": "Nhóm kính xe chỉ chiếm 10% hồ sơ, nên tăng từ 2% lên 10% chỉ đẩy tỉ lệ tổng từ 2% lên 2,8% — dưới ngưỡng và dễ bị coi là nhiễu. Chia tín hiệu chất lượng theo nhóm hồ sơ và theo phiên bản model làm bước nhảy ở đúng lát cắt hiện rõ ngay sau ngày đổi model.",
+   "why_wrong_vi": "B: 2,8% vẫn dưới 3%, và một ngưỡng tổng thấp hơn vẫn bị pha loãng bởi 90% hồ sơ không đổi. C: thêm mẫu duyệt cho nhiều dữ liệu hơn nhưng nếu vẫn chỉ xem con số tổng thì lỗi vẫn bị che. D: đếm số hồ sơ là tín hiệu khối lượng, không phải chất lượng.",
+   "concept_vi": "Lỗi của agent thường tập trung ở một lát cắt (nhóm việc, model, version); con số tổng hợp pha loãng nó. Giám sát chất lượng phải chia theo lát cắt.",
+   "tip_vi": "Bảng có cột \"share\" và con số tổng tăng nhẹ → bài về lát cắt; đáp án đúng nói \"per segment / per version\"."
+  }
+ },
+ {
+  "id": "D3.4-003",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Telemetry switched on with no exporter",
+  "difficulty": 2,
+  "q_en": "A travel agency's refund-drafting service runs on the self-hosted Agent SDK. Platform engineers added it to the shared observability stack, but six weeks later they notice the collector has never received a single metric or log event from it, even though the agent has been processing refunds normally. The service's environment:\n```\nCLAUDE_CODE_ENABLE_TELEMETRY=1\nOTEL_SERVICE_NAME=refund-drafter\nOTEL_EXPORTER_OTLP_ENDPOINT=https://otel-collector.internal:4317\n```\nWhich change fixes the gap?",
+  "q_vi": "Dịch vụ soạn hoàn tiền của một công ty du lịch chạy trên Agent SDK tự host. Kỹ sư nền tảng đã đưa dịch vụ vào hệ thống quan sát dùng chung, nhưng sáu tuần sau mới để ý collector chưa từng nhận được metric hay log event nào từ nó, dù agent vẫn xử lý hoàn tiền bình thường. Biến môi trường của dịch vụ như artifact phía trên. Thay đổi nào sửa được lỗ hổng?",
+  "options": [
+   {
+    "en": "Add OTEL_LOG_TOOL_CONTENT=1 so the service has richer tool content available to export to the collector.",
+    "vi": "Thêm OTEL_LOG_TOOL_CONTENT=1 để dịch vụ có nhiều nội dung tool hơn để xuất sang collector."
+   },
+   {
+    "en": "Reconfigure the collector to pull metrics from the service on a schedule instead of waiting for pushes.",
+    "vi": "Cấu hình lại collector để kéo metric từ dịch vụ theo lịch thay vì chờ được đẩy tới."
+   },
+   {
+    "en": "Set OTEL_METRICS_EXPORTER=console so that exported data shows in the service output.",
+    "vi": "Đặt OTEL_METRICS_EXPORTER=console để dữ liệu xuất ra hiện trong output của dịch vụ."
+   },
+   {
+    "en": "Set OTEL_METRICS_EXPORTER=otlp and OTEL_LOGS_EXPORTER=otlp, then confirm arrival at the collector.",
+    "vi": "Đặt OTEL_METRICS_EXPORTER=otlp và OTEL_LOGS_EXPORTER=otlp, rồi xác nhận dữ liệu tới collector."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "OTEL_METRICS_EXPORTER=otlp",
+   "confirm arrival at the collector"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Biến CLAUDE_CODE_ENABLE_TELEMETRY chỉ là công tắc tổng; phải chọn exporter cho từng tín hiệu thì dữ liệu mới được gửi đi.",
+   "why_correct_vi": "Telemetry của Agent SDK chỉ chạy khi vừa bật công tắc tổng vừa có ít nhất một exporter. Dịch vụ này có endpoint nhưng chưa chọn exporter nào, nên không gửi gì. Đặt exporter otlp cho metric và log, rồi kiểm ở phía collector, vì khi export lỗi agent vẫn chạy bình thường và không báo gì.",
+   "why_wrong_vi": "A: biến này thêm nội dung vào dữ liệu xuất ra, nhưng khi chưa có exporter thì vẫn không có gì được gửi; còn tăng rủi ro lộ dữ liệu. B: telemetry ở đây là đẩy đi qua exporter; collector không tự kéo được khi dịch vụ không xuất. C: exporter console không dùng được qua SDK, vì nó ghi ra standard output mà SDK dùng để nhận message, và cũng không đưa dữ liệu tới collector.",
+   "concept_vi": "Bật telemetry khác với gửi telemetry: cần công tắc tổng + exporter cho từng tín hiệu, rồi kiểm dữ liệu ở phía nơi nhận.",
+   "tip_vi": "Thấy cấu hình chỉ có ENABLE_TELEMETRY=1 → tìm đáp án chọn exporter; với SDK thì loại console."
+  }
+ },
+ {
+  "id": "D3.4-004",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Broken correlation across a queue",
+  "difficulty": 2,
+  "q_en": "A retailer's returns pipeline has an orchestrator that hands each return to three separately deployed services through an internal queue. After a customer was refunded twice the amount, investigators tried to reconstruct that return and found:\n```\n[orchestrator] return_id=R-77120 trace=4f1a... dispatch -> queue:inspect\n[inspector]    request_id=9c2e-11  model call ok   (no return_id, new trace)\n[refund-calc]  request_id=b81d-04  model call ok   (no return_id, new trace)\n[notifier]     request_id=e03a-9f  email queued    (no return_id, new trace)\n```\nWhich change lets the team reconstruct any single return across all services?",
+  "q_vi": "Pipeline xử lý đổi trả của một nhà bán lẻ có một orchestrator giao mỗi yêu cầu đổi trả cho ba service triển khai riêng qua hàng đợi nội bộ. Sau khi một khách được hoàn gấp đôi số tiền, nhóm điều tra cố dựng lại yêu cầu đó và thấy log như artifact phía trên. Thay đổi nào giúp đội dựng lại được bất kỳ yêu cầu đổi trả nào qua mọi service?",
+  "options": [
+   {
+    "en": "Have each service log its own request_id more verbosely, including payload sizes.",
+    "vi": "Cho mỗi service ghi request_id của riêng nó chi tiết hơn, kèm kích thước payload."
+   },
+   {
+    "en": "Propagate W3C trace context (traceparent) with each queue message and set return_id as a span attribute.",
+    "vi": "Truyền trace context W3C (traceparent) kèm mỗi message trong hàng đợi và gắn return_id làm thuộc tính span."
+   },
+   {
+    "en": "Store all four services' logs in one index and sort the entries by timestamp.",
+    "vi": "Lưu log của cả bốn service vào một index và sắp theo thời gian."
+   },
+   {
+    "en": "Generate a fresh correlation ID in each service and log it at INFO level.",
+    "vi": "Sinh một correlation ID mới ở mỗi service và ghi nó ở mức INFO."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "traceparent",
+   "span attribute"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Correlation đứt ở hàng đợi; truyền traceparent qua message và gắn mã việc làm thuộc tính thì mỗi yêu cầu thành một trace.",
+   "why_correct_vi": "Mỗi service đang tự sinh ID và mở trace mới, nên span và log của cùng một yêu cầu không ghép được. Truyền trace context theo chuẩn W3C (mã trace và span cha) kèm message ở hàng đợi để mỗi service mở span con trong cùng trace, và gắn return_id làm thuộc tính để tìm theo mã nghiệp vụ.",
+   "why_wrong_vi": "A: ghi chi tiết hơn ID riêng của từng service vẫn không nối được chúng với nhau. C: sắp theo thời gian không phân biệt được các yêu cầu chạy xen kẽ, nhất là ở quy mô lớn. D: sinh ID mới ở mỗi service chính là nguyên nhân gây đứt.",
+   "concept_vi": "Correlation ID phải đi theo việc qua mọi ranh giới (hàng đợi, service, agent, tool). Chuẩn W3C trace context (traceparent) làm việc này; mã nghiệp vụ gắn làm thuộc tính span.",
+   "tip_vi": "Log có \"new trace\" ở từng service → đáp án là truyền traceparent, không phải ghi nhiều hơn."
+  }
+ },
+ {
+  "id": "D3.4-005",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "No model identity on each turn",
+  "difficulty": 1,
+  "q_en": "An e-commerce marketplace runs a listing-translation subagent. The team switched its model with a one-line configuration change; some weeks later sellers reported odd translations. Turn logs store the input listing, the translated output and a timestamp, but the team cannot tell which outputs came from which model, so it cannot compare quality before and after the switch. Which instrumentation gap is blocking the investigation?",
+  "q_vi": "Một sàn thương mại điện tử chạy subagent dịch tin đăng sản phẩm. Đội đổi model của nó bằng một dòng cấu hình; vài tuần sau người bán phản ánh bản dịch lạ. Log từng lượt lưu tin đăng đầu vào, bản dịch đầu ra và thời điểm, nhưng đội không biết đầu ra nào do model nào tạo ra, nên không so được chất lượng trước và sau khi đổi. Lỗ hổng gắn đo nào đang chặn cuộc điều tra?",
+  "options": [
+   {
+    "en": "Model identity and version are not recorded on each turn.",
+    "vi": "Không ghi model và phiên bản ở từng lượt."
+   },
+   {
+    "en": "Latency is recorded per span instead of per request in the tracing backend.",
+    "vi": "Độ trễ được ghi theo từng span thay vì theo từng request trong backend tracing."
+   },
+   {
+    "en": "Token counts are aggregated daily instead of hourly in the usage reports.",
+    "vi": "Số token được gộp theo ngày thay vì theo giờ trong các báo cáo sử dụng."
+   },
+   {
+    "en": "Tool-call payloads are redacted before they are logged.",
+    "vi": "Payload của tool call bị che trước khi ghi log."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "Model identity and version"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Không có model và version ở từng lượt thì không tách được đầu ra trước và sau lần đổi để so sánh.",
+   "why_correct_vi": "Muốn biết một lần đổi model có làm chất lượng giảm không, phải chia đầu ra theo model đã tạo ra nó. Log hiện có nội dung nhưng thiếu thuộc tính này, nên mọi phân tích phải đoán dựa vào thời gian. Ghi model (và service.version) vào span hay kết quả của từng lượt là cách sửa.",
+   "why_wrong_vi": "B: độ trễ ghi theo span là đúng và không liên quan tới việc phân biệt model. C: độ phân giải của token không giúp tách chất lượng theo model. D: che dữ liệu nhạy cảm là thực hành tốt; nó không cản việc so chất lượng bản dịch.",
+   "concept_vi": "Mỗi lượt gọi model nên mang thuộc tính model và version; đây là chiều chia lát cắt cơ bản nhất khi điều tra suy giảm sau thay đổi.",
+   "tip_vi": "Khi đề nói \"không biết đầu ra nào do model nào\", đáp án là thiếu model identity ở từng lượt."
+  }
+ },
+ {
+  "id": "D3.4-006",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Regression eval before promotion",
+  "difficulty": 2,
+  "q_en": "A streaming service's subtitle-translation subagent was moved to a newer model by changing one configuration line; no test was run before production. Six weeks later a broadcaster complained that idioms in comedy shows were being translated literally. The team confirms that HTTP errors, latency and cost never changed. Which control would most likely have stopped the problem before it reached customers?",
+  "q_vi": "Subagent dịch phụ đề của một dịch vụ streaming được chuyển sang model mới hơn bằng cách sửa một dòng cấu hình; không chạy kiểm tra nào trước khi lên production. Sáu tuần sau, một đài truyền hình phàn nàn rằng thành ngữ trong các chương trình hài bị dịch từng chữ. Đội xác nhận lỗi HTTP, độ trễ và chi phí chưa từng thay đổi. Biện pháp kiểm soát nào nhiều khả năng đã chặn được vấn đề trước khi tới khách hàng?",
+  "options": [
+   {
+    "en": "A production alert on subtitle-delivery latency for the translation subagent.",
+    "vi": "Một cảnh báo production về độ trễ giao phụ đề của subagent dịch."
+   },
+   {
+    "en": "A weekly read-through of five random translated episodes by the product manager.",
+    "vi": "Product manager đọc năm tập phim được dịch ngẫu nhiên mỗi tuần."
+   },
+   {
+    "en": "A fixed regression eval set, including idiom-heavy and adversarial cases, scored per version before promotion.",
+    "vi": "Một bộ regression eval cố định, có các ca nhiều thành ngữ và ca cố ý gây nhầm, chấm theo version trước khi promote."
+   },
+   {
+    "en": "Full content logging so that every subtitle line is stored in the trace.",
+    "vi": "Ghi đầy đủ nội dung để mọi dòng phụ đề được lưu trong trace."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "fixed regression eval set",
+   "before promotion"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Bộ eval cố định, chấm theo version và chạy trước khi promote chặn lỗi ngay ở lần đổi model, trước khi tới khách.",
+   "why_correct_vi": "Lần đổi model là thời điểm rủi ro, và lỗi chỉ nằm ở nội dung. Một bộ regression eval cố định có các ca khó (thành ngữ) cho phép so điểm của model cũ và model mới trên cùng dữ liệu; nếu model mới tụt điểm ở nhóm ca đó, lần đổi bị chặn trước khi lên production.",
+   "why_wrong_vi": "A: độ trễ không đổi nên cảnh báo này im lặng. B: năm tập ngẫu nhiên mỗi tuần là mẫu quá nhỏ, không cố định nên không so được giữa các version, và chỉ bắt được lỗi sau khi đã tới khách. D: lưu nội dung không tự tạo ra tín hiệu chất lượng; không ai đọc hết, và còn mở rủi ro lưu trữ dữ liệu.",
+   "concept_vi": "Lớp giám sát trước production: bộ eval cố định (gồm ca khó, ca adversarial), chấm theo version, chạy trước mỗi lần đổi model hay prompt.",
+   "tip_vi": "\"Lẽ ra đã chặn trước khi tới khách\" → đáp án là eval trước khi promote, không phải giám sát production."
+  }
+ },
+ {
+  "id": "D3.4-007",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "multi",
+  "topic": "Production quality layer after a change",
+  "difficulty": 2,
+  "q_en": "A tax-preparation service has staff review 8% of returns drafted by its agent and correct mistakes. Some return categories, such as farm income, make up under 2% of volume, so a weekly sample holds only a handful of them; an error in those categories is expensive for clients. The team already runs a fixed regression eval before each model change and now wants the production layer that would catch a regression the eval missed, as soon as possible after a change. Which TWO additions best serve that goal? (Choose TWO.)",
+  "q_vi": "Một dịch vụ khai thuế cho nhân viên duyệt 8% tờ khai do agent soạn và sửa lỗi. Một số loại tờ khai, như thu nhập nông nghiệp, chiếm dưới 2% khối lượng, nên mẫu mỗi tuần chỉ có vài tờ; lỗi ở các loại này gây thiệt hại lớn cho khách. Đội đã chạy regression eval cố định trước mỗi lần đổi model, và nay muốn có lớp giám sát production bắt được suy giảm mà eval bỏ sót, càng sớm càng tốt sau mỗi lần thay đổi. HAI bổ sung nào phục vụ mục tiêu đó tốt nhất? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Record each staff correction as an event tagged with return category, model and version, and chart rates per slice.",
+    "vi": "Ghi mỗi lần nhân viên sửa thành một sự kiện gắn loại tờ khai, model và version, rồi vẽ tỉ lệ theo từng lát cắt."
+   },
+   {
+    "en": "For two weeks after each model change, raise the review sample for categories where an error is costly.",
+    "vi": "Trong hai tuần sau mỗi lần đổi model, tăng tỉ lệ duyệt mẫu cho các loại tờ khai mà lỗi gây thiệt hại lớn."
+   },
+   {
+    "en": "Add an alert on total daily spend across all services.",
+    "vi": "Thêm cảnh báo về tổng chi phí mỗi ngày trên mọi service."
+   },
+   {
+    "en": "Lower the HTTP error alert threshold for the preparation service.",
+    "vi": "Hạ ngưỡng cảnh báo lỗi HTTP cho dịch vụ soạn tờ khai."
+   },
+   {
+    "en": "Rely on the session viewer to spot regressions in individual agent sessions.",
+    "vi": "Dựa vào session viewer để phát hiện suy giảm trong từng session của agent."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "per slice",
+   "raise the review sample"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Biến lần sửa của người thành metric chia lát cắt, và tạm tăng mẫu duyệt ở nhóm nhỏ rủi ro cao để có đủ dữ liệu sau thay đổi.",
+   "why_correct_vi": "Lần sửa của nhân viên là tín hiệu chất lượng thật từ production; gắn loại tờ khai, model và version thì suy giảm ở một nhóm nhỏ hiện ra thay vì bị pha loãng. Với nhóm chiếm dưới 2%, mẫu 8% cho quá ít điểm dữ liệu, nên tạm nâng tỉ lệ duyệt ở các nhóm đắt giá sau mỗi lần đổi model giúp tín hiệu đủ mạnh để thấy sớm.",
+   "why_wrong_vi": "C: chi phí tổng không phản ánh nội dung sai. D: lỗi nội dung không tạo lỗi HTTP. E: session viewer hữu ích để gỡ lỗi một session cụ thể, nhưng suy giảm kiểu này chỉ thấy khi nhìn tổng hợp nhiều tờ khai theo lát cắt.",
+   "concept_vi": "Lớp production: tín hiệu chất lượng từ người sửa, chia theo nhóm việc/model/version; tăng tạm thời mẫu duyệt ở nhóm nhỏ, rủi ro cao sau mỗi thay đổi.",
+   "tip_vi": "Nhóm nhỏ + mẫu cố định = quá ít dữ liệu; đáp án đúng thường có \"tăng mẫu tạm thời\" cho lát cắt đó."
+  }
+ },
+ {
+  "id": "D3.4-008",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "What to define before instrumenting",
+  "difficulty": 1,
+  "q_en": "A hospital network is preparing to roll out a discharge-summary agent across 14 hospitals. The platform team asks the architect what observability work should come first. Candidate tasks on the board include building on-call dashboards, writing paging runbooks, buying a tracing backend, and tuning alert thresholds. Which task should come first?",
+  "q_vi": "Một mạng lưới bệnh viện chuẩn bị triển khai agent soạn giấy ra viện cho 14 bệnh viện. Đội nền tảng hỏi kiến trúc sư việc quan sát hệ thống nào nên làm trước. Các việc ứng viên trên bảng gồm dựng dashboard cho người trực, viết runbook gọi người trực, mua backend tracing và chỉnh ngưỡng cảnh báo. Việc nào nên làm trước?",
+  "options": [
+   {
+    "en": "Build the on-call dashboards and paging runbooks that the team will use during the launch.",
+    "vi": "Xây các dashboard on-call và runbook gọi trực mà đội sẽ dùng trong đợt ra mắt."
+   },
+   {
+    "en": "Tune alert thresholds using the first month of production traffic once the system is live.",
+    "vi": "Chỉnh ngưỡng cảnh báo theo lưu lượng production của tháng đầu, khi hệ thống đã chạy thật."
+   },
+   {
+    "en": "Buy a tracing backend and switch on every available telemetry flag from the first release.",
+    "vi": "Mua backend tracing và bật mọi cờ telemetry có sẵn ngay từ bản phát hành đầu tiên."
+   },
+   {
+    "en": "Define the quality metrics, slices, SLOs and error budget monitoring must serve.",
+    "vi": "Định nghĩa các chỉ số chất lượng, lát cắt, SLO và error budget mà hệ thống giám sát phải phục vụ."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "SLOs and error budget"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Dashboard, runbook và ngưỡng đều dựa trên định nghĩa metric, lát cắt và SLO, nên các định nghĩa này phải có trước.",
+   "why_correct_vi": "Trước khi gắn đo, đội cần biết cần đo gì (metric chất lượng, không chỉ hạ tầng), chia theo lát cắt nào (bệnh viện, khoa, loại ca, model) và mức nào là chấp nhận được (SLO, error budget). Không có các định nghĩa đó thì dashboard và cảnh báo dễ chỉ đo những thứ dễ đo.",
+   "why_wrong_vi": "A: dashboard và runbook là việc sau, cần dựa trên metric và SLO đã định. B: chỉnh ngưỡng theo phân bố thực tế là bước sau khi đã chạy và đã có định nghĩa. C: bật mọi cờ telemetry vừa thừa vừa có thể lưu nội dung nhạy cảm (thông tin bệnh nhân) chưa được duyệt.",
+   "concept_vi": "Thứ tự: định metric, lát cắt, SLO và error budget → gắn đo → dashboard, ngưỡng cảnh báo, runbook.",
+   "tip_vi": "Câu hỏi \"làm gì trước\" → chọn bước định nghĩa; dashboard, runbook, chỉnh ngưỡng là việc sau."
+  }
+ },
+ {
+  "id": "D3.4-009",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Unsampled trace context",
+  "difficulty": 3,
+  "q_en": "A media company's article-tagging service calls the Claude API directly. A Console destination exports API spans to the company's OTLP collector, and the destination status shows deliveries succeeding. API spans from other services nest correctly under their application spans, but none ever appear for the tagging service. A captured outgoing request:\n```\nPOST /v1/messages\ntraceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00\ndestination otlp-prod: status delivering\n```\nWhat is the most likely cause?",
+  "q_vi": "Dịch vụ gắn thẻ bài viết của một công ty truyền thông gọi trực tiếp Claude API. Một destination trong Console xuất span của API tới collector OTLP của công ty, và trạng thái destination cho thấy việc gửi đang thành công. Span API của các service khác lồng đúng dưới span ứng dụng, nhưng dịch vụ gắn thẻ thì chưa bao giờ có span nào. Một request đi ra được bắt lại như artifact phía trên. Nguyên nhân khả dĩ nhất là gì?",
+  "options": [
+   {
+    "en": "The trace ID is not valid hexadecimal, so the API discards the header.",
+    "vi": "Trace ID không phải chuỗi hex hợp lệ, nên API bỏ qua header."
+   },
+   {
+    "en": "The sampled flag is off (trace-flags 00), so the API does not export spans for these requests.",
+    "vi": "Cờ sampled đang tắt (trace-flags 00), nên API không xuất span cho các request này."
+   },
+   {
+    "en": "The destination must use Full content mode before spans can nest under application spans.",
+    "vi": "Destination phải dùng chế độ Full content thì span mới lồng được dưới span ứng dụng."
+   },
+   {
+    "en": "The API nests spans only for requests that are sent through the Agent SDK.",
+    "vi": "API chỉ lồng span cho request gửi qua Agent SDK."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "sampled flag"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Byte cờ cuối của traceparent là 00, tức không sampled; API không xuất span cho request không sampled.",
+   "why_correct_vi": "API đọc trace context từ header traceparent và lồng span của nó dưới span ứng dụng, nhưng chỉ khi cờ sampled được bật. Header ở đây kết thúc bằng -00, nên mọi request của dịch vụ này bị coi là không lấy mẫu. Destination vẫn đang gửi tốt (các service khác vẫn có span), nên lỗi nằm ở phía dịch vụ: cần bật sampling (cờ 01) cho các request cần trace.",
+   "why_wrong_vi": "A: trace ID trong header là chuỗi hex 32 ký tự hợp lệ. C: content mode quyết định có kèm nội dung hay chỉ metadata, không quyết định việc lồng span. D: ứng dụng gọi API trực tiếp vẫn gửi được traceparent qua SDK có bật tracing hoặc tự gắn header; Agent SDK không phải điều kiện.",
+   "concept_vi": "Trace context W3C có cờ sampled; khi cờ tắt, phía nhận có thể không ghi span. Lỗ hổng gắn đo có thể nằm ở một bit cấu hình chứ không ở backend.",
+   "tip_vi": "Khi chỉ một service mất span trong khi destination chạy tốt, nhìn vào header hay cấu hình riêng của service đó, nhất là cờ sampled."
+  }
+ },
+ {
+  "id": "D3.4-010",
+  "domain": 3,
+  "objective": "D3.4",
+  "type": "single",
+  "topic": "Console exporter under the Agent SDK",
+  "difficulty": 3,
+  "q_en": "An energy retailer's billing-dispute agent runs on the self-hosted Agent SDK in a container. A developer wanted to \"see telemetry in the container logs\" and set:\n```\nCLAUDE_CODE_ENABLE_TELEMETRY=1\nOTEL_METRICS_EXPORTER=console\nOTEL_LOGS_EXPORTER=console\n```\nThe platform team's collector still receives nothing from this service, and the developer asks what to change. What should the architect recommend?",
+  "q_vi": "Agent xử lý khiếu nại hoá đơn của một công ty bán lẻ điện chạy trên Agent SDK tự host trong container. Một developer muốn \"xem telemetry trong log của container\" nên đặt cấu hình như artifact phía trên. Collector của đội nền tảng vẫn không nhận được gì từ dịch vụ này, và developer hỏi nên đổi gì. Kiến trúc sư nên khuyên gì?",
+  "options": [
+   {
+    "en": "Use the otlp exporter: the console exporter writes to standard output, which the SDK uses for messages.",
+    "vi": "Dùng otlp exporter: exporter console ghi ra standard output, kênh mà SDK dùng để gửi message."
+   },
+   {
+    "en": "Add OTEL_TRACES_EXPORTER=console so that all three signals are switched on and printed.",
+    "vi": "Thêm OTEL_TRACES_EXPORTER=console để cả ba tín hiệu đều được bật và in ra."
+   },
+   {
+    "en": "Set CLAUDE_CODE_ENABLE_TELEMETRY=0 and log metrics from application code instead of the built-in telemetry.",
+    "vi": "Đặt CLAUDE_CODE_ENABLE_TELEMETRY=0 và ghi metric từ code ứng dụng thay vì dùng telemetry có sẵn."
+   },
+   {
+    "en": "Increase container log retention so the console output is kept for longer and can be searched later.",
+    "vi": "Tăng thời gian giữ log của container để output console được giữ lâu hơn và có thể tìm lại sau."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "otlp exporter",
+   "standard output"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Exporter console không dùng được qua SDK; muốn dữ liệu tới collector phải dùng otlp.",
+   "why_correct_vi": "Agent SDK chạy CLI trong một subprocess và nhận message qua standard output của nó. Exporter console ghi telemetry ra chính kênh đó, nên không dùng được qua SDK, và dù sao nó cũng không gửi gì tới collector. Đặt exporter otlp cho metric và log (và kiểm dữ liệu ở phía collector) mới lấp được lỗ hổng.",
+   "why_wrong_vi": "B: thêm một exporter console nữa lặp lại đúng sai lầm. C: tắt telemetry bỏ mất dữ liệu có sẵn như model, token, tool call, rồi phải tự dựng lại. D: giữ log lâu hơn không làm dữ liệu tới collector.",
+   "concept_vi": "Với Agent SDK, chọn exporter otlp; console không dùng được vì xung đột với kênh standard output mà SDK dùng.",
+   "tip_vi": "Câu hỏi về Agent SDK mà có \"console\" trong cấu hình → gần như chắc là lỗi."
+  }
+ }
+]

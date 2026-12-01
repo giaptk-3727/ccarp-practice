@@ -1,0 +1,422 @@
+[
+ {
+  "id": "D1.5-001",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Classifying an efficiency gain",
+  "difficulty": 1,
+  "q_en": "A mid-size law firm deployed Claude to pre-review incoming non-disclosure agreements against its standard playbook. Three months later, the knowledge-management lead reports: \"Each paralegal now reviews about 60 NDAs a day instead of 25, with the same accuracy as before.\" The firm's steering committee tracks results under five value pillars: efficiency, productivity, transformation, solution cost and performance SLA. Under which pillar does this feedback belong?",
+  "q_vi": "Một công ty luật cỡ vừa triển khai Claude để rà soát sơ bộ các thoả thuận bảo mật (NDA) gửi đến theo bộ quy tắc chuẩn của công ty. Ba tháng sau, trưởng bộ phận quản trị tri thức báo: \"Mỗi trợ lý luật giờ rà soát khoảng 60 NDA mỗi ngày thay vì 25, độ chính xác vẫn như trước.\" Ban chỉ đạo theo dõi kết quả theo năm trụ cột giá trị: efficiency, productivity, transformation, solution cost và performance SLA. Phản hồi này thuộc trụ cột nào?",
+  "options": [
+   {
+    "en": "Efficiency, because the same review task is now done in less time per document.",
+    "vi": "Efficiency, vì cùng một việc rà soát giờ tốn ít thời gian hơn cho mỗi tài liệu."
+   },
+   {
+    "en": "Productivity, because each paralegal now completes more than twice as many reviews per day.",
+    "vi": "Productivity, vì mỗi trợ lý luật giờ làm xong số bản rà soát nhiều hơn gấp đôi mỗi ngày."
+   },
+   {
+    "en": "Transformation, because the paralegals' role in contract review has changed with Claude in place.",
+    "vi": "Transformation, vì vai trò của trợ lý luật trong rà soát hợp đồng đã thay đổi khi có Claude."
+   },
+   {
+    "en": "Solution cost, because the faster reviews lower the firm's cost of running the NDA process.",
+    "vi": "Solution cost, vì rà soát nhanh hơn làm giảm chi phí vận hành quy trình NDA của công ty."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "Efficiency",
+   "same review task"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Cùng một việc làm nhanh hơn là efficiency, kể cả khi số lượng mỗi ngày tăng gấp đôi.",
+   "why_correct_vi": "Trợ lý luật vẫn làm đúng việc rà soát NDA như trước, chỉ tốn ít thời gian hơn cho mỗi bản. Đó là efficiency, đo trên từng việc. Câu hỏi 'thời gian tiết kiệm được đã thành kết quả gì có giá trị hơn' (productivity) chưa được trả lời trong phản hồi này.",
+   "why_wrong_vi": "B: 'nhiều hơn gấp đôi' nghe giống productivity nhưng vẫn là cùng một việc làm nhanh hơn; productivity hỏi thời gian dôi ra đã đi đâu. C: vai trò không đổi, vẫn là người rà soát. D: solution cost là chi phí xây và vận hành giải pháp AI so với ngân sách, không phải lợi ích thời gian.",
+   "concept_vi": "Efficiency: cùng việc, ít thời gian/công sức hơn. Productivity: thời gian tiết kiệm biến thành nhiều kết quả có giá trị hơn. Transformation: công việc đổi hình dạng.",
+   "tip_vi": "Câu 'mỗi người làm được gấp X lần' là bẫy kinh điển kéo về productivity; nếu vẫn là cùng một việc thì đó là efficiency."
+  }
+ },
+ {
+  "id": "D1.5-002",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Productivity not yet realized",
+  "difficulty": 2,
+  "q_en": "A motor insurer gave its claims adjusters a Claude assistant that summarises repair estimates and photos. Six months in, two pieces of feedback reach the steering committee. The claims manager says: \"Adjusters save roughly two hours a day on paperwork.\" The operations director says: \"Claims closed per adjuster per month are flat, and the backlog is the same size as before the rollout.\" How should the committee read these two items together?",
+  "q_vi": "Một công ty bảo hiểm xe cơ giới cấp cho chuyên viên giám định bồi thường một trợ lý Claude tóm tắt báo giá sửa chữa và ảnh hiện trường. Sau sáu tháng, hai phản hồi đến ban chỉ đạo. Trưởng phòng bồi thường nói: \"Mỗi chuyên viên tiết kiệm khoảng hai tiếng mỗi ngày cho giấy tờ.\" Giám đốc vận hành nói: \"Số hồ sơ mỗi chuyên viên đóng được mỗi tháng vẫn đứng yên, và lượng hồ sơ tồn vẫn như trước khi triển khai.\" Ban chỉ đạo nên đọc hai phản hồi này cùng nhau thế nào?",
+  "options": [
+   {
+    "en": "Transformation has been achieved, because the adjusters' daily work has visibly changed with the assistant.",
+    "vi": "Đã đạt transformation, vì công việc hằng ngày của chuyên viên đã thay đổi rõ khi có trợ lý."
+   },
+   {
+    "en": "Efficiency has been gained, but productivity has not: the saved time has not turned into more closed claims.",
+    "vi": "Đã có efficiency nhưng chưa có productivity: thời gian tiết kiệm chưa biến thành nhiều hồ sơ được đóng hơn."
+   },
+   {
+    "en": "The flat closure rate is an efficiency loss that cancels the two hours saved, so the assistant adds no value.",
+    "vi": "Tỉ lệ đóng hồ sơ đứng yên là efficiency loss triệt tiêu hai tiếng tiết kiệm được, nên trợ lý không thêm giá trị."
+   },
+   {
+    "en": "The flat closure rate is a performance SLA breach, because the backlog has not shrunk since the rollout.",
+    "vi": "Tỉ lệ đóng hồ sơ đứng yên là vi phạm performance SLA, vì lượng hồ sơ tồn không giảm từ khi triển khai."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "productivity has not"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Tiết kiệm hai tiếng là efficiency; số hồ sơ đóng không đổi cho thấy productivity chưa đạt.",
+   "why_correct_vi": "Phản hồi thứ nhất đo trên từng việc (giấy tờ nhanh hơn), tức efficiency. Phản hồi thứ hai trả lời câu hỏi của productivity, thời gian dôi ra đã đi đâu, và câu trả lời là chưa thành thêm kết quả. Hai phản hồi không mâu thuẫn; chúng cho thấy giá trị mới dừng ở efficiency.",
+   "why_wrong_vi": "A: công việc vẫn là giám định như cũ, chỉ ít giấy tờ hơn; không đổi tận gốc. C: efficiency loss là thời gian người phải bỏ ra sửa kết quả sai của Claude, không phải việc sản lượng không tăng. D: không có cam kết hiệu năng nào được nêu; sản lượng đứng yên không phải SLA.",
+   "concept_vi": "Productivity hỏi tiếp sau efficiency: giờ tiết kiệm được đã biến thành kết quả có giá trị hơn chưa? Efficiency có mà productivity không là chuyện thường gặp.",
+   "tip_vi": "Khi đề có cặp 'tiết kiệm thời gian' + 'đầu ra không tăng', đáp án gần như luôn là 'có efficiency, chưa có productivity'."
+  }
+ },
+ {
+  "id": "D1.5-003",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Recognizing transformation",
+  "difficulty": 1,
+  "q_en": "A regional water utility used Claude to handle overnight customer contacts about billing and outage status. After a quarter, the customer-service director reports: \"We closed the overnight call desk entirely, and the four people who staffed it now run proactive leak-detection outreach to high-usage customers.\" Under which value pillar does this outcome mainly fall?",
+  "q_vi": "Một công ty cấp nước khu vực dùng Claude xử lý các liên hệ ban đêm của khách hàng về hoá đơn và tình trạng mất nước. Sau một quý, giám đốc chăm sóc khách hàng báo: \"Chúng tôi đóng hẳn bàn trực điện thoại ban đêm, và bốn người từng trực ở đó giờ chủ động liên hệ khách dùng nước nhiều để phát hiện rò rỉ.\" Kết quả này chủ yếu thuộc trụ cột giá trị nào?",
+  "options": [
+   {
+    "en": "Efficiency, because overnight contacts are now handled in less staff time than before.",
+    "vi": "Efficiency, vì liên hệ ban đêm giờ được xử lý với ít thời gian nhân viên hơn trước."
+   },
+   {
+    "en": "Solution cost, because closing the overnight desk lowers the cost of running customer service.",
+    "vi": "Solution cost, vì đóng bàn trực đêm làm giảm chi phí vận hành bộ phận chăm sóc khách hàng."
+   },
+   {
+    "en": "Transformation, because the way work is organised changed: a shift was removed and staff moved to new work.",
+    "vi": "Transformation, vì cách tổ chức công việc đã đổi: bỏ một ca và chuyển người sang việc mới."
+   },
+   {
+    "en": "Performance SLA, because customers now get answers at night without having to wait for a human agent to come on shift.",
+    "vi": "Performance SLA, vì khách giờ được trả lời ban đêm mà không phải chờ nhân viên vào ca."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Transformation",
+   "staff moved to new work"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Bỏ hẳn một ca và chuyển người sang loại việc khác là transformation.",
+   "why_correct_vi": "Công việc không chỉ nhanh hơn mà đổi hình dạng: một ca trực biến mất, và nhân viên chuyển sang một hoạt động mới (chủ động phát hiện rò rỉ). Đó là dấu hiệu của transformation, thay đổi tận gốc vai trò và cách tổ chức công việc.",
+   "why_wrong_vi": "A: efficiency là cùng việc làm nhanh hơn; ở đây việc của bốn người đã khác hẳn. B: solution cost là chi phí xây và chạy giải pháp AI so với ngân sách, không phải lợi ích tổ chức lại nhân sự. D: không có cam kết hiệu năng nào được nêu hay đo.",
+   "concept_vi": "Transformation: vai trò, quy trình hay cách làm việc đổi tận gốc, ví dụ bỏ một ca, chuyển người sang việc mới.",
+   "tip_vi": "Từ khoá 'đóng hẳn', 'chuyển sang làm' thường chỉ transformation; 'nhanh hơn', 'nhiều hơn' thường chỉ efficiency."
+  }
+ },
+ {
+  "id": "D1.5-004",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "multi",
+  "topic": "Misclassified value pillars",
+  "difficulty": 2,
+  "q_en": "An online sporting-goods retailer's AI program office drafted the table below to report the first quarter of its Claude-based customer and checkout assistants to the board.\n```\n#  feedback                                                      pillar (draft)\n1  \"Agents now handle 70 tickets a day instead of 30\"            efficiency\n2  \"Checkout assistant p95 hit 4 s on sale day; carts abandoned\"  productivity\n3  \"API bill 35% over plan, mostly from a retry bug\"             efficiency\n4  \"Overnight queue closed; 4 staff moved to returns QA\"         transformation\n5  \"Staff spend 2 min fixing each wrong AI answer\"               efficiency loss\n```\nWhich TWO rows are misclassified, with the correct pillar? (Choose TWO.)",
+  "q_vi": "Văn phòng chương trình AI của một nhà bán lẻ đồ thể thao trực tuyến soạn bảng ở artifact phía trên để báo cáo hội đồng quản trị về quý đầu chạy các trợ lý khách hàng và thanh toán dùng Claude. HAI dòng nào bị xếp sai, kèm trụ cột đúng? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Row 1 should be productivity, because each agent now completes far more tickets per day.",
+    "vi": "Dòng 1 phải là productivity, vì mỗi nhân viên giờ làm xong nhiều phiếu hơn hẳn mỗi ngày."
+   },
+   {
+    "en": "Row 2 should be performance SLA, because a latency commitment was missed even though it also cost sales.",
+    "vi": "Dòng 2 phải là performance SLA, vì cam kết độ trễ không giữ được, dù nó cũng làm mất doanh thu."
+   },
+   {
+    "en": "Row 3 should be solution cost, because spend exceeded the budget even though the cause was technical.",
+    "vi": "Dòng 3 phải là solution cost, vì chi tiêu vượt ngân sách dù nguyên nhân là lỗi kỹ thuật."
+   },
+   {
+    "en": "Row 4 should be efficiency, because closing the queue means the same work is done with fewer people.",
+    "vi": "Dòng 4 phải là efficiency, vì đóng hàng đợi nghĩa là cùng việc được làm với ít người hơn."
+   },
+   {
+    "en": "Row 5 should be solution cost, because the staff time spent on corrections is a running cost.",
+    "vi": "Dòng 5 phải là solution cost, vì thời gian nhân viên sửa lỗi là một khoản chi phí vận hành."
+   }
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "keywords": [
+   "performance SLA",
+   "solution cost"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, C — Dòng 2 là performance SLA, dòng 3 là solution cost; ba dòng còn lại đã xếp đúng.",
+   "why_correct_vi": "Độ trễ vượt cam kết là performance SLA, kể cả khi hệ quả là mất giỏ hàng (doanh thu). Chi phí vượt dự toán là solution cost, kể cả khi nguyên nhân là lỗi retry. Bản nháp xếp nhầm vì nhìn vào hệ quả hay nguyên nhân thay vì nhìn vào cam kết hay ngân sách bị chạm.",
+   "why_wrong_vi": "A: 70 thay vì 30 phiếu vẫn là cùng một việc làm nhanh hơn, tức efficiency, dòng 1 đúng. D: bỏ một hàng đợi và chuyển người sang kiểm tra hàng trả là đổi cách tổ chức, transformation đúng. E: thời gian sửa kết quả sai của AI là efficiency loss, trừ vào lợi ích efficiency, dòng 5 đúng.",
+   "concept_vi": "Tiền vượt ngân sách luôn là solution cost; độ trễ vượt cam kết luôn là performance SLA, bất kể nguyên nhân hay hệ quả kinh doanh. Thời gian sửa lỗi AI là efficiency loss.",
+   "tip_vi": "Khi xếp trụ cột, hỏi 'cái gì bị vượt hay được cải thiện?', đừng bị dẫn theo hệ quả (mất doanh thu) hay nguyên nhân (lỗi kỹ thuật)."
+  }
+ },
+ {
+  "id": "D1.5-005",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Efficiency loss from corrections",
+  "difficulty": 2,
+  "q_en": "A freight broker uses Claude to draft load-tender notes for dispatchers, cutting drafting time from about 9 minutes to 3 minutes per load. Dispatchers now report that roughly 15% of the drafts contain a wrong pickup window or dock reference, and each one takes about 4 minutes to find and correct with the carrier. The finance team is preparing the value report for the steering committee. How should the correction time be treated?",
+  "q_vi": "Một công ty môi giới vận tải dùng Claude soạn ghi chú đặt chuyến cho nhân viên điều phối, giảm thời gian soạn từ khoảng 9 phút xuống 3 phút mỗi chuyến. Nhân viên điều phối giờ báo rằng khoảng 15% bản nháp ghi sai khung giờ lấy hàng hoặc mã cửa kho, và mỗi lần mất khoảng 4 phút để phát hiện và sửa lại với hãng vận tải. Bộ phận tài chính đang soạn báo cáo giá trị cho ban chỉ đạo. Nên xử lý thời gian sửa lỗi này thế nào?",
+  "options": [
+   {
+    "en": "As solution cost, added to the API spend, because it is a recurring cost of running the drafting solution every month.",
+    "vi": "Là solution cost, cộng vào chi phí API, vì đó là chi phí lặp lại hằng tháng khi vận hành giải pháp soạn thảo."
+   },
+   {
+    "en": "As a performance SLA issue, because the wrong pickup windows can delay shipments for customers.",
+    "vi": "Là vấn đề performance SLA, vì khung giờ lấy hàng sai có thể làm chậm lô hàng của khách."
+   },
+   {
+    "en": "As a productivity gap, because dispatchers are not yet using the saved time for more valuable work.",
+    "vi": "Là khoảng trống productivity, vì nhân viên điều phối chưa dùng thời gian tiết kiệm cho việc giá trị hơn."
+   },
+   {
+    "en": "As an efficiency loss, subtracted directly from the drafting-time gain before reporting the net benefit.",
+    "vi": "Là efficiency loss, trừ thẳng vào lợi ích thời gian soạn trước khi báo cáo lợi ích ròng."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "efficiency loss",
+   "subtracted directly"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Thời gian người sửa kết quả sai của Claude là efficiency loss, trừ thẳng vào lợi ích efficiency.",
+   "why_correct_vi": "Lợi ích gộp là 6 phút mỗi chuyến; 15% số chuyến mất thêm 4 phút sửa, tức trung bình khoảng 0,6 phút mỗi chuyến. Khoản hao hụt này thuộc chính lợi ích efficiency, nên báo cáo phải dùng con số ròng thay vì con số gộp.",
+   "why_wrong_vi": "A: solution cost là chi phí xây và chạy giải pháp so với ngân sách; thời gian nhân viên sửa lỗi là hao hụt lợi ích, không phải hoá đơn của giải pháp. B: đề không nêu cam kết hiệu năng nào; rủi ro chậm hàng là hệ quả, không phải trụ cột. C: productivity hỏi thời gian dôi ra đi đâu; thời gian sửa lỗi lại làm giảm chính thời gian dôi ra đó.",
+   "concept_vi": "Efficiency loss: phần thời gian người bỏ ra kiểm và sửa kết quả của Claude, trừ vào lợi ích efficiency để ra con số ròng.",
+   "tip_vi": "Báo cáo giá trị chỉ dùng lợi ích gộp mà quên trừ thời gian sửa là đáp án sai hay gặp."
+  }
+ },
+ {
+  "id": "D1.5-006",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Filter by ceiling first",
+  "difficulty": 2,
+  "q_en": "An energy retailer is choosing a design for its billing-question assistant. Requirements: API spend must stay under $40,000 a month, and the time to first token must be at most 3 seconds at p95. The evaluation on 1,500 real conversations:\n```\noption  design                          resolved  TTFT p95  API $/month\nX       largest tier, high effort          91%      4.2 s     55,000\nY       mid tier, prompt caching           88%      2.4 s     31,000\nZ       small tier for simple, mid tier    85%      1.9 s     22,000\n        for complex questions\n```\nThe head of customer care favours X because \"quality matters most to customers\". What should the architect do first?",
+  "q_vi": "Một công ty bán lẻ điện đang chọn thiết kế cho trợ lý trả lời câu hỏi về hoá đơn. Yêu cầu: chi phí API dưới 40.000 USD mỗi tháng, và thời gian tới token đầu tiên tối đa 3 giây ở p95. Kết quả đánh giá trên 1.500 hội thoại thật ở artifact phía trên. Trưởng bộ phận chăm sóc khách hàng nghiêng về X vì \"chất lượng là điều khách quan tâm nhất\". Kiến trúc sư nên làm gì trước?",
+  "options": [
+   {
+    "en": "Eliminate X because it breaches both the latency SLA and the cost ceiling, then compare Y and Z on measurable outcome.",
+    "vi": "Loại X vì vi phạm cả SLA độ trễ lẫn trần chi phí, rồi so Y và Z bằng kết quả đo được."
+   },
+   {
+    "en": "Choose X for its quality, and plan to bring its latency and cost under the limits after launch.",
+    "vi": "Chọn X vì chất lượng, và lên kế hoạch đưa độ trễ và chi phí xuống dưới giới hạn sau khi triển khai."
+   },
+   {
+    "en": "Choose Z because it is the fastest and cheapest option, which leaves the most budget and latency headroom for other work.",
+    "vi": "Chọn Z vì đó là phương án nhanh và rẻ nhất, để dành nhiều ngân sách và khoảng dư độ trễ nhất cho việc khác."
+   },
+   {
+    "en": "Re-run the evaluation for all three options on a larger sample before ruling any option out.",
+    "vi": "Chạy lại đánh giá cả ba phương án trên mẫu lớn hơn trước khi loại phương án nào."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "Eliminate X"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Trần chi phí và SLA là ràng buộc cứng; X vượt cả hai nên bị loại trước, rồi mới so Y và Z.",
+   "why_correct_vi": "X có tỉ lệ giải quyết cao nhất nhưng TTFT 4,2 giây vượt cam kết 3 giây và chi phí 55.000 USD vượt trần 40.000. Một phương án vượt trần không phải 'phương án tốt cần tối ưu thêm' mà là phương án không đạt yêu cầu. Sau khi lọc, Y và Z mới được so bằng kết quả kinh doanh đo được.",
+   "why_wrong_vi": "B: hứa 'tối ưu sau khi triển khai' là chấp nhận vi phạm ràng buộc cứng ngay từ ngày đầu. C: chọn theo một con số (rẻ nhất, nhanh nhất) bỏ qua chênh lệch 3 điểm giải quyết có thể đắt hơn khoản tiết kiệm. D: X vượt cả hai trần với khoảng cách lớn; mẫu lớn hơn không đổi được kết luận đó, chỉ làm chậm quyết định.",
+   "concept_vi": "Quy trình hai bước: lọc theo trần chi phí và SLA trước, rồi so phần còn lại bằng kết quả kinh doanh đo được.",
+   "tip_vi": "Thấy phương án 'chất lượng cao nhất' kèm con số vượt trần, loại nó ngay; đừng để câu chuyện chất lượng kéo bạn đi."
+  }
+ },
+ {
+  "id": "D1.5-007",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Total cost including handoffs",
+  "difficulty": 3,
+  "q_en": "A university IT helpdesk handles about 50,000 tickets a month with a Claude assistant; unresolved tickets go to staff at a fully loaded cost of about $6 per ticket. Both remaining design options meet the latency SLA and the $12,000 monthly API ceiling.\n```\noption  design                              self-resolved  API $/month\nP       mid tier with prompt caching            74%           9,000\nQ       small tier for routine, mid tier        70%           5,500\n        for complex tickets\n```\nThe IT finance manager prefers Q because it \"saves $3,500 a month\". Which option should the architect recommend, and why?",
+  "q_vi": "Bộ phận hỗ trợ CNTT của một trường đại học xử lý khoảng 50.000 phiếu mỗi tháng bằng trợ lý Claude; phiếu không tự giải quyết được chuyển cho nhân viên với chi phí đầy đủ khoảng 6 USD mỗi phiếu. Cả hai phương án còn lại đều đạt SLA độ trễ và trần API 12.000 USD mỗi tháng (xem artifact phía trên). Quản lý tài chính CNTT thích Q vì \"tiết kiệm 3.500 USD mỗi tháng\". Kiến trúc sư nên đề xuất phương án nào, và vì sao?",
+  "options": [
+   {
+    "en": "Q, because it meets every ceiling and its API spend is about 40% lower than P's each month.",
+    "vi": "Q, vì Q đạt mọi trần và chi phí API mỗi tháng thấp hơn P khoảng 40%."
+   },
+   {
+    "en": "P, because including staff handling, its total monthly cost is about $8,500 lower than Q's.",
+    "vi": "P, vì khi tính cả chi phí nhân viên xử lý, tổng chi phí mỗi tháng của P thấp hơn Q khoảng 8.500 USD."
+   },
+   {
+    "en": "Q, because the four-point gap in self-resolution is within normal evaluation noise.",
+    "vi": "Q, vì khoảng cách bốn điểm về tự giải quyết nằm trong mức nhiễu bình thường của đánh giá."
+   },
+   {
+    "en": "P, because it has the higher self-resolution rate, and quality should always outweigh cost.",
+    "vi": "P, vì P có tỉ lệ tự giải quyết cao hơn, và chất lượng luôn phải đặt trên chi phí."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "including staff handling"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Tính cả chi phí chuyển cho nhân viên, P tốn khoảng 87.000 USD/tháng, Q khoảng 95.500 USD; P rẻ hơn khoảng 8.500 USD.",
+   "why_correct_vi": "P: 26% × 50.000 = 13.000 phiếu × 6 USD = 78.000 + 9.000 API = 87.000 USD. Q: 30% × 50.000 = 15.000 phiếu × 6 USD = 90.000 + 5.500 API = 95.500 USD. Chênh bốn điểm tự giải quyết đáng giá hơn nhiều so với 3.500 USD tiền API. Quyết định dựa trên kết quả kinh doanh đo được, kèm phép tính để ghi lại.",
+   "why_wrong_vi": "A: chỉ nhìn chi phí API bỏ qua chi phí lớn nhất là phiếu chuyển cho người. C: đề không đưa thông tin nào cho thấy chênh lệch là nhiễu; gạt bỏ nó không có căn cứ. D: đúng phương án nhưng sai lý do; 'chất lượng luôn thắng chi phí' không phải lập luận theo giá trị, và sẽ dẫn sai khi chất lượng cao hơn không bù được chi phí.",
+   "concept_vi": "So phương án bằng tổng chi phí cho kết quả kinh doanh (API + chi phí xử lý phần thất bại), không bằng chi phí API riêng lẻ.",
+   "tip_vi": "Câu có đáp án đúng nhưng lý do sai (D) là bẫy; đáp án tốt nêu đúng phép tính quyết định."
+  }
+ },
+ {
+  "id": "D1.5-008",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Cost per completed task",
+  "difficulty": 2,
+  "q_en": "A health-insurance company extracts structured data from scanned provider invoices. The team proposes moving from a mid-tier model to the smallest tier, whose per-token price is about one third. In a pilot, outputs from the smaller model fail schema validation about 25% of the time, which triggers an automatic retry and, when the retry also fails, a manual correction by a claims clerk. The mid-tier model fails validation about 4% of the time. What is the right basis for deciding whether to switch?",
+  "q_vi": "Một công ty bảo hiểm sức khoẻ trích dữ liệu có cấu trúc từ hoá đơn quét của cơ sở y tế. Đội đề xuất chuyển từ model bậc giữa sang bậc nhỏ nhất, có giá mỗi token khoảng một phần ba. Khi chạy thử, đầu ra của model nhỏ không qua kiểm tra schema khoảng 25% số lần, kích hoạt một lần retry tự động, và nếu retry cũng hỏng thì nhân viên bồi thường sửa tay. Model bậc giữa không qua kiểm tra khoảng 4% số lần. Đâu là căn cứ đúng để quyết định có chuyển hay không?",
+  "options": [
+   {
+    "en": "The per-token price ratio, since a threefold price gap outweighs any realistic difference in failure rate.",
+    "vi": "Tỉ lệ giá mỗi token, vì chênh lệch giá gấp ba lớn hơn bất kỳ khác biệt thực tế nào về tỉ lệ lỗi."
+   },
+   {
+    "en": "The schema-validation pass rate alone, since the model with fewer failures is always the right choice.",
+    "vi": "Chỉ tỉ lệ qua kiểm tra schema, vì model ít lỗi hơn luôn là lựa chọn đúng."
+   },
+   {
+    "en": "The cost per completed extraction, counting failed attempts, retries and clerk correction time.",
+    "vi": "Chi phí trên mỗi lần trích xuất hoàn thành, tính cả lần hỏng, lần retry và thời gian nhân viên sửa."
+   },
+   {
+    "en": "The average latency per invoice, since faster extraction lets the claims team process more invoices.",
+    "vi": "Độ trễ trung bình mỗi hoá đơn, vì trích xuất nhanh hơn giúp đội bồi thường xử lý được nhiều hoá đơn hơn."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "cost per completed extraction"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — So chi phí trên mỗi việc làm xong (gồm lần hỏng, retry, sửa tay), không so giá mỗi token.",
+   "why_correct_vi": "Model rẻ hơn mỗi token mà hỏng nhiều hơn thì mỗi lần hỏng sinh thêm chi phí: token của lần hỏng vẫn tính tiền, lần retry tốn thêm token, và phía sau có nhân viên sửa tay. Chỉ chi phí trên mỗi lần trích xuất hoàn thành mới so được hai model trên cùng một thước đo kết quả.",
+   "why_wrong_vi": "A: giá token rẻ gấp ba có thể bị xoá sạch bởi retry và thời gian người sửa; không thể kết luận khi chưa tính. B: tỉ lệ lỗi thấp hơn chưa chắc thắng nếu chênh lệch chi phí lớn; cần quy về cùng thước đo. D: đề không nói độ trễ là ràng buộc; đo thứ đề không nêu.",
+   "concept_vi": "Cost per completed task = (chi phí mọi lần gọi, kể cả lần hỏng và retry + chi phí người xử lý phần hỏng) / số việc làm xong.",
+   "tip_vi": "Khi đề nhắc 'giá mỗi token rẻ hơn', hãy tìm chi phí ẩn của tỉ lệ hỏng cao hơn trước khi chọn."
+  }
+ },
+ {
+  "id": "D1.5-009",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Compare on the hardest slice",
+  "difficulty": 3,
+  "q_en": "A customs brokerage uses Claude to suggest tariff codes on import declarations. It is choosing between a small-tier and a mid-tier model. Every wrong code on a filed declaration costs about $35 in broker rework. Results from a 4,000-declaration evaluation:\n```\nslice                         share  small tier  mid tier\nall declarations              100%     93%        95%\nhardest 10% (mixed-material)   10%     61%        84%\nAPI cost per 1,000 declarations         $4         $11\n```\nThe operations lead argues that a two-point overall gap does not justify paying almost three times as much. Which recommendation is best supported by the data?",
+  "q_vi": "Một công ty môi giới hải quan dùng Claude gợi ý mã số thuế quan trên tờ khai nhập khẩu. Công ty đang chọn giữa model bậc nhỏ và bậc giữa. Mỗi mã sai trên tờ khai đã nộp tốn khoảng 35 USD công làm lại của nhân viên môi giới. Kết quả đánh giá trên 4.000 tờ khai ở artifact phía trên. Trưởng vận hành cho rằng chênh hai điểm trên tổng thể không đáng để trả gần gấp ba. Đề xuất nào được số liệu ủng hộ nhất?",
+  "options": [
+   {
+    "en": "The small tier, because overall accuracy differs by only two points while API cost per 1,000 declarations is about 64% lower.",
+    "vi": "Bậc nhỏ, vì độ chính xác tổng thể chỉ chênh hai điểm trong khi chi phí API mỗi 1.000 tờ khai thấp hơn khoảng 64%."
+   },
+   {
+    "en": "The small tier with automatic retries on low-confidence codes, which closes the gap at low extra cost.",
+    "vi": "Bậc nhỏ kèm retry tự động với các mã có độ tin cậy thấp, thu hẹp khoảng cách với chi phí thêm thấp."
+   },
+   {
+    "en": "Neither yet; the team should first evaluate the largest tier to see whether it removes the rework entirely.",
+    "vi": "Chưa chọn; đội nên đánh giá bậc lớn nhất trước để xem nó có loại bỏ hẳn công làm lại hay không."
+   },
+   {
+    "en": "The mid tier, because cost per completed declaration including rework is lower, driven by the hardest slice.",
+    "vi": "Bậc giữa, vì chi phí mỗi tờ khai hoàn thành, tính cả công làm lại, thấp hơn, chủ yếu nhờ phần việc khó nhất."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "including rework",
+   "hardest slice"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Tính cả công làm lại, bậc giữa rẻ hơn trên mỗi 1.000 tờ khai, và chênh lệch nằm ở 10% việc khó nhất.",
+   "why_correct_vi": "Mỗi 1.000 tờ khai: bậc nhỏ sai 70 mã × 35 USD = 2.450 + 4 = 2.454 USD; bậc giữa sai 50 × 35 = 1.750 + 11 = 1.761 USD. Phần lớn chênh lệch đến từ nhóm hàng đa chất liệu, nơi bậc nhỏ chỉ đúng 61%. So trên phần việc khó nhất cho thấy nơi hoá đơn thực sự đội lên.",
+   "why_wrong_vi": "A: chỉ nhìn tổng thể và giá API bỏ qua 35 USD mỗi lỗi, khoản lớn gấp nhiều lần chi phí API. B: độ tin cậy do model tự báo không phải cơ chế đáng tin để bắt mã sai, và retry thêm token mà không chắc sửa được phần khó. C: dữ liệu hiện có đã đủ để quyết định giữa hai phương án; đánh giá thêm bậc lớn nhất là trì hoãn mà đề không yêu cầu.",
+   "concept_vi": "So model trên phần việc khó nhất (khoảng 10% khó nhất), vì chi phí thường đội lên ở chính những việc model rẻ hơn làm hỏng.",
+   "tip_vi": "Bảng có dòng 'hardest slice' là gợi ý mạnh: tính chi phí theo từng lát cắt, đừng chỉ đọc dòng tổng."
+  }
+ },
+ {
+  "id": "D1.5-010",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Speed beyond the SLA",
+  "difficulty": 2,
+  "q_en": "A multiplayer-game publisher runs a Claude assistant that answers player questions about purchases and account issues. The latency commitment is a p95 time to first token of 2 seconds, which the current design meets at 1.4 seconds in all hours, including peak. A proposal would cut p95 to 0.6 seconds by adding a dedicated low-latency setup, at an extra $9,000 a month that fits within the budget. Resolution rate and player satisfaction scores are unchanged in the proposal's test. What is the best assessment?",
+  "q_vi": "Một nhà phát hành game nhiều người chơi chạy trợ lý Claude trả lời câu hỏi của người chơi về giao dịch mua và tài khoản. Cam kết độ trễ là thời gian tới token đầu tiên p95 tối đa 2 giây, thiết kế hiện tại đạt 1,4 giây ở mọi khung giờ, kể cả giờ cao điểm. Một đề xuất sẽ giảm p95 xuống 0,6 giây bằng một cấu hình độ trễ thấp riêng, tốn thêm 9.000 USD mỗi tháng và vẫn nằm trong ngân sách. Trong lần thử của đề xuất, tỉ lệ giải quyết và điểm hài lòng của người chơi không đổi. Đánh giá nào tốt nhất?",
+  "options": [
+   {
+    "en": "Decline it: the SLA is already met at peak, and the test shows no measurable gain for the extra $9,000.",
+    "vi": "Từ chối: SLA đã đạt cả giờ cao điểm, và lần thử không cho thấy lợi ích đo được nào cho 9.000 USD thêm."
+   },
+   {
+    "en": "Approve it, because faster responses always improve the player experience and it fits within the budget.",
+    "vi": "Duyệt, vì phản hồi nhanh hơn luôn cải thiện trải nghiệm người chơi và đề xuất nằm trong ngân sách."
+   },
+   {
+    "en": "Approve it and tighten the SLA to 0.6 seconds so that the faster performance becomes a commitment.",
+    "vi": "Duyệt và siết SLA xuống 0,6 giây để hiệu năng nhanh hơn trở thành cam kết."
+   },
+   {
+    "en": "Defer it until latency is measured at every hour of the week, since peak behaviour may still differ.",
+    "vi": "Hoãn lại cho tới khi đo độ trễ ở mọi giờ trong tuần, vì hành vi lúc cao điểm có thể vẫn khác."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "no measurable gain"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Nhanh thêm ở chỗ đã đạt cam kết, lại không cải thiện kết quả đo được, thì không đáng trả thêm.",
+   "why_correct_vi": "SLA 2 giây đã đạt ở mọi khung giờ, kể cả cao điểm. Lần thử cho thấy tỉ lệ giải quyết và điểm hài lòng không đổi, nên 9.000 USD mỗi tháng không mua được kết quả kinh doanh đo được nào. Nằm trong ngân sách không phải lý do để chi.",
+   "why_wrong_vi": "B: 'nhanh hơn luôn tốt hơn' là giả định, và chính lần thử đã bác bỏ nó cho trường hợp này. C: siết SLA tạo một cam kết mới tốn tiền mà không có giá trị đo được để biện minh. D: đề đã nói thiết kế hiện tại đạt ở mọi khung giờ kể cả cao điểm; đo thêm là trì hoãn không cần thiết.",
+   "concept_vi": "Phần vượt cam kết không thêm giá trị nếu không chuyển thành kết quả kinh doanh đo được; đừng trả thêm cho nó.",
+   "tip_vi": "'Vẫn trong ngân sách' không phải lý do để duyệt; phải chỉ ra được giá trị đo được."
+  }
+ }
+]

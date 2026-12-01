@@ -1,0 +1,254 @@
+[
+  {
+    "id": "D2.3-001",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Closed-set routing descriptions",
+    "difficulty": 1,
+    "q_en": "A property insurer routes about 4,000 incoming claim emails a day into 12 fixed queues owned by the claims department. The prompt, running on the smallest/fastest tier, lists only the 12 queue names. A labeled test of 600 emails produced the summary below.\n```\nqueue confusion (top pairs)          errors\nwater_damage  <-> plumbing_repair      31\nstorm_damage  <-> roof_inspection      24\ninvented labels (e.g. 'other-fire')    17\noverall error rate                    13%\n```\nThe team lead proposes adding 10 labeled examples per queue and a 'think step by step' instruction to every request. Which change should come first?",
+    "q_vi": "Một công ty bảo hiểm tài sản phân mỗi ngày khoảng 4.000 email yêu cầu bồi thường vào 12 hàng đợi cố định do phòng bồi thường quản lý. Prompt chạy trên bậc model nhỏ/nhanh nhất chỉ liệt kê tên 12 hàng đợi. Bộ kiểm 600 email có nhãn cho kết quả như artifact phía trên. Trưởng nhóm đề xuất thêm 10 ví dụ có nhãn cho mỗi hàng đợi và câu 'hãy suy nghĩ từng bước' vào mọi request. Nên làm thay đổi nào trước?",
+    "options": [
+      {"en": "Stay zero-shot: add a short description of each queue and a rule to return needs_review when none fits, then re-measure.", "vi": "Giữ zero-shot: thêm mô tả ngắn cho từng hàng đợi và quy tắc trả về needs_review khi không khớp hàng nào, rồi đo lại."},
+      {"en": "Add the 120 labeled examples to every request, since few-shot examples always beat written category descriptions for closed-set routing.", "vi": "Thêm 120 ví dụ có nhãn vào mọi request, vì ví dụ few-shot luôn tốt hơn mô tả nhóm bằng lời khi phân loại tập đóng."},
+      {"en": "Add the step-by-step reasoning instruction so the model works through each email before choosing, and keep the prompt as a list of names.", "vi": "Thêm câu dặn suy luận từng bước để model phân tích từng email trước khi chọn, và giữ prompt là danh sách tên."},
+      {"en": "Move the task to the largest tier, which can infer the intended difference between similarly named queues without extra prompt content.", "vi": "Chuyển việc sang bậc model lớn nhất, vốn tự suy ra được khác biệt giữa các hàng đợi tên gần nhau mà không cần thêm nội dung vào prompt."}
+    ],
+    "answer": [0],
+    "keywords": ["description of each queue", "needs_review"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Lỗi do prompt thiếu thông tin về ranh giới nhóm và cách xử lý email lạc nhóm, nên sửa bằng mô tả nhóm rồi đo lại.",
+      "why_correct_vi": "Lỗi tập trung ở các cặp nhóm tên gần nhau và ở nhãn tự đặt, tức model không biết ranh giới giữa các nhóm và không biết làm gì với email không khớp. Mô tả ngắn cho từng nhóm cùng quy tắc needs_review sửa đúng hai kiểu lỗi đó với chi phí token nhỏ. Đo lại xong mới thêm ví dụ, và chỉ cho chỗ còn sai.",
+      "why_wrong_vi": "B: 120 ví dụ gửi kèm 4.000 email mỗi ngày là khoản token rất lớn, mà thiếu mô tả thì ví dụ chưa chắc sửa được, và 'luôn tốt hơn' là khẳng định sai. C: chọn một trong 12 nhóm không phải việc nhiều bước; suy luận thêm chỉ tốn token đầu ra, không bù được thông tin còn thiếu. D: model lớn hơn cũng không biết ranh giới mà phòng bồi thường chưa viết ra, lại đắt hơn nhiều ở khối lượng này.",
+      "concept_vi": "Phân loại tập đóng: bắt đầu bằng zero-shot có mô tả từng nhóm và cách xử lý ca không khớp, đo lại, rồi mới thêm vài ví dụ cho đúng cặp còn nhầm.",
+      "tip_vi": "Thấy lỗi 'nhầm giữa nhóm tên gần nhau' và 'tự đặt nhóm mới' thì nghĩ ngay tới mô tả nhóm + nhãn dự phòng, không phải ví dụ hàng loạt hay chain-of-thought."
+    }
+  },
+  {
+    "id": "D2.3-002",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Shape failures need schema",
+    "difficulty": 2,
+    "q_en": "An online marketplace extracts 14 product attributes from seller listings and loads them into its catalog through a strict JSON parser. The prompt says 'Return JSON with the following fields'. Last week's ingestion log shows:\n```\n[ingest] listing 55102  ParseError: Unexpected token 'H' at pos 0 (\"Here is the JSON...\")\n[ingest] listing 55188  ParseError: Unexpected end of input\n[ingest] listing 55190  SchemaError: unknown field 'colour_name' (expected 'color')\n[ingest] listing 55207  SchemaError: missing required field 'brand'\n[ingest] 61 of 9,400 listings rejected, re-keyed by hand\n```\nValues in the accepted listings are judged correct in spot checks. What is the most effective fix?",
+    "q_vi": "Một sàn thương mại điện tử trích 14 thuộc tính sản phẩm từ tin đăng của người bán rồi nạp vào catalog qua một JSON parser chặt. Prompt dặn 'Trả về JSON với các trường sau'. Log nạp dữ liệu tuần trước như artifact phía trên. Giá trị trong các tin đăng được nạp thành công thì kiểm ngẫu nhiên đều đúng. Cách sửa hiệu quả nhất là gì?",
+    "options": [
+      {"en": "Add three few-shot examples showing the exact JSON, and tell the model in capitals to output nothing except JSON.", "vi": "Thêm ba ví dụ few-shot với đúng JSON mong muốn, và dặn model bằng chữ in hoa là không được xuất gì ngoài JSON."},
+      {"en": "Wrap the parser in a retry loop that resends the listing up to three times whenever parsing or schema validation fails.", "vi": "Bọc parser trong vòng retry, gửi lại tin đăng tối đa ba lần mỗi khi parse hay kiểm schema thất bại."},
+      {"en": "Enable structured outputs with a JSON schema for the 14 fields, and handle refusal and max_tokens stops in code.", "vi": "Bật structured outputs với JSON schema cho 14 trường, và xử lý trong code hai trường hợp dừng do refusal và max_tokens."},
+      {"en": "Ask the model to reason step by step about each field first and then place the final JSON inside answer tags.", "vi": "Yêu cầu model suy luận từng bước về từng trường trước, rồi đặt JSON cuối cùng trong thẻ answer."}
+    ],
+    "answer": [2],
+    "keywords": ["structured outputs", "JSON schema"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Lỗi là lỗi hình dạng (câu dẫn, JSON thiếu dấu đóng, sai tên trường, thiếu trường), nên dùng structured outputs để ràng buộc ngay lúc sinh token.",
+      "why_correct_vi": "Mọi dòng lỗi trong log đều là lỗi hình dạng, còn giá trị thì đúng. Structured outputs dùng constrained decoding nên khi response kết thúc bình thường, output luôn là JSON hợp lệ với đúng tên trường, đúng kiểu và đủ trường bắt buộc. Code chỉ còn phải xử lý hai ngoại lệ: model từ chối hoặc output bị cắt vì chạm max_tokens.",
+      "why_wrong_vi": "A: ví dụ và lời dặn in hoa chỉ làm lỗi thưa đi, không bảo đảm mọi lần; cơ chế vẫn là lời dặn. B: retry chỉ giảm tần suất và trả tiền gọi lại, lỗi hình dạng vẫn có thể lặp. D: suy luận thêm tốn token đầu ra và không ràng buộc hình dạng JSON chút nào.",
+      "concept_vi": "Lỗi hình dạng output (parse vỡ, tên trường trôi) sửa bằng structured outputs với JSON schema; dặn 'trả về JSON' trong prompt thì thường đúng nhưng không phải lần nào cũng đúng.",
+      "tip_vi": "Phía sau có parser chặt và việc phải đúng mọi lần → chọn cơ chế (schema), không chọn lời dặn hay retry."
+    }
+  },
+  {
+    "id": "D2.3-003",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Few-shot for hard values",
+    "difficulty": 2,
+    "q_en": "A freight forwarder extracts shipment data from bills of lading with structured outputs already enabled; every response parses. A labeled audit of 400 documents still finds wrong values concentrated in a few patterns:\n```\nfield              wrong  pattern\ngross_weight_kg      19   weight stated in lb, returned unconverted\ngross_weight_kg      11   '12 pallets x 480 kg' returned as 12\nport_of_discharge     4   transshipment port returned instead\nall other fields      2\n```\nThe written instructions already say weights must be in kilograms. Which change addresses the remaining failures with the least added cost?",
+    "q_vi": "Một công ty giao nhận vận tải trích dữ liệu lô hàng từ vận đơn, structured outputs đã bật và response nào cũng parse được. Đợt kiểm 400 chứng từ có nhãn vẫn thấy giá trị sai tập trung ở vài kiểu như artifact phía trên. Chỉ dẫn viết sẵn đã nói khối lượng phải tính bằng kilogram. Thay đổi nào sửa được các lỗi còn lại với chi phí thêm ít nhất?",
+    "options": [
+      {"en": "Add field-level constraints to the JSON schema, such as a minimum value for gross_weight_kg, so wrong values are rejected during decoding.", "vi": "Thêm ràng buộc cấp trường vào JSON schema, như giá trị tối thiểu cho gross_weight_kg, để giá trị sai bị chặn ngay lúc decode."},
+      {"en": "Add three to five worked examples drawn from real documents covering the lb, per-pallet and transshipment cases, wrapped in example tags.", "vi": "Thêm ba tới năm ví dụ đã giải lấy từ chứng từ thật, phủ các ca ghi theo lb, theo pallet và có cảng chuyển tải, bọc trong thẻ example."},
+      {"en": "Add 40 examples covering every carrier's document layout so that the model has seen each format before it extracts.", "vi": "Thêm 40 ví dụ phủ bố cục chứng từ của mọi hãng tàu để model đã thấy mọi định dạng trước khi trích."},
+      {"en": "Raise effort to the maximum for all documents so the model spends more reasoning on every field it extracts.", "vi": "Nâng effort lên mức tối đa cho mọi chứng từ để model suy luận nhiều hơn cho từng trường."}
+    ],
+    "answer": [1],
+    "keywords": ["worked examples", "example tags"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Hình dạng đã đúng, còn lại là lỗi cách hiểu ở vài ca khó, nên thêm vài ví dụ few-shot sát việc thật cho đúng các ca đó.",
+      "why_correct_vi": "Schema đã lo phần hình dạng; lỗi còn lại là đúng kiểu số nhưng sai ý nghĩa (chưa đổi lb, lấy số pallet thay vì khối lượng, lấy nhầm cảng chuyển tải). Đó là những ca khó tả hết bằng lời, đúng chỗ ví dụ few-shot phát huy. Ba tới năm ví dụ khác nhau, sát chứng từ thật, bọc trong thẻ example là đủ và rẻ.",
+      "why_wrong_vi": "A: schema ràng buộc hình dạng và kiểu, không phân biệt được 12 với 5.760 kg hay cảng nào là cảng dỡ; ngưỡng tối thiểu cũng không bắt được lb chưa đổi. C: 40 ví dụ tốn token ở mọi request mà lỗi không nằm ở bố cục từng hãng. D: nâng effort cho mọi chứng từ là trả thêm token cho cả phần đang đúng, mà lỗi là cách hiểu chứ không phải thiếu độ sâu suy luận.",
+      "concept_vi": "Structured outputs bảo đảm hình dạng, không bảo đảm giá trị đúng. Đúng schema mà sai ở ca khó → thêm 3-5 ví dụ đa dạng, sát việc thật, bọc trong thẻ example.",
+      "tip_vi": "'Response nào cũng parse được nhưng giá trị sai ở vài kiểu' là tín hiệu chọn few-shot, không phải thêm schema hay tăng effort."
+    }
+  },
+  {
+    "id": "D2.3-004",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Effort over prompted CoT",
+    "difficulty": 3,
+    "q_en": "A utility uses a mid-tier model, which runs adaptive thinking by default, at low effort to compute corrected bills after meter disputes. A labeled set gives:\n```\nbill type              volume/month  wrong (test set)\nsingle tariff            18,000        0 / 200\ntime-of-use, 3 bands      2,400       11 / 80\n  (errors: one band omitted, or band rate applied to wrong hours)\n```\nThe billing system knows each account's tariff type before the call. An engineer proposes adding 'Think step by step inside <thinking> tags' plus a 15-step written procedure to the prompt for all bills. What should the architect do instead?",
+    "q_vi": "Một công ty điện dùng model bậc trung, vốn chạy adaptive thinking mặc định, ở effort low để tính lại hoá đơn sau khiếu nại về công tơ. Bộ kiểm có nhãn cho kết quả như artifact phía trên. Hệ thống billing biết loại biểu giá của từng tài khoản trước khi gọi model. Một kỹ sư đề xuất thêm câu 'Hãy suy nghĩ từng bước trong thẻ <thinking>' cùng quy trình 15 bước viết sẵn vào prompt cho mọi hoá đơn. Kiến trúc sư nên làm gì thay vào đó?",
+    "options": [
+      {"en": "Turn adaptive thinking off and adopt the engineer's prompted chain-of-thought for all bills, because written reasoning is easier to audit.", "vi": "Tắt adaptive thinking và dùng chain-of-thought viết trong prompt của kỹ sư cho mọi hoá đơn, vì suy luận viết ra dễ audit hơn."},
+      {"en": "Move every bill to the largest tier at low effort and leave the prompt unchanged, since extra capability removes the multi-band errors.", "vi": "Chuyển mọi hoá đơn sang bậc model lớn nhất ở effort low và giữ nguyên prompt, vì năng lực cao hơn sẽ hết lỗi nhiều khung giá."},
+      {"en": "Adopt the 15-step procedure for time-of-use bills only, and ask the model to write out its reasoning before the final figure.", "vi": "Dùng quy trình 15 bước chỉ cho hoá đơn theo khung giờ, và yêu cầu model viết suy luận ra trước con số cuối."},
+      {"en": "Raise effort only for time-of-use bills, add a self-check that band hours sum to the billing period, and raise max_tokens for them.", "vi": "Chỉ nâng effort cho hoá đơn theo khung giờ, thêm câu tự kiểm rằng tổng giờ các khung bằng kỳ hoá đơn, và tăng max_tokens cho loại này."}
+    ],
+    "answer": [3],
+    "keywords": ["Raise effort only for time-of-use bills", "self-check"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Model đã có adaptive thinking nên chỉnh effort cho đúng loại việc nhiều bước, thêm câu tự kiểm, chừa max_tokens cho thinking.",
+      "why_correct_vi": "Lỗi chỉ xuất hiện ở hoá đơn nhiều khung giá, đúng chỗ số bước tính tăng lên, nên suy luận sâu hơn sẽ giúp. Vì thinking đã bật sẵn, cách chỉnh độ sâu là effort, và code chọn effort theo loại biểu giá mà hệ thống đã biết, nên chi phí thêm chỉ rơi vào 2.400 hoá đơn. Câu tự kiểm bắt lỗi sót khung, còn max_tokens phải tăng vì thinking tính chung vào giới hạn đó.",
+      "why_wrong_vi": "A: bỏ cơ chế thinking sẵn có để dùng cách dự phòng, áp cho cả 18.000 hoá đơn đang đúng, và quy trình viết sẵn thường kém hơn. B: đổi bậc cho mọi hoá đơn là trả giá cao cho cả phần không có lỗi, trong khi chưa thử chỉnh effort. C: chain-of-thought viết trong prompt trên model đã có thinking là trả tiền suy luận hai lần, và quy trình 15 bước cứng nhắc thường cho kết quả kém hơn chỉ dẫn chung.",
+      "concept_vi": "Prompted reasoning (chain-of-thought) là cách dự phòng khi thinking tắt. Model đã có adaptive thinking thì chỉnh effort theo độ khó, chỉ cho loại việc cần, và nhớ thinking tốn token đầu ra.",
+      "tip_vi": "Thấy 'thêm think step by step cho mọi request' trên model có thinking sẵn thì gần như chắc là distractor."
+    }
+  },
+  {
+    "id": "D2.3-005",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Prompted reasoning when thinking off",
+    "difficulty": 2,
+    "q_en": "A ticketing platform runs the smallest/fastest tier with thinking turned off to keep latency and cost low for 300,000 refund-eligibility checks a month. About 5% of checks involve stacked conditions (partial refunds, rescheduled events, promo credits) and fail more often; the rest are accurate. Downstream code must read a single final verdict from each response. Keeping thinking off is a firm constraint for this pipeline. Which approach fits?",
+    "q_vi": "Một nền tảng bán vé chạy bậc model nhỏ/nhanh nhất với thinking tắt để giữ độ trễ và chi phí thấp cho 300.000 lượt kiểm tra điều kiện hoàn tiền mỗi tháng. Khoảng 5% lượt kiểm có nhiều điều kiện chồng lên nhau (hoàn một phần, sự kiện đổi lịch, credit khuyến mãi) và sai nhiều hơn; phần còn lại chính xác. Code phía sau phải đọc được một kết luận cuối cùng từ mỗi response. Giữ thinking tắt là ràng buộc cứng của pipeline này. Cách nào phù hợp?",
+    "options": [
+      {"en": "For the stacked-condition checks, prompt the model to reason before answering and put the final verdict inside answer tags that code extracts.", "vi": "Với các lượt kiểm nhiều điều kiện, dặn model suy luận trước khi trả lời và đặt kết luận cuối trong thẻ answer để code tách ra."},
+      {"en": "Turn thinking on for every check and set a large budget_tokens value so the model reasons thoroughly each time.", "vi": "Bật thinking cho mọi lượt kiểm và đặt budget_tokens lớn để lần nào model cũng suy luận kỹ."},
+      {"en": "Lower the temperature for stacked-condition checks so the model's verdicts become more stable from run to run.", "vi": "Hạ temperature cho các lượt kiểm nhiều điều kiện để kết luận của model ổn định hơn giữa các lần chạy."},
+      {"en": "Prefill the assistant turn with 'Verdict:' so that every response starts with a decision that code can parse.", "vi": "Prefill lượt assistant bằng 'Verdict:' để response nào cũng bắt đầu bằng kết luận mà code parse được."}
+    ],
+    "answer": [0],
+    "keywords": ["reason before answering", "answer tags"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Thinking phải tắt mà việc cần suy luận, nên dùng chain-of-thought viết trong prompt cho đúng phần khó, kết luận đặt trong thẻ answer.",
+      "why_correct_vi": "Ràng buộc cứng là thinking tắt, nên cách dự phòng phù hợp là prompted reasoning. Chỉ áp cho 5% lượt kiểm nhiều điều kiện để không tốn token đầu ra cho 95% đang đúng. Thẻ answer giúp code tách đúng một kết luận khỏi đoạn suy luận.",
+      "why_wrong_vi": "B: vi phạm ràng buộc thinking tắt, áp cho mọi lượt kiểm, và budget_tokens là cách cấu hình cũ, nay chỉnh bằng effort. C: temperature là cách cũ, không thêm năng lực suy luận cho bài nhiều điều kiện. D: prefill không còn được model mới nhận, và cũng không giúp model suy luận đúng hơn.",
+      "concept_vi": "Chain-of-thought viết trong prompt vẫn có chỗ dùng khi thinking đang tắt; khi đó tách đáp án cuối vào thẻ answer để code đọc được.",
+      "tip_vi": "Temperature, prefill, budget_tokens là cách cũ; trong đề mới chúng thường là distractor."
+    }
+  },
+  {
+    "id": "D2.3-006",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "multi",
+    "topic": "Leading question reframing",
+    "difficulty": 2,
+    "q_en": "A city procurement office uses an internal Claude assistant to support vendor decisions. A reviewer flagged this logged request and its answer, which listed only Vendor A's strengths:\n```\nuser: Why is Vendor A a better choice than Vendor B for the parking-permit system?\nassistant: Vendor A is the better choice because ... (5 points, all favoring A)\n```\nProcurement rules require that each award be justified against the published evaluation criteria. Which TWO changes address this failure? (Choose TWO.)",
+    "q_vi": "Văn phòng mua sắm công của một thành phố dùng trợ lý Claude nội bộ để hỗ trợ chọn nhà cung cấp. Người rà soát đánh dấu request và câu trả lời trong log như artifact phía trên, câu trả lời chỉ liệt kê điểm mạnh của Vendor A. Quy định mua sắm yêu cầu mỗi quyết định trao thầu phải được giải trình theo bộ tiêu chí đánh giá đã công bố. Hai thay đổi nào xử lý được lỗi này? (Chọn HAI.)",
+    "options": [
+      {"en": "Rewrite the request as an even-handed comparison of both vendors against the published evaluation criteria.", "vi": "Viết lại request thành yêu cầu so sánh công bằng hai nhà cung cấp theo bộ tiêu chí đánh giá đã công bố."},
+      {"en": "Add few-shot examples of past award memos that recommended the incumbent vendor, to anchor the recommendation format.", "vi": "Thêm ví dụ few-shot là các bản ghi nhớ trao thầu cũ đã đề xuất nhà cung cấp đương nhiệm, để neo định dạng đề xuất."},
+      {"en": "Raise effort to high so the assistant reasons more deeply about Vendor A before answering the question.", "vi": "Nâng effort lên high để trợ lý suy luận sâu hơn về Vendor A trước khi trả lời."},
+      {"en": "Require strengths and weaknesses for each vendor on every criterion before any conclusion is stated.", "vi": "Yêu cầu nêu điểm mạnh và điểm yếu của từng nhà cung cấp theo từng tiêu chí trước khi đưa ra kết luận."},
+      {"en": "Enforce a JSON schema with a recommended_vendor field so the answer is always machine-readable.", "vi": "Áp JSON schema có trường recommended_vendor để câu trả lời luôn đọc được bằng máy."}
+    ],
+    "answer": [0, 3],
+    "keywords": ["even-handed comparison", "strengths and weaknesses for each vendor"],
+    "explain": {
+      "answer_vi": "Đáp án: A, D — Lỗi nằm ở câu hỏi dẫn dắt; sửa bằng yêu cầu so sánh công bằng theo tiêu chí nêu rõ, nêu cả mạnh lẫn yếu của hai bên trước khi kết luận.",
+      "why_correct_vi": "Câu hỏi 'Vì sao A tốt hơn B' đã ngầm chọn sẵn A nên câu trả lời bị kéo về phía đó. Đổi thành so sánh công bằng theo tiêu chí đã công bố khớp với quy định giải trình, và bắt nêu điểm mạnh, điểm yếu của cả hai trên từng tiêu chí trước khi kết luận để kết luận không đi trước chứng cứ.",
+      "why_wrong_vi": "B: ví dụ toàn đề xuất nhà cung cấp đương nhiệm còn thêm thiên lệch mới. C: suy luận sâu hơn về A vẫn trả lời đúng câu hỏi lệch; effort không sửa cách đặt câu hỏi. E: schema chỉ neo hình dạng, một trường recommended_vendor còn đẩy về kết luận sớm mà không có so sánh.",
+      "concept_vi": "Leading question là lỗi ở cách đặt câu hỏi, không phải ở kỹ thuật prompt; thêm ví dụ hay thinking không sửa được. Cách sửa: even-handed comparison with stated criteria.",
+      "tip_vi": "Câu hỏi dạng 'vì sao X tốt hơn Y' → chọn đáp án đổi sang so sánh theo tiêu chí, không chọn effort hay schema."
+    }
+  },
+  {
+    "id": "D2.3-007",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Re-test after version change",
+    "difficulty": 2,
+    "q_en": "An insurer's underwriting assistant was moved from the previous mid-tier model version to the new one. The team kept the prompt and the effort setting unchanged and did not rerun its evaluation set. Two weeks later, the dashboard shows:\n```\nmetric                         old version   new version\nrules-applied-correctly           96%           89%\nmedian output tokens              640           410\nescalations to underwriter        3.1%          6.4%\n```\nWhat should the team do?",
+    "q_vi": "Trợ lý thẩm định bảo hiểm của một công ty được chuyển từ version cũ sang version mới của model bậc trung. Đội giữ nguyên prompt và mức effort, không chạy lại bộ eval. Hai tuần sau, dashboard như artifact phía trên. Đội nên làm gì?",
+    "options": [
+      {"en": "Add 'think step by step' to the prompt, since the new version evidently stopped reasoning before answering.", "vi": "Thêm câu 'hãy suy nghĩ từng bước' vào prompt, vì rõ ràng version mới đã ngừng suy luận trước khi trả lời."},
+      {"en": "Rerun the evaluation set on the new version and re-test effort levels, because effort is calibrated differently across versions.", "vi": "Chạy lại bộ eval trên version mới và thử lại các mức effort, vì effort được hiệu chỉnh khác nhau giữa các version."},
+      {"en": "Keep the new version as is, because escalations to the underwriter are a safe outcome that protects the business.", "vi": "Giữ nguyên version mới, vì chuyển cho chuyên viên thẩm định là kết quả an toàn, bảo vệ doanh nghiệp."},
+      {"en": "Add more few-shot examples of correctly applied rules until accuracy matches the old version's 96%.", "vi": "Thêm ví dụ few-shot về áp quy tắc đúng cho tới khi độ chính xác bằng 96% của version cũ."}
+    ],
+    "answer": [1],
+    "keywords": ["Rerun the evaluation set", "re-test effort levels"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Prompt và effort đã kiểm trên version cũ không chắc chạy y như vậy trên version mới; phải chạy lại eval và thử lại các mức effort.",
+      "why_correct_vi": "Độ chính xác giảm cùng lúc với token đầu ra giảm cho thấy cùng mức effort không còn cho cùng lượng suy luận trên version mới. Khác biệt hành vi giữa các version là chuyện thường, nên mỗi lần đổi version cần chạy lại bộ eval và thử lại effort, thay vì mang nguyên cấu hình cũ sang rồi đoán cách sửa.",
+      "why_wrong_vi": "A: thêm chain-of-thought vào model đã có thinking là trả tiền suy luận hai lần, và chưa đo đã sửa. C: escalation tăng gấp đôi là chi phí vận hành thật, còn 89% quy tắc đúng nghĩa là có ca sai lọt qua chứ không chỉ escalation. D: thêm ví dụ mò mẫm khi chưa biết nguyên cơ, tốn token mà có thể không nhắm đúng chỗ.",
+      "concept_vi": "Behavioral differences across model versions: prompt và mức effort phải được kiểm lại trên version mới bằng bộ eval, không mặc định giữ nguyên hành vi.",
+      "tip_vi": "Đề nhắc 'đổi version mà không chạy lại eval' → đáp án đúng gần như luôn có 'rerun eval / re-baseline'."
+    }
+  },
+  {
+    "id": "D2.3-008",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Token cost of examples",
+    "difficulty": 1,
+    "q_en": "A telecom support desk classifies 1.5 million chat transcripts a month into 25 fixed reason codes. Two prompt designs are on the table:\n```\ndesign                               prompt tokens   eval error\nP1 zero-shot, codes + 1-line desc        1,800          5.0%\nP2 P1 + 10 examples per code            41,000          4.6%\n(both prompts are sent with every transcript)\n```\nThe remaining errors in P1 are concentrated in two pairs of codes. Which design choice is best?",
+    "q_vi": "Bộ phận hỗ trợ của một nhà mạng phân loại 1,5 triệu đoạn chat mỗi tháng vào 25 mã lý do cố định. Có hai thiết kế prompt như artifact phía trên. Lỗi còn lại của P1 tập trung ở hai cặp mã. Lựa chọn thiết kế nào tốt nhất?",
+    "options": [
+      {"en": "Adopt P2, because the lower error rate justifies any increase in prompt length for a classification task.", "vi": "Dùng P2, vì tỷ lệ lỗi thấp hơn đáng để tăng độ dài prompt bao nhiêu cũng được với việc phân loại."},
+      {"en": "Adopt P1 and add a step-by-step reasoning instruction so the model reconsiders each transcript before choosing.", "vi": "Dùng P1 và thêm câu dặn suy luận từng bước để model xem lại từng đoạn chat trước khi chọn."},
+      {"en": "Adopt P1 and add two or three examples only for the two confused pairs, then re-measure the error rate.", "vi": "Dùng P1 và chỉ thêm hai ba ví dụ cho hai cặp mã hay nhầm, rồi đo lại tỷ lệ lỗi."},
+      {"en": "Drop the descriptions and use P2's examples alone, since examples convey category boundaries better than text.", "vi": "Bỏ phần mô tả và chỉ dùng các ví dụ của P2, vì ví dụ thể hiện ranh giới nhóm tốt hơn lời văn."}
+    ],
+    "answer": [2],
+    "keywords": ["only for the two confused pairs"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Giữ P1 rẻ và chỉ thêm ví dụ đúng chỗ còn sai; P2 thêm khoảng 39.000 token cho mỗi đoạn chat chỉ để giảm 0,4 điểm lỗi.",
+      "why_correct_vi": "P2 dài hơn P1 khoảng 39.200 token, nhân 1,5 triệu đoạn chat là gần 59 tỷ token đầu vào mỗi tháng, đổi lấy 0,4 điểm phần trăm. Lỗi của P1 lại tập trung ở hai cặp mã, nên vài ví dụ nhắm đúng hai cặp đó sửa được phần lớn lỗi với vài trăm token thêm. Đo lại để xác nhận.",
+      "why_wrong_vi": "A: 'bao nhiêu cũng được' bỏ qua khối lượng gọi; chi phí token phải được cân với mức cải thiện. B: chọn một trong 25 mã đã mô tả không phải việc nhiều bước, suy luận thêm chỉ tốn token đầu ra. D: bỏ mô tả là bỏ thứ đã kéo lỗi xuống 5%, lại giữ phần đắt nhất.",
+      "concept_vi": "Chỉ trả token cho kỹ thuật nhắm đúng kiểu lỗi, và chỉ ở chỗ có lỗi đó; ví dụ few-shot bị gửi lại ở mọi request nên chi phí nhân theo khối lượng gọi.",
+      "tip_vi": "Luôn nhân số token thêm với khối lượng gọi trước khi chấp nhận 'thêm thật nhiều ví dụ'."
+    }
+  },
+  {
+    "id": "D2.3-009",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "single",
+    "topic": "Structured output stop reasons",
+    "difficulty": 3,
+    "q_en": "A healthcare scheduling service uses structured outputs to turn referral letters into appointment requests. Code currently retries any response that fails JSON parsing. A week of logs shows:\n```\nstop_reason=end_turn     118,402  parsed OK\nstop_reason=max_tokens        37  parse failed -> retried, failed again\nstop_reason=refusal            6  parse failed -> retried, failed again\nfirst request with new schema v3: +1.4 s latency; later requests normal\n```\nWhich conclusion and change are correct?",
+    "q_vi": "Một dịch vụ đặt lịch khám dùng structured outputs để chuyển thư giới thiệu thành yêu cầu đặt hẹn. Code hiện retry mọi response parse JSON thất bại. Log một tuần như artifact phía trên. Kết luận và thay đổi nào đúng?",
+    "options": [
+      {"en": "Constrained decoding is unreliable under load, so add a prompt instruction telling the model to always close the JSON object.", "vi": "Constrained decoding không đáng tin khi tải cao, nên thêm câu dặn trong prompt rằng model phải luôn đóng object JSON."},
+      {"en": "The schema v3 latency spike shows decoding is too slow, so drop structured outputs and validate the JSON in code instead.", "vi": "Độ trễ tăng ở schema v3 cho thấy decode quá chậm, nên bỏ structured outputs và kiểm JSON bằng code thay thế."},
+      {"en": "Retries are working as intended, so increase the retry count to five so that the remaining 43 eventually parse.", "vi": "Retry đang chạy đúng ý, nên tăng số lần retry lên năm để 43 trường hợp còn lại cuối cùng cũng parse được."},
+      {"en": "Handle max_tokens stops by raising the output limit and refusals by routing to staff, and stop retrying blindly.", "vi": "Xử lý dừng do max_tokens bằng cách tăng giới hạn đầu ra, refusal thì chuyển cho nhân viên, và bỏ retry mù."}
+    ],
+    "answer": [3],
+    "keywords": ["raising the output limit", "routing to staff"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Mọi response kết thúc bình thường đều parse được; lỗi chỉ ở hai ngoại lệ mà structured outputs không che: bị cắt do max_tokens và refusal.",
+      "why_correct_vi": "118.402 response end_turn đều hợp lệ, đúng như constrained decoding bảo đảm. 37 ca max_tokens là output bị cắt giữa chừng, gửi lại y nguyên vẫn bị cắt, nên phải tăng giới hạn đầu ra. 6 ca refusal là model từ chối, cần người xử lý chứ không phải retry. Độ trễ ở request đầu tiên của schema mới là lúc API biên dịch grammar, sau đó được cache.",
+      "why_wrong_vi": "A: log không cho thấy lỗi ở response kết thúc bình thường; lời dặn không sửa được output bị cắt. B: độ trễ chỉ ở request đầu của schema mới, bỏ structured outputs là mất bảo đảm hình dạng cho hơn 118.000 request. C: retry cùng request với cùng giới hạn sẽ cắt lại ở cùng chỗ, refusal cũng lặp; chỉ tốn thêm tiền.",
+      "concept_vi": "Structured outputs bảo đảm JSON đúng schema khi response kết thúc bình thường; code vẫn phải xử lý stop_reason refusal và max_tokens. Lần đầu dùng schema mới chậm hơn vì biên dịch grammar.",
+      "tip_vi": "Đọc stop_reason trước khi kết luận 'schema không đáng tin'; retry mù là sửa tần suất, không sửa cơ chế."
+    }
+  },
+  {
+    "id": "D2.3-010",
+    "domain": 2,
+    "objective": "D2.3",
+    "type": "multi",
+    "topic": "Shape and interpretation fixes",
+    "difficulty": 3,
+    "q_en": "An online learning platform uses Claude to score short essays against a four-level rubric and imports results into the gradebook. A review of 300 scored essays found:\n```\nissue                                                    count\ngradebook import failed (field 'total_score' sometimes     18\n  named 'score_total'; trailing commentary after JSON)\n'partially meets' vs 'meets' misjudged on borderline        27\n  essays (rubric text is already detailed)\nclear-cut essays scored wrong                                2\n```\nWhich TWO changes target these failures without unnecessary token cost? (Choose TWO.)",
+    "q_vi": "Một nền tảng học trực tuyến dùng Claude chấm bài luận ngắn theo rubric bốn mức rồi nhập kết quả vào sổ điểm. Rà soát 300 bài đã chấm cho kết quả như artifact phía trên. Hai thay đổi nào nhắm đúng các lỗi này mà không tốn token thừa? (Chọn HAI.)",
+    "options": [
+      {"en": "Add 'think step by step before scoring' to the prompt for every essay the platform grades.", "vi": "Thêm câu 'hãy suy nghĩ từng bước trước khi chấm' vào prompt cho mọi bài luận."},
+      {"en": "Enable structured outputs with a JSON schema for the gradebook fields.", "vi": "Bật structured outputs với JSON schema cho các trường của sổ điểm."},
+      {"en": "Raise effort to max for all essays so that borderline cases receive more reasoning.", "vi": "Nâng effort lên max cho mọi bài để ca ranh giới được suy luận nhiều hơn."},
+      {"en": "Add an instruction in capitals: ALWAYS RETURN VALID JSON WITH EXACT FIELD NAMES.", "vi": "Thêm câu dặn in hoa: LUÔN TRẢ VỀ JSON HỢP LỆ VỚI ĐÚNG TÊN TRƯỜNG."},
+      {"en": "Add a few diverse scored borderline essays as examples showing the expected level.", "vi": "Thêm vài bài luận ranh giới đa dạng đã chấm làm ví dụ, cho thấy mức điểm mong đợi."}
+    ],
+    "answer": [1, 4],
+    "keywords": ["structured outputs", "borderline essays as examples"],
+    "explain": {
+      "answer_vi": "Đáp án: B, E — Lỗi nhập sổ điểm là lỗi hình dạng (schema sửa), lỗi chấm ca ranh giới là lỗi cách hiểu (ví dụ few-shot sửa).",
+      "why_correct_vi": "18 lỗi nhập do tên trường trôi và lời bình thừa sau JSON là lỗi hình dạng, structured outputs chặn ngay lúc sinh token. 27 lỗi ở ca 'partially meets' và 'meets' xảy ra dù rubric đã chi tiết, tức ranh giới khó tả bằng lời; vài bài ranh giới đã chấm làm ví dụ neo đúng cách hiểu đó. Bài rõ ràng gần như đều đúng nên không cần thêm suy luận cho mọi bài.",
+      "why_wrong_vi": "A và C: thêm suy luận hay effort max cho mọi bài là trả token cho cả phần đang đúng, và không sửa lỗi hình dạng JSON. D: chữ in hoa vẫn là lời dặn, chỉ làm lỗi thưa đi, không bảo đảm mọi lần; model mới còn dễ làm theo quá tay.",
+      "concept_vi": "Một tập lỗi có thể gồm hai kiểu khác nhau, mỗi kiểu một kỹ thuật: schema neo hình dạng, few-shot neo cách hiểu ca khó.",
+      "tip_vi": "Tách bảng lỗi theo kiểu (hình dạng / cách hiểu / nhiều bước) rồi ghép mỗi kiểu với một kỹ thuật."
+    }
+  }
+]

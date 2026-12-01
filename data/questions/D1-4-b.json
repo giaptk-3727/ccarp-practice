@@ -1,0 +1,419 @@
+[
+ {
+  "id": "D1.4-011",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Synthesis loses provenance",
+  "difficulty": 2,
+  "q_en": "A private-equity firm uses a multi-agent due-diligence assistant on acquisition targets. A research subagent returns prose notes, a writer subagent turns them into the diligence report, and a reviewer subagent returns PASS or FAIL. The investment committee requires that every red flag in the report be traceable to the source it came from. An excerpt from last week's report:\n```\nRED FLAGS\n- Target was fined for an environmental breach in 2024.   source: (none)\n- Two key customers are in payment dispute.               source: (none)\nreviewer verdict: PASS\n```\nWhich change best meets the committee's requirement?",
+  "q_vi": "Một quỹ đầu tư tư nhân dùng trợ lý thẩm định nhiều agent cho các công ty mục tiêu. Một subagent nghiên cứu trả về ghi chú dạng văn xuôi, một subagent viết chuyển chúng thành báo cáo thẩm định, và một subagent kiểm duyệt trả PASS hay FAIL. Hội đồng đầu tư yêu cầu mọi cờ đỏ trong báo cáo phải truy được về nguồn của nó. Trích đoạn báo cáo tuần trước ở artifact phía trên. Thay đổi nào đáp ứng tốt nhất yêu cầu của hội đồng?",
+  "options": [
+   {
+    "en": "Have subagents return structured findings, each with its source URL and date, and synthesize the report directly from them.",
+    "vi": "Cho các subagent trả về phát hiện có cấu trúc, mỗi phát hiện kèm URL nguồn và ngày, rồi tổng hợp báo cáo trực tiếp từ đó."
+   },
+   {
+    "en": "Ask the writer subagent to add citations for each red flag at the end of the report, based on what it remembers from the research notes.",
+    "vi": "Yêu cầu subagent viết thêm trích dẫn cho từng cờ đỏ ở cuối báo cáo, dựa trên những gì nó nhớ từ ghi chú nghiên cứu."
+   },
+   {
+    "en": "Ask the reviewer to return a detailed prose critique of the report instead of a one-word verdict.",
+    "vi": "Yêu cầu subagent kiểm duyệt trả về nhận xét chi tiết bằng văn xuôi thay vì một từ PASS/FAIL."
+   },
+   {
+    "en": "Forward every subagent's full transcript into the orchestrator so that it can see all the original material.",
+    "vi": "Chuyển toàn bộ transcript của mọi subagent vào orchestrator để nó thấy hết tài liệu gốc."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "source URL and date"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Nguồn mất khi văn xuôi bị viết lại qua nhiều lớp; trả kết quả có cấu trúc kèm nguồn và tổng hợp từ đó.",
+   "why_correct_vi": "Báo cáo có cờ đỏ với 'source: (none)' là dấu hiệu nguồn đã rơi mất khi văn xuôi bị viết lại qua subagent viết. Kết quả có cấu trúc, mỗi phát hiện có URL nguồn và ngày, giữ nguồn đi cùng từng kết luận; orchestrator tổng hợp từ dữ liệu có cấu trúc chứ không viết lại từ văn xuôi, nên yêu cầu truy nguồn được đáp ứng bằng cơ chế.",
+   "why_wrong_vi": "B: thêm trích dẫn 'theo trí nhớ' sau khi nguồn đã mất dễ tạo trích dẫn bịa. C: nhận xét dài hơn của reviewer không khôi phục được nguồn đã mất ở bước trước. D: đổ toàn bộ transcript vào orchestrator làm đầy context, mất lợi ích tách subagent, và vẫn không gắn nguồn với từng kết luận.",
+   "concept_vi": "Tổng hợp kết quả giữ được nguồn khi mỗi phát hiện là một bản ghi có cấu trúc (nội dung, mức độ, nguồn, ngày) thay vì văn xuôi truyền tay.",
+   "tip_vi": "Thấy 'source: (none)' hay 'không truy được kết luận' thì nghĩ ngay tới lỗi tổng hợp kết quả, không phải lỗi ranh giới."
+  }
+ },
+ {
+  "id": "D1.4-012",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Orchestrator context overflow",
+  "difficulty": 3,
+  "q_en": "A medical-device maker runs a complaint-trend analysis: an orchestrator spawns subagents that each read a batch of field complaints and supporting documents. The orchestrator's token usage for one run is below.\n```\nrun 77  orchestrator input tokens\nturn 1    12k\nturn 4    98k   (3 subagents returned full document text)\nturn 7   171k   (compaction triggered)\nsynthesis: 4 of 19 findings missing from final report\n```\nQuality engineering requires that every finding reach the report and that the underlying document stay available for audit. Which change best fits?",
+  "q_vi": "Một nhà sản xuất thiết bị y tế chạy phân tích xu hướng khiếu nại: orchestrator sinh các subagent, mỗi subagent đọc một lô khiếu nại từ thị trường và tài liệu kèm theo. Lượng token đầu vào của orchestrator trong một lần chạy ở artifact phía trên. Bộ phận kỹ thuật chất lượng yêu cầu mọi phát hiện phải vào được báo cáo và tài liệu gốc phải còn để kiểm toán. Thay đổi nào phù hợp nhất?",
+  "options": [
+   {
+    "en": "Move the orchestrator to a model with a larger context window so that compaction never triggers on a run this size.",
+    "vi": "Chuyển orchestrator sang model có cửa sổ context lớn hơn để compaction không bao giờ kích hoạt ở lần chạy cỡ này."
+   },
+   {
+    "en": "Have subagents write findings and source text to an external store and return only a short reference with a structured summary.",
+    "vi": "Cho subagent ghi phát hiện và văn bản nguồn vào nơi lưu trữ bên ngoài, chỉ trả về một tham chiếu ngắn kèm tóm tắt có cấu trúc."
+   },
+   {
+    "en": "Trigger compaction earlier, at around 80k tokens, so that the orchestrator's context never grows that large.",
+    "vi": "Kích hoạt compaction sớm hơn, khoảng 80k token, để context của orchestrator không bao giờ lớn tới mức đó."
+   },
+   {
+    "en": "Ask subagents to compress their output into a short prose paragraph instead of returning documents.",
+    "vi": "Yêu cầu subagent nén đầu ra thành một đoạn văn xuôi ngắn thay vì trả về tài liệu."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "external store",
+   "short reference"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Subagent trả nguyên tài liệu làm đầy context orchestrator; lưu ra ngoài và chỉ trả tham chiếu ngắn.",
+   "why_correct_vi": "Lỗi bắt đầu ở turn 4 khi ba subagent trả nguyên văn bản tài liệu, dẫn tới compaction và mất 4 phát hiện. Lưu bản gốc ra nơi lưu trữ ngoài và chỉ gửi tham chiếu kèm tóm tắt có cấu trúc làm thông tin qua orchestrator ít đi, ít sai lệch, và tài liệu gốc vẫn còn để kiểm toán. Đáp ứng cả hai vế của yêu cầu.",
+   "why_wrong_vi": "A: context lớn hơn chỉ dời điểm tràn, chi phí tăng, khi số lô tăng vẫn tràn. C: compaction sớm hơn thì mất thông tin sớm hơn, ngược với yêu cầu mọi phát hiện phải vào báo cáo. D: nén thành văn xuôi ngắn làm mất nguồn, không giữ được tài liệu cho kiểm toán.",
+   "concept_vi": "Subagent nên trả về orchestrator phần tối thiểu cần để tổng hợp (tham chiếu + dữ liệu có cấu trúc); bản gốc ở nơi lưu trữ ngoài, vừa là checkpoint vừa là bằng chứng.",
+   "tip_vi": "Khi context orchestrator phình vì kết quả subagent, sửa cái subagent trả về, đừng chỉ mở rộng hay nén context."
+  }
+ },
+ {
+  "id": "D1.4-013",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Premature verification pass",
+  "difficulty": 2,
+  "q_en": "A hospital network's evidence team uses a multi-agent assistant to prepare clinical-evidence summaries for its formulary committee. A verification subagent was added to confirm that each high-severity finding is supported by its cited source. Its log from the latest summary:\n```\nverify_sources: high-severity findings = 14\n  opened source for finding 1  -> supports claim\n  opened source for finding 2  -> supports claim\nverdict: ALL SOURCES VERIFIED\n```\nTwo of the remaining findings later turned out to misstate their sources. What is the best fix?",
+  "q_vi": "Nhóm y học chứng cứ của một mạng lưới bệnh viện dùng trợ lý nhiều agent để soạn bản tóm tắt chứng cứ lâm sàng cho hội đồng danh mục thuốc. Một subagent kiểm chứng được thêm vào để xác nhận mỗi phát hiện mức nghiêm trọng cao được nguồn trích dẫn ủng hộ. Log của nó ở bản tóm tắt gần nhất ở artifact phía trên. Sau đó phát hiện hai trong số các phát hiện còn lại đã nói sai nguồn của mình. Cách sửa tốt nhất là gì?",
+  "options": [
+   {
+    "en": "Remove the verification subagent and have the orchestrator check the sources itself during synthesis.",
+    "vi": "Bỏ subagent kiểm chứng, để orchestrator tự kiểm nguồn trong lúc tổng hợp."
+   },
+   {
+    "en": "Ask the verification subagent for a confidence score for the whole summary, and re-run it when it is below 0.9.",
+    "vi": "Yêu cầu subagent kiểm chứng báo điểm tin cậy cho cả bản tóm tắt, và chạy lại khi điểm dưới 0,9."
+   },
+   {
+    "en": "Rewrite its brief with an explicit completion rule: open every source of every high-severity finding and list each result.",
+    "vi": "Viết lại bản giao việc với tiêu chí hoàn thành rõ ràng: mở mọi nguồn của mọi phát hiện mức cao và liệt kê từng kết quả."
+   },
+   {
+    "en": "Have the verification subagent check a random sample of two sources per summary to keep the cost low.",
+    "vi": "Cho subagent kiểm chứng kiểm ngẫu nhiên hai nguồn mỗi bản tóm tắt để giữ chi phí thấp."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "open every source"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Subagent kiểm chứng báo đạt quá sớm sau 2/14 nguồn; cần tiêu chí hoàn thành rõ ràng trong bản giao việc.",
+   "why_correct_vi": "Log cho thấy lỗi kinh điển của subagent kiểm chứng: kiểm vài mục thấy đúng rồi kết luận toàn bộ đạt. Sửa ở bản giao việc bằng tiêu chí hoàn thành kiểm được: mở tất cả nguồn mức cao và liệt kê từng nguồn kèm kết quả, để việc thiếu mục nào cũng lộ ra ngay trong đầu ra.",
+   "why_wrong_vi": "A: bỏ subagent kiểm chứng mất luôn ưu điểm context sạch; orchestrator đang bận tổng hợp càng dễ bỏ sót. B: điểm tin cậy model tự báo không chứng minh đã mở nguồn nào. D: lấy mẫu hai nguồn chính là hành vi đang gây lỗi, chỉ là được cho phép chính thức.",
+   "concept_vi": "Kiểm chứng là việc tách subagent hợp lý vì không cần context của cả quá trình nghiên cứu, nhưng bản giao việc phải có tiêu chí hoàn thành đầy đủ để tránh báo đạt sớm.",
+   "tip_vi": "Đáp án dựa vào 'confidence score' do model tự báo hầu như luôn là bẫy khi đề cần một việc phải đúng mọi lần."
+  }
+ },
+ {
+  "id": "D1.4-014",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "multi",
+  "topic": "Good subagent candidates",
+  "difficulty": 2,
+  "q_en": "A travel-management company produces a risk briefing for every corporate trip to a new destination. The briefing combines health advisories (from a medical-alert feed), security incidents (from news sources), and entry and visa rules (from a government database), and every cited claim must be checked against its source before the briefing is sent. A single agent currently does everything and its context is overloaded. Which TWO parts of this work are the best candidates to run as separate subagents? (Choose TWO.)",
+  "q_vi": "Một công ty quản lý công tác phí soạn bản tóm tắt rủi ro cho mỗi chuyến công tác của doanh nghiệp tới điểm đến mới. Bản tóm tắt gộp cảnh báo y tế (từ một nguồn cảnh báo y khoa), sự cố an ninh (từ nguồn tin tức), và quy định nhập cảnh, thị thực (từ database của nhà nước); mọi nhận định có trích dẫn phải được đối chiếu với nguồn trước khi gửi. Hiện một agent duy nhất làm hết và context của nó bị quá tải. HAI phần việc nào là ứng viên tốt nhất để tách thành subagent riêng? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Drafting the briefing and then polishing the wording of that same draft.",
+    "vi": "Soạn bản tóm tắt rồi trau chuốt câu chữ của chính bản nháp đó."
+   },
+   {
+    "en": "Planning which sections the briefing should contain for this destination.",
+    "vi": "Lập kế hoạch bản tóm tắt cần những mục nào cho điểm đến này."
+   },
+   {
+    "en": "Researching entry and visa rules using only the government database tool.",
+    "vi": "Tìm hiểu quy định nhập cảnh, thị thực chỉ bằng tool tra database của nhà nước."
+   },
+   {
+    "en": "Merging all findings into the final briefing narrative for the traveller.",
+    "vi": "Gộp mọi phát hiện thành phần trình bày cuối cùng của bản tóm tắt cho người đi công tác."
+   },
+   {
+    "en": "Checking each cited claim against its source after the research is done.",
+    "vi": "Đối chiếu từng nhận định có trích dẫn với nguồn của nó sau khi nghiên cứu xong."
+   }
+  ],
+  "answer": [
+   2,
+   4
+  ],
+  "keywords": [
+   "government database tool",
+   "Checking each cited claim"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C, E — Một hướng nghiên cứu độc lập có tool riêng và bước kiểm chứng nguồn là hai chỗ tách subagent hợp lý.",
+   "why_correct_vi": "Tra quy định thị thực là một hướng độc lập, cần đúng một tool riêng, nên có ranh giới context rõ. Kiểm chứng từng nhận định với nguồn không cần context của cả quá trình nghiên cứu, chỉ cần nhận định và nguồn, nên tách ra vừa giảm tải vừa cho một góc nhìn độc lập.",
+   "why_wrong_vi": "A: soạn rồi trau chuốt cùng một bản nháp là hai giai đoạn nối tiếp dùng chung trạng thái. B: lập kế hoạch là phần điều phối, thuộc về orchestrator, tách ra thì kế hoạch mất context khi chuyển giao. D: gộp phát hiện thành bản cuối là việc tổng hợp của orchestrator.",
+   "concept_vi": "Ứng viên tách subagent: hướng tìm hiểu độc lập có tool/nguồn riêng, và việc kiểm chứng chỉ cần một lát cắt context. Không tách: lập kế hoạch, tổng hợp, và các giai đoạn nối tiếp của cùng một sản phẩm.",
+   "tip_vi": "Hỏi 'phần này cần biết những gì để làm?'; nếu câu trả lời là 'gần như mọi thứ agent chính biết', đừng tách."
+  }
+ },
+ {
+  "id": "D1.4-015",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Trace content not logged",
+  "difficulty": 2,
+  "q_en": "A bank's know-your-customer (KYC) agent, built on the Agent SDK, uses subagents to screen new business customers. The team enabled OpenTelemetry export with the settings below and now sees a span for every model call and tool run.\n```\nCLAUDE_CODE_ENABLE_TELEMETRY=1\nCLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1\nOTEL_TRACES_EXPORTER=otlp\nOTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318\n```\nWhile debugging a missed sanctions hit, the engineers cannot see which name and date of birth the subagent passed to the sanctions_search tool. What explains this, and what is the fix?",
+  "q_vi": "Agent KYC (định danh khách hàng) của một ngân hàng, xây bằng Agent SDK, dùng subagent để sàng lọc khách hàng doanh nghiệp mới. Đội đã bật xuất OpenTelemetry với cấu hình ở artifact phía trên và giờ thấy một span cho mỗi lần gọi model và mỗi lần chạy tool. Khi gỡ lỗi một trường hợp bỏ sót danh sách trừng phạt, kỹ sư không thấy subagent đã truyền tên và ngày sinh nào vào tool sanctions_search. Điều gì giải thích chuyện này, và cách sửa là gì?",
+  "options": [
+   {
+    "en": "Traces cover only the orchestrator; each subagent needs its own SDK process and telemetry exporter to show up in traces.",
+    "vi": "Trace chỉ phủ orchestrator; mỗi subagent cần tiến trình SDK riêng và exporter telemetry riêng mới xuất hiện trong trace."
+   },
+   {
+    "en": "The OTLP exporter drops attributes; switch the traces exporter to console output to see full tool arguments.",
+    "vi": "Exporter OTLP làm rơi thuộc tính; chuyển exporter trace sang xuất ra console để thấy đủ tham số tool."
+   },
+   {
+    "en": "Subagent tool calls are never observable; ask the subagent to repeat its tool arguments in its final message.",
+    "vi": "Lần gọi tool của subagent không bao giờ quan sát được; yêu cầu subagent nhắc lại tham số tool trong tin nhắn cuối."
+   },
+   {
+    "en": "Tool parameters are not recorded by default; enable OTEL_LOG_TOOL_DETAILS=1 and restrict access to the now-sensitive traces.",
+    "vi": "Tham số tool mặc định không được ghi; bật OTEL_LOG_TOOL_DETAILS=1 và giới hạn quyền đọc trace vì giờ nó chứa dữ liệu nhạy cảm."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "OTEL_LOG_TOOL_DETAILS"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — SDK mặc định không ghi tham số tool; bật ghi chi tiết tool và kiểm soát quyền đọc trace.",
+   "why_correct_vi": "Span đã có cho mọi lần chạy tool, nghĩa là trace hoạt động và subagent được phủ. Thiếu chỉ là nội dung tham số, thứ SDK cố ý không ghi mặc định. Bật OTEL_LOG_TOOL_DETAILS=1 cho thấy tham số; vì đó là dữ liệu cá nhân của khách hàng, cần giới hạn quyền truy cập vào hệ thống lưu trace.",
+   "why_wrong_vi": "A: span subagent nằm lồng dưới span lần gọi tool Agent của orchestrator, không cần tiến trình riêng. B: đổi exporter không đổi chuyện dữ liệu không được ghi từ đầu. C: dựa vào subagent tự kể lại tham số là không tin được và không phải nguồn quan sát độc lập.",
+   "concept_vi": "Trace của Agent SDK xuất theo OpenTelemetry, chia thành span cho mỗi lần gọi model/tool; nội dung prompt và tham số tool chỉ được ghi khi bật cờ tương ứng.",
+   "tip_vi": "Khi 'có span nhưng không có nội dung', nghĩ tới cờ ghi chi tiết bị tắt mặc định, và nhớ đi kèm kiểm soát dữ liệu nhạy cảm."
+  }
+ },
+ {
+  "id": "D1.4-016",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Filtering traces by case",
+  "difficulty": 2,
+  "q_en": "A consumer lender processes loan applications with an Agent SDK orchestrator and several subagents (income verification, credit history, affordability). Traces are exported to the bank's observability platform. When a customer complains, the support team must pull every trace, metric and log event for that customer's application ID, but today they can only search by session and time window. What is the most reliable way to make telemetry filterable by application ID?",
+  "q_vi": "Một công ty cho vay tiêu dùng xử lý hồ sơ vay bằng một orchestrator Agent SDK và vài subagent (xác minh thu nhập, lịch sử tín dụng, khả năng chi trả). Trace được xuất sang nền tảng giám sát của ngân hàng. Khi khách khiếu nại, đội hỗ trợ phải lấy được mọi trace, metric và log event của mã hồ sơ của khách, nhưng hiện họ chỉ tìm được theo session và khung thời gian. Cách đáng tin cậy nhất để lọc telemetry theo mã hồ sơ là gì?",
+  "options": [
+   {
+    "en": "Attach the application ID to each run's telemetry as an OpenTelemetry resource attribute when the run starts.",
+    "vi": "Gắn mã hồ sơ vào telemetry của mỗi lần chạy dưới dạng resource attribute của OpenTelemetry khi lần chạy bắt đầu."
+   },
+   {
+    "en": "Put the application ID in the system prompt so that it appears inside the traced prompt of every model call in the run.",
+    "vi": "Đưa mã hồ sơ vào system prompt để nó xuất hiện trong prompt được trace của mọi lần gọi model trong lần chạy."
+   },
+   {
+    "en": "Name each subagent after the application ID so the subagent name in spans identifies the case.",
+    "vi": "Đặt tên mỗi subagent theo mã hồ sơ để tên subagent trong span cho biết hồ sơ nào."
+   },
+   {
+    "en": "Search the final decision letters for the application ID and use their timestamps to find the traces.",
+    "vi": "Tìm mã hồ sơ trong thư quyết định cuối, rồi dùng dấu thời gian của thư để tìm trace."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "resource attribute"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Mã nghiệp vụ phải được đội tự gắn vào telemetry, cách chuẩn là resource attribute cho mỗi lần chạy.",
+   "why_correct_vi": "SDK không biết mã hồ sơ là gì; đội phải tự gắn. Resource attribute của OpenTelemetry là nhãn gắn chung cho mọi dữ liệu giám sát (trace, metric, log) của một lần chạy, nên lọc theo mã hồ sơ được trên cả ba loại mà không phụ thuộc nội dung prompt.",
+   "why_wrong_vi": "B: nội dung prompt mặc định không được ghi, và dù bật ghi thì đó là tìm chuỗi trong văn bản, không phải thuộc tính lọc được; còn đưa thêm dữ liệu khách vào prompt. C: tên subagent là định nghĩa tĩnh, đặt theo từng hồ sơ là lạm dụng và không gắn vào metric/log. D: đối chiếu theo dấu thời gian là thủ công và dễ nhầm khi nhiều hồ sơ chạy cùng lúc.",
+   "concept_vi": "Quan sát được trong hệ nhiều agent cần trace từng subagent và một khoá nghiệp vụ (mã hồ sơ, mã khách) gắn vào telemetry để lọc theo từng ca.",
+   "tip_vi": "Đáp án quan sát được tốt thường là gắn thuộc tính có cấu trúc, không phải nhét thông tin vào prompt hay tên."
+  }
+ },
+ {
+  "id": "D1.4-017",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Attributing stream messages",
+  "difficulty": 1,
+  "q_en": "A game studio's live-ops agent, built on the Agent SDK, investigates spikes in player reports and delegates log analysis and store-review analysis to two subagents. A developer is building a dashboard from the message stream the SDK returns and needs to show which messages came from which subagent. A sample of the stream:\n```\n{\"type\":\"assistant\",\"parent_tool_use_id\":null,          ...}\n{\"type\":\"assistant\",\"parent_tool_use_id\":\"toolu_01Hx..\",...}\n{\"type\":\"user\",     \"parent_tool_use_id\":\"toolu_01Hx..\",...}\n{\"type\":\"assistant\",\"parent_tool_use_id\":\"toolu_01Kq..\",...}\n```\nWhich field should the dashboard use to attribute messages to subagents?",
+  "q_vi": "Agent vận hành trực tiếp của một studio game, xây bằng Agent SDK, điều tra các đợt tăng báo cáo từ người chơi và giao việc phân tích log và phân tích đánh giá trên cửa hàng ứng dụng cho hai subagent. Một lập trình viên đang làm dashboard từ luồng tin nhắn SDK trả về và cần hiển thị tin nhắn nào đến từ subagent nào. Mẫu luồng tin nhắn ở artifact phía trên. Dashboard nên dùng trường nào để gán tin nhắn cho subagent?",
+  "options": [
+   {
+    "en": "The type field, since subagent messages are always marked as user messages in the stream.",
+    "vi": "Trường type, vì tin nhắn của subagent luôn được đánh dấu là user trong luồng."
+   },
+   {
+    "en": "The parent_tool_use_id field, which links each message to the Agent tool call that started that subagent.",
+    "vi": "Trường parent_tool_use_id, liên kết mỗi tin nhắn với lần gọi tool Agent đã khởi động subagent đó."
+   },
+   {
+    "en": "The order of messages in the stream, since each subagent's messages always arrive together in one contiguous block.",
+    "vi": "Thứ tự tin nhắn trong luồng, vì tin nhắn của mỗi subagent luôn đến cùng nhau thành một khối liền."
+   },
+   {
+    "en": "The session identifier, since each subagent runs in a separate session with its own ID.",
+    "vi": "Mã session, vì mỗi subagent chạy trong một session riêng với mã riêng."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "parent_tool_use_id"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — parent_tool_use_id cho biết tin nhắn thuộc subagent nào (null là của agent chính).",
+   "why_correct_vi": "Khi orchestrator gọi subagent qua tool Agent, các tin nhắn của subagent mang parent_tool_use_id bằng id của lần gọi tool đó; tin nhắn của agent chính có giá trị null. Đây là cách SDK cho phép gán từng tin nhắn về đúng subagent.",
+   "why_wrong_vi": "A: type chỉ cho biết vai (assistant/user), cả agent chính lẫn subagent đều có hai loại. C: subagent có thể chạy song song nên tin nhắn đan xen, thứ tự không đáng tin. D: subagent chạy trong conversation riêng nhưng luồng vẫn thuộc lần chạy của orchestrator; mã session không phân biệt subagent trong luồng này.",
+   "concept_vi": "Trong luồng tin nhắn của Agent SDK, parent_tool_use_id nối tin nhắn của subagent với lần gọi tool Agent sinh ra nó.",
+   "tip_vi": "Nhớ cặp: trace thì span subagent lồng dưới span tool Agent; luồng tin nhắn thì dùng parent_tool_use_id."
+  }
+ },
+ {
+  "id": "D1.4-018",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Logging the delegation brief",
+  "difficulty": 3,
+  "q_en": "A city procurement office uses a multi-agent assistant to compare bids for public tenders. In one review, a subagent analysed the 2023 tender documents instead of the 2025 ones, and the comparison went to the evaluation panel with the wrong baseline. The team has traces with a span for every tool call, and the subagent's tool calls clearly fetched the 2023 files, but nobody can tell whether the subagent misread its task or the orchestrator gave it the wrong year. What should the team add so that this kind of failure can be diagnosed next time?",
+  "q_vi": "Phòng mua sắm công của một thành phố dùng trợ lý nhiều agent để so sánh hồ sơ dự thầu. Trong một lần rà soát, một subagent phân tích bộ hồ sơ mời thầu năm 2023 thay vì năm 2025, và bản so sánh tới hội đồng đánh giá với mốc so sánh sai. Đội có trace với span cho mọi lần gọi tool, và các lần gọi tool của subagent rõ ràng đã lấy file 2023, nhưng không ai biết subagent hiểu sai việc hay orchestrator giao sai năm. Đội nên thêm gì để lần sau chẩn đoán được loại lỗi này?",
+  "options": [
+   {
+    "en": "Ask every subagent to end with a longer explanation of what it did and why it chose its sources.",
+    "vi": "Yêu cầu mọi subagent kết thúc bằng phần giải thích dài hơn về những gì nó đã làm và vì sao chọn nguồn."
+   },
+   {
+    "en": "Move the subagents to a larger model tier so that misreading the task or the tender year becomes much less likely.",
+    "vi": "Chuyển subagent sang bậc model lớn hơn để ít khả năng hiểu sai việc hay sai năm hồ sơ mời thầu hơn nhiều."
+   },
+   {
+    "en": "Record the exact delegation brief the orchestrator sends to each subagent alongside that subagent's trace.",
+    "vi": "Ghi lại nguyên văn bản giao việc mà orchestrator gửi cho mỗi subagent, đặt cùng trace của subagent đó."
+   },
+   {
+    "en": "Add a verification subagent that checks the tender year of every document before the comparison is sent.",
+    "vi": "Thêm subagent kiểm chứng kiểm tra năm của mọi tài liệu mời thầu trước khi gửi bản so sánh."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "delegation brief"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Câu hỏi đầu tiên khi subagent làm sai là 'nó được giao gì'; phải lưu bản giao việc.",
+   "why_correct_vi": "Trace cho biết subagent đã làm gì nhưng không cho biết nó được giao gì. Ghi lại nguyên văn bản giao việc của orchestrator cho từng subagent tách được hai giả thuyết: nếu brief ghi 2023 thì lỗi ở orchestrator, nếu ghi 2025 thì lỗi ở subagent. Đề hỏi cách chẩn đoán, nên đáp án là thêm dữ liệu quan sát đúng chỗ còn thiếu.",
+   "why_wrong_vi": "A: lời giải thích do subagent tự viết không cho biết orchestrator đã giao gì và có thể không trung thực. B: đổi model là đoán cách sửa trước khi biết nguyên nhân. D: subagent kiểm chứng có thể chặn lỗi lần sau, nhưng không giúp chẩn đoán lỗi bắt đầu từ đâu, mà đề hỏi chẩn đoán.",
+   "concept_vi": "Quan sát được trong hệ nhiều agent = trace từng subagent + bản giao việc mà orchestrator gửi; thiếu một trong hai thì không biết lỗi bắt đầu ở tầng nào.",
+   "tip_vi": "Đọc kỹ động từ của đề: 'diagnose' cần dữ liệu quan sát; 'prevent' mới cần thêm bước kiểm."
+  }
+ },
+ {
+  "id": "D1.4-019",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "Split chained steps for logging",
+  "difficulty": 2,
+  "q_en": "A marketing agency generates ad copy for regulated financial products. Today a single prompt asks Claude to write the copy, check it against the client's brand and disclosure rules, and output a corrected version. Compliance now wants to log and evaluate the check step on its own, and to route copy to a human reviewer whenever the check finds a disclosure problem instead of letting the model fix it. Which design fits best?",
+  "q_vi": "Một công ty quảng cáo tạo nội dung quảng cáo cho sản phẩm tài chính có quản lý. Hiện một prompt duy nhất yêu cầu Claude viết nội dung, kiểm theo quy tắc thương hiệu và quy tắc công bố thông tin của khách hàng, rồi xuất bản đã sửa. Bộ phận tuân thủ giờ muốn ghi log và đánh giá riêng bước kiểm, và chuyển nội dung cho người duyệt mỗi khi bước kiểm phát hiện lỗi công bố thông tin, thay vì để model tự sửa. Thiết kế nào phù hợp nhất?",
+  "options": [
+   {
+    "en": "Keep one call but have the model wrap each of the three stages in XML tags so that the check can be extracted from the output.",
+    "vi": "Giữ một lần gọi nhưng yêu cầu model bọc từng giai đoạn trong ba giai đoạn bằng thẻ XML để tách phần kiểm ra từ đầu ra."
+   },
+   {
+    "en": "Build an orchestrator with three subagents for writing, checking and fixing, each with its own tools.",
+    "vi": "Dựng một orchestrator với ba subagent cho viết, kiểm và sửa, mỗi subagent có tool riêng."
+   },
+   {
+    "en": "Keep one call and add a JSON field where the model reports whether its own check found a disclosure issue.",
+    "vi": "Giữ một lần gọi và thêm một trường JSON để model tự báo bước kiểm của nó có phát hiện lỗi công bố thông tin hay không."
+   },
+   {
+    "en": "Split the work into three API calls, generate, check and fix, so each step can be logged, evaluated and branched on.",
+    "vi": "Tách thành ba lần gọi API là tạo, kiểm và sửa, để mỗi bước ghi log, đánh giá và rẽ nhánh được."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "three API calls"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Muốn log, đánh giá và rẽ nhánh ở bước giữa thì tách chuỗi thành các lần gọi riêng.",
+   "why_correct_vi": "Yêu cầu là xem riêng bước kiểm và rẽ nhánh sang người trước bước sửa. Khi cả ba bước nằm trong một lần gọi, model đã sửa xong trước khi hệ kịp rẽ nhánh. Ba lần gọi API nối tiếp (prompt chaining) cho điểm dừng sau bước kiểm để ghi log, chấm điểm và chuyển cho người duyệt khi cần.",
+   "why_wrong_vi": "A: thẻ XML tách được phần kiểm để đọc, nhưng bước sửa đã chạy rồi, không rẽ nhánh được trước khi sửa. B: dựng orchestrator-subagent cho một chuỗi ba bước cố định là quá tay, thêm chi phí phối hợp; ba bước lại dùng chung một nội dung. C: cờ tự báo vẫn nằm sau khi model đã sửa, và tin vào tự đánh giá của model.",
+   "concept_vi": "Quy tắc 'thấy được từng bước' áp dụng cả cho chuỗi nhỏ không cần subagent: tách thành các lần gọi riêng để log, đánh giá và rẽ nhánh ở từng bước.",
+   "tip_vi": "Không phải yêu cầu quan sát nào cũng dẫn tới subagent; chuỗi bước cố định thì prompt chaining là đủ."
+  }
+ },
+ {
+  "id": "D1.4-020",
+  "domain": 1,
+  "objective": "D1.4",
+  "type": "single",
+  "topic": "One-level delegation limit",
+  "difficulty": 3,
+  "q_en": "A supermarket chain is moving its quarterly store-compliance audit to Claude Managed Agents. The proposed design is below; each store auditor reads one store's checklists, photos and temperature logs.\n```\nruntime: Claude Managed Agents\ncoordinator -> region_lead_north -> store_auditor_01 .. store_auditor_12\ncoordinator -> region_lead_south -> store_auditor_13 .. store_auditor_24\nregion leads: merge their stores' findings into a regional summary\n```\nThe architect reviewing the design says it will not work as drawn on this runtime. What is the problem, and what is the best revision?",
+  "q_vi": "Một chuỗi siêu thị đang chuyển đợt kiểm tra tuân thủ cửa hàng hằng quý sang Claude Managed Agents. Thiết kế đề xuất ở artifact phía trên; mỗi store auditor đọc checklist, ảnh và log nhiệt độ của một cửa hàng. Kiến trúc sư rà soát nói thiết kế này không chạy được như đã vẽ trên runtime này. Vấn đề là gì, và cách sửa tốt nhất là gì?",
+  "options": [
+   {
+    "en": "Delegation is one level deep here; flatten it so the coordinator delegates directly to store auditors and groups by region.",
+    "vi": "Ở đây việc giao chỉ được một tầng; làm phẳng để coordinator giao trực tiếp cho các store auditor và gom theo vùng."
+   },
+   {
+    "en": "Region leads need longer prompts that explain how to call the auditors; the hierarchy itself is fine.",
+    "vi": "Region lead cần prompt dài hơn giải thích cách gọi auditor; bản thân cấu trúc phân cấp không có vấn đề."
+   },
+   {
+    "en": "Expose the store auditors to the region leads as MCP servers so that each region lead can call its twelve auditors as tools.",
+    "vi": "Đưa các store auditor thành MCP server cho region lead để mỗi region lead gọi mười hai auditor của mình như tool."
+   },
+   {
+    "en": "Keep the hierarchy but raise the region leads' maximum turns so that they can finish all twelve stores.",
+    "vi": "Giữ cấu trúc phân cấp nhưng tăng số turn tối đa của region lead để chúng làm xong đủ mười hai cửa hàng."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "delegates directly"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Managed Agents chỉ cho giao việc một tầng; subagent không giao lại được, nên phải làm phẳng cấu trúc.",
+   "why_correct_vi": "Trên Managed Agents, subagent chạy trong thread con và không giao lại việc cho agent khác, nên tầng region lead -> store auditor không thực hiện được. Làm phẳng để coordinator trực tiếp giao cho 24 auditor (trong giới hạn số thread con chạy đồng thời của một session) và đưa việc gom theo vùng vào bước tổng hợp giữ được cả song song lẫn báo cáo theo vùng.",
+   "why_wrong_vi": "B: viết prompt dài hơn không vượt qua được giới hạn của runtime. C: biến agent thành MCP server là đổi kiến trúc phức tạp để lách giới hạn, thêm hạ tầng tự vận hành mà không cần thiết. D: tăng turn không cho phép region lead sinh subagent.",
+   "concept_vi": "Runtime quyết định cấu trúc giao việc được: Managed Agents cho một tầng subagent dưới agent chính; thiết kế phải khớp giới hạn đó.",
+   "tip_vi": "Khi đề nêu rõ runtime, kiểm tra giới hạn của runtime trước khi chấm thiết kế phân cấp nhiều tầng."
+  }
+ }
+]

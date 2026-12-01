@@ -1,0 +1,48 @@
+{
+  "objective": "D3.8",
+  "title_vi": "Kiểm soát độ tin cậy khi chạy production",
+  "summary_vi": "Mục tiêu này hỏi: đọc mẫu lỗi trong trace hay số liệu thông lượng của một tích hợp đang chạy, rồi chọn đúng control (xử lý rate limit, retry và backoff, idempotency cho tool có tác dụng phụ, hay fallback routing) mà không gây tác dụng lặp. Đề thường đưa log lỗi, header, bảng RPM/ITPM, đoạn code retry hay tổng kết sự cố, rồi hỏi chọn control, xếp thứ tự sửa, hoặc nhận diện loại lỗi.",
+  "key_points_vi": [
+    "Đọc đúng loại lỗi trước: 429 rate_limit_error, 500 api_error (thử lại có exponential backoff), 504 timeout_error (request dài thì dùng streaming), 529 overloaded_error. Lỗi luôn là JSON có error.type, error.message, request_id; ghi request-id vào log.",
+    "Ba loại 429 phân biệt bằng error.details.error_code: rate limit thường (có retry-after), ramp_limit_exceeded (có retry-after, phải tăng tải từ từ, việc không gấp sang Batches API), enforced_spend_limit_reached (không retry-after, đừng retry, báo động và nâng tier hay chờ).",
+    "Rate limit đo theo RPM, ITPM, OTPM cho từng nhóm model, áp bằng token bucket nên tải dồn trong vài giây vẫn bị 429; ITPM không tính token đọc từ cache. Client nên tự điều tốc theo header anthropic-ratelimit-*-remaining.",
+    "SDK chính thức đã tự retry lỗi tạm thời (mặc định 2 lần, exponential backoff, theo retry-after). Thêm lớp retry ngoài sẽ nhân request lúc quá tải; chỉ giữ một lớp, ngân sách retry theo từng request, cộng hạn chót tổng cho mỗi yêu cầu.",
+    "Lỗi giữa stream đến sau HTTP 200 dưới dạng event error; code đọc stream phải tự bắt.",
+    "Tool có tác dụng phụ cần idempotency key do tool tự làm: key gắn với thực thể nghiệp vụ (không gắn với ID tool_use), tạo một lần, gửi kèm lời gọi xuống hệ thống đích, tool lưu và trả lại kết quả lần đầu. Claude có thể tự gọi lại tool sau is_error, nên vòng lặp tool cũng cần trần số lần thử lại.",
+    "Refusal trả HTTP 200 với stop_reason refusal: dùng server-side fallback (fallbacks) hoặc SDK middleware, chỉ một trong hai, trên mọi đường gửi kể cả subagent; đếm refusal và số response do model dự phòng phục vụ riêng. Fallback này không xử lý 429/529; khi retry đã hết thì cần đường dự phòng theo luồng (hàng đợi, chuyển người)."
+  ],
+  "choose_table": [
+    {"situation_vi": "Khi đề cho 429 với error_code enforced_spend_limit_reached, không có retry-after", "choose_vi": "Chọn ngừng retry, báo động, nâng tier hay chờ có lại quyền"},
+    {"situation_vi": "Khi đề cho 429 ramp_limit_exceeded lúc mức dùng còn xa rate limit sau cú tăng đột ngột", "choose_vi": "Chọn theo retry-after, tăng tải từng bước, việc không gấp sang Message Batches API"},
+    {"situation_vi": "Khi số request trên mỗi lời gọi lỗi cao bất thường lúc 529", "choose_vi": "Chọn bỏ lớp retry ngoài, giữ một lớp của SDK với max_retries rõ ràng"},
+    {"situation_vi": "Khi một việc có tác dụng thật bị làm hai lần sau timeout hay retry", "choose_vi": "Chọn idempotency key trong tool gắn với thực thể nghiệp vụ, trả lại kết quả cũ"},
+    {"situation_vi": "Khi response là 200 nhưng stop_reason là refusal, dashboard không thấy", "choose_vi": "Chọn fallbacks hoặc SDK middleware (một trong hai) và chỉ số refusal riêng"},
+    {"situation_vi": "Khi ITPM gần 100% với prefix lớn giống hệt nhau mỗi request", "choose_vi": "Chọn prompt caching cho prefix ổn định"},
+    {"situation_vi": "Khi output bị cắt mà log ghi HTTP 200", "choose_vi": "Chọn bắt event error trong stream"},
+    {"situation_vi": "Khi retry đã hết mà API vẫn quá tải", "choose_vi": "Chọn đường dự phòng theo luồng: tin chờ và hàng đợi cho việc đọc, chuyển người kèm cùng key cho việc có tác dụng phụ"}
+  ],
+  "traps_vi": [
+    "Tăng timeout hay giảm số retry để bớt tác dụng lặp: chỉ làm lỗi thưa hơn, không sửa cơ chế; cần idempotency key.",
+    "Dùng ID block tool_use làm idempotency key: ID đổi khi Claude gọi lại tool nên không chặn được trùng.",
+    "Dùng fallbacks để xử lý 529 hay 429: fallbacks chỉ áp cho refusal.",
+    "Retry mọi 429 như nhau: spend cap không bao giờ tự hết, ramp limit cần tăng tải dần chứ không cần retry mạnh hơn.",
+    "Chọn Priority Tier để chống quá tải: tính năng legacy, không còn bán mới."
+  ],
+  "examples": [
+    {
+      "title_vi": "Nền tảng quyên góp từ thiện: biên nhận gửi hai lần",
+      "scenario_vi": "Agent của một nền tảng quyên góp gọi tool ghi_nhan_quyen_gop, tool này trừ thẻ và gửi biên nhận thuế. Sau một đêm chiến dịch lớn, 23 người bị trừ tiền hai lần.\n```\n21:14:02 tool_use id=toolu_X ghi_nhan_quyen_gop(pledge=P-7731)\n21:14:12 timeout 10s -> tool_result is_error=true\n21:14:14 tool_use id=toolu_Y ghi_nhan_quyen_gop(pledge=P-7731)\n```",
+      "analysis_vi": "Mẫu lỗi: timeout ở tool có tác dụng phụ, sau đó Claude gọi lại bằng một tool_use mới nên phía cổng thanh toán thấy hai giao dịch. Ràng buộc cứng là không được trừ tiền hai lần. Chọn idempotency key gắn với mã cam kết P-7731 (tạo khi người dùng xác nhận), tool lưu key cùng kết quả và trả lại kết quả cũ khi gặp lại. Loại key theo ID tool_use vì toolu_X khác toolu_Y, loại tăng timeout vì chỉ giảm tần suất, loại lời dặn trong prompt vì không đảm bảo mọi lần."
+    },
+    {
+      "title_vi": "Chuỗi khách sạn: 429 lúc chạy job giá phòng",
+      "scenario_vi": "Một chuỗi khách sạn chạy job 06:00 sinh lại mô tả khuyến mãi cho 40.000 phòng trên cùng model với trợ lý đặt phòng. Mỗi sáng trợ lý đặt phòng lỗi vài phút.\n```\n06:00:03 429 error_code=ramp_limit_exceeded retry-after: 8\nITPM 06:00-06:05: 24% of limit\nkhuyến mãi cần có trước 12:00\n```",
+      "analysis_vi": "Mức dùng mới 24% mà vẫn 429 với ramp_limit_exceeded: đây là ramp limit do job dồn tải đột ngột, kéo cả khách đặt phòng bị lỗi. Job có 6 giờ trước hạn nên chuyển sang Message Batches API (không chịu ramp limit, phần lớn xong trong 1 giờ); phần đồng bộ còn lại theo retry-after và tăng dần. Loại xin nâng rate limit vì không phải giới hạn đang chạm, loại retry mạnh hơn vì thêm tải đúng lúc tăng quá nhanh, loại fallbacks vì chỉ cho refusal."
+    },
+    {
+      "title_vi": "Công ty cấp nước: retry chồng lớp lúc quá tải",
+      "scenario_vi": "Trợ lý báo sự cố của một công ty cấp nước dùng SDK mặc định, bên ngoài còn có thư viện resilience của công ty thử lại 3 lần với khoảng chờ 0,5 giây. Trong một đợt quá tải, 800 lời gọi gặp 529 sinh ra hơn 8.000 request, và khách vẫn thấy trang lỗi.",
+      "analysis_vi": "Tỉ lệ khoảng 10 request mỗi lời gọi lỗi là dấu hiệu retry chồng lớp: thư viện gọi tối đa 4 lần, mỗi lần SDK gửi tới 3 request. Chọn bỏ lớp retry ngoài cho lời gọi model, chỉ giữ SDK với max_retries đặt rõ, ngân sách theo từng request và hạn chót tổng. Khi retry đã hết, thêm đường dự phòng: ghi nhận sự cố vào hàng đợi và báo khách sẽ được gọi lại. Loại giảm số lần thử của thư viện vì vẫn còn hai lớp, loại fallbacks vì không xử lý 529."
+    }
+  ]
+}

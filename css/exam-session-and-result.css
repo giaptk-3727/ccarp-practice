@@ -19,7 +19,7 @@
 .star:hover{color:var(--accent);background:var(--accent-soft)}
 .star.on{color:var(--accent)}
 .star.on svg{fill:currentColor}
-.stem{font-size:17px;line-height:1.65;margin-bottom:8px;white-space:pre-line;font-weight:600;letter-spacing:-.1px;max-width:75ch}
+.stem{font-size:16.5px;line-height:1.7;margin-bottom:8px;white-space:pre-line;font-weight:500;letter-spacing:-.1px;max-width:75ch}
 .vi{opacity:var(--vi-op);font-size:.94em}
 .hide-vi .vi{display:none}
 .stem-vi{margin-bottom:20px;white-space:pre-line;font-size:14.5px;max-width:75ch}
@@ -105,10 +105,10 @@ mark.kw{background:none;color:var(--kw);font-weight:700}
   .side{position:static}
   .pal{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));max-height:none}
 }
+@media (max-width:760px){ .brand small,.fontpick{display:none} }
 @media (max-width:600px){
   .wrap{padding:16px 16px 110px}
   header.top .in{padding:8px 16px}
-  .brand small,.fontpick{display:none}
   .panel,.hero{padding:20px}
   .hero h1{font-size:27px}
   .stats3{grid-template-columns:1fr}

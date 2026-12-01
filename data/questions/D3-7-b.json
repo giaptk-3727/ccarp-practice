@@ -1,0 +1,179 @@
+[
+  {
+    "id": "D3.7-009",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Eval says stay monolithic",
+    "difficulty": 2,
+    "q_en": "A food-delivery app's in-chat order assistant has eight tools. The product SLA is p95 time to first token under 2 seconds. An engineer ran the same 300 conversations both ways and posted the results below to argue for switching to tool search.\n```\nconfig            | def tokens/req | correct tool | p95 TTFT | cost/conv\nall loaded+cache  | 3,100          | 96.0%        | 1.6 s    | $0.0041\ntool search (8 deferred) | ~600   | 95.7%        | 2.7 s    | $0.0038\n```\nWhat should the architect conclude?",
+    "q_vi": "Trợ lý đặt món trong khung chat của một ứng dụng giao đồ ăn có tám tool. SLA của sản phẩm là p95 thời gian tới token đầu tiên dưới 2 giây. Một kỹ sư chạy cùng 300 cuộc hội thoại theo cả hai cách và đăng kết quả ở trên để đề xuất chuyển sang tool search (xem artifact phía trên). Kiến trúc sư nên kết luận gì?",
+    "options": [
+      {"en": "Switch to tool search because it lowers the cost per conversation and cuts the definition tokens sent each turn.", "vi": "Chuyển sang tool search vì nó giảm chi phí mỗi hội thoại và cắt bớt token định nghĩa gửi đi ở mỗi lượt."},
+      {"en": "Switch to tool search and drop prompt caching, since deferred definitions make caching irrelevant.", "vi": "Chuyển sang tool search và bỏ prompt caching, vì định nghĩa bị hoãn khiến caching không còn ý nghĩa."},
+      {"en": "Run a larger eval first, because a 0.3-point accuracy difference is too small to decide which option is better.", "vi": "Chạy eval lớn hơn trước, vì chênh 0,3 điểm độ chính xác là quá nhỏ để quyết định phương án nào tốt hơn."},
+      {"en": "Keep all tools loaded with caching, because tool search breaks the 2-second SLA for a negligible saving.", "vi": "Giữ nạp hết kèm caching, vì tool search phá SLA 2 giây để đổi lấy khoản tiết kiệm không đáng kể."}
+    ],
+    "answer": [3],
+    "keywords": ["Keep all tools loaded", "breaks the 2-second SLA"],
+    "explain": {
+      "answer_vi": "Đáp án: D — SLA 2 giây là ràng buộc cứng; tool search đẩy p95 lên 2,7 giây mà chỉ tiết kiệm vài phần nghìn đô.",
+      "why_correct_vi": "Ràng buộc cứng của đề là p95 TTFT dưới 2 giây, và chỉ cấu hình nạp hết đạt được (1,6 giây). Tám tool, 3.100 token, chọn tool đã 96% nghĩa là không có vấn đề context nào cần giải. Khoản tiết kiệm $0,0003 mỗi hội thoại không bù được việc vi phạm SLA.",
+      "why_wrong_vi": "A: chọn theo chi phí mà bỏ qua ràng buộc độ trễ là đo sai thứ đề đặt làm điều kiện. B: vẫn phá SLA, và cache vẫn có ích cho phần tool nạp sẵn. C: độ chính xác vốn không phải thứ đang được quyết; dù chạy lớn hơn thì độ trễ vẫn vượt SLA.",
+      "concept_vi": "Tool search thêm một vòng tìm mỗi khi cần tool chưa nạp; với ít tool, dùng thường xuyên và ràng buộc độ trễ chặt, nạp hết kèm cache là lựa chọn đúng.",
+      "tip_vi": "Đọc bảng eval: tìm cột ứng với ràng buộc cứng trước, loại cấu hình vi phạm rồi mới so các cột còn lại."
+    }
+  },
+  {
+    "id": "D3.7-010",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "multi",
+    "topic": "Tool search silently disabled",
+    "difficulty": 3,
+    "q_en": "A media company's newsroom uses Claude Code with seven MCP servers (CMS, wire feeds, archive, analytics, rights, scheduling, translation). ENABLE_TOOL_SEARCH is not set anywhere, yet every session still starts with all tool definitions in context. The platform team inspects the environment and configuration below.\n```\n# /etc/claude-code/managed env (excerpt)\nCLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1\n\n# .mcp.json (excerpt)\n\"cms\":       { \"command\": \"cms-mcp\",     \"alwaysLoad\": true }\n\"archive\":   { \"command\": \"archive-mcp\", \"alwaysLoad\": true }\n\"analytics\": { \"command\": \"stats-mcp\",   \"alwaysLoad\": true }\n... (all seven servers have alwaysLoad: true)\n```\nWhich two findings explain why definitions are loaded up front? (Choose TWO.)",
+    "q_vi": "Phòng tin của một công ty truyền thông dùng Claude Code với bảy MCP server (CMS, nguồn tin, kho lưu trữ, analytics, bản quyền, lịch đăng, dịch). ENABLE_TOOL_SEARCH không được đặt ở đâu cả, nhưng session nào cũng bắt đầu với mọi định nghĩa tool trong context. Đội nền tảng kiểm môi trường và cấu hình ở trên (xem artifact phía trên). Hai phát hiện nào giải thích vì sao định nghĩa bị nạp hết từ đầu? (Chọn HAI.)",
+    "options": [
+      {"en": "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS is set, which turns tool search off and is not overridden by ENABLE_TOOL_SEARCH.", "vi": "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS đang được đặt, biến này tắt tool search và ENABLE_TOOL_SEARCH không ghi đè được."},
+      {"en": "Every server has alwaysLoad: true, which keeps all of that server's tools in context regardless of tool search.", "vi": "Server nào cũng có alwaysLoad: true, khiến mọi tool của server đó luôn vào context bất kể tool search."},
+      {"en": "The servers use stdio transport, and Claude Code can only defer tools from HTTP servers.", "vi": "Các server dùng stdio, mà Claude Code chỉ hoãn nạp được tool từ server HTTP."},
+      {"en": "MAX_MCP_OUTPUT_TOKENS is unset, so Claude Code preloads tool definitions to estimate output size.", "vi": "MAX_MCP_OUTPUT_TOKENS chưa đặt nên Claude Code nạp sẵn định nghĩa tool để ước tính kích thước output."},
+      {"en": "Tool search is off by default in Claude Code and must be enabled per project.", "vi": "Tool search mặc định tắt trong Claude Code và phải bật cho từng dự án."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS", "alwaysLoad: true"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Biến tắt beta thử nghiệm vô hiệu tool search, và alwaysLoad: true trên cả bảy server buộc tool của chúng luôn nạp.",
+      "why_correct_vi": "Claude Code bật tool search mặc định, nên khi ENABLE_TOOL_SEARCH không đặt thì phải tìm nguyên nhân khác. CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS tắt tool search và ENABLE_TOOL_SEARCH không ghi đè được nó. Ngoài ra alwaysLoad: true đặt ở mọi server cũng khiến mọi tool luôn vào context; dù gỡ biến thứ nhất, cấu hình này vẫn giữ nguyên tình trạng nạp hết.",
+      "why_wrong_vi": "C: không có căn cứ nào gắn việc hoãn nạp với loại transport; triệu chứng đã được giải thích đủ bằng hai cấu hình thấy trong artifact. D: MAX_MCP_OUTPUT_TOKENS chỉ đặt mức chặn output của tool, không liên quan tới định nghĩa. E: sai sự thật, tool search bật sẵn trong Claude Code và Agent SDK.",
+      "concept_vi": "alwaysLoad: true chỉ nên dùng cho vài server mà lượt nào cũng cần; đặt cho tất cả là tự tắt progressive discovery.",
+      "tip_vi": "Khi tool search 'đáng lẽ bật mà không bật', kiểm cả biến môi trường được quản lý tập trung lẫn cấu hình từng server."
+    }
+  },
+  {
+    "id": "D3.7-011",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Threshold-based tool search mode",
+    "difficulty": 1,
+    "q_en": "A game studio's engineering teams use Claude Code with very different MCP setups: some projects connect one or two small servers, others connect a dozen. The platform lead wants one shared setting with this behavior: when the deferrable tool definitions are small, keep loading them all (no search round trips); once they grow past a chosen share of the context window, switch to tool search automatically. The current shared settings are shown below.\n```json\n{ \"env\": { \"ENABLE_TOOL_SEARCH\": \"true\" } }\n```\nWhich value matches the requirement?",
+    "q_vi": "Các đội kỹ thuật của một studio game dùng Claude Code với cấu hình MCP rất khác nhau: có dự án chỉ nối một hai server nhỏ, có dự án nối cả chục server. Trưởng nhóm nền tảng muốn một thiết lập chung với hành vi sau: khi định nghĩa tool có thể hoãn còn nhỏ thì cứ nạp hết (không có vòng tìm), khi chúng vượt một tỉ lệ chọn trước của context window thì tự chuyển sang tool search. Thiết lập chung hiện tại ở trên (xem artifact phía trên). Giá trị nào đúng yêu cầu?",
+    "options": [
+      {"en": "Set ENABLE_TOOL_SEARCH to auto:N, with N as the chosen percentage of the context window.", "vi": "Đặt ENABLE_TOOL_SEARCH thành auto:N, với N là tỉ lệ phần trăm context window đã chọn."},
+      {"en": "Keep ENABLE_TOOL_SEARCH set to true, which already switches modes based on definition size.", "vi": "Giữ ENABLE_TOOL_SEARCH là true, vì giá trị này đã tự chuyển chế độ theo kích thước định nghĩa."},
+      {"en": "Set ENABLE_TOOL_SEARCH to false and let each project add alwaysLoad to its small servers.", "vi": "Đặt ENABLE_TOOL_SEARCH thành false và để từng dự án thêm alwaysLoad cho server nhỏ của mình."},
+      {"en": "Set MAX_MCP_OUTPUT_TOKENS to the chosen threshold so large definition sets trigger search.", "vi": "Đặt MAX_MCP_OUTPUT_TOKENS bằng ngưỡng đã chọn để bộ định nghĩa lớn kích hoạt việc tìm."}
+    ],
+    "answer": [0],
+    "keywords": ["auto:N"],
+    "explain": {
+      "answer_vi": "Đáp án: A — auto:N nạp hết cho tới khi định nghĩa có thể hoãn chiếm N% context window, rồi mới bật tool search.",
+      "why_correct_vi": "Yêu cầu là hành vi theo ngưỡng: nhỏ thì nạp hết, lớn thì tìm. Giá trị auto dùng ngưỡng mặc định 10% context window, còn auto:N cho đội tự chọn N. Một thiết lập chung phục vụ được cả dự án ít server lẫn dự án nhiều server.",
+      "why_wrong_vi": "B: true (hay để trống) bật tool search luôn, không có giai đoạn nạp hết theo ngưỡng. C: false nạp mọi định nghĩa ở mọi lượt, kể cả ở dự án có cả chục server. D: MAX_MCP_OUTPUT_TOKENS giới hạn output của tool, không điều khiển việc nạp định nghĩa.",
+      "concept_vi": "ENABLE_TOOL_SEARCH: trống/true = bật, false = nạp hết, auto = nạp hết tới ngưỡng 10% context window, auto:N = ngưỡng N%.",
+      "tip_vi": "Câu hỏi về 'chuyển theo ngưỡng' trong Claude Code thì đáp án nằm ở auto hoặc auto:N."
+    }
+  },
+  {
+    "id": "D3.7-012",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Inputs to the loading decision",
+    "difficulty": 2,
+    "q_en": "A public-sector benefits agency is designing a caseworker assistant that will connect to systems for eligibility, payments, document management, and appointment booking. The number of tools is not final; estimates range from 25 to 90. Before the design review, the chief architect must decide whether the assistant will load all tool definitions up front or use progressive discovery. Several team members want to start by building the full prototype with everything loaded and see how it feels. What should the architect establish first to make this decision?",
+    "q_vi": "Một cơ quan trợ cấp công đang thiết kế trợ lý cho cán bộ xử lý hồ sơ, kết nối tới các hệ thống xét điều kiện, chi trả, quản lý tài liệu và đặt lịch hẹn. Số tool chưa chốt, ước tính từ 25 tới 90. Trước buổi review thiết kế, kiến trúc sư trưởng phải quyết định trợ lý sẽ nạp hết định nghĩa tool từ đầu hay nạp dần. Một số thành viên muốn bắt đầu bằng cách dựng nguyên mẫu đầy đủ với mọi thứ nạp sẵn rồi xem cảm giác thế nào. Kiến trúc sư nên xác định gì trước để ra quyết định này?",
+    "options": [
+      {"en": "The model tier the assistant will use, since larger tiers make the loading strategy irrelevant to cost and accuracy.", "vi": "Bậc model trợ lý sẽ dùng, vì bậc lớn hơn khiến chiến lược nạp không còn quan trọng với chi phí và độ chính xác."},
+      {"en": "The definition token size, how many tools a typical case uses, turns per case, and the latency caseworkers accept per step.", "vi": "Kích thước token của định nghĩa, số tool một hồ sơ điển hình dùng, số lượt mỗi hồ sơ, và độ trễ cán bộ chấp nhận mỗi bước."},
+      {"en": "The cache hit rate the prototype achieves on the tool list after one week of real use by the caseworkers.", "vi": "Tỉ lệ cache hit mà nguyên mẫu đạt được trên danh sách tool sau một tuần cán bộ dùng thực tế."},
+      {"en": "The naming convention for tools, because tool search only works with tool names that carry a shared prefix.", "vi": "Quy ước đặt tên tool, vì tool search chỉ hoạt động với tên tool có chung một tiền tố."}
+    ],
+    "answer": [1],
+    "keywords": ["how many tools a typical case uses", "latency caseworkers accept"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Quyết định nạp dần hay nạp hết dựa trên context demands (token, số tool dùng, số lượt) và latency tolerance của khối việc.",
+      "why_correct_vi": "Câu hỏi 'trước khi' thì đáp án là xác định yêu cầu và số đo cần cho quyết định. Context economics phụ thuộc vào khoản cố định (token định nghĩa × số lượt), tỉ lệ tool thật sự dùng, và vòng tìm thêm có lọt vào mức chờ chấp nhận được không. Có các số này thì so hai cách được ngay, không cần đoán.",
+      "why_wrong_vi": "A: model lớn hơn không xoá chi phí token mang theo ở mọi lượt hay việc chọn tool kém khi quá nhiều lựa chọn. C: cache hit rate đo sau khi đã chọn nạp hết và chỉ nói về tiền, không nói về context. D: tiền tố tên giúp tìm theo nhóm tốt hơn nhưng không phải điều kiện bắt buộc, và không quyết định có nên dùng tool search hay không.",
+      "concept_vi": "Hai đầu vào của mục tiêu này: context demands (bao nhiêu định nghĩa, dùng bao nhiêu, qua bao nhiêu lượt) và latency tolerance (chịu thêm vòng tìm không).",
+      "tip_vi": "'Dựng thử rồi xem cảm giác' là bước sau; câu 'trước khi' gần như luôn chọn xác định số đo và ràng buộc."
+    }
+  },
+  {
+    "id": "D3.7-013",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "multi",
+    "topic": "Long-running agent context pressure",
+    "difficulty": 3,
+    "q_en": "A retail bank's overnight reconciliation agent processes exceptions in long sessions of 60-120 turns. Engineers see compaction triggering after only about 20 turns, and summaries sometimes drop details of earlier exceptions. A context breakdown at turn 18 is shown below.\n```\ncomponent                         | tokens\ntool definitions (5 MCP servers)  | 58,000  (all loaded, 104 tools)\nsystem prompt                     | 4,500\nold tool_result payloads (turns 1-15) | 61,000\nrecent turns (16-18)              | 9,000\ntools actually used so far        | 6\n```\nWhich two changes most directly relieve the context pressure? (Choose TWO.)",
+    "q_vi": "Agent đối soát chạy qua đêm của một ngân hàng bán lẻ xử lý ngoại lệ trong các session dài 60-120 lượt. Kỹ sư thấy compaction kích hoạt chỉ sau khoảng 20 lượt, và bản tóm tắt đôi khi làm mất chi tiết của các ngoại lệ trước đó. Bảng phân tích context ở lượt 18 nằm ở trên (xem artifact phía trên). Hai thay đổi nào gỡ áp lực context trực tiếp nhất? (Chọn HAI.)",
+    "options": [
+      {"en": "Enable tool search so the 104 definitions are deferred and only the tools the task needs are loaded.", "vi": "Bật tool search để 104 định nghĩa được hoãn và chỉ nạp tool mà việc cần."},
+      {"en": "Use context editing to clear stale tool_result payloads from earlier turns.", "vi": "Dùng context editing để dọn các tool_result cũ từ những lượt trước."},
+      {"en": "Add a cache breakpoint after the tool definitions to reduce their token count.", "vi": "Thêm cache breakpoint sau định nghĩa tool để giảm số token của chúng."},
+      {"en": "Raise MAX_MCP_OUTPUT_TOKENS so each tool result arrives complete in a single call.", "vi": "Nâng MAX_MCP_OUTPUT_TOKENS để mỗi kết quả tool về đầy đủ trong một lần gọi."},
+      {"en": "Lower the compaction threshold so summaries happen earlier and more often.", "vi": "Hạ ngưỡng compaction để tóm tắt diễn ra sớm và thường xuyên hơn."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["tool search", "context editing"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Hai nguồn chiếm context lớn nhất là định nghĩa tool nạp sẵn và tool_result cũ; tool search và context editing nhắm đúng hai nguồn đó.",
+      "why_correct_vi": "58.000 token định nghĩa cho 104 tool trong khi mới dùng 6 tool là khoản cố định có thể cắt bằng tool search. 61.000 token tool_result của các lượt cũ là phần context editing được thiết kế để dọn. Gỡ hai khoản này thì session đi được lâu hơn trước khi phải compaction, nên ít mất chi tiết hơn.",
+      "why_wrong_vi": "C: cache giảm tiền, không giảm số token trong context. D: nâng mức chặn output chỉ khiến tool_result lớn hơn, làm áp lực nặng thêm. E: compaction sớm hơn làm mất chi tiết nhiều hơn, đi ngược mục tiêu.",
+      "concept_vi": "Bốn cách giảm context dùng chung được: tool search (định nghĩa), programmatic tool calling (số vòng tool qua lại), prompt caching (tiền, không phải token), context editing (tool_result cũ).",
+      "tip_vi": "Đọc bảng phân tích token, chọn biện pháp nhắm vào hai dòng lớn nhất; loại mọi đáp án chỉ giảm tiền khi đề hỏi về context."
+    }
+  },
+  {
+    "id": "D3.7-014",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Round-trip heavy tool chains",
+    "difficulty": 2,
+    "q_en": "A freight forwarder's customs agent already uses tool search and loads only a few definitions. A new trace shows a different cost: for each shipment it checks 40 line items, each needing a tariff lookup and a restriction check.\n```\nturn 3  tool_use tariff_lookup(hs=8471.30)   -> tool_result 1.2k tokens\nturn 4  tool_use restriction_check(hs=8471.30) -> tool_result 0.9k tokens\nturn 5  tool_use tariff_lookup(hs=8504.40)   -> tool_result 1.1k tokens\n...\nturn 82 tool_use restriction_check(hs=9405.10) -> tool_result 0.8k tokens\nsummary: 80 tool round trips, 79k tokens of tool_result in context, 41 s\n```\nWhich change targets this cost?",
+    "q_vi": "Agent hải quan của một công ty giao nhận đã dùng tool search và chỉ nạp vài định nghĩa. Một trace mới cho thấy khoản tốn khác: với mỗi lô hàng, agent kiểm 40 dòng hàng, mỗi dòng cần tra thuế suất và kiểm hạn chế nhập khẩu (xem artifact phía trên). Thay đổi nào nhắm đúng khoản tốn này?",
+    "options": [
+      {"en": "Mark tariff_lookup and restriction_check as deferred so that their definitions leave the context until a search needs them.", "vi": "Đánh dấu hoãn nạp tariff_lookup và restriction_check để định nghĩa của chúng rời khỏi context cho tới khi một lần tìm cần đến."},
+      {"en": "Move the customs procedure into a Skill so that its long instructions load only when a shipment actually needs them.", "vi": "Chuyển quy trình hải quan vào một Skill để các chỉ dẫn dài chỉ nạp khi một lô hàng thực sự cần đến."},
+      {"en": "Use programmatic tool calling so Claude writes one script that runs the lookups and returns only the summarized result.", "vi": "Dùng programmatic tool calling để Claude viết một script chạy các lần tra và chỉ trả về kết quả đã tổng hợp."},
+      {"en": "Add a cache breakpoint after each tool_result so that repeated lookups for the same shipment are cheaper to read.", "vi": "Thêm cache breakpoint sau mỗi tool_result để các lần tra lặp lại cho cùng một lô hàng đọc rẻ hơn."}
+    ],
+    "answer": [2],
+    "keywords": ["programmatic tool calling"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Khoản tốn là 80 vòng tool_use/tool_result qua lại; programmatic tool calling gom cả chuỗi vào một script.",
+      "why_correct_vi": "Định nghĩa tool đã được xử lý bằng tool search, nên phần tốn còn lại là số vòng gọi và 79.000 token kết quả dồn vào context. Programmatic tool calling cho Claude viết script gọi cả chuỗi tool, nên giảm số vòng qua lại và chỉ đưa phần kết quả cần thiết vào context. Đây là cách nhắm đúng nguồn tốn token mà trace chỉ ra.",
+      "why_wrong_vi": "A: hai tool này được dùng ở mọi lô hàng; hoãn chúng chỉ thêm vòng tìm mà không bớt tool_result. B: Skill giảm chỉ dẫn dài nằm sẵn trong system prompt, không giảm số lần gọi tool. D: cache giảm tiền đọc prefix, không giảm số vòng hay số token trong context.",
+      "concept_vi": "Mỗi cách giảm context nhắm một nguồn: định nghĩa (tool search), số vòng gọi (programmatic tool calling), tiền phần ổn định (caching), tool_result cũ (context editing).",
+      "tip_vi": "Xác định nguồn tốn token trong trace trước rồi mới chọn cơ chế; đừng chọn tool search khi định nghĩa không phải vấn đề."
+    }
+  },
+  {
+    "id": "D3.7-015",
+    "domain": 3,
+    "objective": "D3.7",
+    "type": "single",
+    "topic": "Oversized MCP tool output",
+    "difficulty": 2,
+    "q_en": "A hospital network's analytics team uses Claude Code with an MCP server that queries a bed-occupancy warehouse. Engineers keep seeing the warning below, and sessions fill quickly when they ask about occupancy trends.\n```\nWARN  MCP tool 'occupancy.query_raw' returned ~38,000 tokens (warning threshold 10,000).\nERROR Output truncated at limit (MAX_MCP_OUTPUT_TOKENS=25000).\n```\nThe tool returns every hourly row for the requested date range. Most questions need weekly or ward-level aggregates. What is the best fix?",
+    "q_vi": "Đội phân tích của một mạng lưới bệnh viện dùng Claude Code với một MCP server truy vấn kho dữ liệu công suất giường bệnh. Kỹ sư liên tục thấy cảnh báo ở trên, và session đầy rất nhanh khi họ hỏi về xu hướng công suất (xem artifact phía trên). Tool trả về mọi dòng theo giờ trong khoảng ngày được hỏi. Hầu hết câu hỏi chỉ cần số tổng hợp theo tuần hay theo khoa. Cách sửa tốt nhất là gì?",
+    "options": [
+      {"en": "Raise MAX_MCP_OUTPUT_TOKENS to 60,000 so that the full occupancy result is no longer truncated by the limit.", "vi": "Nâng MAX_MCP_OUTPUT_TOKENS lên 60.000 để kết quả công suất đầy đủ không còn bị giới hạn cắt bớt."},
+      {"en": "Enable tool search so the occupancy tool's definition is deferred until a turn actually needs it.", "vi": "Bật tool search để định nghĩa của tool công suất được hoãn tới khi một lượt thực sự cần đến."},
+      {"en": "Set alwaysLoad: true on the analytics server so that its tools are ready in every session without a search.", "vi": "Đặt alwaysLoad: true cho server analytics để tool của nó sẵn sàng ở mọi session mà không cần tìm."},
+      {"en": "Change the tool to accept aggregation and filter parameters and return only the summarized rows requested.", "vi": "Sửa tool để nhận tham số tổng hợp và lọc, chỉ trả về các dòng đã tổng hợp được yêu cầu."}
+    ],
+    "answer": [3],
+    "keywords": ["aggregation and filter parameters"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Nguồn tốn context là output của tool, nên sửa tool để trả đúng mức tổng hợp mà câu hỏi cần.",
+      "why_correct_vi": "Cảnh báo cho thấy vấn đề nằm ở output (38.000 token mỗi lần gọi), không phải ở định nghĩa. Hầu hết câu hỏi chỉ cần số theo tuần hay theo khoa, nên để tool nhận tham số tổng hợp/lọc thì chỉ dữ liệu cần thiết vào context. Đánh đổi là phải sửa server, nhưng đó là sửa đúng cơ chế.",
+      "why_wrong_vi": "A: nâng mức chặn chỉ đưa nhiều token hơn vào context, làm session đầy nhanh hơn. B: tool search giảm token định nghĩa, không giảm output của tool. C: alwaysLoad giữ định nghĩa luôn nạp, càng tốn thêm context và không chạm tới output.",
+      "concept_vi": "Ngoài định nghĩa, output của tool cũng chiếm context: Claude Code cảnh báo khi output MCP vượt 10.000 token và mặc định chặn ở 25.000 token (chỉnh bằng MAX_MCP_OUTPUT_TOKENS).",
+      "tip_vi": "Đừng chọn 'nâng giới hạn' khi triệu chứng là context đầy; hãy giảm thứ đi vào context."
+    }
+  }
+]

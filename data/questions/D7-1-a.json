@@ -1,0 +1,428 @@
+[
+ {
+  "id": "D7.1-001",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Plugin instead of copied config",
+  "difficulty": 1,
+  "q_en": "An insurance group has 9 engineering teams. Fourteen months ago the claims team built a Claude Code workflow (a skill, a review subagent, two safety hooks and an MCP server for the claims tracker) inside its repo's .claude/ directory. Leadership told other teams to copy that directory into their repos. An audit now finds nine different variants: three no longer have the hook that blocks edits to payment schemas, and nobody can say which variant is current. The CTO wants every team on the same version of the workflow, with updates reaching all teams without manual copying. What should the platform architect do first?",
+  "q_vi": "Một tập đoàn bảo hiểm có 9 đội kỹ thuật. Mười bốn tháng trước, đội bồi thường xây một workflow Claude Code (một skill, một subagent review, hai hook an toàn và một MCP server nối hệ thống theo dõi hồ sơ bồi thường) trong thư mục .claude/ của repo. Lãnh đạo bảo các đội khác chép thư mục đó sang repo của mình. Kiểm tra bây giờ thấy chín biến thể khác nhau: ba bản không còn hook chặn sửa schema thanh toán, và không ai biết bản nào là bản mới nhất. CTO muốn mọi đội dùng cùng một version của workflow, và bản cập nhật tới mọi đội mà không phải chép tay. Kiến trúc sư nền tảng nên làm gì trước?",
+  "options": [
+   {
+    "en": "Package the skill, subagent, hooks and MCP config as one versioned plugin, distributed via an internal marketplace.",
+    "vi": "Đóng gói skill, subagent, hook và cấu hình MCP thành một plugin có version, phân phối qua marketplace nội bộ."
+   },
+   {
+    "en": "Publish the claims team's .claude/ directory as a template repo and ask teams to re-copy it at the start of each quarter.",
+    "vi": "Đưa thư mục .claude/ của đội bồi thường thành một template repo và yêu cầu các đội chép lại mỗi đầu quý."
+   },
+   {
+    "en": "Add a section to every repo's CLAUDE.md telling Claude to refuse edits to payment schemas.",
+    "vi": "Thêm một đoạn vào CLAUDE.md của mọi repo, dặn Claude từ chối sửa schema thanh toán."
+   },
+   {
+    "en": "Ask each team lead to sign off monthly that their copy still matches the claims team's version.",
+    "vi": "Yêu cầu trưởng mỗi đội xác nhận hằng tháng rằng bản của đội vẫn khớp với bản của đội bồi thường."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "versioned plugin",
+   "internal marketplace"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Đóng gói workflow thành plugin có version, phân phối qua marketplace nội bộ.",
+   "why_correct_vi": "Vấn đề gốc là cơ chế phân phối: chép tay thì mỗi bản trôi đi một hướng. Plugin gom skill, subagent, hook và MCP server thành một khối được cài và cập nhật từ marketplace, nên mọi đội cùng chạy một version và bản mới tới mọi người mà không cần chép.",
+   "why_wrong_vi": "B: chép lại theo quý vẫn là chép tay, giữa hai lần chép các bản vẫn trôi và hook vẫn bị tắt được. C: dặn trong CLAUDE.md là lời dặn, không thay được hook chặn cứng, và không giải quyết chuyện nhiều bản. D: ký xác nhận chỉ phát hiện lệch muộn, không ngăn lệch xảy ra.",
+   "concept_vi": "Plugin là đơn vị đóng gói (skill, subagent, hook, MCP server, manifest có version); marketplace là danh mục để cài và cập nhật plugin theo tên.",
+   "tip_vi": "Thấy 'mỗi đội một bản, không biết bản nào đúng' thì nghĩ ngay tới plugin + marketplace, không phải template hay quy trình ký xác nhận."
+  }
+ },
+ {
+  "id": "D7.1-002",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "multi",
+  "topic": "Items unfit for org rollout",
+  "difficulty": 2,
+  "q_en": "A hospital IT group wants to roll out the radiology team's Claude Code workflow to 14 other clinical-software teams. The architect reviews what the radiology repo currently contains:\n```\nCLAUDE.md                         repo conventions, test commands\n.claude/skills/dicom-upgrade/     upgrade steps, when to stop and ask\n.claude/agents/phi-scan.md        subagent that checks diffs for PHI\n.claude/settings.json             permissions.allow: [\"Bash\"]\n.mcp.json                         ticket-mcp, api_token: \"tk_live_...\"\nci/nightly.sh                     claude -p \"...\" --dangerously-skip-permissions\n                                  (runs on the shared company runner)\n```\nWhich items must NOT be distributed to the other teams in their current form? (Choose THREE.)",
+  "q_vi": "Bộ phận IT của một bệnh viện muốn đưa workflow Claude Code của đội chẩn đoán hình ảnh ra 14 đội phần mềm lâm sàng khác. Kiến trúc sư xem repo của đội đang chứa gì (xem artifact phía trên). Những mục nào KHÔNG được phân phối cho các đội khác ở dạng hiện tại? (Chọn BA.)",
+  "options": [
+   {
+    "en": "The repo's CLAUDE.md with its conventions and test commands",
+    "vi": "CLAUDE.md của repo với quy ước và lệnh chạy test"
+   },
+   {
+    "en": "The phi-scan subagent definition",
+    "vi": "Định nghĩa subagent phi-scan"
+   },
+   {
+    "en": "The unrestricted Bash allow rule",
+    "vi": "Allow rule cho Bash không giới hạn"
+   },
+   {
+    "en": "The MCP token written directly into .mcp.json",
+    "vi": "Token MCP ghi thẳng trong .mcp.json"
+   },
+   {
+    "en": "The skip-permissions flag on the shared runner",
+    "vi": "Cờ bỏ qua permission trên runner dùng chung"
+   }
+  ],
+  "answer": [
+   2,
+   3,
+   4
+  ],
+  "keywords": [
+   "unrestricted Bash allow rule",
+   "MCP token written directly",
+   "skip-permissions flag on the shared runner"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C, D, E — Allow Bash không giới hạn, token trong file đã commit, và cờ bypass trên runner dùng chung.",
+   "why_correct_vi": "allow [\"Bash\"] cho mọi lệnh shell chạy không cần hỏi; nhân ra 15 đội thì bề mặt tấn công rất rộng, phải thay bằng pattern hẹp kèm deny rule. Token nằm trong file có version control phải chuyển sang biến môi trường dạng ${VAR} với giá trị từ secret store. --dangerously-skip-permissions chỉ dùng trong container hay VM cô lập, runner dùng chung thì không.",
+   "why_wrong_vi": "A: CLAUDE.md không sai, nhưng là quy ước riêng của repo, mỗi đội giữ bản của mình ở project scope; nó không phải mục nguy hiểm cần chặn. B: subagent phi-scan là thành phần hợp lệ để đưa vào plugin.",
+   "concept_vi": "Trước khi nhân một workflow ra tổ chức, soát ba thứ: allow rule quá rộng, credential trong file đã commit, và chế độ bypass ngoài môi trường cô lập.",
+   "tip_vi": "Mục 'chạy tốt ở một đội' chưa chắc an toàn khi nhân lên; câu hỏi là nếu 15 đội cùng làm vậy thì hậu quả là gì."
+  }
+ },
+ {
+  "id": "D7.1-003",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Security deny rules placement",
+  "difficulty": 1,
+  "q_en": "A logistics company with 120 developers is standardizing Claude Code. The security lead lists two rules that must hold on every machine and in every repo: Claude must never read .env files, and must never run a force push. Some teams have previously edited their repo settings to \"unblock\" Claude when it was denied something, and individual developers can edit their own user settings. Team leads, however, want to keep choosing their own test-command allow rules per repo. Where should the two security rules be defined?",
+  "q_vi": "Một công ty logistics có 120 lập trình viên đang chuẩn hoá Claude Code. Trưởng bảo mật đưa ra hai quy tắc phải đúng trên mọi máy và mọi repo: Claude không bao giờ được đọc file .env, và không bao giờ được force push. Trước đây vài đội đã sửa settings của repo để 'gỡ chặn' khi Claude bị từ chối, và từng lập trình viên sửa được user settings của mình. Tuy vậy, các trưởng nhóm muốn tiếp tục tự chọn allow rule cho lệnh test của từng repo. Hai quy tắc bảo mật nên đặt ở đâu?",
+  "options": [
+   {
+    "en": "In each repo's .claude/settings.json, reviewed by the security lead at every pull request.",
+    "vi": "Trong .claude/settings.json của từng repo, được trưởng bảo mật soát ở mỗi pull request."
+   },
+   {
+    "en": "In every developer's ~/.claude/settings.json, pushed by an onboarding script.",
+    "vi": "Trong ~/.claude/settings.json của từng lập trình viên, do script onboarding đẩy xuống."
+   },
+   {
+    "en": "As deny rules in managed settings, leaving test-command allow rules in project settings.",
+    "vi": "Làm deny rule trong managed settings, còn allow rule cho lệnh test để ở project settings."
+   },
+   {
+    "en": "As an instruction in the shared CLAUDE.md that Claude must not read .env or force push.",
+    "vi": "Thành một câu dặn trong CLAUDE.md chung rằng Claude không được đọc .env hay force push."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "deny rules in managed settings"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Deny rule ở managed settings; allow rule cho lệnh test để đội tự quyết ở project.",
+   "why_correct_vi": "Hai quy tắc này mà bị tắt thì hại cả tổ chức, và tình huống đã cho thấy đội và cá nhân sửa được settings của mình. Managed settings đứng trên mọi scope, không ai ghi đè được, và deny rule chặn kể cả khi có allow rule hẹp hơn. Allow rule cho lệnh test chỉ ảnh hưởng một repo nên để project scope.",
+   "why_wrong_vi": "A: project settings do chính đội sửa được, đúng cái đã xảy ra trước đây. B: user settings là scope thấp nhất, người dùng tự sửa được. D: CLAUDE.md là lời dặn cho model, không phải kiểm soát cứng.",
+   "concept_vi": "Câu tự hỏi khi xếp thiết lập: nếu ai đó làm khác đi ở đây thì hậu quả là gì? Hại cả tổ chức → managed; chỉ ảnh hưởng một đội → project.",
+   "tip_vi": "Đáp án 'đặt ở repo rồi review kỹ' nghe chặt nhưng vẫn để đội tự tắt được; thứ không ai được tắt phải nằm ở managed."
+  }
+ },
+ {
+  "id": "D7.1-004",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Allow cannot carve deny exception",
+  "difficulty": 2,
+  "q_en": "A retail platform team asks why Claude Code refuses a command they explicitly allowed. The two relevant settings files are:\n```\n# managed settings (deployed by the company)\n\"permissions\": { \"deny\": [\"Bash(git push --force *)\"] }\n\n# .claude/settings.json in the storefront repo\n\"permissions\": { \"allow\": [\"Bash(git push --force origin release/*)\"] }\n```\nThe team argues that their rule is more specific, so it should win for release branches. What is the correct explanation?",
+  "q_vi": "Một đội nền tảng bán lẻ hỏi vì sao Claude Code từ chối một lệnh mà họ đã cho phép rõ ràng. Hai file settings liên quan như artifact phía trên. Đội cho rằng rule của họ cụ thể hơn nên phải thắng với các nhánh release. Giải thích đúng là gì?",
+  "options": [
+   {
+    "en": "Project settings outrank managed settings for repo-specific commands, so the refusal must come from a typo in the team's pattern.",
+    "vi": "Project settings đứng trên managed settings với lệnh riêng của repo, nên việc bị từ chối phải do gõ sai pattern của đội."
+   },
+   {
+    "en": "A deny rule blocks every matching call even if a narrower allow also matches; allow cannot open an exception inside a deny.",
+    "vi": "Deny rule chặn mọi lời gọi khớp kể cả khi có allow hẹp hơn cũng khớp; allow không mở được ngoại lệ trong deny."
+   },
+   {
+    "en": "The most specific pattern wins, but managed settings are only refreshed weekly, so the allow rule will take effect later.",
+    "vi": "Pattern cụ thể nhất sẽ thắng, nhưng managed settings chỉ làm mới mỗi tuần nên allow rule sẽ có hiệu lực sau."
+   },
+   {
+    "en": "Allow rules from project scope are discarded whenever any managed settings file exists on the machine.",
+    "vi": "Allow rule ở project scope bị bỏ hẳn hễ trên máy có bất kỳ file managed settings nào."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "cannot open an exception inside a deny"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Deny luôn thắng allow, kể cả allow hẹp hơn; muốn ngoại lệ phải sửa chính deny ở managed.",
+   "why_correct_vi": "Khi nhiều rule cùng khớp, Claude Code xét deny trước, rồi ask, rồi allow. Vì vậy deny ở managed vẫn chặn lệnh force push vào release/* dù project có allow cụ thể hơn. Nếu tổ chức thật sự muốn ngoại lệ, người giữ managed settings phải đổi chính deny rule.",
+   "why_wrong_vi": "A: thứ tự đúng là ngược lại, managed đứng trên project. C: không có quy tắc 'cụ thể nhất thắng' giữa deny và allow; con số 'mỗi tuần' cũng sai. D: allow ở project không bị bỏ hẳn; các key dạng list được gộp giữa các file, chỉ là allow không vượt được deny.",
+   "concept_vi": "Thứ tự xét rule: deny → ask → allow. Độ cụ thể của pattern không làm allow thắng deny.",
+   "tip_vi": "Bẫy 'rule cụ thể hơn thì thắng' quen từ firewall hay CSS, nhưng không đúng với permission rule của Claude Code."
+  }
+ },
+ {
+  "id": "D7.1-005",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Restricting allow rules to managed",
+  "difficulty": 3,
+  "q_en": "A bank's security team ships managed settings with a curated allow list of 12 read-only commands and several deny rules. A month later, an audit of developer laptops shows this in one user's settings:\n```\n# ~/.claude/settings.json (developer laptop)\n\"permissions\": { \"allow\": [\"Bash(*)\", \"WebFetch\"] }\n```\nClaude ran arbitrary shell commands on that laptop without prompting (none matched a deny rule). Security wants permission rules to come only from managed settings, accepting that teams can no longer add repo-specific allow rules themselves. Which change achieves this?",
+  "q_vi": "Đội bảo mật của một ngân hàng phát managed settings với danh sách allow gồm 12 lệnh chỉ đọc và vài deny rule. Một tháng sau, kiểm tra laptop thấy user settings của một người như artifact phía trên. Claude đã chạy lệnh shell tuỳ ý trên laptop đó mà không hỏi (không lệnh nào khớp deny). Bảo mật muốn permission rule chỉ đến từ managed settings, chấp nhận việc các đội không còn tự thêm allow rule riêng cho repo được. Thay đổi nào đạt mục tiêu này?",
+  "options": [
+   {
+    "en": "Move the curated allow list from managed settings into each repo's .claude/settings.json so that it gains higher priority than user files.",
+    "vi": "Chuyển danh sách allow từ managed settings vào .claude/settings.json của từng repo để nó được ưu tiên hơn file của user."
+   },
+   {
+    "en": "Add a deny rule for Bash(*) in managed settings so the user's broad rule is cancelled out.",
+    "vi": "Thêm deny rule Bash(*) ở managed settings để triệt tiêu rule rộng của người dùng."
+   },
+   {
+    "en": "Run a weekly script that scans laptops and deletes broad allow rules from user settings.",
+    "vi": "Chạy script hằng tuần quét laptop và xoá các allow rule rộng trong user settings."
+   },
+   {
+    "en": "Enable allowManagedPermissionRulesOnly in managed settings, since list keys like permissions.allow otherwise merge across files.",
+    "vi": "Bật allowManagedPermissionRulesOnly trong managed settings, vì nếu không thì các key dạng list như permissions.allow được gộp giữa các file."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "allowManagedPermissionRulesOnly"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Bật allowManagedPermissionRulesOnly, vì allow rule được gộp từ mọi file.",
+   "why_correct_vi": "permissions.allow là key dạng list nên được gộp giữa các scope chứ không bị managed thay hẳn; đó là lý do allow rule ở user scope vẫn có hiệu lực. allowManagedPermissionRulesOnly làm cho chỉ permission rule ở managed được dùng. Tình huống đã chấp nhận cái giá: các đội không tự thêm allow rule cho repo được nữa.",
+   "why_wrong_vi": "A: project settings thấp hơn managed và vẫn gộp với user, không giải quyết gì. B: deny Bash(*) chặn luôn cả 12 lệnh đã duyệt, vì deny thắng allow; làm quá tay. C: quét định kỳ chỉ dọn sau khi việc đã xảy ra và để hở giữa hai lần quét.",
+   "concept_vi": "Key thường lấy giá trị ở scope cao nhất, nhưng key dạng list (như permissions.allow) được gộp từ mọi file. Muốn khoá nguồn rule về managed thì dùng allowManagedPermissionRulesOnly.",
+   "tip_vi": "Nghe 'managed đứng trên mọi scope' dễ tưởng allow của user bị bỏ; nhớ ngoại lệ gộp list."
+  }
+ },
+ {
+  "id": "D7.1-006",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Delivering managed settings",
+  "difficulty": 1,
+  "q_en": "An edtech company of 60 developers uses a Claude for Teams plan. Laptops are not enrolled in any MDM system, and about a third of developers regularly start sessions in Claude Code on the web. The platform lead has written a managed settings policy (deny rules, bypass disabled, approved marketplaces only) and needs it to apply to both laptop sessions and web sessions. Which delivery mechanism fits?",
+  "q_vi": "Một công ty edtech có 60 lập trình viên dùng gói Claude for Teams. Laptop không thuộc hệ thống MDM nào, và khoảng một phần ba lập trình viên thường mở session trên Claude Code on the web. Trưởng nền tảng đã viết chính sách managed settings (deny rule, tắt bypass, chỉ marketplace đã duyệt) và cần nó áp cho cả session trên laptop lẫn trên web. Cách đưa chính sách nào phù hợp?",
+  "options": [
+   {
+    "en": "Server-managed settings configured in the claude.ai admin console by an Owner.",
+    "vi": "Server-managed settings đặt trong admin console của claude.ai bởi người có quyền Owner."
+   },
+   {
+    "en": "A managed-settings.json file copied to each laptop's system path by an install script.",
+    "vi": "File managed-settings.json chép vào đường dẫn hệ thống của từng laptop bằng script cài đặt."
+   },
+   {
+    "en": "A .claude/settings.json committed to every repo with the same policy.",
+    "vi": "Một file .claude/settings.json có cùng chính sách được commit vào mọi repo."
+   },
+   {
+    "en": "Buy and roll out an MDM product first, then push the policy as an MDM profile.",
+    "vi": "Mua và triển khai một sản phẩm MDM trước, rồi đẩy chính sách thành MDM profile."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "Server-managed settings"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Server-managed settings từ admin console của claude.ai.",
+   "why_correct_vi": "Không có MDM và có session chạy trong môi trường do Anthropic host (Claude Code trên web). Những session đó không đọc được MDM hay file trên máy, nên chính sách phải đến từ server-managed settings. Claude Code lấy chính sách này lúc khởi động và làm mới định kỳ, áp cho cả laptop.",
+   "why_wrong_vi": "B: file trên máy không tới được session trên web. C: settings trong repo do người dùng sửa được và chỉ áp cho repo đó, không phải chính sách tổ chức. D: MDM vẫn không phủ session trên web, lại thêm chi phí và thời gian không cần.",
+   "concept_vi": "Managed settings tới máy qua ba đường: server-managed (claude.ai), MDM, hay file managed-settings.json. Session trên web chỉ nhận được đường server-managed.",
+   "tip_vi": "Từ khoá 'không MDM' + 'Claude Code on the web' gần như chỉ thẳng vào server-managed settings."
+  }
+ },
+ {
+  "id": "D7.1-007",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "CI misses server-managed policy",
+  "difficulty": 3,
+  "q_en": "An energy company delivers its Claude Code policy through server-managed settings, and laptop sessions correctly refuse to read .env files. A nightly CI job on a self-hosted runner authenticates with a Claude Console API key. During an audit, its log shows:\n```\n[01:12:04] mode=dontAsk auth=console_api_key\n[01:12:09] tool_call Read path=./.env.production   -> allowed\n[01:12:09] note: .env.production read into context\n```\nThe tool allow list for the job included \"Read\". What is the most appropriate fix?",
+  "q_vi": "Một công ty năng lượng đưa chính sách Claude Code qua server-managed settings, và session trên laptop đều từ chối đọc file .env đúng như mong muốn. Một job CI mỗi đêm trên runner tự host đăng nhập bằng API key của Claude Console. Khi kiểm tra, log của job như artifact phía trên. Danh sách tool cho phép của job có 'Read'. Cách sửa phù hợp nhất là gì?",
+  "options": [
+   {
+    "en": "Remove Read from the job's allowed tools so the job cannot open any file, including environment files, during its run.",
+    "vi": "Bỏ Read khỏi danh sách tool cho phép để job không mở được file nào, kể cả file môi trường, trong lúc chạy."
+   },
+   {
+    "en": "Switch the job to bypassPermissions so the server policy is re-fetched at each step, and the job can keep using the same API key.",
+    "vi": "Chuyển job sang bypassPermissions để chính sách trên server được lấy lại ở mỗi bước, và job vẫn dùng được cùng một API key."
+   },
+   {
+    "en": "Bake a managed-settings.json with the same deny rules into the runner image, because Console API key sessions do not receive server-managed settings.",
+    "vi": "Đưa một file managed-settings.json có cùng bộ deny rule vào image của runner, vì session dùng API key của Console không nhận server-managed settings."
+   },
+   {
+    "en": "Add a line to the job prompt telling Claude never to open environment files, and fail the job if the transcript mentions one.",
+    "vi": "Thêm một câu vào prompt dặn Claude không bao giờ mở file môi trường, và đánh hỏng job nếu transcript có nhắc tới."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "managed-settings.json with the same deny rules",
+   "do not receive server-managed settings"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Đặt managed-settings.json có cùng deny rule vào image runner, vì job dùng API key Console không nhận server-managed.",
+   "why_correct_vi": "Server-managed settings tới người dùng của tổ chức claude.ai; job đăng nhập bằng API key của Claude Console không nhận được nó, nên deny rule không có mặt trong job. Chính sách cho CI phải đi theo image của runner, qua file managed-settings.json ở đường dẫn hệ thống, với cùng bộ deny rule.",
+   "why_wrong_vi": "A: bỏ Read làm job không đọc được code để làm việc; sửa triệu chứng chứ không đưa chính sách tới đúng chỗ. B: bypass bỏ qua mọi bước hỏi quyền, ngược với mục tiêu, và không có cơ chế 'lấy lại chính sách' như mô tả. D: lời dặn trong prompt không giữ được điều phải đúng mọi lần.",
+   "concept_vi": "Mỗi môi trường chạy phải nhận chính sách qua đường nó đọc được: laptop và web qua server-managed, CI dùng API key Console qua file managed trong image.",
+   "tip_vi": "Khi đề cho log 'auth=console_api_key' mà chính sách đi qua claude.ai, nghi ngay chuyện chính sách không tới được job."
+  }
+ },
+ {
+  "id": "D7.1-008",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "skills-dir entry in allowlist",
+  "difficulty": 3,
+  "q_en": "A media company adds the following to managed settings to stop plugins from unreviewed sources:\n```\n\"strictKnownMarketplaces\": [\n  { \"source\": \"github\", \"repo\": \"newsroom-eng/claude-plugins\" },\n  { \"source\": \"github\", \"repo\": \"anthropics/claude-plugins-official\" }\n]\n```\nThe next morning, several developers report that plugins they keep in their skills directory no longer load, although nothing about those plugins changed. Security still wants installation limited to the two reviewed marketplaces. What should the architect change?",
+  "q_vi": "Một công ty truyền thông thêm cấu hình như artifact phía trên vào managed settings để chặn plugin từ nguồn chưa review. Sáng hôm sau, vài lập trình viên báo các plugin họ đặt trong thư mục skills không nạp nữa, dù không ai đổi gì ở các plugin đó. Bảo mật vẫn muốn chỉ cài từ hai marketplace đã review. Kiến trúc sư nên đổi gì?",
+  "options": [
+   {
+    "en": "Remove strictKnownMarketplaces and rely on blockedMarketplaces listing known bad sources instead.",
+    "vi": "Bỏ strictKnownMarketplaces và chuyển sang blockedMarketplaces liệt kê các nguồn xấu đã biết."
+   },
+   {
+    "en": "Add a { \"source\": \"skills-dir\" } entry, since skills-directory plugins stop loading under an allowlist without it.",
+    "vi": "Thêm mục { \"source\": \"skills-dir\" }, vì plugin trong thư mục skills ngừng nạp khi có allowlist mà thiếu mục này."
+   },
+   {
+    "en": "Ask the affected developers to launch Claude Code with --plugin-dir each morning.",
+    "vi": "Nhờ các lập trình viên bị ảnh hưởng mỗi sáng khởi chạy Claude Code với --plugin-dir."
+   },
+   {
+    "en": "Enable strictPluginOnlyCustomization so all customization is forced to come through plugins.",
+    "vi": "Bật strictPluginOnlyCustomization để mọi tuỳ biến bắt buộc phải đến qua plugin."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "skills-dir"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Thêm mục skills-dir vào strictKnownMarketplaces.",
+   "why_correct_vi": "Khi đã có allowlist strictKnownMarketplaces, plugin người dùng đặt trong thư mục skills chỉ nạp được nếu danh sách có mục skills-dir. Thêm mục này khôi phục chúng mà vẫn giữ giới hạn chỉ cài từ hai marketplace đã review.",
+   "why_wrong_vi": "A: blockedMarketplaces chỉ chặn vài nguồn cụ thể, làm lỏng chính sách 'chỉ nguồn đã review'. C: --plugin-dir là đường sideload để thử plugin, không phải cách sửa cấu hình cho mọi người, và đi vòng qua ý đồ của allowlist. D: strictPluginOnlyCustomization chặn thêm skill, hook, MCP từ user và project, làm hỏng nhiều thứ hơn chứ không khôi phục được gì.",
+   "concept_vi": "strictKnownMarketplaces là allowlist nguồn plugin, được kiểm trước khi tải và mỗi lần session bắt đầu; mục skills-dir giữ cho plugin trong thư mục skills vẫn nạp.",
+   "tip_vi": "Khi một kiểm soát mới làm hỏng thứ hợp lệ, tìm phần cấu hình còn thiếu thay vì gỡ bỏ cả kiểm soát."
+  }
+ },
+ {
+  "id": "D7.1-009",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "single",
+  "topic": "Blocking plugin sideloading in CI",
+  "difficulty": 3,
+  "q_en": "A telecom company enforces strictKnownMarketplaces through managed settings. A security review of CI runs finds this entry:\n```\njob: billing-api/nightly-refactor\ncmd: claude -p \"...\" --plugin-dir ./tmp/experimental-plugin\ninit: plugins_loaded=[\"experimental-plugin\", \"core-guards@telco-internal\"]\n```\nThe experimental plugin was never reviewed. Plugin authors on laptops rely on --plugin-dir to test plugins before submitting them for review, and the platform team does not want to slow that down. What should the architect do?",
+  "q_vi": "Một công ty viễn thông áp strictKnownMarketplaces qua managed settings. Khi soát các lần chạy CI, đội bảo mật thấy bản ghi như artifact phía trên. Plugin thử nghiệm chưa từng được review. Người viết plugin trên laptop cần --plugin-dir để thử plugin trước khi gửi review, và đội nền tảng không muốn làm chậm việc đó. Kiến trúc sư nên làm gì?",
+  "options": [
+   {
+    "en": "Remove the marketplace allowlist, since it evidently does not work.",
+    "vi": "Bỏ allowlist marketplace, vì rõ ràng nó không có tác dụng."
+   },
+   {
+    "en": "Enable disableSideloadFlags on every laptop and CI runner alike, so the rule is identical everywhere.",
+    "vi": "Bật disableSideloadFlags trên mọi laptop và mọi runner CI như nhau, để rule giống nhau ở mọi nơi."
+   },
+   {
+    "en": "Add experimental-plugin to blockedMarketplaces in managed settings so that it cannot be used again.",
+    "vi": "Thêm experimental-plugin vào blockedMarketplaces trong managed settings để không dùng lại được nữa."
+   },
+   {
+    "en": "Enable disableSideloadFlags in the CI runner image's managed settings, and leave it off on laptops.",
+    "vi": "Bật disableSideloadFlags trong managed settings của image runner CI, còn trên laptop thì để tắt."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "disableSideloadFlags in the CI runner image"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Bật disableSideloadFlags trong image của runner CI, không bật trên laptop.",
+   "why_correct_vi": "strictKnownMarketplaces không chặn cờ --plugin-dir, nên CI nạp được plugin chưa review. disableSideloadFlags chặn đường này. Đặt nó trong image runner khoá CI, nơi chạy không người trông, trong khi laptop vẫn giữ --plugin-dir cho người viết plugin thử trước khi review.",
+   "why_wrong_vi": "A: allowlist vẫn có tác dụng với việc cài từ marketplace; bỏ nó là mở rộng thêm lỗ hổng. B: bật cả trên laptop chặn đúng việc thử plugin mà đội nền tảng muốn giữ. C: blockedMarketplaces chặn nguồn marketplace, không chặn một thư mục sideload; plugin thử nghiệm khác vẫn vào được.",
+   "concept_vi": "Allowlist marketplace và cờ sideload là hai đường khác nhau; mỗi đường cần kiểm soát riêng, và có thể khoá khác nhau giữa CI với laptop.",
+   "tip_vi": "Đáp án đúng thường khoá chặt chỗ không người trông (CI) và để linh hoạt chỗ có người (laptop)."
+  }
+ },
+ {
+  "id": "D7.1-010",
+  "domain": 7,
+  "objective": "D7.1",
+  "type": "multi",
+  "topic": "allowManagedHooksOnly trade-off",
+  "difficulty": 3,
+  "q_en": "A pharmaceutical company's security officer proposes enabling allowManagedHooksOnly in managed settings so that only centrally controlled hooks can run. Current state: a shared security plugin (blocking force pushes and secret reads) is force-enabled for everyone through managed enabledPlugins; the lab-data team voluntarily enabled a team plugin whose PreToolUse hook blocks edits to validated-assay scripts. The platform architect is asked to state the consequences and a safer path. Which statements are correct? (Choose TWO.)",
+  "q_vi": "Cán bộ bảo mật của một công ty dược đề xuất bật allowManagedHooksOnly trong managed settings để chỉ hook do trung tâm kiểm soát mới được chạy. Hiện trạng: một plugin bảo mật chung (chặn force push và đọc bí mật) được ép bật cho mọi người qua enabledPlugins ở managed; đội dữ liệu phòng thí nghiệm tự bật một plugin của đội, có hook PreToolUse chặn sửa script xét nghiệm đã thẩm định. Kiến trúc sư nền tảng được yêu cầu nêu hệ quả và một hướng an toàn hơn. Những phát biểu nào đúng? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The lab-data team's hook that protects validated-assay scripts would stop running.",
+    "vi": "Hook của đội dữ liệu bảo vệ script xét nghiệm đã thẩm định sẽ ngừng chạy."
+   },
+   {
+    "en": "The force-enabled security plugin's hooks would also stop, leaving no hooks at all.",
+    "vi": "Hook của plugin bảo mật được ép bật cũng ngừng, nên không còn hook nào."
+   },
+   {
+    "en": "Mandatory security hooks can be kept in the force-enabled shared plugin without turning on allowManagedHooksOnly.",
+    "vi": "Có thể giữ các hook bảo mật bắt buộc trong plugin chung được ép bật mà không cần bật allowManagedHooksOnly."
+   },
+   {
+    "en": "allowManagedHooksOnly converts team hooks into ask rules, so the lab-data protection becomes a prompt instead.",
+    "vi": "allowManagedHooksOnly chuyển hook của đội thành ask rule, nên lớp bảo vệ của đội dữ liệu thành một lời hỏi."
+   },
+   {
+    "en": "The setting only affects CI runners; laptop sessions keep running every hook.",
+    "vi": "Thiết lập này chỉ ảnh hưởng runner CI; session trên laptop vẫn chạy mọi hook."
+   }
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "keywords": [
+   "hook that protects validated-assay scripts would stop running",
+   "force-enabled shared plugin"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, C — Hook của plugin do đội tự bật sẽ ngừng chạy; giữ hook bắt buộc trong plugin được ép bật là đủ.",
+   "why_correct_vi": "Với allowManagedHooksOnly, chỉ hook từ managed settings và từ plugin được managed ép bật qua enabledPlugins còn chạy. Hook của plugin do đội tự bật (bảo vệ script đã thẩm định) sẽ mất, tức bật thêm kiểm soát lại làm mất một lớp bảo vệ. Hướng cân bằng là đặt hook bắt buộc vào plugin chung được ép cài, để đội vẫn thêm được hook riêng.",
+   "why_wrong_vi": "B: plugin được ép bật qua managed enabledPlugins vẫn chạy hook. D: không có cơ chế chuyển hook thành ask rule. E: managed settings áp cho mọi nơi nhận được chính sách, không chỉ CI.",
+   "concept_vi": "allowManagedHooksOnly giới hạn nguồn hook về managed và plugin được ép bật; cái giá là hook do đội hay người dùng tự bật không chạy nữa.",
+   "tip_vi": "Khoá chặt nhất chưa chắc an toàn nhất: kiểm tra xem kiểm soát mới có tắt mất lớp bảo vệ nào đang có không."
+  }
+ }
+]

@@ -1,0 +1,48 @@
+{
+  "objective": "D4.4",
+  "title_vi": "Thiết kế thí nghiệm so hai cấu hình",
+  "summary_vi": "Mục tiêu này hỏi cách thiết kế thí nghiệm so hai cấu hình prompt hoặc model trong ngân sách số mẫu và chi phí cho trước, sao cho kết quả diễn giải được, gồm cả số trial mỗi case để tách hiệu ứng cấu hình khỏi run-to-run variance. Đề thường đưa log các lần chạy, bảng sai số theo số trial và chi phí, báo cáo kết quả có khoảng tin cậy, rồi hỏi bước nào phải làm trước, chọn bao nhiêu trial, hay đọc kết quả thế nào.",
+  "key_points_vi": [
+    "Chốt trước khi chạy: giả thuyết, metric chính, mức chênh tối thiểu đáng quan tâm (từ giá trị nghiệp vụ và chi phí thêm), luật quyết định. Không đổi metric, ngưỡng hay mức tin cậy sau khi thấy số.",
+    "Điểm eval = hiệu ứng cấu hình + nhiễu chọn câu hỏi + run-to-run variance. Thêm trial chỉ giảm run-to-run variance; nhiễu chọn câu chỉ giảm khi thêm câu.",
+    "Chọn số trial từ lần chạy thử (chạy một phần bộ nhiều lần để ước lượng nhiễu) cộng ngân sách còn lại; sai số giảm nhanh rồi đi ngang. Đi ngang thì ngừng thêm trial, dồn tiền thêm câu từ cụm mới.",
+    "Power analysis: mức chênh tối thiểu nên cách 0 khoảng ba lần sai số chuẩn thì khả năng phát hiện mới cao; thiếu power thì tăng cỡ mẫu trước khi chạy.",
+    "Đọc kết quả: so theo cặp trên cùng bộ câu, tính cluster standard error khi câu đi theo cụm (hồ sơ, tài liệu, khách hàng), báo chênh lệch, sai số, khoảng tin cậy 95% (±1,96 SE) và tương quan giữa hai cấu hình; nói rõ phần bất định còn lại.",
+    "So trên bộ held-out chưa dùng lúc chỉnh; giữ mọi thứ khác cố định giữa hai nhánh (cùng judge, cùng rubric, cùng lần chấm); mỗi trial bắt đầu từ môi trường sạch.",
+    "Chọn metric theo cách dùng: pass^k khi người dùng cần đúng mọi lần, pass@k khi hệ thống được thử nhiều lần và có bộ kiểm tự động. Eval không cần kết quả tức thì thì Message Batches API giảm 50% chi phí, thường xong trong một giờ, chậm nhất 24 giờ."
+  ],
+  "choose_table": [
+    {"situation_vi": "Khoảng chênh chỉ từ một lần chạy, chạy lại cùng cấu hình đã lệch nhiều hơn", "choose_vi": "Chưa kết luận; chạy thử một phần bộ nhiều lần để ước lượng nhiễu rồi chọn số trial"},
+    {"situation_vi": "Chưa chốt metric, mức chênh hay luật quyết định mà đội muốn chạy ngay", "choose_vi": "Ghi giả thuyết, metric chính, mức chênh tối thiểu, luật quyết định; tính cỡ mẫu đủ power"},
+    {"situation_vi": "Bảng sai số theo trial đi ngang, có thêm ngân sách", "choose_vi": "Ngừng thêm trial, thêm câu mới có nhãn, ưu tiên từ cụm chưa có trong bộ"},
+    {"situation_vi": "Nhiều câu thuộc cùng hồ sơ/tài liệu, báo cáo dùng sai số như câu độc lập", "choose_vi": "Tính cluster standard error theo đơn vị cụm; khoảng tin cậy sẽ rộng ra"},
+    {"situation_vi": "Prompt đã chỉnh nhiều vòng trên chính bộ dùng để so", "choose_vi": "So trên bộ held-out chưa dùng lúc chỉnh"},
+    {"situation_vi": "Ước lượng vượt mức chênh nhưng khoảng tin cậy chứa 0", "choose_vi": "Không đạt luật đã chốt; báo chưa kết luận được, muốn rõ hơn thì tăng cỡ mẫu"},
+    {"situation_vi": "Ngân sách không đủ cho số trial cần thiết nhưng thời hạn từ một ngày trở lên", "choose_vi": "Dùng Message Batches API giảm 50% thay vì cắt số câu hay số trial"},
+    {"situation_vi": "Hai nhánh được chấm khác thời điểm, khác rubric, hoặc judge trùng model một nhánh", "choose_vi": "Chấm cả hai nhánh cùng một lần bằng judge trung lập đã hiệu chỉnh, cùng version rubric"}
+  ],
+  "traps_vi": [
+    "Tăng trial mãi để 'giảm nhiễu': chỉ giảm run-to-run variance, sai số do chọn câu vẫn còn nên đường sai số đi ngang.",
+    "Thấy ước lượng điểm vượt mức chênh tối thiểu là chấp nhận, quên điều kiện cận dưới khoảng tin cậy trong luật quyết định.",
+    "Đổi sang khoảng tin cậy 80%, đổi metric chính sang metric phụ đang thắng, hoặc gộp điểm tổng hợp sau khi thấy số: đều là dời cột gôn.",
+    "Coi cluster SE là cách giảm nhiễu: nó chỉ tính đúng nhiễu, thường làm khoảng tin cậy rộng hơn.",
+    "Cắt bớt số câu hay thay judge rẻ chưa hiệu chỉnh để vừa ngân sách, trong khi batch processing giữ nguyên thiết kế mà rẻ một nửa."
+  ],
+  "examples": [
+    {
+      "title_vi": "Dịch vụ dịch thuật chọn số trial",
+      "scenario_vi": "Một công ty dịch thuật so hai prompt dịch hợp đồng thương mại trên 240 đoạn held-out lấy từ 48 hợp đồng. Mức chênh tối thiểu 3 điểm, cần SE khoảng 1,0. Ngân sách 120 USD, đã tiêu 20 USD chạy thử.\n```\ntrial/đoạn   SE     chi phí\n2            1,40   30 USD\n4            1,10   60 USD\n6            1,00   90 USD\n10           0,97   150 USD\n```",
+      "analysis_vi": "Ràng buộc cứng là 100 USD còn lại và mục tiêu SE khoảng 1,0. 4 trial chưa đạt (1,10); 6 trial đạt 1,00 với 90 USD; 10 trial vượt ngân sách mà chỉ giảm thêm 0,03 vì phần còn lại là nhiễu chọn đoạn. Chọn 6 trial. Khi đọc kết quả phải so theo cặp và tính sai số theo cụm 48 hợp đồng, vì các đoạn cùng hợp đồng hay sai cùng nhau."
+    },
+    {
+      "title_vi": "Kết quả nghiên cứu pháp lý chưa kết luận được",
+      "scenario_vi": "Một công cụ tra cứu án lệ đã chốt luật: đổi sang model rẻ hơn nếu chênh lệch độ đúng không thấp hơn −1 điểm (cận dưới khoảng tin cậy 95% ≥ −1). Kết quả: chênh lệch −0,4 điểm, SE theo cụm 0,9, khoảng tin cậy −2,2 tới +1,4.",
+      "analysis_vi": "Luật ở đây là kiểu 'không kém hơn quá mức cho phép'. Ước lượng −0,4 nhìn có vẻ ổn, nhưng cận dưới −2,2 thấp hơn −1, nên luật đã chốt không đạt. Kết luận đúng là chưa chứng minh model rẻ hơn đủ tốt; muốn quyết định thì thêm án lệ từ nhóm vụ việc mới để thu hẹp khoảng. Không được đổi ngưỡng −1 hay hạ mức tin cậy sau khi thấy số."
+    },
+    {
+      "title_vi": "Phòng thí nghiệm hoá chất cần câu trả lời nhất quán",
+      "scenario_vi": "Một trợ lý trả lời câu hỏi an toàn hoá chất cho kỹ thuật viên phòng thí nghiệm. Đội so hai cấu hình, mỗi câu chạy 6 trial, trong một sandbox dùng chung không reset; vài trial sau đọc được file ghi chú do trial trước để lại.",
+      "analysis_vi": "Hai lỗi thiết kế: trial không độc lập (dùng lại trạng thái) nên mọi phép tính sai số đều mất giá trị, phải reset môi trường mỗi trial và chạy lại; và kỹ thuật viên hỏi một lần rồi làm theo, nên metric phù hợp là pass^k (đúng ở mọi trial) chứ không phải pass@k. Tăng số trial trong sandbox cũ chỉ thêm dữ liệu bị nhiễm."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "objective": "D3.3",
+  "title_vi": "Gỡ ràng buộc hiệu năng đang chặn",
+  "summary_vi": "Mục tiêu này hỏi: hệ thống đang bị chặn bởi độ chính xác hay độ trễ, và trong vài thay đổi cấu hình ứng viên (độ sâu truy xuất, tầng model/effort, caching, cách gọi model) thì thay đổi nào gỡ được ràng buộc đó mà tốn ít nhất ở tiêu chí còn lại. Đề thường đưa bảng số đo, trace từng bước, bảng phân loại câu sai hay kết quả eval của nhiều cấu hình rồi hỏi chọn gì, làm gì trước, loại gì.",
+  "key_points_vi": [
+    "Ràng buộc đang chặn là tiêu chí chưa đạt mục tiêu, hoặc tiêu chí đứng đầu thứ tự ưu tiên đã ghi trong thiết kế. Khoảng cách giữa số đo và mục tiêu của tiêu chí kia là \"ngân sách\" tối đa được tiêu.",
+    "Bốn đòn bẩy kéo ngược chiều tuỳ ràng buộc: cần nhanh thì ít đoạn hơn, model nhẹ hơn/effort thấp hơn, cache, ít bước nối tiếp; cần đúng thì nhiều đoạn hơn + rerank, nghĩ kỹ hơn, dồn effort vào bước khó.",
+    "Làm trước các thay đổi không tốn gì ở tiêu chí kia: cache phần prompt lặp lại, bỏ đoạn truy xuất mà log cho thấy không dùng, model nhẹ cho bước đơn giản (viết lại câu, gắn nhãn), chạy song song các lời gọi độc lập, Batch API cho việc offline.",
+    "Gỡ độ chính xác bắt đầu từ phân loại câu sai: thiếu đoạn đúng → tăng độ sâu, rerank; có đoạn đúng mà đọc nhầm → tăng effort hay tầng model. Model mạnh hơn không cứu được câu sai khi đoạn đúng không có trong prompt.",
+    "Phân biệt TTFT với thời gian trả xong. Streaming chỉ cải thiện cảm nhận; fast mode tăng tốc độ sinh đầu ra (giá cao hơn) nhưng không giảm TTFT; max_tokens nhỏ cắt cụt câu trả lời. Muốn đầu ra ngắn, giới hạn theo số câu.",
+    "Thêm từng thay đổi một và đo lại trên cùng bộ eval. Một mức giảm chỉ được gọi là nhiễu khi có số đo dao động giữa các lần chạy chứng minh; nếu thiết kế ghi độ chính xác trước thì cấu hình làm giảm độ chính xác bị loại dù nhanh hơn bao nhiêu.",
+    "Sau khi đổi model, đo lại các mức effort (effort sweep) thay vì mang nguyên mức cũ sang."
+  ],
+  "choose_table": [
+    {
+      "situation_vi": "Độ trễ trượt, chất lượng dư, prompt có khối tĩnh dài chưa cache hoặc TTFT chiếm phần lớn",
+      "choose_vi": "Cache phần đầu ổn định (đặt trước phần thay đổi, breakpoint cuối phần ổn định)"
+    },
+    {
+      "situation_vi": "Độ trễ trượt, log cho thấy câu trả lời chỉ dùng vài đoạn đầu",
+      "choose_vi": "Giảm độ sâu truy xuất còn mức có biên an toàn, rồi chạy lại eval"
+    },
+    {
+      "situation_vi": "Trace có bước đơn giản (chuẩn hoá, viết lại câu, phân loại) chạy model lớn hoặc các bước độc lập chạy nối tiếp",
+      "choose_vi": "Model nhẹ/effort low cho bước đơn giản; chạy song song các lời gọi không phụ thuộc nhau"
+    },
+    {
+      "situation_vi": "Độ trễ chỉ trượt ở lượt thường, lượt phức tạp đạt và là nơi tập trung lỗi",
+      "choose_vi": "Hạ effort riêng cho lượt thường, giữ effort cao cho lượt phức tạp"
+    },
+    {
+      "situation_vi": "Độ chính xác đang chặn, đa số câu sai vì đoạn đúng không được truy xuất",
+      "choose_vi": "Lấy rộng + rerank, đưa nhiều đoạn hơn vào prompt, dùng phần độ trễ còn dư"
+    },
+    {
+      "situation_vi": "Độ chính xác đang chặn, đoạn đúng đã có nhưng model đọc nhầm",
+      "choose_vi": "Tăng effort hoặc tầng model cho bước trả lời, đo lại"
+    },
+    {
+      "situation_vi": "Thời gian sinh đầu ra chi phối, chất lượng không còn dư, chấp nhận trả thêm tiền",
+      "choose_vi": "Fast mode trên cùng model (nếu model hỗ trợ)"
+    },
+    {
+      "situation_vi": "Việc chạy offline, hạn chót nhiều giờ, cần rẻ hơn mà không được giảm chất lượng",
+      "choose_vi": "Giữ model, gửi qua Batch API"
+    }
+  ],
+  "traps_vi": [
+    "Chọn cấu hình nhanh nhất trong bảng dù nó làm độ chính xác rơi dưới mức sàn — gỡ một ràng buộc bằng cách làm vỡ ràng buộc kia.",
+    "Đổi sang model lớn nhất hay tăng effort khi phần lớn câu sai là do truy xuất thiếu đoạn đúng.",
+    "Bật streaming hay fast mode khi tiêu chí đo thời gian trả xong hoặc TTFT tương ứng — streaming không làm sinh nhanh hơn, fast mode không giảm TTFT.",
+    "Chấp nhận lập luận \"mức giảm nằm trong nhiễu\" khi không có số đo dao động, hoặc khi thiết kế ghi độ chính xác là ưu tiên số một.",
+    "Gộp mọi thay đổi vào một lần phát hành, hoặc làm thay đổi tốn chất lượng trước trong khi còn đòn bẩy miễn phí."
+  ],
+  "examples": [
+    {
+      "title_vi": "Trợ lý lễ tân khách sạn: độ trễ đang chặn",
+      "scenario_vi": "Một chuỗi khách sạn có trợ lý trả lời khách qua tablet ở phòng. Tiêu chí: p95 trả xong ≤ 3 giây, eval ≥ 90%. Số đo:\n```\np95 trả xong          5,2 s   (TTFT 3,9 s)\neval                  94%\nphần đầu tĩnh         14.000 token tiện ích + nội quy, chưa cache\ntruy xuất             12 đoạn; log: 97% câu trả lời dùng 3 đoạn đầu\n```\nCác đề xuất: cache, giảm còn 4 đoạn, chuyển hết sang tầng nhỏ nhất, bật fast mode.",
+      "analysis_vi": "Ràng buộc đang chặn là độ trễ (5,2 so với 3 giây), ngân sách chất lượng là 4 điểm. TTFT chiếm phần lớn và có 14.000 token tĩnh chưa cache, nên cache là bước đầu, không tốn điểm nào. Kế đến giảm còn khoảng 4 đoạn dựa trên log, cũng gần như miễn phí; đo lại sau mỗi bước. Chuyển hết sang tầng nhỏ nhất chỉ xét khi hai bước trên chưa đủ, vì nó tiêu chất lượng. Fast mode bị loại vì không giảm TTFT, vốn là phần lớn thời gian chờ."
+    },
+    {
+      "title_vi": "Trợ lý tra quy chuẩn khai khoáng: độ chính xác đang chặn",
+      "scenario_vi": "Kỹ sư mỏ hỏi trợ lý về quy chuẩn an toàn hầm lò. Thiết kế ghi: đúng trước, chậm sau; kỹ sư chờ được 40 giây. Eval 87% (mục tiêu 95%), p95 9 giây. Phân loại 26 câu sai: 18 câu thiếu đoạn quy chuẩn cần thiết trong 5 đoạn truy xuất, 6 câu có đoạn đúng nhưng lấy nhầm ngưỡng khí của loại hầm khác, 2 câu khác. Một nhóm đề xuất dùng model lớn nhất giữ 5 đoạn; nhóm khác đề xuất lấy 100 đoạn, rerank, đưa 20 đoạn.",
+      "analysis_vi": "Độ chính xác đang chặn, còn khoảng 31 giây độ trễ để tiêu. Nhóm lỗi lớn nhất (18/26) là truy xuất thiếu đoạn, nên lấy rộng + rerank là đòn bẩy đầu tiên; model lớn hơn không trả lời đúng được khi đoạn đúng không có trong prompt. Sau khi rerank xong và đo lại, nhóm 6 câu đọc nhầm mới là lúc tăng effort hay tầng model. Mọi đề xuất giảm đoạn hay hạ model để \"tiết kiệm\" bị loại ngay vì đi ngược ràng buộc."
+    },
+    {
+      "title_vi": "Bác bỏ cấu hình rẻ hơn với lý do \"chỉ là nhiễu\"",
+      "scenario_vi": "Trợ lý pháp chế của một công ty xuất khẩu nông sản có ADR ghi: ưu tiên độ chính xác, rồi tới độ trễ. Nhóm chi phí đề xuất tầng nhỏ hơn: nhanh hơn 35%, eval giảm từ 362/380 xuống 357/380 và nói đó là nhiễu. Ba lần chạy cấu hình gốc trước đó cho 362, 361, 362.",
+      "analysis_vi": "Thứ tự ưu tiên đã ghi quyết định: cấu hình làm giảm độ chính xác bị loại dù nhanh hơn, vì độ trễ không phải ràng buộc đang chặn. Lập luận \"nhiễu\" phải dựa trên số đo: dao động giữa các lần chạy chỉ 1 câu, còn mức giảm là 5 câu, nên đó là suy giảm thật. Vượt mục tiêu tối thiểu không phải lý do để đổi độ chính xác lấy tốc độ khi độ chính xác đứng đầu."
+    }
+  ]
+}

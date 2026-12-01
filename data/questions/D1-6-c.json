@@ -1,0 +1,260 @@
+[
+ {
+  "id": "D1.6-021",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "multi",
+  "topic": "Regional routing and SLA risk",
+  "difficulty": 3,
+  "q_en": "A savings bank is finalizing the decision record for a customer-letter drafting assistant. The relevant excerpts are below.\n```\nData clause 7  : AI inference on EU customer records must stay in EU regions\nSLA draft 3.1  : assistant availability 99.95%, measured monthly\nDecision       : Amazon Bedrock, EU geographic inference profile\nOpen item      : compliance may later require one named region only\n```\nThe architect wants the record to state the consequences of this choice honestly rather than claim the decision has no downside. Which statements should be added to the decision record? (Choose TWO.)",
+  "q_vi": "Một ngân hàng tiết kiệm đang hoàn tất bản ghi quyết định cho trợ lý soạn thư gửi khách hàng, với các trích đoạn như artifact phía trên. Kiến trúc sư muốn bản ghi nêu trung thực hệ quả của lựa chọn thay vì nói quyết định không có mặt trái. Những phát biểu nào nên thêm vào bản ghi quyết định? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The EU profile routes only across EU regions, so it has less routing headroom than the global endpoint; SLA 3.1 must be validated, not assumed.",
+    "vi": "Profile EU chỉ định tuyến trong các vùng EU nên ít dư địa hơn endpoint global; SLA 3.1 phải được kiểm chứng, không được mặc định là đạt."
+   },
+   {
+    "en": "The EU profile already pins all inference to one named region, so the open item is resolved.",
+    "vi": "Profile EU đã ghim mọi inference vào một vùng cụ thể, nên mục còn mở đã được giải quyết."
+   },
+   {
+    "en": "Zero data retention should be enabled, because it is what satisfies data clause 7.",
+    "vi": "Nên bật ZDR, vì chính ZDR mới đáp ứng điều khoản dữ liệu 7."
+   },
+   {
+    "en": "If one named region becomes mandatory, it needs a single-region endpoint priced about 10% above the global endpoint.",
+    "vi": "Nếu bắt buộc một vùng cụ thể, sẽ cần endpoint một vùng có giá cao hơn endpoint global khoảng 10%."
+   },
+   {
+    "en": "Claude Managed Agents can take over session handling, since it is offered on Bedrock in EU regions.",
+    "vi": "Claude Managed Agents có thể đảm nhận việc giữ session, vì nó có trên Bedrock ở các vùng EU."
+   }
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "keywords": [
+   "less routing headroom",
+   "single-region endpoint"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, D — Profile EU đổi độ sẵn sàng lấy vùng dữ liệu, và nếu phải ghim một vùng thì tốn thêm khoảng 10%.",
+   "why_correct_vi": "Inference profile EU chỉ định tuyến trong các vùng EU, nên khả năng chịu sự cố kém hơn endpoint global vốn định tuyến qua mọi vùng; SLA 99,95% phải được kiểm chứng trên cấu hình này. Mục còn mở cũng có hệ quả biết trước: endpoint một vùng đắt hơn global 10%. Ghi cả hai là nói rõ đánh đổi về latency/độ sẵn sàng và chi phí.",
+   "why_wrong_vi": "B: profile theo khu vực định tuyến qua nhiều vùng EU, không ghim một vùng. C: ZDR quy định việc lưu, điều khoản 7 nói về nơi xử lý. E: Bedrock không có Managed Agents.",
+   "concept_vi": "Trên Bedrock có ba mức kiểm soát vùng: endpoint global, inference profile theo khu vực (US, EU, JP, AU) và endpoint một vùng; càng hẹp càng ít dư địa định tuyến, và endpoint một vùng có phụ phí.",
+   "tip_vi": "Bản ghi quyết định nói 'không có rủi ro' là dấu hiệu sai; đáp án đúng thường nêu cả hệ quả về SLA và chi phí."
+  }
+ },
+ {
+  "id": "D1.6-022",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Choosing a Messages API loop",
+  "difficulty": 2,
+  "q_en": "An agritech company's farmer-support chat already runs as a service that stores every conversation in its own PostgreSQL database. The team wants Claude to answer questions by calling two internal REST endpoints (crop calendar and weather alerts). The agent never runs shell commands or touches files, responses must stay within a tight latency budget, there is no data-location requirement, and the team is comfortable owning the tool-call logic. Which runtime should the architect recommend?",
+  "q_vi": "Kênh chat hỗ trợ nông dân của một công ty nông nghiệp công nghệ đã chạy thành một service lưu mọi cuộc hội thoại trong PostgreSQL của chính họ. Đội muốn Claude trả lời bằng cách gọi hai endpoint REST nội bộ (lịch mùa vụ và cảnh báo thời tiết). Agent không bao giờ chạy lệnh shell hay đụng tới file, phản hồi phải nằm trong ngân sách độ trễ chặt, không có yêu cầu về vị trí dữ liệu, và đội sẵn sàng tự viết logic gọi tool. Kiến trúc sư nên đề xuất runtime nào?",
+  "options": [
+   {
+    "en": "A Messages API loop in the existing service, keeping history in its database and running the two tools itself.",
+    "vi": "Vòng lặp Messages API trong service hiện có, giữ lịch sử trong database của mình và tự chạy hai tool."
+   },
+   {
+    "en": "A self-hosted Agent SDK that keeps one long-lived subprocess and a dedicated shell open for every conversation.",
+    "vi": "Agent SDK tự host giữ một subprocess sống lâu và một shell riêng luôn mở cho mỗi cuộc hội thoại."
+   },
+   {
+    "en": "Headless Claude Code invoked for each chat message with --resume to restore the earlier context.",
+    "vi": "Headless Claude Code gọi cho mỗi tin nhắn chat, dùng --resume để khôi phục context trước đó."
+   },
+   {
+    "en": "Claude Managed Agents with a cloud environment that starts a separate container for each session.",
+    "vi": "Claude Managed Agents với cloud environment khởi động một container riêng cho mỗi session."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "Messages API loop"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Không cần shell, file hay sandbox, đã có kho lưu hội thoại: vòng lặp Messages API nhẹ nhất và khớp với service sẵn có.",
+   "why_correct_vi": "Với Messages API loop, code của đội chạy vòng lặp, tự lưu lịch sử và tự thực thi tool; đội đã có cả hai thứ này. Không có lệnh shell nên không cần sandbox. Tránh được chi phí khởi động subprocess hay container, phù hợp ngân sách độ trễ chặt.",
+   "why_wrong_vi": "B: mỗi session là subprocess có shell, thừa so với hai lời gọi REST và thêm chi phí khởi động. C: mỗi tin nhắn khởi động một lần CLI là chậm và sai mục đích của claude -p. D: container mỗi session là thừa, và lịch sử hội thoại lại nằm ở nơi khác với database sẵn có.",
+   "concept_vi": "Runtime khác nhau ở ai chạy vòng lặp, ai giữ session state, ai lo sandbox; chọn runtime nhẹ nhất đáp ứng đủ việc.",
+   "tip_vi": "Đừng chọn runtime có shell và container khi việc không cần chạy lệnh."
+  }
+ },
+ {
+  "id": "D1.6-023",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Surface locks runtime",
+  "difficulty": 2,
+  "q_en": "A hospital group must keep patient records inside its own AWS account in EU regions under its existing agreement with AWS. A vendor submits this proposal for an agent that drafts discharge summaries:\n```\nProposal - discharge summary agent\nSurface   : Amazon Bedrock, EU inference profile, hospital AWS account\nRuntime   : Claude Managed Agents (cloud environment)\nFeatures  : Files API for scanned notes; code execution for lab charts\nTrade-offs: none - residency, newest features and zero runtime ops all met\n```\nWhat is the most fundamental problem with the proposal?",
+  "q_vi": "Một tập đoàn bệnh viện phải giữ hồ sơ bệnh nhân trong tài khoản AWS của mình ở các vùng EU theo thoả thuận hiện có với AWS. Một nhà cung cấp nộp đề xuất (xem artifact phía trên) cho agent soạn tóm tắt xuất viện. Vấn đề căn bản nhất của đề xuất là gì?",
+  "options": [
+   {
+    "en": "The EU inference profile should be swapped for the global endpoint to raise availability at peak times.",
+    "vi": "Nên đổi inference profile EU sang endpoint global để tăng độ sẵn sàng vào giờ cao điểm."
+   },
+   {
+    "en": "Bedrock has no Managed Agents, Files API or code execution, so the no-trade-off claim is false; self-host the runtime.",
+    "vi": "Bedrock không có Managed Agents, Files API hay code execution, nên câu 'không có đánh đổi' là sai; phải tự host runtime."
+   },
+   {
+    "en": "The proposal should process the discharge summaries through Message Batches to cut the cost per record.",
+    "vi": "Đề xuất nên xử lý các tóm tắt xuất viện qua Message Batches để giảm chi phí mỗi hồ sơ."
+   },
+   {
+    "en": "The proposal needs zero data retention added so that it fully completes the EU residency requirement.",
+    "vi": "Đề xuất cần thêm ZDR để hoàn tất đầy đủ yêu cầu vùng dữ liệu EU."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "no Managed Agents"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Surface khoá runtime: trên Bedrock không có Managed Agents và các tính năng đã nêu, nên đề xuất không chạy được và lời hứa 'không đánh đổi' là sai.",
+   "why_correct_vi": "Lựa chọn Bedrock với profile EU là đúng theo ràng buộc dữ liệu, nhưng Bedrock không có Managed Agents, Files API và code execution. Vì vậy runtime phải là Agent SDK tự host trong tài khoản của bệnh viện, kéo theo đánh đổi về vận hành, session state và sandbox. Câu 'mọi thứ đều đạt' là dấu hiệu đề xuất chưa được kiểm tra.",
+   "why_wrong_vi": "A: endpoint global phá ràng buộc vùng dữ liệu. C: Bedrock cũng không có Message Batches, và chi phí không phải vấn đề căn bản. D: ZDR không liên quan tới vùng dữ liệu.",
+   "concept_vi": "Không có surface nào để cloud provider vận hành inference mà vẫn có Managed Agents; đề xuất hứa cả hai là sai.",
+   "tip_vi": "Thấy dòng 'Trade-offs: none' thì kiểm tra ngay từng tính năng có thật sự có trên surface đó không."
+  }
+ },
+ {
+  "id": "D1.6-024",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Surface when no data constraint",
+  "difficulty": 1,
+  "q_en": "A six-person travel-booking startup is building an itinerary assistant. It has no regulatory or contractual requirement about where data is processed, no existing commitment to any cloud provider, and no compliance rule naming a specific data processor. Its main goal is to adopt new Claude capabilities as soon as Anthropic releases them, and it wants the widest feature set available. Which deployment surface should the architect recommend?",
+  "q_vi": "Một startup đặt tour du lịch sáu người đang xây trợ lý lập lịch trình. Họ không có yêu cầu pháp lý hay hợp đồng nào về nơi xử lý dữ liệu, chưa gắn với nhà cung cấp cloud nào, và không có quy định tuân thủ chỉ định bên xử lý dữ liệu. Mục tiêu chính là dùng khả năng mới của Claude ngay khi Anthropic phát hành, và muốn có bộ tính năng rộng nhất. Kiến trúc sư nên đề xuất surface nào?",
+  "options": [
+   {
+    "en": "Amazon Bedrock, because enterprise cloud surfaces receive new Claude features before other surfaces.",
+    "vi": "Amazon Bedrock, vì các surface cloud doanh nghiệp có tính năng mới của Claude trước các surface khác."
+   },
+   {
+    "en": "Google Vertex AI with a single-region endpoint, for the most predictable feature rollout.",
+    "vi": "Google Vertex AI với endpoint một vùng, để việc ra tính năng dễ đoán nhất."
+   },
+   {
+    "en": "Anthropic API, where new features typically appear first and the full feature set is available.",
+    "vi": "Anthropic API, nơi tính năng mới thường xuất hiện trước và có đầy đủ bộ tính năng."
+   },
+   {
+    "en": "Microsoft Foundry on Azure infrastructure, for the broadest coverage of Claude features.",
+    "vi": "Microsoft Foundry trên hạ tầng Azure, để có độ phủ tính năng Claude rộng nhất."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Anthropic API"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Không có ràng buộc cứng nào, mong muốn chính là tính năng mới và đầy đủ: Anthropic API.",
+   "why_correct_vi": "Khi không có ràng buộc về residency, compliance hay cloud sẵn có, mong muốn được ưu tiên quyết định. Anthropic API có đủ tính năng và thường có tính năng mới trước. Các cloud surface thiếu một số tính năng như Managed Agents, Files API, code execution.",
+   "why_wrong_vi": "A: ngược thực tế, Bedrock đi sau về tính năng. B: endpoint một vùng của Vertex AI còn hạn chế model. D: Foundry trên Azure thiếu Managed Agents, Batches, code execution, Agent Skills, Files API.",
+   "concept_vi": "Ràng buộc cứng chọn surface khi có; khi không có, chọn theo việc, tính năng và ai vận hành.",
+   "tip_vi": "Đề không nêu ràng buộc dữ liệu nào thì đừng tự thêm; chọn surface có tính năng đầy đủ nhất."
+  }
+ },
+ {
+  "id": "D1.6-025",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "multi",
+  "topic": "Runtimes on a cloud surface",
+  "difficulty": 2,
+  "q_en": "A geospatial analytics firm is contractually bound to Google Vertex AI (Google managed) for all model calls. It needs an agent that runs shell commands against map-tile processing tools and edits configuration files, and the team does not want to write its own tool-execution loop. Operating containers in its Google Cloud project is acceptable. Which runtimes fit these constraints? (Choose TWO.)",
+  "q_vi": "Một công ty phân tích dữ liệu không gian bị ràng buộc hợp đồng phải dùng Google Vertex AI (Google managed) cho mọi lời gọi model. Họ cần agent chạy lệnh shell với các công cụ xử lý ô bản đồ và sửa file cấu hình, và đội không muốn tự viết vòng lặp thực thi tool. Việc vận hành container trong project Google Cloud là chấp nhận được. Những runtime nào phù hợp với các ràng buộc này? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "A self-hosted Agent SDK in containers in the firm's Google Cloud project",
+    "vi": "Agent SDK tự host trong container ở project Google Cloud của công ty"
+   },
+   {
+    "en": "Claude Managed Agents with a self-hosted sandbox in the firm's project",
+    "vi": "Claude Managed Agents với self-hosted sandbox trong project của công ty"
+   },
+   {
+    "en": "Headless Claude Code configured with the firm's Google Cloud credentials",
+    "vi": "Headless Claude Code cấu hình bằng thông tin đăng nhập Google Cloud của công ty"
+   },
+   {
+    "en": "Claude Managed Agents with a cloud environment run by Anthropic",
+    "vi": "Claude Managed Agents với cloud environment do Anthropic chạy"
+   },
+   {
+    "en": "A Messages API loop with custom bash and file-editing tools",
+    "vi": "Vòng lặp Messages API kèm tool bash và sửa file tự viết"
+   }
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "keywords": [
+   "self-hosted Agent SDK",
+   "Headless Claude Code"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, C — Hai runtime tự host có sẵn tool shell và sửa file, và dùng được Vertex AI; Managed Agents không có trên Vertex AI.",
+   "why_correct_vi": "Surface bị khoá vào Vertex AI (Google managed), nơi không có Managed Agents. Agent SDK tự host và headless Claude Code đều có sẵn tool chạy lệnh và sửa file, và đọc được thông tin đăng nhập Google Cloud để gọi model qua Vertex AI. Đội nhận phần vận hành container, đúng điều đề cho phép.",
+   "why_wrong_vi": "B và D: Managed Agents, dù kiểu sandbox nào, cũng không có trên Vertex AI (Google managed). E: chạy được về kỹ thuật nhưng đội phải tự viết vòng lặp và tool, trái yêu cầu.",
+   "concept_vi": "Khi surface là cloud không có Managed Agents, runtime còn lại thường là Agent SDK tự host hoặc headless Claude Code trong chính cloud đó.",
+   "tip_vi": "Self-hosted sandbox vẫn là Managed Agents; nó không làm Managed Agents xuất hiện trên surface vốn không có."
+  }
+ },
+ {
+  "id": "D1.6-026",
+  "domain": 1,
+  "objective": "D1.6",
+  "type": "single",
+  "topic": "Transcript custody for audit",
+  "difficulty": 3,
+  "q_en": "A credit union is preparing a member-services agent that handles account questions across conversations lasting days. Its external auditor sent the question below, and the answer will be written into the control evidence file.\n```\nAudit question 12\n  Where are agent conversation transcripts stored, who can delete them,\n  and do they survive infrastructure restarts?\nRequired position\n  Stored only in storage the credit union owns; retained 7 years under\n  our records policy; must survive container restarts and redeploys.\n```\nThe platform team would like to avoid running servers if possible. Which runtime design satisfies the auditor's required position?",
+  "q_vi": "Một quỹ tín dụng chuẩn bị agent dịch vụ thành viên xử lý câu hỏi về tài khoản qua các cuộc hội thoại kéo dài nhiều ngày. Kiểm toán độc lập gửi câu hỏi như artifact phía trên, và câu trả lời sẽ được ghi vào hồ sơ bằng chứng kiểm soát. Nhóm nền tảng muốn tránh chạy máy chủ nếu được. Thiết kế runtime nào đáp ứng lập trường mà kiểm toán yêu cầu?",
+  "options": [
+   {
+    "en": "Claude Managed Agents with a cloud environment, exporting all transcripts nightly to owned storage and then deleting them.",
+    "vi": "Claude Managed Agents với cloud environment, xuất toàn bộ transcript mỗi đêm sang kho của quỹ rồi xoá."
+   },
+   {
+    "en": "A self-hosted Agent SDK in long-running containers, keeping the default transcript files on container disk.",
+    "vi": "Agent SDK tự host trong container chạy lâu, giữ file transcript mặc định trên đĩa container."
+   },
+   {
+    "en": "Headless Claude Code on ephemeral CI runners, resuming each conversation with --resume.",
+    "vi": "Headless Claude Code trên runner CI ephemeral, nối lại mỗi cuộc hội thoại bằng --resume."
+   },
+   {
+    "en": "A self-hosted Agent SDK with a SessionStore writing to the credit union's own storage, accepting container operations.",
+    "vi": "Agent SDK tự host với SessionStore ghi vào kho lưu trữ của chính quỹ, chấp nhận việc vận hành container."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "SessionStore writing to the credit union's own storage"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Chỉ SessionStore trong kho của quỹ vừa giữ transcript ở nơi quỹ sở hữu, vừa sống qua việc khởi động lại container.",
+   "why_correct_vi": "Lập trường của kiểm toán là ràng buộc cứng về data custody, còn tránh chạy máy chủ chỉ là mong muốn. Agent SDK tự host với SessionStore đưa transcript ra kho lưu trữ của quỹ, nên quỹ quyết định việc xoá và lưu 7 năm, và session sống qua restart hay redeploy. Đánh đổi là đội phải vận hành container.",
+   "why_wrong_vi": "A: trong lúc chờ xuất, transcript vẫn do dịch vụ Managed Agents giữ, nên 'chỉ lưu ở kho của quỹ' không đúng. B: file transcript trên đĩa container mất khi container dừng hay redeploy. C: runner ephemeral bị huỷ sau mỗi job nên --resume không tìm được session.",
+   "concept_vi": "Session state và data custody là hai mặt đánh đổi gắn với runtime: ai giữ transcript, ở đâu, và có sống qua việc hạ tầng khởi động lại không.",
+   "tip_vi": "Câu hỏi về custody thì kiểm tra cả 'ở đâu' lẫn 'sống bao lâu'; phương án chỉ đúng một nửa là bẫy."
+  }
+ }
+]

@@ -1,0 +1,48 @@
+{
+  "objective": "D1.6",
+  "title_vi": "Chọn surface triển khai và agent runtime",
+  "summary_vi": "Mục tiêu này hỏi bạn chọn nơi gọi model (Anthropic API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry) và thứ chạy vòng lặp agent (Messages API loop, Agent SDK tự host, headless Claude Code, Claude Managed Agents) dựa trên ràng buộc về vùng dữ liệu, tuân thủ, model có sẵn và ai vận hành. Đề thường cho vài yêu cầu cùng lúc, kèm config, ADR hay log, và đáp án đúng là phương án theo ràng buộc cứng rồi nói rõ đánh đổi phải chấp nhận.",
+  "key_points_vi": [
+    "Bốn loại ràng buộc: data residency (xử lý, lưu ở đâu), compliance (chứng nhận, bên nào được là bên xử lý dữ liệu), model-availability (model cần dùng có trên surface và loại endpoint đó không), operational-ownership (ai vận hành phần nào). Ràng buộc có hậu quả pháp lý hay hợp đồng quyết định trước, mong muốn phải nhường.",
+    "Surface khác nhau ở bên vận hành inference và tính năng. Anthropic API có đủ tính năng, tính năng mới thường ra ở đây trước. Bedrock (AWS vận hành) và Vertex AI (Google vận hành) thiếu Managed Agents, Message Batches, Files API, code execution, Agent Skills, MCP connector (Vertex AI có web search). Foundry không có Managed Agents và Batches; bản chạy trên Azure thiếu thêm code execution, Agent Skills, Files API.",
+    "Kiểm soát vùng phải xét tới loại endpoint: Bedrock có endpoint global, inference profile theo khu vực (US, EU, JP, AU) và endpoint một vùng (đắt hơn 10%); Vertex AI có global, đa vùng (us, eu) và một vùng (đa vùng, một vùng đắt hơn 10%); Foundry có Global Standard và US Data Zone Standard. Có vùng chỉ có endpoint global, và endpoint một vùng có thể không phục vụ model mới nhất.",
+    "Managed Agents chỉ có trên Anthropic API, Claude Platform on AWS và bản Google Cloud do Anthropic vận hành; đang beta. Không có trên Bedrock, Vertex AI (Google managed), Foundry. Khi surface bị khoá vào các cloud đó, runtime thường là Agent SDK tự host hoặc headless Claude Code trong chính cloud đó.",
+    "Runtime khác nhau ở ai chạy vòng lặp, ai giữ session state, ai lo sandbox. Messages API loop: bạn làm hết. Agent SDK: mỗi session là subprocess có shell, transcript trên đĩa container, mất khi container dừng nếu không có SessionStore; ba kiểu ephemeral, long-running, hybrid. Headless Claude Code (claude -p): việc ngắn trong script hay CI. Managed Agents: Anthropic chạy vòng lặp, transcript giữ tới khi xoá, không đủ điều kiện ZDR.",
+    "Self-hosted sandbox của Managed Agents chỉ kéo file và tiến trình về hạ tầng của bạn; hội thoại và kết quả tool vẫn đi tới dịch vụ Managed Agents. Đây là đánh đổi về data custody phải ghi rõ.",
+    "Chọn xong phải nói rõ đánh đổi trên sáu mặt: latency, feature availability, hosting, session state, sandboxing, data custody. Phương án tuyên bố mọi yêu cầu đều đạt mà không mất gì gần như chắc chắn sai."
+  ],
+  "choose_table": [
+    {"situation_vi": "Dữ liệu hay input của model bắt buộc nằm trong tài khoản AWS của tổ chức, hoặc AWS phải là bên xử lý duy nhất", "choose_vi": "Amazon Bedrock với loại endpoint đúng vùng; runtime là Agent SDK tự host trong cùng tài khoản, chấp nhận tính năng đi sau và tự lo session, sandbox"},
+    {"situation_vi": "Muốn thanh toán qua AWS nhưng cần tính năng cùng ngày với Anthropic API hoặc cần Managed Agents, không đòi AWS là bên xử lý", "choose_vi": "Claude Platform on AWS (Anthropic vận hành inference)"},
+    {"situation_vi": "Yêu cầu xử lý trong một khu vực (EU) và chỉ model mới nhất đạt chất lượng trên Vertex AI", "choose_vi": "Endpoint đa vùng eu, chấp nhận phụ phí; không chọn endpoint một vùng nếu nó không phục vụ model cần dùng"},
+    {"situation_vi": "Chính sách đòi inference ở Mỹ khi dùng Microsoft Foundry", "choose_vi": "US Data Zone Standard thay cho Global Standard"},
+    {"situation_vi": "Việc ngắn, chạy một lần trong CI hay script, không cần nhớ giữa các lần chạy", "choose_vi": "Headless Claude Code với claude -p, giới hạn tool, --output-format; thêm --bare khi cần lần chạy tái lập được"},
+    {"situation_vi": "Việc chạy dài, không có ràng buộc dữ liệu, đội không muốn vận hành container", "choose_vi": "Claude Managed Agents với cloud environment trên Anthropic API, chấp nhận beta, transcript giữ tới khi xoá, không ZDR"},
+    {"situation_vi": "Agent SDK tự host mà người dùng quay lại sau nhiều giờ hay nhiều ngày", "choose_vi": "Cấu hình SessionStore trong kho của tổ chức (kiểu hybrid); nếu sandbox khởi động chậm thì cân nhắc long-running"},
+    {"situation_vi": "Agent chỉ gọi vài API nội bộ, không chạy lệnh, service đã tự lưu hội thoại", "choose_vi": "Messages API loop trong service sẵn có"}
+  ],
+  "traps_vi": [
+    "Dùng ZDR để đáp ứng yêu cầu về vùng dữ liệu: ZDR chỉ quy định không lưu sau khi trả kết quả, không đổi nơi xử lý.",
+    "Ghép Managed Agents với Bedrock, Vertex AI (Google managed) hay Foundry: các surface này không có runtime do Anthropic host.",
+    "Coi self-hosted sandbox là giữ toàn bộ dữ liệu trong mạng nội bộ: kết quả tool vẫn đi tới dịch vụ Managed Agents.",
+    "Nhầm nơi gửi request, vùng đặt tài nguyên hay kênh thanh toán với nơi inference thật sự chạy và bên thật sự xử lý dữ liệu.",
+    "Đáp án hứa đạt mọi mong muốn (đúng vùng, tính năng mới nhất, không vận hành gì) mà không nêu đánh đổi nào."
+  ],
+  "examples": [
+    {
+      "title_vi": "Hãng hàng không và dữ liệu hành khách ở Nhật",
+      "scenario_vi": "Một hãng hàng không Nhật muốn agent hỗ trợ đổi vé, đọc hồ sơ đặt chỗ. Pháp chế yêu cầu inference trên dữ liệu hành khách chỉ diễn ra ở Nhật. Hãng đã chạy toàn bộ hệ thống trên AWS, đội sản phẩm muốn Managed Agents để khỏi vận hành vòng lặp.\n```\nYêu cầu 1: inference trong Nhật (bắt buộc)\nYêu cầu 2: không tự vận hành agent (mong muốn)\nĐề xuất A: Anthropic API + Managed Agents + ZDR\nĐề xuất B: Bedrock, inference profile JP + Agent SDK tự host\n```",
+      "analysis_vi": "Ràng buộc cứng là inference trong Nhật; mong muốn không vận hành agent phải nhường. Đề xuất A dùng ZDR để đáp ứng vùng, nhưng ZDR chỉ nói về lưu giữ. Đề xuất B dùng inference profile JP của Bedrock, giữ inference trong khu vực Nhật. Vì Bedrock không có Managed Agents, runtime là Agent SDK tự host trong tài khoản AWS của hãng. Bản ghi quyết định phải nêu đánh đổi: tính năng đi sau, đội tự lo session state và sandbox, và profile theo khu vực ít dư địa định tuyến hơn endpoint global."
+    },
+    {
+      "title_vi": "Phòng thí nghiệm đại học chạy agent phân tích dài ngày",
+      "scenario_vi": "Một phòng thí nghiệm sinh học ở trường đại học muốn agent đọc bài báo công khai và chạy script thống kê trên dữ liệu công bố, mỗi lần vài giờ. Không có ràng buộc dữ liệu nào. Phòng chỉ có một kỹ sư bán thời gian, không muốn quản container. Sau này họ có thể cần agent đọc dữ liệu thô chưa công bố nằm trên máy chủ nội bộ.",
+      "analysis_vi": "Không có ràng buộc cứng về dữ liệu nên chọn theo việc và ai vận hành: việc chạy dài, đội không vận hành container, nên chọn Managed Agents với cloud environment trên Anthropic API. Đánh đổi cần ghi: bản beta cần header beta, transcript giữ tới khi tự xoá, không đủ điều kiện ZDR. Nếu sau này chuyển sang self-hosted sandbox để đọc dữ liệu thô, file và tiến trình nằm ở máy chủ của trường nhưng kết quả tool vẫn đi tới Anthropic, nên đó là một quyết định về dữ liệu cần được duyệt lại chứ không chỉ là đổi cấu hình."
+    },
+    {
+      "title_vi": "Cảng container và agent tra lịch tàu trong CI",
+      "scenario_vi": "Đội phần mềm của một cảng container muốn mỗi lần merge vào nhánh chính thì Claude kiểm tra file cấu hình lịch cập cảng có sai định dạng không, rồi trả kết quả cho job tiếp theo đọc. Không có dữ liệu cá nhân, chạy vài phút, các runner CI dùng chung giữa nhiều nhóm.",
+      "analysis_vi": "Không có ràng buộc dữ liệu; việc ngắn, chạy một lần, không cần nhớ giữa các lần, nên headless Claude Code với claude -p là runtime nhẹ nhất. Kết quả cần máy đọc được, nên dùng --output-format thay vì dặn trong prompt. Runner dùng chung có thể nạp hook, MCP server, CLAUDE.md khác nhau, nên thêm --bare và truyền rõ cấu hình để lần chạy tái lập được. Managed Agents hay Agent SDK chạy lâu đều thừa cho việc này."
+    }
+  ]
+}

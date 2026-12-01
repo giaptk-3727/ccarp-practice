@@ -1,0 +1,270 @@
+[
+ {
+  "id": "D1.5-021",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Over the ceiling is not an option",
+  "difficulty": 3,
+  "q_en": "A national statistics office is selecting a design for a Claude service that translates survey instructions into twelve languages. The ministry has fixed a monthly API ceiling of $30,000 for the service. The best-scoring design costs about $37,500 a month at expected volume, scores 4.7 out of 5 with professional reviewers, and its vendor says \"cost can be optimised after launch\". The next-best design costs $26,000 a month and scores 4.4, which the reviewers rate as acceptable for publication. What should the architect recommend?",
+  "q_vi": "Một cơ quan thống kê quốc gia đang chọn thiết kế cho dịch vụ Claude dịch hướng dẫn khảo sát sang mười hai ngôn ngữ. Bộ chủ quản đã cố định trần API 30.000 USD mỗi tháng cho dịch vụ. Thiết kế có điểm cao nhất tốn khoảng 37.500 USD mỗi tháng ở khối lượng dự kiến, được người duyệt chuyên nghiệp chấm 4,7/5, và nhà cung cấp nói \"chi phí có thể tối ưu sau khi triển khai\". Thiết kế tốt thứ hai tốn 26.000 USD mỗi tháng, được chấm 4,4 và người duyệt đánh giá là chấp nhận được để xuất bản. Kiến trúc sư nên đề xuất gì?",
+  "options": [
+   {
+    "en": "The best-scoring design, with a cost-optimisation plan committed for the first quarter after launch.",
+    "vi": "Thiết kế điểm cao nhất, kèm kế hoạch tối ưu chi phí cam kết trong quý đầu sau triển khai."
+   },
+   {
+    "en": "The design within the ceiling, recording the 0.3-point quality gap as the accepted trade-off for staying in budget.",
+    "vi": "Thiết kế nằm trong trần, ghi rõ khoảng chênh 0,3 điểm chất lượng là đánh đổi được chấp nhận để giữ trong ngân sách."
+   },
+   {
+    "en": "The best-scoring design for the six highest-volume languages and the cheaper design for the remaining six languages.",
+    "vi": "Thiết kế điểm cao nhất cho sáu ngôn ngữ có khối lượng lớn nhất, thiết kế rẻ hơn cho sáu ngôn ngữ còn lại."
+   },
+   {
+    "en": "Neither, until the vendor provides a written guarantee that the best design can be brought under $30,000.",
+    "vi": "Chưa chọn thiết kế nào, cho tới khi nhà cung cấp cam kết bằng văn bản đưa được thiết kế tốt nhất xuống dưới 30.000 USD."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "within the ceiling",
+   "accepted trade-off"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Trần là ràng buộc cứng; chọn thiết kế trong trần đạt chuẩn và ghi rõ đánh đổi chất lượng.",
+   "why_correct_vi": "Thiết kế 37.500 USD vượt trần 25% nên không đạt yêu cầu, bất kể điểm cao. Thiết kế 26.000 USD nằm trong trần và đạt mức chấp nhận được để xuất bản. Quyết định tốt ghi rõ đánh đổi: mất 0,3 điểm chất lượng để giữ ngân sách. Nếu chất lượng cao hơn thật sự cần, con đường đúng là xin điều chỉnh trần một cách chính thức, không phải vượt trần rồi hứa tối ưu.",
+   "why_wrong_vi": "A: 'tối ưu sau khi triển khai' là chấp nhận vi phạm ràng buộc cứng ngay từ đầu. C: trộn hai thiết kế vẫn đẩy chi phí khối lượng lớn lên gần trần hoặc vượt, và tạo hai luồng vận hành mà không có số liệu cho thấy đáng. D: trì hoãn chờ cam kết của nhà cung cấp trong khi đã có một phương án đạt yêu cầu.",
+   "concept_vi": "Một phương án vượt trần không phải 'phương án tốt cần tối ưu thêm' mà là phương án không đạt. Đáp án đúng thường kèm một đánh đổi được nêu rõ.",
+   "tip_vi": "Câu 'có thể tối ưu sau' trong đề là tín hiệu bẫy; trần phải đạt vào ngày triển khai."
+  }
+ },
+ {
+  "id": "D1.5-022",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "multi",
+  "topic": "Weak value-based ADR",
+  "difficulty": 2,
+  "q_en": "A corporate legal-operations team circulates the decision record below. Its stated requirements elsewhere are an API ceiling of $8,000 a month and a commitment that contract summaries reach lawyers within 30 seconds.\n```\nADR-031: Model for contract summarisation\nDecision:     largest tier, high effort\nRationale:    highest eval score (4.6 / 5 vs 4.4 and 4.1)\nCost:         \"acceptable\"\nLatency:      not assessed\nAlternatives: mid tier with caching; small/mid routing\n```\nWhich TWO weaknesses should the reviewer raise? (Choose TWO.)",
+  "q_vi": "Một đội vận hành pháp chế doanh nghiệp gửi hồ sơ quyết định ở artifact phía trên. Ở chỗ khác, các yêu cầu đã nêu là trần API 8.000 USD mỗi tháng và cam kết bản tóm tắt hợp đồng tới tay luật sư trong vòng 30 giây. HAI điểm yếu nào người rà soát nên nêu? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The decision should average the three eval scores instead of relying on the highest one.",
+    "vi": "Quyết định nên lấy trung bình ba điểm eval thay vì dựa vào điểm cao nhất."
+   },
+   {
+    "en": "It picks the option on one headline metric without first checking it against the cost ceiling and the 30-second commitment.",
+    "vi": "Nó chọn phương án theo một con số nổi bật mà không kiểm trước với trần chi phí và cam kết 30 giây."
+   },
+   {
+    "en": "The record should not mention eval scores at all, because quality is not a value pillar.",
+    "vi": "Hồ sơ không nên nhắc tới điểm eval, vì chất lượng không phải một trụ cột giá trị."
+   },
+   {
+    "en": "Cost and latency are not quantified, so the record does not show the calculation that justifies the choice.",
+    "vi": "Chi phí và độ trễ không được định lượng, nên hồ sơ không cho thấy phép tính biện minh cho lựa chọn."
+   },
+   {
+    "en": "It should have chosen the cheapest alternative, because cost is always the deciding factor under a ceiling.",
+    "vi": "Lẽ ra phải chọn phương án rẻ nhất, vì dưới một trần thì chi phí luôn là yếu tố quyết định."
+   }
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "keywords": [
+   "without first checking",
+   "not quantified"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D — ADR chọn theo một con số mà bỏ qua bước lọc theo trần, và không ghi phép tính chi phí/độ trễ.",
+   "why_correct_vi": "Quy trình theo giá trị bắt đầu bằng lọc theo trần: phương án bậc lớn nhất, effort cao có thể vượt cả 8.000 USD lẫn 30 giây, nhưng ADR không kiểm. Sau đó các phương án còn lại phải được so bằng con số; 'acceptable' và 'not assessed' nghĩa là không có phép tính nào để người khác kiểm lại.",
+   "why_wrong_vi": "A: lấy trung bình điểm vẫn là chọn theo một chỉ số chất lượng, không sửa việc bỏ qua trần. C: chất lượng vẫn quan trọng, nó được quy ra kết quả kinh doanh; xoá điểm eval là làm mất dữ liệu. E: dưới trần, phương án rẻ nhất chưa chắc thắng; chất lượng thấp hơn có thể đắt hơn khi tính chi phí trên mỗi việc làm xong.",
+   "concept_vi": "Hồ sơ quyết định theo giá trị phải cho thấy: phương án nào bị loại vì vượt trần, phương án còn lại so bằng kết quả đo được, và phép tính đã dùng.",
+   "tip_vi": "'Acceptable', 'not assessed' trong ADR là cờ đỏ: con số bị thiếu đúng ở chỗ ràng buộc cứng."
+  }
+ },
+ {
+  "id": "D1.5-023",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "multi",
+  "topic": "Evidence for a value decision",
+  "difficulty": 2,
+  "q_en": "A recruitment agency must choose between two Claude designs for screening-support summaries that recruiters read before calls. Both designs are within the API ceiling and both meet the latency SLA with room to spare. Summaries that miss a key requirement force the recruiter to reread the full CV, which costs measurable recruiter time. Which TWO pieces of evidence matter most for the decision? (Choose TWO.)",
+  "q_vi": "Một công ty tuyển dụng phải chọn giữa hai thiết kế Claude cho bản tóm tắt hỗ trợ sàng lọc mà recruiter đọc trước cuộc gọi. Cả hai thiết kế đều nằm trong trần API và đều đạt SLA độ trễ với khoảng dư. Bản tóm tắt bỏ sót yêu cầu quan trọng buộc recruiter đọc lại toàn bộ CV, tốn thời gian recruiter đo được. HAI bằng chứng nào quan trọng nhất cho quyết định? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "The published per-token price of each model tier used in the two designs.",
+    "vi": "Giá mỗi token được công bố của từng bậc model dùng trong hai thiết kế."
+   },
+   {
+    "en": "Cost per completed summary, including recruiter time spent rereading CVs after weak summaries.",
+    "vi": "Chi phí trên mỗi bản tóm tắt hoàn thành, tính cả thời gian recruiter đọc lại CV sau các bản tóm tắt kém."
+   },
+   {
+    "en": "Each model's rank on a public general-purpose benchmark leaderboard.",
+    "vi": "Thứ hạng của từng model trên một bảng xếp hạng benchmark đa dụng công khai."
+   },
+   {
+    "en": "Performance on the hardest slice, such as senior roles with long, multi-page CVs.",
+    "vi": "Hiệu năng trên lát cắt khó nhất, ví dụ các vị trí cấp cao với CV dài nhiều trang."
+   },
+   {
+    "en": "Average latency of each design, to see which one is faster below the SLA.",
+    "vi": "Độ trễ trung bình của từng thiết kế, để xem thiết kế nào nhanh hơn dưới mức SLA."
+   }
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "keywords": [
+   "Cost per completed summary",
+   "hardest slice"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D — Quy chất lượng ra chi phí trên mỗi việc làm xong, và đo trên lát cắt khó nhất.",
+   "why_correct_vi": "Khi cả hai đã qua trần, chúng phải được so bằng kết quả kinh doanh: chi phí trên mỗi bản tóm tắt hoàn thành, tính cả thời gian recruiter đọc lại CV, quy chất lượng ra tiền. Chi phí thường đội lên ở phần việc khó nhất (CV dài, vị trí cấp cao), nên phải đo riêng lát cắt đó.",
+   "why_wrong_vi": "A: giá mỗi token bỏ qua chi phí của các lần tóm tắt kém. C: benchmark đa dụng không đo việc tóm tắt CV của công ty này. E: cả hai đã đạt SLA với khoảng dư; nhanh hơn dưới SLA không thêm giá trị đo được.",
+   "concept_vi": "Sau khi lọc theo trần: so cost per completed task (tính cả chi phí người xử lý phần kém) và đo trên lát cắt khó nhất.",
+   "tip_vi": "Khi đề nói 'cả hai đều trong trần, dư SLA', loại ngay các đáp án về độ trễ hay giá token."
+  }
+ },
+ {
+  "id": "D1.5-024",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Trade-off lever broke the floor",
+  "difficulty": 3,
+  "q_en": "An airline's customer-service assistant was over its API ceiling, so in week 32 the team lowered the reasoning effort on all requests. Every request starts with a 25k-token block of fare rules and service policies that never changes. The results:\n```\nmetric                       before   after    limit\nAPI spend / month            $18.4k   $11.9k   ceiling $15k\nfirst-contact resolution     81%      72%      floor 78%\ncache hit rate               4%       4%\n```\nWhat should the team do next?",
+  "q_vi": "Trợ lý chăm sóc khách hàng của một hãng hàng không đang vượt trần API, nên ở tuần 32 đội đã hạ effort cho mọi request. Mỗi request bắt đầu bằng một khối 25k token gồm quy định giá vé và chính sách dịch vụ không bao giờ thay đổi. Kết quả ở artifact phía trên. Đội nên làm gì tiếp theo?",
+  "options": [
+   {
+    "en": "Keep the lower effort, since spend is well under the ceiling and the resolution drop is an accepted trade-off.",
+    "vi": "Giữ effort thấp, vì chi phí đã dưới trần khá xa và mức giảm giải quyết là đánh đổi được chấp nhận."
+   },
+   {
+    "en": "Also move to a smaller model tier, so that the savings fund extra staff to handle the unresolved contacts.",
+    "vi": "Chuyển thêm sang bậc model nhỏ hơn, để khoản tiết kiệm trả cho nhân viên bổ sung xử lý các liên hệ chưa giải quyết."
+   },
+   {
+    "en": "Restore the previous effort and apply free wins first, starting with caching the static 25k-token block, then re-measure.",
+    "vi": "Khôi phục effort trước đây và làm free wins trước, bắt đầu bằng cache khối 25k token cố định, rồi đo lại."
+   },
+   {
+    "en": "Ask finance to raise the ceiling to $19,000, since the original configuration met the resolution floor.",
+    "vi": "Đề nghị tài chính nâng trần lên 19.000 USD, vì cấu hình ban đầu đạt mức sàn về giải quyết."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Restore the previous effort",
+   "caching the static 25k-token block"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Hạ effort làm thủng mức sàn chất lượng; quay lại và dùng free win (caching, hit rate mới 4%) trước.",
+   "why_correct_vi": "Hạ effort là đòn bẩy đánh đổi, và nó đã đẩy tỉ lệ giải quyết xuống 72%, dưới mức sàn 78%, nên phương án này cũng không đạt. Trong khi đó free win lớn nhất chưa được dùng: 25k token cố định ở mọi request mà cache hit chỉ 4%. Khôi phục effort, bật caching cho khối cố định, rồi đo lại chi phí; chỉ khi vẫn vượt mới cân các đánh đổi có chọn lọc.",
+   "why_wrong_vi": "A: mức sàn chất lượng cũng là ràng buộc; 'đánh đổi được chấp nhận' không áp dụng khi đánh đổi vi phạm sàn. B: đổi model là thêm một đánh đổi chất lượng, đi ngược hướng. D: xin nâng trần khi chưa dùng free win rõ ràng là bỏ qua đòn bẩy rẻ nhất.",
+   "concept_vi": "Thứ tự đòn bẩy: free wins (sửa lãng phí, caching, Batch) trước, tradeoffs (model, effort, độ dài đầu ra) sau, và không bao giờ để chất lượng xuống dưới sàn.",
+   "tip_vi": "Bảng có cả 'ceiling' và 'floor' nghĩa là phương án phải nằm giữa hai mức; đạt một mà thủng mức kia vẫn là sai."
+  }
+ },
+ {
+  "id": "D1.5-025",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Measuring productivity",
+  "difficulty": 2,
+  "q_en": "A corporate law firm reports that Claude-assisted first drafts save each associate about six hours a week. The managing partner asks whether this has produced a productivity gain or only an efficiency gain, and wants a metric on the next quarterly dashboard that will answer the question. Which metric best answers it?",
+  "q_vi": "Một công ty luật doanh nghiệp báo cáo rằng bản nháp đầu có Claude hỗ trợ giúp mỗi luật sư cộng sự tiết kiệm khoảng sáu tiếng mỗi tuần. Luật sư điều hành hỏi đây đã là lợi ích productivity hay chỉ là efficiency, và muốn một metric trên dashboard quý tới trả lời được câu hỏi đó. Metric nào trả lời tốt nhất?",
+  "options": [
+   {
+    "en": "Average drafting time per document, measured more precisely using the firm's time-tracking data.",
+    "vi": "Thời gian soạn trung bình mỗi tài liệu, đo chính xác hơn bằng dữ liệu chấm công của công ty."
+   },
+   {
+    "en": "Associates' satisfaction score with the drafting assistant from a quarterly survey.",
+    "vi": "Điểm hài lòng của luật sư cộng sự với trợ lý soạn thảo từ khảo sát hằng quý."
+   },
+   {
+    "en": "Total Claude tokens used per associate per week as a measure of adoption.",
+    "vi": "Tổng số token Claude mỗi luật sư cộng sự dùng mỗi tuần, làm thước đo mức độ sử dụng."
+   },
+   {
+    "en": "Matters completed or billable output per associate, compared with the period before rollout.",
+    "vi": "Số vụ việc hoàn thành hoặc sản lượng tính phí trên mỗi luật sư cộng sự, so với giai đoạn trước khi triển khai."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "Matters completed or billable output per associate"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Productivity hỏi giờ tiết kiệm đã thành kết quả gì; đo sản lượng có giá trị trên mỗi người so với trước.",
+   "why_correct_vi": "Sáu tiếng mỗi tuần là efficiency. Để biết có productivity hay không, phải đo xem thời gian đó có biến thành thêm kết quả có giá trị, như số vụ việc hoàn thành hay giờ tính phí trên mỗi người, so với trước khi triển khai.",
+   "why_wrong_vi": "A: thời gian soạn mỗi tài liệu đo lại efficiency, không trả lời câu hỏi thời gian dôi ra đi đâu. B: mức hài lòng không phải kết quả kinh doanh đo được. C: số token đo mức sử dụng, không đo giá trị tạo ra.",
+   "concept_vi": "Efficiency đo trên từng việc; productivity đo đầu ra có giá trị trên mỗi người hay mỗi đội, so với mốc trước triển khai.",
+   "tip_vi": "Metric cho productivity phải là đầu ra (output), không phải thời gian, mức dùng hay cảm nhận."
+  }
+ },
+ {
+  "id": "D1.5-026",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "multi",
+  "topic": "Levers under two ceilings",
+  "difficulty": 3,
+  "q_en": "An online grocery chain's shopping assistant must stay under a $25,000 monthly API ceiling and a p95 time to first token of 2.5 seconds. Current telemetry:\n```\nceilings:  API spend $25k/month; chat TTFT p95 <= 2.5 s\nnow:       API spend $27.8k/month; chat TTFT p95 2.3 s\n- every chat call starts with a 30k-token product-policy prefix; cache hit 0%\n- 12% of calls are retries of requests that had already succeeded\n- the nightly promotions digest runs synchronously at 02:00; read at 08:00\n```\nWhich THREE actions bring spend under the ceiling without putting the latency SLA or answer quality at risk? (Choose THREE.)",
+  "q_vi": "Trợ lý mua sắm của một chuỗi siêu thị trực tuyến phải giữ chi phí API dưới trần 25.000 USD mỗi tháng và thời gian tới token đầu tiên p95 tối đa 2,5 giây. Telemetry hiện tại ở artifact phía trên. BA hành động nào đưa chi phí xuống dưới trần mà không đặt SLA độ trễ hay chất lượng câu trả lời vào rủi ro? (Chọn BA.)",
+  "options": [
+   {
+    "en": "Enable prompt caching on the 30k-token product-policy prefix shared by every chat call.",
+    "vi": "Bật prompt caching cho tiền tố chính sách sản phẩm 30k token dùng chung ở mọi lần gọi chat."
+   },
+   {
+    "en": "Route live chat calls through the Batch API to receive its discount on the largest traffic stream.",
+    "vi": "Chuyển các lần gọi chat trực tiếp qua Batch API để được giảm giá trên luồng lưu lượng lớn nhất."
+   },
+   {
+    "en": "Fix the retry layer so that it no longer resends requests that have already succeeded.",
+    "vi": "Sửa lớp retry để nó không gửi lại các request đã thành công nữa."
+   },
+   {
+    "en": "Move the nightly promotions digest to the Batch API, since nobody reads it until 08:00.",
+    "vi": "Chuyển bản tổng hợp khuyến mãi hằng đêm sang Batch API, vì không ai đọc nó trước 8 giờ."
+   },
+   {
+    "en": "Enable fast mode for chat to protect the TTFT margin while the other changes roll out.",
+    "vi": "Bật fast mode cho chat để giữ khoảng dư TTFT trong lúc các thay đổi khác được triển khai."
+   }
+  ],
+  "answer": [
+   0,
+   2,
+   3
+  ],
+  "keywords": [
+   "prompt caching",
+   "Fix the retry layer",
+   "nightly promotions digest"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, C, D — Ba free wins: cache tiền tố cố định, sửa retry gửi trùng, đưa job chạy đêm sang Batch API.",
+   "why_correct_vi": "Cả ba hành động đều giảm chi phí mà không đổi model hay prompt. Caching tiền tố 30k token (hit rate đang 0%) còn có lợi cho TTFT. Sửa retry bỏ khoảng 12% lần gọi vô ích. Bản tổng hợp chạy lúc 2 giờ, đọc lúc 8 giờ nên chờ được, hợp với Batch API. Không hành động nào chạm SLA chat.",
+   "why_wrong_vi": "B: Batch API có thể mất tới 24 giờ, phá SLA 2,5 giây của chat trực tiếp; giải trần này bằng cách vi phạm trần kia. E: fast mode tính giá cao hơn và chỉ tăng tốc sinh đầu ra, không giúp TTFT; nó đi ngược mục tiêu chi phí.",
+   "concept_vi": "Khi có hai trần, mỗi đòn bẩy phải được kiểm với cả hai: caching có lợi cho cả chi phí lẫn độ trễ; Batch chỉ hợp với việc chờ được; fast mode đổi tiền lấy tốc độ sinh đầu ra.",
+   "tip_vi": "Với câu Choose THREE về đòn bẩy, loại trước các đáp án vi phạm trần còn lại (Batch cho chat) hoặc tăng chi phí (fast mode)."
+  }
+ }
+]

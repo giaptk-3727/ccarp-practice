@@ -1,0 +1,48 @@
+{
+  "objective": "D1.1",
+  "title_vi": "Chia việc giữa Claude và người",
+  "summary_vi": "Mục tiêu này hỏi: với một quy trình nghiệp vụ cho trước, bước nào giao trọn cho Claude, bước nào người giữ quyết định, bước nào hai bên làm cùng, và lý do dựa trên reversibility, stakes, accountability. Đề thường đưa bảng phân công, ADR, trace hay số liệu duyệt rồi hỏi dòng nào sai, sửa thế nào, hoặc làm gì trước khi chạy thử.",
+  "key_points_vi": [
+    "Xét từng bước theo ba câu: sai thì sửa được không (reversibility), ai bị hại và nặng tới đâu (stakes), ai phải đứng ra trả lời cho kết quả (accountability).",
+    "Quyết định bất lợi ảnh hưởng tới sức khoẻ, quyền pháp lý, tài chính, sinh kế, nhà ở, giáo dục hay dịch vụ thiết yếu thuộc nhóm rủi ro cao: cần người đủ chuyên môn (có giấy phép nếu luật đòi) xem xét thật sự, có quyền sửa trước khi thi hành, vẫn chịu trách nhiệm; người bị ảnh hưởng phải được báo là có dùng AI.",
+    "Ngoại lệ: quyết định hoàn toàn có lợi (cấp đủ, duyệt đủ) không cần người duyệt trước nếu luật cho phép, nhưng vẫn lấy mẫu và vẫn công khai việc dùng AI. Cấp một phần, giảm trừ, kèm điều kiện không phải hoàn toàn có lợi.",
+    "Ba kiểu làm cùng: Claude soạn, người quyết; Claude làm, người kiểm lấy mẫu theo rủi ro; Claude gắn cờ, người điều tra và kết luận.",
+    "Ranh giới phải nằm trong kiến trúc: không cấp tool cho hành động Claude không được tự làm, hệ thống đích chỉ chạy khi có bản ghi quyết định hợp lệ, có audit log.",
+    "Tách bước quyết định khỏi bước trình bày (viết thư) để thấy rõ ai quyết, dựa trên chứng cứ nào. Duyệt vài giây, gần như không sửa là dấu hiệu rubber-stamp.",
+    "Trước khi chạy thử: (1) xác định điểm quyết định cần người theo stakes và reversibility; (2) định sampling strategy và escalation criteria. Đào tạo, dashboard, tinh chỉnh làm sau; sau chạy thử xem lại phân công bằng số liệu thật."
+  ],
+  "choose_table": [
+    {"situation_vi": "Bước nhập liệu, trích trường, tra cứu, sai thì sửa được trước khi ai dùng", "choose_vi": "Giao trọn cho Claude, có bước kiểm phía sau và audit log"},
+    {"situation_vi": "Từ chối, giảm trừ, cắt dịch vụ, cấm tài khoản, kết luận gian lận", "choose_vi": "Claude soạn đề xuất kèm chứng cứ, người đủ chuyên môn quyết trước khi thi hành, báo có dùng AI"},
+    {"situation_vi": "Quyết định hoàn toàn có lợi nhưng tổ chức chịu rủi ro tài chính hay gian lận", "choose_vi": "Claude làm trong hạn mức, người kiểm lấy mẫu theo rủi ro; số tiền dùng để đặt tỉ lệ lấy mẫu"},
+    {"situation_vi": "Phát hiện dấu hiệu bất thường trong khối lượng lớn", "choose_vi": "Claude gắn cờ, người điều tra và kết luận"},
+    {"situation_vi": "Prompt dặn 'chỉ làm X sau khi được duyệt' nhưng Claude vẫn có tool làm X", "choose_vi": "Gỡ tool, hệ thống đích chỉ chạy khi có bản ghi quyết định hợp lệ"},
+    {"situation_vi": "Đề xuất 'dưới N đồng thì Claude làm trọn gói'", "choose_vi": "Bác bỏ: chia theo loại quyết định, số tiền chỉ dùng cho hạn mức tự duyệt và mức lấy mẫu"},
+    {"situation_vi": "Đề xuất duyệt mọi bước, người duyệt đã bấm cho có", "choose_vi": "Chỉ chặn trước bước khó đảo ngược và hệ trọng; bước còn lại chạy thẳng với kiểm phía sau"},
+    {"situation_vi": "Câu hỏi 'làm gì trước khi chạy thử'", "choose_vi": "Xác định điểm quyết định cần người, rồi mới tới cách lấy mẫu và tiêu chí chuyển người"}
+  ],
+  "traps_vi": [
+    "Chia theo số tiền hay quy mô giao dịch: khoản nhỏ bị từ chối vẫn bất lợi, khoản lớn được duyệt đủ lại có lợi.",
+    "Duyệt mọi bước cho chắc: gây approval fatigue, người duyệt bấm cho có và bỏ lọt đúng ca cần xem.",
+    "Dựa vào eval chính xác cao hay điểm tin cậy model tự báo để giao quyết định bất lợi: độ chính xác không chuyển được trách nhiệm.",
+    "Dùng audit log, kiểm sau khi gửi hay chờ khiếu nại cho hành động không đảo ngược: tác hại đã xảy ra, và lỗi có lợi cho khách thì không ai khiếu nại.",
+    "Coi 'cấp một phần' là có lợi, hoặc quên nghĩa vụ báo có dùng AI khi đã có người duyệt."
+  ],
+  "examples": [
+    {
+      "title_vi": "Phí hư hỏng xe thuê: chia theo số tiền hay theo loại quyết định",
+      "scenario_vi": "Một hãng cho thuê ô tô muốn Claude so ảnh lúc giao và lúc trả xe, rồi tính phí hư hỏng. Đội kinh doanh đề xuất: phí dưới 150 thì Claude tự trừ vào thẻ của khách, từ 150 trở lên mới chuyển nhân viên giám định. Khách thường tranh chấp các khoản phí nhỏ, và tiền đã trừ vào thẻ thì phải làm thủ tục hoàn rất lâu.",
+      "analysis_vi": "Ràng buộc quyết định là việc trừ tiền là hành động bất lợi với khách và khó đảo ngược, bất kể khoản phí lớn hay nhỏ. Vì vậy Claude chỉ nên so ảnh, khoanh vùng vết hư hỏng và soạn đề xuất phí kèm ảnh đối chiếu; nhân viên giám định quyết trước khi trừ tiền, và hệ thống thanh toán chỉ trừ khi có bản ghi quyết định. Ca không phát hiện hư hỏng (kết quả có lợi cho khách) thì Claude đóng hồ sơ luôn, nhân viên lấy mẫu kiểm. Đề xuất chia theo ngưỡng 150 bị loại vì nó đo rủi ro của hãng chứ không đo tác động lên khách; duyệt mọi lần so ảnh thì quá tay vì phần lớn xe trả về không có vết gì."
+    },
+    {
+      "title_vi": "Huỷ thuê bao viễn thông: ranh giới phải nằm trong tool",
+      "scenario_vi": "Một nhà mạng dùng agent Claude chăm sóc khách hàng. Agent được cấp các tool sau và prompt dặn chỉ huỷ thuê bao khi trưởng ca đã duyệt. Huỷ thuê bao làm khách mất số điện thoại sau 24 giờ và số đó có thể bị cấp cho người khác.\n```\ntools: billing.view, plan.change, ticket.create, line.terminate\n```",
+      "analysis_vi": "Ràng buộc cứng là huỷ thuê bao gần như không đảo ngược (mất số) và trưởng ca chịu trách nhiệm, nên điều kiện duyệt phải đúng mọi lần chứ không chỉ khi model nhớ lời dặn. Cách đúng là gỡ line.terminate khỏi agent: agent tạo ticket đề nghị huỷ kèm lý do, trưởng ca quyết, và hệ thống quản lý thuê bao chỉ huỷ khi ticket có chữ ký duyệt. Đổi gói cước (plan.change) đổi lại được nên agent vẫn làm trực tiếp, ghi audit log. Làm mạnh prompt hay đặt ngưỡng confidence bị loại vì đó vẫn là lời dặn; xem log cuối ngày bị loại vì là kiểm sau một hành động không rút lại được."
+    },
+    {
+      "title_vi": "Bồi thường điểm thưởng hãng bay: có lợi trọn vẹn và lấy mẫu",
+      "scenario_vi": "Một hãng hàng không cho Claude xử lý yêu cầu cộng bù điểm thưởng cho chuyến bay bị thiếu điểm. Claude đối chiếu vé với dữ liệu chuyến bay rồi đề xuất cộng đủ, cộng một phần hoặc từ chối. Hãng chỉ có hai nhân viên cho khoảng 5.000 yêu cầu mỗi tháng và lo bị lạm dụng bằng vé giả.",
+      "analysis_vi": "Đầu tiên tách theo loại kết quả: cộng đủ điểm là kết quả có lợi trọn vẹn cho hội viên nên có thể để Claude tự làm trong hạn mức; cộng một phần hay từ chối là bất lợi nên Claude soạn lý do, nhân viên quyết. Rủi ro lạm dụng thuộc về hãng, nên xử lý bằng lấy mẫu theo rủi ro: kiểm hết yêu cầu điểm lớn hoặc vé không khớp dữ liệu chuyến bay, chỉ lấy mẫu ngẫu nhiên nhỏ phần còn lại. Không dựa vào khiếu nại để phát hiện lỗi, vì cộng thừa điểm thì không hội viên nào khiếu nại. Bắt hai nhân viên duyệt trước mọi yêu cầu sẽ làm tắc nghẽn mà không tăng an toàn ở chỗ cần."
+    }
+  ]
+}

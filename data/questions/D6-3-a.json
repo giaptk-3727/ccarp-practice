@@ -1,0 +1,254 @@
+[
+{
+ "id": "D6.3-001",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Missing handoff package item",
+ "difficulty": 1,
+ "q_en": "An insurer's claims-summary assistant drafts a one-page summary of each new motor claim for adjusters. The vendor that built it hands it to the insurer's platform team next month, and the platform team will own monthly prompt and retrieval improvements after that. The vendor sends the package index below and asks for sign-off.\n```\nHANDOFF PACKAGE - CLAIMS SUMMARY ASSISTANT\n1 Architecture overview + component diagram\n2 ADR-01 .. ADR-05\n3 Component contracts (summarizer API, policy-lookup tool) with I/O schemas\n4 Runbook: 5 alerts, each with triage / escalation / rollback / links\n5 On-call playbook: rota, severity levels\n6 Known limitations: handwritten forms, claims > 40 pages\n```\nWhat should the platform team request before signing?",
+ "q_vi": "Trợ lý tóm tắt hồ sơ bồi thường của một công ty bảo hiểm soạn bản tóm tắt một trang cho mỗi hồ sơ xe cơ giới mới để chuyên viên giám định đọc. Bên làm bàn giao cho đội platform của công ty vào tháng sau, và sau đó đội platform sẽ tự cải tiến prompt và phần truy xuất mỗi tháng. Bên làm gửi mục lục gói bàn giao (xem artifact phía trên) và đề nghị ký nhận. Đội platform nên yêu cầu bổ sung gì trước khi ký?",
+ "options": [
+  {"en": "The eval framework with its reference set, expected outputs and pass threshold, stored where the platform team can run it.", "vi": "Eval framework kèm reference set, output mong đợi và ngưỡng đạt, lưu ở nơi đội platform tự chạy được."},
+  {"en": "A second architecture diagram at deployment level, showing every network hop between the summarizer and the policy system, with latency for each.", "vi": "Thêm một sơ đồ kiến trúc ở mức triển khai, vẽ mọi bước mạng giữa bộ tóm tắt và hệ thống hợp đồng, kèm độ trễ của từng chặng."},
+  {"en": "A recorded walkthrough in which the vendor's lead engineer explains each ADR and answers the team's open questions.", "vi": "Một buổi trình bày có ghi hình, trong đó kỹ sư chính bên làm giải thích từng ADR và trả lời câu hỏi của đội."},
+  {"en": "A longer known-limitations list that also covers claim types the vendor never tested during the pilot period.", "vi": "Danh sách giới hạn đã biết dài hơn, thêm cả các loại hồ sơ bên làm chưa từng thử trong giai đoạn pilot."}
+ ],
+ "answer": [0],
+ "keywords": ["eval framework", "reference set"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Gói thiếu eval framework kèm reference set, trong khi đội nhận phải tự cải tiến hằng tháng.",
+  "why_correct_vi": "Đối chiếu với các đầu mục chuẩn của gói bàn giao (tổng quan kiến trúc, ADR, contract, eval framework kèm reference set, runbook, on-call playbook, giới hạn đã biết) thì chỉ eval framework vắng mặt. Đội platform sẽ sửa prompt và truy xuất mỗi tháng; không có reference set và ngưỡng đạt thì họ không biết thay đổi nào làm chất lượng tụt. Phải chuyển cả output mong đợi và ngưỡng, đặt ở chỗ đội nhận tự chạy được.",
+  "why_wrong_vi": "B: sơ đồ chi tiết hơn là thêm thắt, không lấp đầu mục đang thiếu. C: buổi trình bày không để lại công cụ đo chất lượng, và kiến thức vẫn nằm ở người bên làm. D: liệt kê những gì chưa thử không giúp đội nhận kiểm tra thay đổi của chính họ.",
+  "concept_vi": "Gói bàn giao để vào vận hành cần đủ bảy đầu mục; eval framework kèm reference set là thứ cho phép đội nhận iteration an toàn sau ngày nhận.",
+  "tip_vi": "Bước đầu tiên khi đọc gói bàn giao là so mục lục với bảy đầu mục chuẩn; thiếu hẳn một đầu mục thì bổ sung nó trước khi tìm lỗ hổng tinh vi hơn."
+ }
+},
+{
+ "id": "D6.3-002",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Unwritten rate-limit assumption",
+ "difficulty": 2,
+ "q_en": "A logistics firm is taking over a shipment-exception assistant that a contractor ran for four months on the contractor's long-standing Anthropic API organization. The firm created a brand-new organization for production. During a rehearsal that replays a Monday-morning peak, the receiving team captures the log below. The contractor's code and prompts are unchanged, and the contractor says they never saw this error.\n```\n08:02:11 POST /v1/messages 200\n08:02:14 POST /v1/messages 429 rate_limit_error retry-after=18\n08:02:14 POST /v1/messages 429 rate_limit_error retry-after=17\n08:02:33 POST /v1/messages 200\n```\nWhich gap in the handoff does this reveal, and what closes it?",
+ "q_vi": "Một công ty logistics nhận vận hành trợ lý xử lý ngoại lệ vận đơn mà một nhà thầu đã chạy bốn tháng trên organization Anthropic API lâu năm của nhà thầu. Công ty tạo một organization hoàn toàn mới cho production. Trong buổi diễn tập phát lại tải cao điểm sáng thứ Hai, đội nhận ghi được log (xem artifact phía trên). Code và prompt của nhà thầu không đổi, và nhà thầu nói họ chưa từng gặp lỗi này. Gói bàn giao để lộ chỗ thiếu nào, và tài liệu nào lấp nó?",
+ "options": [
+  {"en": "A defect in the contractor's retry code; the contract should require a patched client before acceptance.", "vi": "Lỗi trong code retry của nhà thầu; hợp đồng nên đòi bản client đã vá trước khi nghiệm thu."},
+  {"en": "An unwritten rate-limit assumption; an assumptions register stating peak load and how to re-verify the tier on the receiving organization.", "vi": "Một giả định rate limit chưa viết ra; sổ giả định ghi tải cao điểm và cách kiểm lại tier trên organization bên nhận."},
+  {"en": "An incomplete known-limitations list; it should state that the assistant cannot handle Monday-morning traffic levels, with the exact request volume.", "vi": "Danh sách giới hạn đã biết chưa đủ; cần ghi rằng trợ lý không chịu được lưu lượng sáng thứ Hai, kèm số request cụ thể."},
+  {"en": "A missing on-call rota; someone must be scheduled every Monday morning to restart the service when 429s appear, and escalate to the vendor if it fails twice.", "vi": "Thiếu lịch trực; phải xếp người trực mỗi sáng thứ Hai để khởi động lại dịch vụ khi gặp 429, và báo nhà cung cấp nếu nó lỗi hai lần."}
+ ],
+ "answer": [1],
+ "keywords": ["assumptions register", "re-verify the tier"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Rate limit tính theo organization; organization mới có thể ở tier thấp, nên cần sổ giả định ghi tải và cách kiểm lại.",
+  "why_correct_vi": "Code không đổi, chỉ có organization đổi. Rate limit áp theo từng organization, và organization mới hay ít lịch sử có thể bắt đầu ở bậc giới hạn thấp hơn. Điều này đúng ở môi trường nhà thầu nhưng sai ở môi trường bên nhận và không ai ghi lại. Sổ giả định ghi giá trị tải cao nhất, nơi đo, cách kiểm lại trên organization bên nhận và việc phải làm nếu sai (xin nâng giới hạn, mở dần tải).",
+  "why_wrong_vi": "A: retry-after cho thấy client đang được báo chờ, code không hỏng; đổi retry không nâng giới hạn của organization. C: đây không phải giới hạn của trợ lý mà là giả định về tài khoản, sửa được. D: khởi động lại không làm thay đổi rate limit, chỉ tốn người.",
+  "concept_vi": "Chỗ thiếu đáng tìm nhất là điều đúng ở môi trường bên làm nhưng không đúng ở môi trường bên nhận, như tier và rate limit của organization.",
+  "tip_vi": "Thấy 'code không đổi, chỉ đổi tài khoản/organization' thì nghĩ ngay tới giả định chưa viết ra và sổ giả định."
+ }
+},
+{
+ "id": "D6.3-003",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Spend cap assumption gap",
+ "difficulty": 3,
+ "q_en": "A retail chain receives a product-question assistant from its agency. The receiving organization is on a usage tier with a monthly spend cap. The agency's handoff includes the cost table below and a runbook whose only API-error entry reads: \"On 429, the SDK retries automatically; wait it out.\" Black Friday falls in the second half of November, and the chain cannot accept the assistant going dark for the rest of a month.\n```\nmonth      | model spend (USD) | note\nAug        | 310               |\nSep        | 340               |\nOct        | 395               |\nNov (fcst) | 720               | promo season\ntier cap   | 500 / month       | receiving org\n```\nWhat should the handoff add?",
+ "q_vi": "Một chuỗi bán lẻ nhận trợ lý trả lời câu hỏi sản phẩm từ agency. Organization bên nhận đang ở tier có spend cap theo tháng. Gói bàn giao có bảng chi phí (xem artifact phía trên) và một runbook mà mục lỗi API duy nhất ghi: \"Gặp 429 thì SDK tự retry, cứ chờ.\" Black Friday rơi vào nửa cuối tháng 11, và chuỗi không chấp nhận trợ lý ngừng hoạt động suốt phần còn lại của tháng. Gói bàn giao nên bổ sung gì?",
+ "options": [
+  {"en": "A runbook note to raise the SDK's maximum retry count during November so requests survive longer bursts of 429s, and log how many retries each request needed.", "vi": "Ghi chú trong runbook: tăng số lần retry tối đa của SDK trong tháng 11 để request chịu được các đợt 429 dài hơn, và ghi lại số lần retry mỗi request cần."},
+  {"en": "A plan to move every request to the smallest model tier for the whole year so monthly spend stays below the cap, accepting the lower accuracy.", "vi": "Kế hoạch chuyển mọi request sang bậc model nhỏ nhất cả năm để chi phí tháng luôn dưới cap, chấp nhận độ chính xác thấp hơn."},
+  {"en": "An assumption entry comparing peak spend with the cap and asking for a cap increase in advance, plus triage of spend-limit 429s where retry is useless.", "vi": "Một dòng giả định so chi phí cao điểm với cap và xin nâng cap từ trước, kèm bước triage tách 429 do chạm spend limit, nơi retry vô ích."},
+  {"en": "A known-limitations entry warning store managers that the assistant may be unavailable during promotional periods, and advise them to plan orders earlier.", "vi": "Một dòng giới hạn đã biết báo cho quản lý cửa hàng rằng trợ lý có thể không dùng được trong mùa khuyến mãi, và khuyên họ lên kế hoạch đặt hàng sớm hơn."}
+ ],
+ "answer": [2],
+ "keywords": ["cap increase in advance", "retry is useless"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Dự báo tháng 11 vượt spend cap; phải ghi giả định, xin nâng cap trước, và runbook phải tách được 429 do chạm spend limit.",
+  "why_correct_vi": "Ràng buộc cứng là không được ngừng giữa tháng cao điểm. Khi chạm spend cap, API ngừng nhận request tới đầu tháng sau trừ khi xin nâng; lỗi trả về vẫn là 429 nhưng không có retry-after, nên retry của SDK vô ích. Gói bàn giao cần một dòng trong sổ giả định so chi phí cao điểm với cap kèm hành động xin nâng trước, và runbook cần bước triage nhận ra trường hợp này để báo người có quyền xin nâng ngay.",
+  "why_wrong_vi": "A: tăng retry không đổi được trạng thái chạm cap, chỉ thêm request thất bại. B: hạ model cả năm là làm quá tay, đánh đổi chất lượng để né một việc hành chính có thể làm trước. D: ghi nhận việc ngừng hoạt động đi ngược ràng buộc 'không được tắt' chứ không lấp chỗ thiếu.",
+  "concept_vi": "Spend cap là giả định về tài khoản bên nhận; chạm cap thì 429 không có retry-after và retry không giúp được gì cho tới khi cap được nâng hoặc sang tháng mới.",
+  "tip_vi": "Đáp án 'tăng retry/timeout' là giảm triệu chứng chứ không sửa cơ chế; với spend cap thì nó hoàn toàn vô dụng."
+ }
+},
+{
+ "id": "D6.3-004",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Model retirement notice routing",
+ "difficulty": 2,
+ "q_en": "An HR platform is receiving a resume-parsing pipeline that calls the Anthropic API directly with a pinned, dated model ID. The builder ran it for six months under the builder's own organization. Below is an excerpt from the handoff's dependency list. The receiving team's lead notes that the pinned model's earliest possible retirement date has already passed, although no deprecation notice has been issued yet.\n```\nDEPENDENCY              | OWNER AFTER 01/03 | NOTICES GO TO\nAPI organization        | HR platform       | it-ops@hrplatform\nPinned parser model ID  | HR platform       | dev-lead@builder\nVector store            | HR platform       | it-ops@hrplatform\n```\nWhat is the most important correction before handoff?",
+ "q_vi": "Một nền tảng nhân sự nhận pipeline đọc CV gọi thẳng Anthropic API với một model ID có ngày đã pin. Bên làm chạy nó sáu tháng dưới organization của chính bên làm. Trên là trích đoạn danh mục phụ thuộc trong gói bàn giao (xem artifact phía trên). Trưởng nhóm bên nhận lưu ý rằng ngày retire sớm nhất có thể của model đã pin đã qua, dù chưa có thông báo deprecation nào. Việc cần sửa quan trọng nhất trước khi bàn giao là gì?",
+ "options": [
+  {"en": "Ask the builder to forward any retirement email they happen to receive after the handoff date, as a courtesy.", "vi": "Nhờ bên làm chuyển tiếp email báo retire nếu họ tình cờ nhận được sau ngày bàn giao, như một sự giúp đỡ."},
+  {"en": "Record the retirement date as a known limitation and plan a migration only once the model actually stops answering.", "vi": "Ghi ngày retire vào danh sách giới hạn đã biết và chỉ lên kế hoạch chuyển khi model thật sự ngừng trả lời."},
+  {"en": "Remove the dated model ID and point the pipeline at a floating alias so that retirements no longer matter to operations.", "vi": "Bỏ model ID có ngày, trỏ pipeline sang alias động để chuyện retire không còn ảnh hưởng tới vận hành."},
+  {"en": "Route model notices to the receiving team, and migrate to an active model and re-run the eval set before handoff.", "vi": "Chuyển nơi nhận thông báo model về đội bên nhận, đồng thời chuyển sang một model đang active và chạy lại bộ eval trước ngày bàn giao."}
+ ],
+ "answer": [3],
+ "keywords": ["Route model notices to the receiving team", "re-run the eval set"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Thông báo retire đang đi tới hộp thư bên làm; phải đổi nơi nhận và chủ động chuyển model kèm chạy lại eval.",
+  "why_correct_vi": "Anthropic gửi thông báo retire cho khách đang dùng model, và trong thời gian chạy thử đó là organization bên làm, nên email có thể rơi vào hộp thư không ai bên nhận đọc. Khi model retire, mọi request tới nó đều lỗi. Danh mục phụ thuộc phải ghi đúng người sở hữu và nơi nhận thông báo sau ngày nhận; vì mốc sớm nhất đã qua, cách an toàn là chuyển sang model active trước và xác nhận lại bằng reference set.",
+  "why_wrong_vi": "A: dựa vào thiện chí của bên đã rời dự án là để rủi ro đúng chỗ không ai thấy. B: chờ model ngừng trả lời là chờ sự cố xảy ra. C: alias động có thể đổi hành vi không báo trước, và vẫn phải chạy eval khi model đổi; nó không thay việc có người nhận thông báo.",
+  "concept_vi": "Danh mục phụ thuộc ghi mỗi phụ thuộc: ai sở hữu sau ngày nhận, credential ở đâu, khi nào hết hạn, thông báo gửi tới ai, việc phải làm.",
+  "tip_vi": "Cột 'thông báo gửi tới' còn trỏ về bên làm là dấu hiệu kinh điển của phụ thuộc chưa chuyển giao."
+ }
+},
+{
+ "id": "D6.3-005",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "multi",
+ "topic": "Builder-owned dependencies",
+ "difficulty": 3,
+ "q_en": "A city government is taking over a permit-intake assistant from a consultancy. The consultancy's engagement ends 60 days after go-live, after which consultancy staff lose all access to city systems and the city loses access to consultancy systems. The receiving team reviews the dependency inventory below.\n```\n# | dependency               | where it lives / auth\n1 | Permit DB MCP server     | service acct svc-jmorales@consultancy\n2 | Prompt repo + history    | github.com/consultancy/permit-prompts\n3 | API keys                 | city secret vault, rotated by city IT\n4 | Status page subscription | city-ops on-call mailbox\n5 | Grafana dashboards       | city cloud tenant, city SSO\n```\nWhich TWO entries will block the city's team once the engagement ends? (Choose TWO.)",
+ "q_vi": "Một chính quyền thành phố nhận vận hành trợ lý tiếp nhận hồ sơ cấp phép từ một công ty tư vấn. Hợp đồng tư vấn kết thúc 60 ngày sau go-live; sau đó nhân viên tư vấn mất mọi quyền truy cập hệ thống của thành phố, và thành phố cũng mất quyền vào hệ thống của công ty tư vấn. Đội bên nhận rà danh mục phụ thuộc (xem artifact phía trên). Hai mục nào sẽ chặn đội của thành phố khi hợp đồng kết thúc? (Chọn HAI.)",
+ "options": [
+  {"en": "Entry 1, because the MCP server authenticates as a service account named after a consultancy employee.", "vi": "Mục 1, vì MCP server xác thực bằng tài khoản dịch vụ đặt theo tên một nhân viên công ty tư vấn."},
+  {"en": "Entry 2, because the prompt history the city needs for rollback lives in the consultancy's repository.", "vi": "Mục 2, vì lịch sử prompt mà thành phố cần để rollback nằm trong repo của công ty tư vấn."},
+  {"en": "Entry 3, because API keys rotated by city IT will stop matching the consultancy's original configuration.", "vi": "Mục 3, vì API key do IT thành phố xoay sẽ không còn khớp với cấu hình gốc của công ty tư vấn."},
+  {"en": "Entry 4, because a status page subscription should belong to the vendor that designed the system.", "vi": "Mục 4, vì đăng ký trang trạng thái nên thuộc về bên đã thiết kế hệ thống."},
+  {"en": "Entry 5, because dashboards should be rebuilt from scratch by every new operations team.", "vi": "Mục 5, vì mỗi đội vận hành mới nên tự dựng lại dashboard từ đầu."}
+ ],
+ "answer": [0, 1],
+ "keywords": ["service account named after a consultancy employee", "prompt history"],
+ "explain": {
+  "answer_vi": "Đáp án: A, B — Tài khoản dịch vụ của MCP server và repo prompt vẫn nằm trong tay bên tư vấn.",
+  "why_correct_vi": "Khi hợp đồng kết thúc, mọi thứ còn thuộc bên tư vấn sẽ mất. Tài khoản dịch vụ mang tên một nhân viên tư vấn có thể bị vô hiệu khi người đó nghỉ hay khi bên tư vấn rút quyền, làm MCP server ngừng xác thực. Repo prompt và lịch sử của nó là thứ đội nhận cần để rollback và iteration; nằm trong GitHub của bên tư vấn thì thành phố không còn truy cập. Danh mục phụ thuộc phải ghi chủ sở hữu mới và việc phải làm: tạo lại tài khoản dịch vụ, xoay key, chuyển repo giữ nguyên lịch sử.",
+  "why_wrong_vi": "C: key nằm trong vault của thành phố và do thành phố xoay là trạng thái đúng. D: thông báo trạng thái đã tới hộp thư trực của thành phố, đúng chỗ. E: dashboard đã ở tenant và SSO của thành phố, không cần dựng lại.",
+  "concept_vi": "Phụ thuộc cần chuyển chủ trước ngày nhận gồm tài khoản, credential, model đã pin, dashboard, repo và nơi nhận thông báo.",
+  "tip_vi": "Với mỗi dòng hỏi: sau ngày bên làm rời đi, ai còn truy cập được? Nếu câu trả lời là bên làm thì đó là chỗ chặn."
+ }
+},
+{
+ "id": "D6.3-006",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Incomplete runbook alert entry",
+ "difficulty": 2,
+ "q_en": "A telehealth company's triage-chat assistant is handed to its in-house SRE team. During a dry run the on-call engineer is paged by the alert \"API error rate above 4% for 10 minutes\". The runbook's whole entry for this alert is: \"Check the API. Roll back the prompt if needed.\" The engineer cannot tell whether the errors are throttling, overload, or a spend limit, does not know who to call after half an hour, does not know which prompt version is safe or who may approve a rollback, and cannot find the dashboard. Which revision closes the gap?",
+ "q_vi": "Trợ lý chat phân loại của một công ty khám bệnh từ xa được bàn giao cho đội SRE nội bộ. Trong buổi trực thử, kỹ sư trực nhận alert \"Tỉ lệ lỗi API trên 4% trong 10 phút\". Toàn bộ phần xử lý alert này trong runbook là: \"Kiểm tra API. Rollback prompt nếu cần.\" Kỹ sư không biết lỗi là do bị giới hạn, quá tải hay chạm spend limit, không biết gọi ai sau nửa giờ, không biết bản prompt nào an toàn hay ai được duyệt rollback, và không tìm thấy dashboard. Bản sửa nào lấp được chỗ thiếu?",
+ "options": [
+  {"en": "Rewrite the entry with triage by error type, an escalation path with a time threshold, a rollback procedure naming version and approver, and a dashboard link.", "vi": "Viết lại mục này với triage theo loại lỗi, đường escalation có mốc thời gian, quy trình rollback nêu rõ bản và người duyệt, và link tới dashboard."},
+  {"en": "Raise the alert threshold to 10% so that the on-call engineer is paged only for outages that clearly need action, and add a weekly review of the alerts.", "vi": "Nâng ngưỡng alert lên 10% để kỹ sư trực chỉ bị gọi khi sự cố rõ ràng cần xử lý, và thêm buổi xem lại alert hằng tuần."},
+  {"en": "Add the vendor's lead engineer to the pager rotation for this alert until the SRE team feels confident, with a phone number for after-hours calls.", "vi": "Thêm kỹ sư chính bên làm vào lịch nhận page cho alert này tới khi đội SRE thấy tự tin, kèm số điện thoại để gọi ngoài giờ."},
+  {"en": "Replace the runbook text with a link to the Anthropic API error documentation so the engineer can look up any code, which lists every status code with its meaning.", "vi": "Thay nội dung runbook bằng link tới tài liệu lỗi của Anthropic API để kỹ sư tự tra từng mã lỗi, trang này liệt kê mọi mã trạng thái kèm ý nghĩa."}
+ ],
+ "answer": [0],
+ "keywords": ["triage by error type", "escalation path", "rollback procedure"],
+ "explain": {
+  "answer_vi": "Đáp án: A — Mỗi alert cần đủ bốn phần: triage, escalation, rollback và link dashboard/log.",
+  "why_correct_vi": "Bốn chỗ kỹ sư bị kẹt khớp đúng bốn phần còn thiếu của một mục runbook dùng được: triage để biết đang gặp loại lỗi nào, đường escalation có mốc thời gian, quy trình rollback nêu bản prompt nằm ở đâu và ai duyệt, và link tới dashboard cùng log. Thiếu phần nào thì người trực kẹt ở đúng phần đó.",
+  "why_wrong_vi": "B: nâng ngưỡng chỉ làm alert kêu ít hơn, khi nó kêu thì người trực vẫn không biết làm gì. C: dựa vào người bên làm là giữ phụ thuộc chưa chuyển giao, và họ sẽ rời dự án. D: tài liệu lỗi chung không nói đường escalation, bản prompt an toàn hay dashboard của hệ thống này.",
+  "concept_vi": "Runbook đủ dùng khi mỗi alert có triage, escalation path, rollback procedure và link tới dashboard, log liên quan.",
+  "tip_vi": "Runbook 'có alert' chưa phải runbook đủ; đề hay đưa một dòng xử lý mơ hồ và hỏi phần nào thiếu."
+ }
+},
+{
+ "id": "D6.3-007",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Escalation path after warranty",
+ "difficulty": 2,
+ "q_en": "An energy utility receives an outage-notification assistant. The vendor's warranty support ends on 31 March. The runbook excerpt below was reviewed by the utility's on-call lead, who will be on shift alone overnight from April onward.\n```\nALERT 3  Outage SMS drafts failing > 2% for 15 min\nDashboard: grafana.util/outage-assistant/drafts  Logs: outage-api\nTriage: 1) status page incident? 2) 429 w/ retry-after? 3) 529?\nRollback: set PROMPT_REV to previous tag in repo util-prompts; ops manager approves\nEscalation: contact vendor support (support@vendor.example)\n```\nWhat does the handoff still need?",
+ "q_vi": "Một công ty điện lực nhận trợ lý soạn thông báo mất điện. Bảo hành của bên làm kết thúc ngày 31/3. Trưởng ca trực của công ty đã đọc trích đoạn runbook (xem artifact phía trên); từ tháng 4 người này sẽ trực đêm một mình. Gói bàn giao còn cần bổ sung gì?",
+ "options": [
+  {"en": "A deeper triage tree covering every documented API error code, ordered by how often each occurred in the pilot, with a branch for each retry outcome.", "vi": "Cây triage sâu hơn, phủ mọi mã lỗi API đã được tài liệu hoá, xếp theo tần suất gặp trong pilot, với một nhánh cho từng kết quả retry."},
+  {"en": "An escalation path with internal named roles and a time threshold, the vendor only until 31 March, and Anthropic support with request IDs.", "vi": "Đường escalation có vai trò nội bộ cụ thể và mốc thời gian, bên làm chỉ tới 31/3, và Anthropic support kèm request ID."},
+  {"en": "A second rollback option that restores the previous model version as well as the previous prompt revision, with a second approver for each change.", "vi": "Thêm phương án rollback thứ hai, khôi phục cả bản model trước lẫn bản prompt trước, với người duyệt thứ hai cho mỗi thay đổi."},
+  {"en": "An extended warranty clause so that vendor support remains the escalation contact for another full year.", "vi": "Điều khoản gia hạn bảo hành để bên làm tiếp tục là đầu mối escalation thêm một năm nữa."}
+ ],
+ "answer": [1],
+ "keywords": ["escalation path", "time threshold", "request IDs"],
+ "explain": {
+  "answer_vi": "Đáp án: B — Escalation chỉ trỏ về bên làm, mà từ tháng 4 bên làm không còn hỗ trợ.",
+  "why_correct_vi": "Triage, rollback và link đã đủ; phần escalation là chỗ hở. Sau 31/3 người trực đêm gọi bên làm sẽ không có ai trả lời. Đường escalation phải có người nội bộ cụ thể theo vai trò và mốc thời gian (bao lâu chưa xử lý được thì gọi ai), ghi rõ bên làm chỉ là đầu mối tới hết bảo hành, và cách báo Anthropic support kèm request_id của các lỗi.",
+  "why_wrong_vi": "A: triage đã phân được các loại lỗi chính; thêm nhánh không giải quyết việc không có ai để gọi. C: rollback đã có quy trình và người duyệt; đổi cả model là việc khác, không phải chỗ thiếu. D: gia hạn bảo hành chỉ dời phụ thuộc chứ không chuyển giao, đội nhận vẫn không tự vận hành được.",
+  "concept_vi": "Escalation path phải sống lâu hơn hợp đồng của bên làm: vai trò nội bộ, mốc thời gian, hạn của từng đầu mối bên ngoài.",
+  "tip_vi": "Đọc kỹ ngày tháng trong đề; một đầu mối hết hạn trước khi đội nhận tự trực là dấu hiệu chỗ thiếu."
+ }
+},
+{
+ "id": "D6.3-008",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Carrying the reference set forward",
+ "difficulty": 1,
+ "q_en": "An online-learning company receives an essay-feedback assistant from a contractor. The handoff says the eval framework exists and that the 240-item reference set, with graded expected feedback and the scoring rubric, \"remains available in the contractor's repository on request\". After handoff, the company's team plans to change the prompt every month based on telemetry and teacher complaints, and each change must meet the pass threshold before release. What should the handoff do with the reference set?",
+ "q_vi": "Một công ty học trực tuyến nhận trợ lý nhận xét bài luận từ một nhà thầu. Gói bàn giao ghi có eval framework và bộ reference set 240 mục, kèm nhận xét mong đợi đã chấm và rubric chấm điểm, \"vẫn có trong repo của nhà thầu, cần thì yêu cầu\". Sau bàn giao, đội của công ty định sửa prompt mỗi tháng dựa trên telemetry và phản ánh của giáo viên, và mỗi thay đổi phải đạt ngưỡng trước khi phát hành. Gói bàn giao nên xử lý reference set thế nào?",
+ "options": [
+  {"en": "Leave it with the contractor and have the company's team build a fresh reference set at the start of each monthly cycle.", "vi": "Để lại ở nhà thầu, đội của công ty tự dựng reference set mới vào đầu mỗi vòng hằng tháng."},
+  {"en": "Replace it with a weekly survey of teacher satisfaction, which reflects real use better than a fixed set of essays.", "vi": "Thay bằng khảo sát mức hài lòng của giáo viên hằng tuần, phản ánh việc dùng thật tốt hơn một bộ bài cố định."},
+  {"en": "Move it into the company's repository with expected outputs and the rubric, and extend it across cycles as new essay types appear.", "vi": "Chuyển vào repo của công ty kèm output mong đợi và rubric, rồi bổ sung qua các vòng khi gặp loại bài luận mới."},
+  {"en": "Keep it in the contractor's repository but grant the company read-only access for the remainder of the warranty period.", "vi": "Giữ trong repo của nhà thầu nhưng cho công ty quyền chỉ đọc tới hết thời gian bảo hành."}
+ ],
+ "answer": [2],
+ "keywords": ["Move it into the company's repository", "extend it across cycles"],
+ "explain": {
+  "answer_vi": "Đáp án: C — Reference set phải đi theo hệ thống sang bên nhận và được mang qua các vòng iteration.",
+  "why_correct_vi": "Mỗi thay đổi hằng tháng phải đạt ngưỡng trên reference set, nên đội nhận cần sở hữu bộ này cùng output mong đợi và rubric. Đây là một phần của thực hành giữ liên tục qua vòng đời: mang eval framework và reference set qua các vòng, thêm mục mới khi gặp loại đầu vào mới, không dựng lại từ đầu.",
+  "why_wrong_vi": "A: dựng lại mỗi vòng làm mất khả năng so sánh giữa các vòng và tốn công. B: khảo sát hài lòng là tín hiệu bổ sung, không thay được bộ chấm cố định để chặn regression trước khi phát hành. D: quyền đọc tạm thời vẫn là phụ thuộc vào bên làm và hết hạn cùng bảo hành.",
+  "concept_vi": "Continuity practices: mang eval framework, reference set và lessons learned qua các giai đoạn để đội nhận tự iteration.",
+  "tip_vi": "'Cần thì yêu cầu bên làm' là cụm từ báo hiệu phụ thuộc chưa chuyển giao."
+ }
+},
+{
+ "id": "D6.3-009",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "single",
+ "topic": "Iteration versus design cycle",
+ "difficulty": 3,
+ "q_en": "Three months after a hotel group took over its guest-request assistant, the guest-relations director asks that the assistant automatically issue room-rate refunds up to 150 USD without staff approval. Today the assistant's ticket tool only creates a refund request that a duty manager approves in the property system, and that tool's contract with the property system has no payment fields. The operations team's runbook says monthly changes go through the eval framework and must meet the 93% reference-set threshold. How should the team treat this request?",
+ "q_vi": "Ba tháng sau khi một tập đoàn khách sạn nhận vận hành trợ lý xử lý yêu cầu của khách, giám đốc quan hệ khách hàng đề nghị trợ lý tự hoàn tiền phòng tới 150 USD mà không cần nhân viên duyệt. Hiện tool tạo phiếu của trợ lý chỉ tạo một yêu cầu hoàn tiền để quản lý ca duyệt trên hệ thống khách sạn, và contract của tool đó với hệ thống khách sạn không có trường thanh toán nào. Runbook của đội vận hành ghi rằng thay đổi hằng tháng đi qua eval framework và phải đạt ngưỡng 93% trên reference set. Đội nên xử lý đề nghị này thế nào?",
+ "options": [
+  {"en": "Treat it as a normal monthly iteration: update the prompt, run the reference set, and release if it meets 93%.", "vi": "Coi là một vòng iteration bình thường: sửa prompt, chạy reference set, đạt 93% thì phát hành."},
+  {"en": "Add a runbook step telling duty managers to approve refunds under 150 USD without reading them, keeping the tool unchanged.", "vi": "Thêm bước vào runbook dặn quản lý ca duyệt các khoản dưới 150 USD mà không cần đọc, giữ nguyên tool."},
+  {"en": "Reject it permanently, since the handoff package defines the system's scope and cannot be revisited after sign-off.", "vi": "Từ chối vĩnh viễn, vì gói bàn giao đã định phạm vi hệ thống và không thể xem lại sau khi ký."},
+  {"en": "Return to a design cycle with a new ADR, since it changes the tool's responsibility and its contract with the property system.", "vi": "Quay lại một vòng thiết kế với ADR mới, vì nó đổi trách nhiệm của tool và contract với hệ thống khách sạn."}
+ ],
+ "answer": [3],
+ "keywords": ["design cycle", "new ADR"],
+ "explain": {
+  "answer_vi": "Đáp án: D — Đổi tool từ tạo yêu cầu sang ra quyết định chi tiền là đổi trách nhiệm thành phần và contract, phải quay lại thiết kế.",
+  "why_correct_vi": "Kiến trúc hiện tại chỉ đáp ứng được đề nghị này nếu đổi trách nhiệm của tool (từ tạo yêu cầu sang tự chi tiền) và đổi contract với hệ thống khách sạn (thêm trường thanh toán). Đó là tín hiệu phải mở một vòng thiết kế, cân nhắc lại điểm duyệt của người cho hành động tài chính và ghi bằng ADR mới, thay vì đi qua quy trình iteration hằng tháng.",
+  "why_wrong_vi": "A: eval trên reference set đo chất lượng câu trả lời, không xét được thay đổi trách nhiệm và contract; prompt cũng không tạo ra trường thanh toán. B: duyệt không đọc là rubber-stamp, vẫn không đổi kiến trúc mà lại bỏ kiểm soát. C: gói bàn giao không đóng băng hệ thống; yêu cầu mới hợp lệ thì đi qua vòng thiết kế.",
+  "concept_vi": "Chỉnh ngưỡng alert, sửa câu chữ, làm rõ runbook là iteration; đổi trách nhiệm của thành phần hay contract chính là quay lại design cycle.",
+  "tip_vi": "Hỏi: muốn đáp ứng có phải đổi contract hay trách nhiệm của một thành phần không? Có thì là thiết kế mới, không phải iteration."
+ }
+},
+{
+ "id": "D6.3-010",
+ "domain": 6,
+ "objective": "D6.3",
+ "type": "multi",
+ "topic": "Operational changes post-handoff",
+ "difficulty": 2,
+ "q_en": "A telecom operator's support-billing assistant has been in operation for two months under the in-house team that received it. The team's process says operational changes follow the monthly iteration loop (telemetry review, eval run against the reference set, release), while changes that alter a component's responsibility or a main contract need a design cycle and a new ADR. Five change requests are queued for next month. Which TWO can proceed through the iteration loop? (Choose TWO.)",
+ "q_vi": "Trợ lý hỗ trợ cước của một nhà mạng đã chạy hai tháng dưới đội nội bộ nhận bàn giao. Quy trình của đội ghi: thay đổi vận hành đi theo vòng iteration hằng tháng (xem telemetry, chạy eval trên reference set, phát hành), còn thay đổi làm đổi trách nhiệm của một thành phần hay một contract chính thì cần vòng thiết kế và ADR mới. Có năm đề nghị thay đổi đang chờ cho tháng sau. Hai đề nghị nào đi được qua vòng iteration? (Chọn HAI.)",
+ "options": [
+  {"en": "Raise the latency alert threshold from 3 s to 4 s after a month of false pages during known batch jobs.", "vi": "Nâng ngưỡng alert độ trễ từ 3 s lên 4 s sau một tháng bị gọi nhầm trong các đợt batch đã biết."},
+  {"en": "Let the assistant apply bill credits directly in the billing system instead of opening a credit ticket for an agent.", "vi": "Cho trợ lý tự ghi khoản giảm cước thẳng vào hệ thống cước thay vì mở phiếu cho nhân viên."},
+  {"en": "Reword the fallback template customers see when the API is unavailable, after complaints that it sounds abrupt.", "vi": "Sửa câu chữ tin nhắn dự phòng khách thấy khi API không dùng được, sau phản ánh rằng nó cộc lốc."},
+  {"en": "Add a new MCP tool that changes a customer's tariff plan in the provisioning system on request.", "vi": "Thêm một MCP tool mới đổi gói cước của khách trong hệ thống cấp dịch vụ khi khách yêu cầu."},
+  {"en": "Split the single assistant into an orchestrator with separate billing and network-fault subagents.", "vi": "Tách trợ lý thành một orchestrator với các subagent riêng cho cước và lỗi mạng."}
+ ],
+ "answer": [0, 2],
+ "keywords": ["Raise the latency alert threshold", "Reword the fallback template"],
+ "explain": {
+  "answer_vi": "Đáp án: A, C — Chỉnh ngưỡng alert và sửa câu chữ tin nhắn mẫu là thay đổi vận hành.",
+  "why_correct_vi": "Nâng ngưỡng alert để bớt báo nhầm và sửa câu chữ của tin nhắn dự phòng không đổi trách nhiệm của thành phần nào, cũng không đổi contract với hệ thống khác. Chúng đi được qua vòng iteration bình thường, kèm chạy eval khi thay đổi chạm vào output.",
+  "why_wrong_vi": "B: chuyển từ mở phiếu sang tự ghi giảm cước là đổi trách nhiệm của thành phần và contract với hệ thống cước. D: tool mới ghi vào hệ thống cấp dịch vụ là contract mới và hành động có tác động thật. E: đổi sang orchestrator và subagent là đổi kiến trúc, cần ADR mới.",
+  "concept_vi": "Ranh giới giữa iteration và design cycle: không đổi trách nhiệm, không đổi contract thì là iteration; đổi một trong hai thì quay lại thiết kế.",
+  "tip_vi": "Đừng nghĩ mọi thay đổi sau bàn giao đều cần ADR; làm quá tay cũng sai như làm thiếu."
+ }
+}
+]

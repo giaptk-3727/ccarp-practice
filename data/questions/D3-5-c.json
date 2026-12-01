@@ -1,0 +1,308 @@
+[
+ {
+  "id": "D3.5-016",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Search result blocks for citations",
+  "difficulty": 2,
+  "q_en": "A law firm's knowledge team built a retrieval tool over its private precedent library. The tool currently returns the top chunks to Claude as one plain-text string, and partners complain that answers cannot be traced back to the precedent file and section they came from. The firm does not want queries sent to any external search index. Partners want each statement in an answer to show its source, in the same way web-search answers show sources. What should the tool return?",
+  "q_vi": "Đội tri thức của một hãng luật đã dựng tool truy xuất trên thư viện án lệ nội bộ. Tool hiện trả các đoạn đầu về cho Claude dưới dạng một chuỗi văn bản thường, và các luật sư thành viên phàn nàn rằng câu trả lời không lần ngược được về hồ sơ án lệ và mục đã dùng. Hãng không muốn gửi câu truy vấn tới bất kỳ index tìm kiếm bên ngoài nào. Họ muốn mỗi nhận định trong câu trả lời hiện nguồn, giống như câu trả lời có dùng web search. Tool nên trả về gì?",
+  "options": [
+   {
+    "en": "The same plain-text string, plus a system-prompt instruction asking Claude to name the file each fact came from.",
+    "vi": "Vẫn chuỗi văn bản như cũ, thêm chỉ dẫn trong system prompt yêu cầu Claude nêu tên file của từng dữ kiện."
+   },
+   {
+    "en": "Results from the hosted web search tool restricted to the firm's domain, so sources appear automatically.",
+    "vi": "Kết quả từ tool web search được giới hạn trong tên miền của hãng, để nguồn tự xuất hiện."
+   },
+   {
+    "en": "One search result block per chunk with source, title and content, with citations enabled on every block.",
+    "vi": "Mỗi đoạn là một search result block có source, title và content, bật citations cho mọi block."
+   },
+   {
+    "en": "A JSON object listing chunk IDs, so the front end can look up the source after the answer is generated.",
+    "vi": "Một đối tượng JSON liệt kê ID của các đoạn, để front end tra nguồn sau khi câu trả lời được sinh ra."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "search result block",
+   "citations enabled on every block"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Trả về search result block (source, title, content) có bật citations để Claude trích nguồn từ thư viện riêng.",
+   "why_correct_vi": "Search result block cho phép Claude trích nguồn từ bộ tài liệu riêng giống như kết quả web search, mà không gửi truy vấn tới index bên ngoài. Citations của search result mặc định tắt, nên phải bật cho từng block, và mọi block trong cùng request phải cùng bật hoặc cùng tắt.",
+   "why_wrong_vi": "A: lời dặn trong prompt không tạo ra trích dẫn có cấu trúc gắn với văn bản nguồn; model vẫn có thể ghi sai file. B: thư viện án lệ là nội bộ, không có trên web, và hãng không muốn gửi truy vấn ra ngoài. D: front end không biết câu nào dựa trên đoạn nào, nên không gắn được nguồn cho từng nhận định.",
+   "concept_vi": "Search result block dùng khi muốn trích nguồn kiểu kết quả tìm kiếm từ tool truy xuất của mình; citations trên document dùng khi muốn trỏ đúng câu trong tài liệu đã nạp.",
+   "tip_vi": "Muốn trích nguồn cho từng nhận định thì chọn cơ chế có cấu trúc của API, không chọn lời dặn trong prompt."
+  }
+ },
+ {
+  "id": "D3.5-017",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Fits window is not enough",
+  "difficulty": 3,
+  "q_en": "A video-game studio wants a lore assistant for its writers. The design proposal is excerpted below.\n```\nADR-031 (draft): Lore assistant retrieval\nCorpus: world bible, quest scripts, character sheets ~ 720K tokens; edited weekly\nUsage: ~900 questions/day from 60 writers; answer target 10 s\nDecision: send the entire corpus with every request, since the chosen\n          model's context window is 1M tokens. No index to maintain.\nConsequences: none significant.\n```\nAs the reviewing architect, what is the main problem with this decision?",
+  "q_vi": "Một studio game muốn có trợ lý về cốt truyện (lore) cho đội biên kịch. Đoạn trích đề xuất thiết kế nằm trong artifact (xem artifact phía trên). Với vai trò kiến trúc sư review, vấn đề chính của quyết định này là gì?",
+  "options": [
+   {
+    "en": "Fitting in the window is not enough: at 720K tokens, accuracy loss and cost favour an index with retrieval.",
+    "vi": "Vừa trong cửa sổ là chưa đủ: ở mức 720K token, độ chính xác giảm và chi phí cho thấy nên dùng index với truy xuất."
+   },
+   {
+    "en": "The corpus is edited weekly, so it must use agentic search because any index would always be stale.",
+    "vi": "Bộ tài liệu sửa hằng tuần nên phải dùng agentic search, vì index nào cũng sẽ luôn cũ."
+   },
+   {
+    "en": "The decision is sound, but it should record that the largest model tier is required for windows of 1M tokens.",
+    "vi": "Quyết định hợp lý, chỉ cần ghi thêm rằng phải dùng bậc model lớn nhất cho context 1 triệu token."
+   },
+   {
+    "en": "The decision is sound once prompt caching is enabled, since caching removes the accuracy concerns of long prompts.",
+    "vi": "Quyết định hợp lý khi bật prompt caching, vì caching loại bỏ lo ngại về độ chính xác của prompt dài."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "fitting in the window is not enough",
+   "index with retrieval"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — 720.000 token vượt xa ngưỡng nạp cả bộ; context rot và chi phí mỗi request khiến nên dựng index.",
+   "why_correct_vi": "ADR lấy lý do 'vừa window 1M' để nạp cả bộ, và ghi 'không có hệ quả đáng kể'. Thực tế context càng dài thì độ chính xác và khả năng nhớ thông tin càng giảm, và prompt dài có thể bị tính giá cao hơn; 900 request mỗi ngày nhân lên rất lớn. Bộ tài liệu này vượt xa mức khoảng 200.000 token, nên cần index, đổi lại phải dựng lại index hằng tuần.",
+   "why_wrong_vi": "B: sửa hằng tuần đủ chậm để dựng lại index; agentic search hợp khi tài liệu đổi liên tục. C: không xử lý được vấn đề độ chính xác và chi phí, lại đưa ra điều kiện về bậc model không có căn cứ. D: caching giảm chi phí và độ trễ của phần lặp lại, không sửa được việc độ chính xác giảm khi context dài.",
+   "concept_vi": "Context window lớn không làm full-corpus thành mặc định; context rot và giá theo độ dài prompt giới hạn cách này ở bộ tài liệu nhỏ.",
+   "tip_vi": "ADR ghi 'Consequences: none' thường là dấu hiệu bỏ sót đánh đổi; tìm đánh đổi bị giấu đó."
+  }
+ },
+ {
+  "id": "D3.5-018",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "multi",
+  "topic": "Matching corpora to architectures",
+  "difficulty": 3,
+  "q_en": "A telecom operator is planning retrieval for four data sources used by its network operations assistant.\n```\nsource                          size / change          typical question\nS1 interconnect tariff rulebook  ~85K tokens / yearly   'what rate applies to X?' (must quote)\nS2 outage ticket database        SQL schema / live      'how many P1 outages per region in May?'\nS3 vendor equipment manuals      ~40M tokens / monthly  alarm codes, symptoms; answer <= 5 s\nS4 network automation repo       ~150 commits/day       'where is this BGP policy set?' (minutes OK)\n```\nWhich THREE source-to-architecture assignments are appropriate? (Choose THREE.)",
+  "q_vi": "Một nhà mạng viễn thông đang lên kế hoạch truy xuất cho bốn nguồn dữ liệu của trợ lý vận hành mạng (xem artifact phía trên). BA cách gán nguồn với kiến trúc nào là phù hợp? (Chọn BA.)",
+  "options": [
+   {
+    "en": "S1: load the full rulebook into the prompt with prompt caching and citations.",
+    "vi": "S1: nạp nguyên bộ quy tắc giá cước vào prompt kèm prompt caching và citations."
+   },
+   {
+    "en": "S2: give the assistant a tool that runs read-only queries against the ticket database.",
+    "vi": "S2: cho trợ lý một tool chạy truy vấn chỉ đọc trên CSDL ticket."
+   },
+   {
+    "en": "S3: a pre-built hybrid index with contextual retrieval and a reranker fallback path.",
+    "vi": "S3: index tìm lai dựng sẵn, có contextual retrieval và đường dự phòng khi reranker lỗi."
+   },
+   {
+    "en": "S4: a pre-built vector index refreshed nightly, so answers return in under 5 seconds.",
+    "vi": "S4: vector index dựng sẵn làm mới mỗi đêm, để câu trả lời có trong dưới 5 giây."
+   },
+   {
+    "en": "S2: export tickets to text and embed them so outage counts can be retrieved semantically.",
+    "vi": "S2: xuất ticket thành văn bản rồi tạo embedding để truy xuất số sự cố theo ngữ nghĩa."
+   }
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "keywords": [
+   "full rulebook",
+   "read-only queries",
+   "pre-built hybrid index"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B, C — S1 nhỏ, tĩnh: nạp cả bộ; S2 đếm trên dữ liệu có schema: structured query; S3 lớn, cần nhanh: RAG dựng sẵn.",
+   "why_correct_vi": "S1 khoảng 85.000 token, đổi mỗi năm và cần trích nguyên văn, hợp với full-corpus có caching và citations. S2 là câu hỏi đếm trên dữ liệu có schema, nên dùng tool truy vấn. S3 40 triệu token, cần 5 giây, có mã cảnh báo: index tìm lai, contextual retrieval và đường dự phòng.",
+   "why_wrong_vi": "D: S4 đổi khoảng 150 commit mỗi ngày nên index mỗi đêm luôn cũ, và người hỏi chờ được vài phút; hợp với agentic search. E: đếm sự cố bằng truy xuất ngữ nghĩa không cho con số chính xác.",
+   "concept_vi": "Một hệ thống có thể dùng nhiều kiến trúc truy xuất cùng lúc; mỗi nguồn chọn theo kích thước, tốc độ thay đổi, kiểu câu hỏi và giới hạn độ trễ.",
+   "tip_vi": "Gán từng dòng theo thứ tự: structured? nhỏ và tĩnh? đổi liên tục và chờ được? còn lại là RAG dựng sẵn."
+  }
+ },
+ {
+  "id": "D3.5-019",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Contextual retrieval cost control",
+  "difficulty": 1,
+  "q_en": "An edtech company plans contextual retrieval for 12 million tokens of course textbooks. For every chunk, Claude must read the whole source textbook to write a short context for that chunk, and finance is worried that re-sending the same textbook for every one of its chunks will make the one-time indexing job too expensive. Which technique most directly keeps this one-time cost manageable?",
+  "q_vi": "Một công ty edtech định dùng contextual retrieval cho 12 triệu token giáo trình. Với mỗi đoạn, Claude phải đọc cả cuốn giáo trình gốc để viết đoạn ngữ cảnh ngắn cho đoạn đó, và bộ phận tài chính lo việc gửi lại cùng một cuốn sách cho từng đoạn của nó sẽ làm job dựng index một lần trở nên quá đắt. Kỹ thuật nào giữ chi phí làm một lần này ở mức chấp nhận được một cách trực tiếp nhất?",
+  "options": [
+   {
+    "en": "Generate contexts only from the chunk itself, without the textbook, to avoid re-reading it.",
+    "vi": "Sinh ngữ cảnh chỉ từ chính đoạn đó, không kèm giáo trình, để khỏi đọc lại sách."
+   },
+   {
+    "en": "Skip the context step and compensate by retrieving twice as many chunks per question.",
+    "vi": "Bỏ bước sinh ngữ cảnh và bù lại bằng cách lấy gấp đôi số đoạn cho mỗi câu hỏi."
+   },
+   {
+    "en": "Use prompt caching so each textbook is written to the cache once and reused for all its chunks.",
+    "vi": "Dùng prompt caching để mỗi cuốn giáo trình chỉ ghi vào cache một lần rồi dùng lại cho mọi đoạn của nó."
+   },
+   {
+    "en": "Ask Claude to write the contexts during each student question instead of at indexing time.",
+    "vi": "Cho Claude viết ngữ cảnh trong lúc học viên hỏi, thay vì lúc dựng index."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "prompt caching",
+   "reused for all its chunks"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Prompt caching: mỗi tài liệu nạp vào cache một lần, các lượt sinh ngữ cảnh cho từng đoạn đọc lại từ cache.",
+   "why_correct_vi": "Phần giáo trình giống hệt nhau giữa các lượt sinh ngữ cảnh cho các đoạn của cùng một cuốn, nên đặt nó làm phần đầu được cache. Các lượt sau chỉ trả giá đọc cache, nên chi phí làm một lần giảm mạnh. Vẫn nên tính lại theo giá của model thật sự dùng trước khi chạy cho cả bộ.",
+   "why_wrong_vi": "A: không có tài liệu thì Claude không biết đoạn thuộc chương, chủ đề nào, mất đúng giá trị của contextual retrieval. B: lấy nhiều đoạn hơn không bù được việc đoạn đúng thiếu ngữ cảnh, lại tăng chi phí mỗi câu hỏi. D: đẩy việc nặng sang lúc hỏi làm tăng độ trễ và chi phí cho mọi câu hỏi.",
+   "concept_vi": "Chi phí contextual retrieval là chi phí làm một lần lúc dựng index; prompt caching cho tài liệu nguồn giữ chi phí này thấp.",
+   "tip_vi": "Thấy cùng một nội dung lớn được gửi lặp lại nhiều lần thì nghĩ ngay tới prompt caching."
+  }
+ },
+ {
+  "id": "D3.5-020",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Short self-contained records",
+  "difficulty": 2,
+  "q_en": "A property-and-casualty insurer is building one index over two sources: 700 underwriting guidelines (long, structured documents with chapters) and 3.2 million adjuster notes, each 100-300 tokens, already tagged with policy number, peril type and loss date. The draft plan runs contextual-retrieval context generation on every chunk from both sources. Finance flags the cost of generating contexts for millions of notes. What is the best adjustment?",
+  "q_vi": "Một hãng bảo hiểm phi nhân thọ dựng một index trên hai nguồn: 700 hướng dẫn thẩm định (tài liệu dài, có chương mục) và 3,2 triệu ghi chú của chuyên viên giám định, mỗi ghi chú 100-300 token, đã gắn sẵn số hợp đồng, loại rủi ro và ngày tổn thất. Kế hoạch nháp chạy bước sinh ngữ cảnh của contextual retrieval cho mọi đoạn của cả hai nguồn. Tài chính cảnh báo chi phí sinh ngữ cảnh cho hàng triệu ghi chú. Điều chỉnh nào tốt nhất?",
+  "options": [
+   {
+    "en": "Drop contextual retrieval for both sources and rely on embeddings alone to keep the plan simple and cheap.",
+    "vi": "Bỏ contextual retrieval cho cả hai nguồn và chỉ dựa vào embedding để giữ kế hoạch đơn giản và rẻ."
+   },
+   {
+    "en": "Concatenate notes into 8,000-token blocks so that far fewer contexts need to be generated overall.",
+    "vi": "Ghép các ghi chú thành khối 8.000 token để cần sinh ít ngữ cảnh hơn nhiều."
+   },
+   {
+    "en": "Generate contexts for a random 10% sample of notes and for all of the guideline chunks.",
+    "vi": "Sinh ngữ cảnh cho mẫu ngẫu nhiên 10% ghi chú và cho toàn bộ các chunk hướng dẫn."
+   },
+   {
+    "en": "Keep each note as one chunk with its tags as metadata; apply contexts only to guideline chunks.",
+    "vi": "Giữ mỗi ghi chú là một chunk với tag làm metadata; chỉ áp dụng ngữ cảnh cho các chunk hướng dẫn."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "one chunk with its tags as metadata",
+   "only to guideline chunks"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Ghi chú ngắn đã đủ nghĩa và có metadata, mỗi ghi chú một đoạn; contextual retrieval chỉ cho hướng dẫn dài.",
+   "why_correct_vi": "Mỗi ghi chú tự nó đã là một ý trọn vẹn và đã gắn số hợp đồng, loại rủi ro, ngày tổn thất, nên không thiếu ngữ cảnh tài liệu. Đoạn cắt từ hướng dẫn dài mới là loại mất ngữ cảnh khi đứng riêng. Áp dụng có chọn lọc giữ chất lượng ở nơi cần mà tránh chi phí ở nơi không cần.",
+   "why_wrong_vi": "A: bỏ luôn cho hướng dẫn dài làm mất chất lượng ở đúng chỗ contextual retrieval có ích. B: ghép ghi chú không liên quan thành khối to làm embedding loãng và trộn nhiều hợp đồng vào một đoạn. C: chọn ngẫu nhiên tạo chất lượng không đều và vẫn tốn tiền cho việc không cần.",
+   "concept_vi": "Cách chia đoạn và làm giàu ngữ cảnh theo loại tài liệu: tài liệu dài có cấu trúc cần contextual retrieval; bản ghi ngắn tự đủ nghĩa dùng mỗi bản một đoạn kèm metadata.",
+   "tip_vi": "Không phải mọi kỹ thuật đều áp cho mọi nguồn; đáp án đúng thường áp có chọn lọc theo đặc điểm dữ liệu."
+  }
+ },
+ {
+  "id": "D3.5-021",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "multi",
+  "topic": "Mixed citation settings",
+  "difficulty": 2,
+  "q_en": "A media-monitoring startup's retrieval tool returns news-archive chunks to Claude. Answers come back without citations even though the team expected them. A captured tool result is shown below.\n```\ntool_result content:\n  [0] type=search_result  source=archive://2026/04/ap-1182  title=\"Port strike day 3\"\n      citations.enabled=true\n  [1] type=text  \"{source: archive://2026/04/rt-0931, text: 'Union rejects offer...'}\"\n  [2] type=search_result  source=archive://2026/04/bb-2210  title=\"Shipping delays\"\n      (citations not set)\n```\nWhich TWO changes are needed so every chunk can be cited? (Choose TWO.)",
+  "q_vi": "Tool truy xuất của một startup theo dõi báo chí trả các đoạn trong kho tin về cho Claude. Câu trả lời không có trích dẫn dù đội mong có. Một tool result đã chụp lại nằm trong artifact (xem artifact phía trên). HAI thay đổi nào cần làm để mọi đoạn đều trích dẫn được? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Return every chunk as a search_result block instead of packing some into plain text strings.",
+    "vi": "Trả mọi đoạn dưới dạng search_result block thay vì nhét một số đoạn vào chuỗi văn bản thường."
+   },
+   {
+    "en": "Set citations enabled on all search_result blocks in the request, not just some of them.",
+    "vi": "Bật citations cho tất cả search_result block trong request, không chỉ một số block."
+   },
+   {
+    "en": "Add a system-prompt rule telling Claude to always cite the archive source of each claim.",
+    "vi": "Thêm luật trong system prompt bảo Claude luôn trích nguồn trong kho cho mỗi nhận định."
+   },
+   {
+    "en": "Switch to the hosted web search tool so citation handling is managed automatically.",
+    "vi": "Chuyển sang tool web search có sẵn để việc trích dẫn được xử lý tự động."
+   },
+   {
+    "en": "Move all chunks into the system prompt so they are cached and cited together.",
+    "vi": "Đưa tất cả các đoạn vào system prompt để chúng được cache và trích dẫn cùng nhau."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "search_result block",
+   "citations enabled on all"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Mọi đoạn phải là search_result block, và mọi block trong request phải cùng bật citations.",
+   "why_correct_vi": "Artifact có hai lỗi. Đoạn [1] được nhét vào chuỗi text nên không có cấu trúc source, title, content để trích (A). Citations của search result mặc định tắt và mọi search result trong cùng request phải cùng bật hoặc cùng tắt; ở đây [0] bật, [2] không đặt (B).",
+   "why_wrong_vi": "C: lời dặn trong prompt không tạo được trích dẫn có cấu trúc. D: kho tin là dữ liệu riêng của startup, web search không thay được, và vấn đề nằm ở định dạng tool result. E: đưa vào system prompt bỏ mất cấu trúc search result và không giải quyết việc bật citations.",
+   "concept_vi": "Search result block có type search_result, source, title, content; citations mặc định tắt, phải bật nhất quán cho mọi block trong request.",
+   "tip_vi": "Đọc artifact theo từng dòng: mỗi dòng lệch chuẩn thường ứng với một đáp án đúng."
+  }
+ },
+ {
+  "id": "D3.5-022",
+  "domain": 3,
+  "objective": "D3.5",
+  "type": "single",
+  "topic": "Choosing embedding provider",
+  "difficulty": 3,
+  "q_en": "An agritech company is building a retrieval index over 6 million tokens of agronomy bulletins, pesticide labels and regional crop advisories. An engineer drafts the following note.\n```\nIndex plan v2\n- embeddings: use Anthropic's embedding endpoint (same vendor as the answering model)\n- if unavailable, pick the provider ranked #1 on a public leaderboard\n- eval: none planned; leaderboard rank is sufficient evidence\n```\nWhat should the reviewing architect require instead?",
+  "q_vi": "Một công ty agritech dựng index truy xuất trên 6 triệu token bản tin nông học, nhãn thuốc bảo vệ thực vật và khuyến cáo canh tác theo vùng. Một kỹ sư soạn ghi chú trong artifact (xem artifact phía trên). Kiến trúc sư review nên yêu cầu gì thay thế?",
+  "options": [
+   {
+    "en": "Keep the plan but add a fallback to keyword search in case Anthropic's embedding endpoint is rate-limited.",
+    "vi": "Giữ kế hoạch nhưng thêm dự phòng tìm theo từ khoá phòng khi endpoint embedding của Anthropic bị giới hạn tốc độ."
+   },
+   {
+    "en": "Compare several third-party embedding providers on a labeled set of its own queries, measuring misses.",
+    "vi": "So sánh nhiều nhà cung cấp embedding bên thứ ba trên bộ truy vấn của chính công ty đã gán nhãn, đo số lần hụt."
+   },
+   {
+    "en": "Skip embeddings and use full-corpus context, because embedding choice is too hard to validate properly.",
+    "vi": "Bỏ embedding và dùng toàn bộ kho làm context, vì việc chọn embedding quá khó để kiểm chứng đúng cách."
+   },
+   {
+    "en": "Accept the leaderboard choice, but have Claude rerank every result to compensate for any weakness it has.",
+    "vi": "Chấp nhận lựa chọn theo bảng xếp hạng, nhưng để Claude rerank mọi kết quả nhằm bù cho mọi điểm yếu của nó."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "several third-party embedding providers",
+   "own queries"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Anthropic không có model embedding riêng; thử vài nhà cung cấp trên dữ liệu và câu hỏi thật của công ty.",
+   "why_correct_vi": "Kế hoạch dựa trên một endpoint không tồn tại: Anthropic không cung cấp model embedding riêng, nên phải chọn nhà cung cấp bên thứ ba. Bảng xếp hạng chung không phản ánh văn bản nông học và tên hoạt chất; cách đúng là đo tỉ lệ đoạn đúng lọt vào top k trên bộ câu hỏi thật đã biết trước đoạn đúng.",
+   "why_wrong_vi": "A: vẫn giữ giả định sai về endpoint embedding và vẫn không có eval. C: 6 triệu token vượt xa mức nạp cả bộ; khó kiểm chứng không phải lý do bỏ index. D: rerank giúp sắp lại đoạn đã tìm, không cứu được đoạn đúng không được lấy ra, và vẫn không đo gì.",
+   "concept_vi": "Chọn thành phần truy xuất (embedding, chia đoạn, rerank) bằng đo trên dữ liệu của mình, với bộ câu hỏi có đáp án đoạn đúng biết trước.",
+   "tip_vi": "Cẩn thận đáp án nêu một API hay sản phẩm nghe hợp lý nhưng không có thật; và 'không eval' luôn là dấu hiệu sai."
+  }
+ }
+]

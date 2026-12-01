@@ -1,0 +1,427 @@
+[
+ {
+  "id": "D1.5-011",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Fix the cost driver first",
+  "difficulty": 2,
+  "q_en": "A payroll-services company runs a Claude assistant that answers employee questions about payslips. Finance has set a hard API ceiling of $11,000 a month. September's telemetry:\n```\nmetric                         value\nAPI spend                      $14.2k  (ceiling $11.0k)\nrequests                       410k\nduplicate requests             96k  (retry layer resent calls that had succeeded)\ncache read tokens              0\nanswer accuracy (weekly eval)  94%   (floor 92%)\n```\nWhich action should come first to bring spend under the ceiling?",
+  "q_vi": "Một công ty dịch vụ tính lương chạy trợ lý Claude trả lời câu hỏi của nhân viên về phiếu lương. Bộ phận tài chính đặt trần API cứng 11.000 USD mỗi tháng. Telemetry tháng 9 ở artifact phía trên. Hành động nào nên làm trước tiên để đưa chi phí xuống dưới trần?",
+  "options": [
+   {
+    "en": "Move the assistant to the smallest model tier, since a lower per-token price reduces spend the fastest.",
+    "vi": "Chuyển trợ lý sang bậc model nhỏ nhất, vì giá mỗi token thấp hơn giảm chi phí nhanh nhất."
+   },
+   {
+    "en": "Fix the retry layer that resends successful calls, since it accounts for most of the overrun without touching quality.",
+    "vi": "Sửa lớp retry gửi lại các lần gọi đã thành công, vì nó gây ra phần lớn khoản vượt mà không đụng tới chất lượng."
+   },
+   {
+    "en": "Lower the reasoning effort on every request, since less thinking per answer means fewer tokens billed.",
+    "vi": "Hạ effort cho mọi request, vì model nghĩ ít hơn mỗi câu trả lời thì ít token bị tính tiền hơn."
+   },
+   {
+    "en": "Ask finance to raise the ceiling to $15,000, since accuracy is above the floor and employees are satisfied.",
+    "vi": "Đề nghị tài chính nâng trần lên 15.000 USD, vì độ chính xác trên mức sàn và nhân viên hài lòng."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "Fix the retry layer"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — 96k request trùng (khoảng 23%) là nguyên nhân chính của khoản vượt; sửa lỗi kỹ thuật này trước, không mất chất lượng.",
+   "why_correct_vi": "Khoản vượt là khoảng 3.200 USD (29%); 96k trong 410k request là lượt gửi lại các lần gọi đã thành công, tương ứng khoảng 23% chi phí. Sửa lớp retry là free win: bỏ chi phí vô ích mà không đụng tới độ chính xác. Sau đó mới tới các đòn bẩy khác như caching (cache read đang là 0).",
+   "why_wrong_vi": "A: đổi model là đòn bẩy đánh đổi chất lượng, trong khi biên độ chính xác chỉ còn 2 điểm trên mức sàn. C: hạ effort cũng là đánh đổi chất lượng, và không chạm tới nguyên nhân chính. D: trần là ràng buộc cứng do tài chính đặt; xin nâng trần khi còn chi phí lãng phí rõ ràng là bỏ qua cơ chế lỗi.",
+   "concept_vi": "Đòn bẩy chi phí chia hai nhóm: free wins (sửa lãng phí, caching, bỏ token thừa, Batch API) không đụng chất lượng; tradeoffs (đổi model, hạ effort, cắt đầu ra) có đánh đổi. Làm nhóm đầu trước.",
+   "tip_vi": "Khi telemetry chỉ thẳng một nguồn lãng phí, đáp án đúng xử lý nguồn đó trước mọi đòn bẩy đánh đổi chất lượng."
+  }
+ },
+ {
+  "id": "D1.5-012",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Batch for work nobody waits on",
+  "difficulty": 1,
+  "q_en": "A national broadcaster uses Claude to produce an overnight digest of audience comments for its editorial meeting at 9 a.m. The job processes about 30,000 comments, runs synchronously against the Messages API between 1 a.m. and 3 a.m., and is now one of the largest lines on the API bill. No one reads the output before the morning meeting, and the digest quality is good. Which change best reduces its cost?",
+  "q_vi": "Một đài truyền hình quốc gia dùng Claude tạo bản tổng hợp bình luận của khán giả qua đêm cho cuộc họp biên tập lúc 9 giờ sáng. Job xử lý khoảng 30.000 bình luận, chạy đồng bộ qua Messages API từ 1 giờ tới 3 giờ sáng, và giờ là một trong những dòng lớn nhất trên hoá đơn API. Không ai đọc kết quả trước cuộc họp buổi sáng, và chất lượng bản tổng hợp tốt. Thay đổi nào giảm chi phí của job này tốt nhất?",
+  "options": [
+   {
+    "en": "Move the digest to the smallest model tier, since it runs at night when nobody checks the output.",
+    "vi": "Chuyển bản tổng hợp sang bậc model nhỏ nhất, vì nó chạy ban đêm khi không ai kiểm kết quả."
+   },
+   {
+    "en": "Lower the effort and cap the output length of each summary so that every call bills fewer tokens.",
+    "vi": "Hạ effort và giới hạn độ dài đầu ra của mỗi bản tóm tắt để mỗi lần gọi bị tính ít token hơn."
+   },
+   {
+    "en": "Submit the job through the Batch API, which bills at a discount for work that can wait up to 24 hours.",
+    "vi": "Gửi job qua Batch API, được tính giá giảm cho việc có thể chờ tới 24 giờ."
+   },
+   {
+    "en": "Run the job every second night and reuse the previous digest in between, which halves the number of runs per month.",
+    "vi": "Chạy job cách đêm và dùng lại bản tổng hợp trước đó vào đêm xen giữa, giảm một nửa số lần chạy mỗi tháng."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Batch API"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Việc không ai chờ kết quả là đúng chỗ dùng Batch API: giảm giá 50%, không đụng chất lượng.",
+   "why_correct_vi": "Bản tổng hợp chạy lúc 1 giờ và chỉ được đọc lúc 9 giờ, tức chờ được nhiều giờ. Batch API giảm 50% giá cho việc chờ được tới 24 giờ, là free win không đổi model hay prompt. Chỉ cần thiết kế lịch gửi đủ sớm để kết quả kịp trước cuộc họp, hoặc có phương án dự phòng nếu batch về muộn.",
+   "why_wrong_vi": "A: đổi model là đánh đổi chất lượng, trong khi chất lượng đang tốt; chạy ban đêm không làm sai sót bớt quan trọng. B: hạ effort và cắt đầu ra cũng là đòn bẩy đánh đổi, nên để sau free wins. D: dùng lại bản cũ làm mất giá trị của chính sản phẩm (bình luận mới không được tổng hợp).",
+   "concept_vi": "Batch API: giá giảm 50% cho việc chờ được tới 24 giờ; hợp với báo cáo, tổng hợp chạy đêm, không hợp với việc có người đang chờ.",
+   "tip_vi": "Thấy 'không ai chờ kết quả' và 'chất lượng đang tốt', nghĩ tới Batch API trước các đòn bẩy đổi model."
+  }
+ },
+ {
+  "id": "D1.5-013",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Caching the stable prefix",
+  "difficulty": 2,
+  "q_en": "A pet-insurance company's policy assistant answers customer questions about cover. Its API spend is near the monthly ceiling, and the time to first token is close to the SLA. The structure of each request is below.\n```\nblock                                   tokens   changes per call?\n[system] role, tone, answer format       1.2k     no\n[system] full policy wording + exclusions 38k     no\n[user]   customer question + pet details  1-3k    yes\nprompt caching: not enabled\n```\nWhich change gives the largest saving without reducing answer quality?",
+  "q_vi": "Trợ lý chính sách của một công ty bảo hiểm thú cưng trả lời câu hỏi của khách về phạm vi bảo hiểm. Chi phí API đang sát trần hằng tháng, và thời gian tới token đầu tiên đang sát SLA. Cấu trúc mỗi request ở artifact phía trên. Thay đổi nào tiết kiệm nhiều nhất mà không làm giảm chất lượng câu trả lời?",
+  "options": [
+   {
+    "en": "Move the policy wording after the customer's question so that the most relevant text sits closest to the answer.",
+    "vi": "Đưa phần điều khoản bảo hiểm ra sau câu hỏi của khách để văn bản liên quan nhất nằm gần câu trả lời nhất."
+   },
+   {
+    "en": "Replace the full policy wording with a 5k-token summary so that each request is about seven times cheaper.",
+    "vi": "Thay toàn bộ điều khoản bằng bản tóm tắt 5k token để mỗi request rẻ đi khoảng bảy lần."
+   },
+   {
+    "en": "Send the customer questions through the Batch API to receive the 50% discount on every request.",
+    "vi": "Gửi câu hỏi của khách qua Batch API để được giảm 50% cho mọi request."
+   },
+   {
+    "en": "Enable prompt caching with the breakpoint after the policy wording, keeping the stable blocks before the dynamic one.",
+    "vi": "Bật prompt caching với breakpoint đặt sau phần điều khoản, giữ các khối cố định nằm trước khối thay đổi."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "prompt caching",
+   "breakpoint after the policy wording"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Khoảng 39k token giống hệt nhau ở mọi lần gọi; cache chúng với breakpoint sau phần điều khoản.",
+   "why_correct_vi": "Hơn 90% token mỗi request là phần cố định. Prompt caching cho các request sau đọc lại phần đầu prompt đã cache với giá rẻ hơn nhiều và thường giảm cả thời gian tới token đầu tiên. Breakpoint đặt ngay sau phần điều khoản, với mọi khối cố định ở trước khối thay đổi, để phần cache khớp ở mọi lượt. Đây là free win không đụng nội dung.",
+   "why_wrong_vi": "A: đưa phần cố định ra sau phần thay đổi phá tiền tố chung, làm caching không dùng được. B: tóm tắt điều khoản là đánh đổi chất lượng, dễ mất điều khoản loại trừ quan trọng. C: Batch API không hợp với khách đang chờ câu trả lời; kết quả có thể mất tới 24 giờ.",
+   "concept_vi": "Prompt caching thường là đòn bẩy chi phí lớn nhất khi có phần đầu prompt lớn và lặp lại; nội dung cố định đặt trước, nội dung thay đổi đặt sau.",
+   "tip_vi": "Thấy một khối lớn 'không đổi mỗi lần gọi' và 'caching: not enabled', đáp án gần như chắc chắn là bật caching với breakpoint đúng chỗ."
+  }
+ },
+ {
+  "id": "D1.5-014",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "multi",
+  "topic": "Free wins versus trade-offs",
+  "difficulty": 1,
+  "q_en": "A legal-research startup has to cut its monthly API spend by about 20% to stay within a ceiling set by its investors, and the founders insist that answer quality must not drop. The platform lead lists five candidate levers. Which TWO reduce cost without trading away quality? (Choose TWO.)",
+  "q_vi": "Một startup nghiên cứu pháp lý phải cắt khoảng 20% chi phí API hằng tháng để nằm trong trần do nhà đầu tư đặt, và nhà sáng lập yêu cầu chất lượng câu trả lời không được giảm. Trưởng nhóm nền tảng liệt kê năm đòn bẩy. HAI đòn bẩy nào giảm chi phí mà không đánh đổi chất lượng? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Enable prompt caching on the large, unchanging block of jurisdiction rules sent with every request.",
+    "vi": "Bật prompt caching cho khối lớn quy định theo hệ thống pháp luật không đổi, được gửi kèm mọi request."
+   },
+   {
+    "en": "Move all research queries from the mid tier to the smallest model tier.",
+    "vi": "Chuyển mọi truy vấn nghiên cứu từ bậc giữa sang bậc model nhỏ nhất."
+   },
+   {
+    "en": "Lower the reasoning effort on every research query from high to low.",
+    "vi": "Hạ effort của mọi truy vấn nghiên cứu từ cao xuống thấp."
+   },
+   {
+    "en": "Send the overnight case-law indexing job through the Batch API instead of synchronous calls.",
+    "vi": "Gửi job lập chỉ mục án lệ chạy đêm qua Batch API thay vì gọi đồng bộ."
+   },
+   {
+    "en": "Cap every answer at 300 output tokens, regardless of the complexity of the question.",
+    "vi": "Giới hạn mọi câu trả lời ở 300 token đầu ra, bất kể câu hỏi phức tạp tới đâu."
+   }
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "keywords": [
+   "prompt caching",
+   "Batch API"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, D — Caching phần cố định và đưa job chạy đêm sang Batch API là hai free wins.",
+   "why_correct_vi": "Prompt caching giảm giá phần đầu prompt lặp lại mà không đổi nội dung model nhận. Batch API giảm giá cho việc chờ được, cũng không đổi model hay prompt. Cả hai giữ nguyên chất lượng, đúng yêu cầu của nhà sáng lập.",
+   "why_wrong_vi": "B: đổi sang model nhỏ hơn là đòn bẩy đánh đổi chất lượng. C: hạ effort cũng đổi chất lượng lấy chi phí, nhất là với nghiên cứu pháp lý phức tạp. E: giới hạn đầu ra cứng cắt ngắn câu trả lời cho câu hỏi khó, là đánh đổi.",
+   "concept_vi": "Free wins: prompt caching, bỏ token thừa, rà lại prompt, Batch API. Tradeoffs: đổi model, hạ effort, giới hạn đầu ra, ngân sách mỗi session, nhiều model.",
+   "tip_vi": "Khi đề nói 'không được giảm chất lượng', loại mọi đáp án đổi model, hạ effort hay cắt đầu ra."
+  }
+ },
+ {
+  "id": "D1.5-015",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Fast mode does not cut TTFT",
+  "difficulty": 3,
+  "q_en": "A digital bank's chat assistant must keep time to first token under 2 seconds at p95. Dashboards from the last month:\n```\nmetric                              value\nTTFT p95 (weekday lunch peak)       3.6 s   (SLA 2.0 s)\nTTFT p95 (off-peak)                 1.7 s\noutput generation time p95          1.1 s\nsystem prompt                       22k tokens, uncached\n```\nA vendor engineer proposes enabling fast mode for all chat traffic, accepting its higher price, to bring latency back under the SLA. What is the best response?",
+  "q_vi": "Trợ lý chat của một ngân hàng số phải giữ thời gian tới token đầu tiên dưới 2 giây ở p95. Dashboard tháng trước ở artifact phía trên. Một kỹ sư của đối tác đề xuất bật fast mode cho toàn bộ lưu lượng chat, chấp nhận giá cao hơn, để đưa độ trễ về dưới SLA. Phản hồi nào tốt nhất?",
+  "options": [
+   {
+    "en": "Decline: fast mode speeds output generation, not time to first token; cache or shorten the static prompt, or use a faster model.",
+    "vi": "Từ chối: fast mode tăng tốc phần sinh đầu ra chứ không rút thời gian tới token đầu tiên; hãy cache hoặc rút ngắn phần prompt cố định, hoặc dùng model nhanh hơn."
+   },
+   {
+    "en": "Accept it: fast mode raises throughput, so the first token arrives sooner during the lunch peak.",
+    "vi": "Chấp nhận: fast mode tăng thông lượng, nên token đầu tiên đến sớm hơn vào giờ cao điểm buổi trưa."
+   },
+   {
+    "en": "Move lunch-peak chat traffic to the Batch API so that the synchronous load at peak falls.",
+    "vi": "Chuyển lưu lượng chat giờ cao điểm trưa sang Batch API để tải đồng bộ lúc cao điểm giảm xuống."
+   },
+   {
+    "en": "Move the assistant to the largest model tier so that it processes the long, uncached system prompt more quickly during the peak.",
+    "vi": "Chuyển trợ lý sang bậc model lớn nhất để nó xử lý system prompt dài, chưa cache nhanh hơn vào giờ cao điểm."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "not time to first token"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Fast mode chỉ tăng tốc sinh token đầu ra, không rút TTFT; dùng caching, prompt ngắn hơn hay model nhanh hơn.",
+   "why_correct_vi": "SLA đo TTFT, tức thời gian trước khi token đầu tiên được sinh, không phải thời gian sinh phần đầu ra. Fast mode tăng tốc độ sinh token đầu ra với giá cao hơn nên không chạm tới chỉ số đang vi phạm. 22k token system prompt chưa cache là ứng viên rõ nhất: cache phần cố định thường giảm cả TTFT lẫn chi phí; rút ngắn prompt hay dùng model nhanh hơn là các đòn bẩy độ trễ khác.",
+   "why_wrong_vi": "B: tăng tốc sinh đầu ra không làm token đầu tiên đến sớm hơn. C: Batch API trả kết quả có thể mất tới 24 giờ, không dùng được cho khách đang chat. D: bậc model lớn nhất thường chậm hơn, không nhanh hơn.",
+   "concept_vi": "Độ trễ có hai phần: TTFT (trước token đầu tiên) và thời gian sinh đầu ra. Chọn đòn bẩy chạm đúng phần đang vượt SLA.",
+   "tip_vi": "Đọc kỹ SLA đo chỉ số nào; đòn bẩy 'nhanh hơn' cho sai chỉ số là bẫy hay gặp, và còn tốn thêm tiền."
+  }
+ },
+ {
+  "id": "D1.5-016",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Batch is wrong for live traffic",
+  "difficulty": 2,
+  "q_en": "A travel-booking platform's live chat assistant handles about 1.2 million conversations a month and is close to its API ceiling. A cost-reduction proposal reads: \"Route all chat requests through the Batch API to receive its 50% discount; this alone brings us well under the ceiling with no model or prompt changes.\" The chat SLA is a p95 time to first token of 2.5 seconds. How should the architect assess the proposal?",
+  "q_vi": "Trợ lý chat trực tiếp của một nền tảng đặt chuyến đi xử lý khoảng 1,2 triệu hội thoại mỗi tháng và đang sát trần API. Một đề xuất giảm chi phí viết: \"Chuyển mọi request chat qua Batch API để được giảm 50%; riêng việc này đã đưa chúng ta xuống dưới trần khá xa mà không cần đổi model hay prompt.\" SLA của chat là thời gian tới token đầu tiên p95 tối đa 2,5 giây. Kiến trúc sư nên đánh giá đề xuất thế nào?",
+  "options": [
+   {
+    "en": "Accept it, because a free win that keeps model and prompt unchanged is always preferable to a trade-off lever.",
+    "vi": "Chấp nhận, vì free win giữ nguyên model và prompt luôn tốt hơn đòn bẩy đánh đổi."
+   },
+   {
+    "en": "Reject it, because batch results can take up to 24 hours, which breaks the latency SLA for live chat.",
+    "vi": "Từ chối, vì kết quả batch có thể mất tới 24 giờ, phá vỡ SLA độ trễ của chat trực tiếp."
+   },
+   {
+    "en": "Accept it for off-peak hours only, when fewer customers are waiting for a reply in the chat window.",
+    "vi": "Chấp nhận cho riêng giờ thấp điểm, khi ít khách đang chờ câu trả lời trong cửa sổ chat hơn."
+   },
+   {
+    "en": "Reject it, because the Batch API discount applies only to the smallest model tier and would force a downgrade.",
+    "vi": "Từ chối, vì giảm giá của Batch API chỉ áp dụng cho bậc model nhỏ nhất và sẽ buộc phải hạ bậc."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "up to 24 hours"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Batch API chỉ hợp với việc chờ được; chat có khách đang chờ nên vi phạm SLA ngay.",
+   "why_correct_vi": "Lọc theo trần áp dụng cho mọi ràng buộc, không chỉ chi phí: một phương án đưa chi phí xuống dưới trần nhưng phá SLA độ trễ vẫn bị loại. Batch API giảm 50% vì kết quả có thể về trong tối đa 24 giờ, trong khi mỗi lượt chat có khách đang chờ chữ đầu tiên trong vài giây.",
+   "why_wrong_vi": "A: free win chỉ là free khi không phá ràng buộc khác; ở đây nó phá SLA. C: giờ thấp điểm vẫn có khách đang chờ; SLA không ngoại trừ giờ thấp điểm. D: giảm giá Batch API không bị giới hạn ở bậc model nhỏ nhất theo các tài liệu đã nêu; lý do từ chối đúng là độ trễ.",
+   "concept_vi": "Mỗi đòn bẩy chi phí phải được kiểm lại với SLA: Batch API cho việc chờ được tới 24 giờ, không cho tương tác trực tiếp.",
+   "tip_vi": "Phương án giải quyết một trần bằng cách vi phạm trần kia luôn bị loại."
+  }
+ },
+ {
+  "id": "D1.5-017",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Monthly p95 hides the peak",
+  "difficulty": 3,
+  "q_en": "An online tutoring platform is about to switch its homework-help assistant to a new design, option Y. The SLA is a p95 time to first token of 2 seconds. The evaluation and production data:\n```\nsource                               window              TTFT p95\noption Y, eval on 3,000 sessions     whole of October      1.7 s\ncurrent production                   weekday 19:00-21:00   3.9 s\ncurrent production                   all other hours       1.5 s\n```\nThe product manager wants to switch everyone to option Y next week because \"it is comfortably under the SLA\". What should the architect require before committing?",
+  "q_vi": "Một nền tảng gia sư trực tuyến sắp chuyển trợ lý giải bài tập sang thiết kế mới, phương án Y. SLA là thời gian tới token đầu tiên p95 tối đa 2 giây. Dữ liệu đánh giá và vận hành ở artifact phía trên. Quản lý sản phẩm muốn chuyển toàn bộ người dùng sang Y vào tuần sau vì \"nó dưới SLA khá thoải mái\". Kiến trúc sư nên yêu cầu gì trước khi cam kết?",
+  "options": [
+   {
+    "en": "Nothing further, since option Y's p95 across a full month of real sessions is already comfortably below the SLA.",
+    "vi": "Không cần gì thêm, vì p95 của Y trên toàn bộ phiên thật của một tháng đã dưới SLA khá thoải mái."
+   },
+   {
+    "en": "Add automatic retries for slow requests so that any peak-time delays are absorbed before users notice.",
+    "vi": "Thêm retry tự động cho request chậm để các lần trễ giờ cao điểm được hấp thụ trước khi người dùng nhận ra."
+   },
+   {
+    "en": "Measure option Y separately in the weekday evening peak window, where the current design breaches the SLA.",
+    "vi": "Đo riêng phương án Y trong khung giờ cao điểm buổi tối các ngày trong tuần, nơi thiết kế hiện tại đang vi phạm SLA."
+   },
+   {
+    "en": "Relax the SLA to 4 seconds for the evening window so that both designs comply during homework hours.",
+    "vi": "Nới SLA lên 4 giây cho khung giờ tối để cả hai thiết kế đều đạt trong giờ làm bài tập."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Measure option Y separately"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — p95 cả tháng giấu mất giờ cao điểm; phải đo Y riêng ở khung 19-21 giờ trước khi chuyển.",
+   "why_correct_vi": "Con số 1,7 giây của Y gộp cả tháng, trong khi bản đang chạy chỉ vi phạm ở 19-21 giờ và ổn ở các giờ khác. Một p95 gộp có thể dưới SLA dù giờ cao điểm vượt xa. Cam kết SLA phải đúng ở mọi khung giờ, nên cần đo lại Y đúng ở khung đang có vấn đề trước khi chuyển hẳn.",
+   "why_wrong_vi": "A: tin con số gộp là đúng cái bẫy mà dữ liệu vận hành đã cảnh báo. B: retry request chậm làm tăng tải đúng lúc cao điểm và không rút độ trễ người dùng thấy. D: nới SLA để hợp với thiết kế là đổi yêu cầu cho vừa giải pháp, không phải chọn giải pháp đạt yêu cầu.",
+   "concept_vi": "Một số đo SLA chỉ có nghĩa khi đo đúng khung có tải cao nhất; p95 gộp theo tháng có thể che giờ cao điểm.",
+   "tip_vi": "Khi artifact có dòng 'giờ cao điểm' tách riêng, đáp án đúng thường là đo phương án mới ở chính khung đó."
+  }
+ },
+ {
+  "id": "D1.5-018",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Competing feature proposals",
+  "difficulty": 2,
+  "q_en": "After choosing its new claims-assistant design, a home insurer has $6,000 a month of API budget left for next quarter and can fund only one proposal.\n```\nP1 Draft claim-status letters for handlers\n   pilot: drafting time -45%, ~9,000 letters/month       cost ~$2,500/mo\nP2 'AI adjuster coach' that reshapes the adjuster role\n   not yet measured; \"could transform how adjusters work\" cost ~$5,500/mo\nP3 Cut portal assistant TTFT p95 from 1.4 s to 0.8 s\n   SLA is 2.0 s and is met at all hours                  cost ~$4,000/mo\n```\nWhich decision best maximises measurable value?",
+  "q_vi": "Sau khi chọn thiết kế mới cho trợ lý bồi thường, một công ty bảo hiểm nhà ở còn 6.000 USD mỗi tháng ngân sách API cho quý tới và chỉ đủ cho một đề xuất (xem artifact phía trên). Quyết định nào tối đa hoá giá trị đo được?",
+  "options": [
+   {
+    "en": "Fund P2, because transformation creates the most long-term value of the three and it still fits within the remaining budget.",
+    "vi": "Cấp tiền cho P2, vì transformation tạo nhiều giá trị dài hạn nhất trong ba đề xuất và vẫn nằm trong ngân sách còn lại."
+   },
+   {
+    "en": "Fund P3, because a faster portal improves the customer experience and protects the SLA.",
+    "vi": "Cấp tiền cho P3, vì cổng thông tin nhanh hơn cải thiện trải nghiệm khách và bảo vệ SLA."
+   },
+   {
+    "en": "Split the budget across all three proposals at a reduced scale so that every team makes progress.",
+    "vi": "Chia ngân sách cho cả ba đề xuất ở quy mô nhỏ hơn để đội nào cũng có tiến triển."
+   },
+   {
+    "en": "Fund P1, which has a measured efficiency gain within budget, and run a small pilot of P2 to give it a metric.",
+    "vi": "Cấp tiền cho P1, có lợi ích efficiency đã đo và nằm trong ngân sách, và chạy thử nhỏ P2 để có số đo."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "Fund P1",
+   "small pilot of P2"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — P1 có số đo và nằm trong ngân sách; P2 chưa đo nên cần chạy thử nhỏ; P3 nhanh thêm ở chỗ SLA đã đạt.",
+   "why_correct_vi": "P1 là efficiency đã đo trong lần chạy thử, chi phí 2.500 USD, để lại ngân sách cho một lần chạy thử nhỏ của P2. P2 có thể đáng giá nhất về lâu dài nhưng 'could transform' chưa phải kết quả đo được; muốn so với P1 phải biến thành tiêu chí cụ thể. P3 cải thiện một chỉ số đã đạt cam kết ở mọi giờ, không thêm giá trị đo được.",
+   "why_wrong_vi": "A: chi gần hết ngân sách cho đề xuất chưa có con số nào là đặt cược, không phải quyết định theo giá trị. B: SLA 2 giây đã đạt ở mọi giờ; nhanh thêm không bảo vệ gì thêm. C: chia nhỏ cho cả ba làm loãng đề xuất đã có số đo và vẫn trả tiền cho P3 vô giá trị.",
+   "concept_vi": "Cân đề xuất cạnh tranh: ưu tiên đề xuất có giá trị đo được trong ngân sách còn lại; đề xuất chưa có số đo thì chạy thử nhỏ để có tiêu chí; cải thiện vượt cam kết đã đạt không thêm giá trị.",
+   "tip_vi": "Cụm 'could', 'might', 'not yet measured' là dấu hiệu đề xuất chưa đủ để cấp ngân sách lớn; đáp án tốt thường đề nghị chạy thử nhỏ."
+  }
+ },
+ {
+  "id": "D1.5-019",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "single",
+  "topic": "Turning claims into metrics",
+  "difficulty": 1,
+  "q_en": "An edtech company's product team proposes a Claude-based study-planning feature and justifies it with one line: \"This could significantly improve student retention.\" The budget committee compares proposals by measurable business outcome and has already funded another feature with a measured 30% reduction in grading time. What should happen before the committee weighs the study-planning proposal against the funded one?",
+  "q_vi": "Đội sản phẩm của một công ty edtech đề xuất tính năng lập kế hoạch học tập dùng Claude và biện minh bằng một câu: \"Tính năng này có thể cải thiện đáng kể tỉ lệ học viên ở lại.\" Hội đồng ngân sách so các đề xuất bằng kết quả kinh doanh đo được và đã cấp tiền cho một tính năng khác có số đo giảm 30% thời gian chấm bài. Trước khi hội đồng cân đề xuất lập kế hoạch học tập với tính năng đã được cấp tiền, cần làm gì?",
+  "options": [
+   {
+    "en": "Run a small pilot with a specific measurable criterion, such as course completion rate against a comparison group.",
+    "vi": "Chạy thử nhỏ với một tiêu chí đo được cụ thể, ví dụ tỉ lệ hoàn thành khoá học so với một nhóm đối chứng."
+   },
+   {
+    "en": "Approve it provisionally, since retention is a strategic goal that outweighs efficiency gains.",
+    "vi": "Duyệt tạm, vì tỉ lệ học viên ở lại là mục tiêu chiến lược quan trọng hơn lợi ích efficiency."
+   },
+   {
+    "en": "Ask the product team to estimate retention gains from industry benchmarks and use that figure.",
+    "vi": "Yêu cầu đội sản phẩm ước tính mức tăng tỉ lệ ở lại từ số liệu chuẩn của ngành rồi dùng con số đó."
+   },
+   {
+    "en": "Reject it outright, since proposals without a measured result cannot be weighed against funded features.",
+    "vi": "Bác bỏ ngay, vì đề xuất chưa có kết quả đo được thì không thể cân với các tính năng đã được cấp tiền."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "small pilot",
+   "specific measurable criterion"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — 'Có thể cải thiện' chưa phải kết quả đo được; chạy thử nhỏ để có một tiêu chí cụ thể rồi mới so.",
+   "why_correct_vi": "Muốn so với đề xuất đã có số đo, đề xuất mới phải được quy ra một tiêu chí đo được, như tỉ lệ hoàn thành khoá học hay tỉ lệ gia hạn so với nhóm đối chứng. Một lần chạy thử nhỏ tạo ra số đo đó với chi phí thấp, sau đó hai đề xuất mới so được trên cùng một nền.",
+   "why_wrong_vi": "B: gọi một mục tiêu là 'chiến lược' không thay được số đo. C: số liệu chuẩn của ngành không đo tính năng này với học viên của công ty này. D: bác bỏ ngay làm mất một đề xuất có thể có giá trị; cách đúng là tạo số đo, không phải gạt bỏ.",
+   "concept_vi": "Đề xuất chưa có số đo cần một tiêu chí cụ thể, đo được (tỉ lệ, số lượng, so với đối chứng) trước khi cân với đề xuất đã có số.",
+   "tip_vi": "Giữa 'duyệt vì chiến lược' và 'bác vì chưa có số', đáp án đúng thường là con đường ở giữa: chạy thử nhỏ để đo."
+  }
+ },
+ {
+  "id": "D1.5-020",
+  "domain": 1,
+  "objective": "D1.5",
+  "type": "multi",
+  "topic": "Hard spend ceiling controls",
+  "difficulty": 3,
+  "q_en": "A biotech company's literature-research agent runs open-ended sessions for scientists. Finance has set a hard monthly API ceiling of $20,000 that must not be exceeded. Last month's telemetry:\n```\nmetric                        value\nsessions                      2,900\nmedian session cost           $3.10\np99 session cost              $48\nmax session cost              $1,900  (agent looped on one paper set)\nmonth total                   $19,400\n```\nWhich TWO controls best keep spend within the ceiling while leaving normal sessions unaffected? (Choose TWO.)",
+  "q_vi": "Agent nghiên cứu tài liệu của một công ty công nghệ sinh học chạy các phiên mở cho nhà khoa học. Tài chính đặt trần API cứng 20.000 USD mỗi tháng, không được vượt. Telemetry tháng trước ở artifact phía trên. HAI biện pháp kiểm soát nào giữ chi phí trong trần tốt nhất mà không ảnh hưởng tới các phiên bình thường? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Add a line to the system prompt asking the agent to be economical with tool calls and tokens.",
+    "vi": "Thêm vào system prompt một câu dặn agent tiết kiệm lần gọi tool và token."
+   },
+   {
+    "en": "Set a per-session budget well above the p99 that stops the session and escalates to the scientist when reached.",
+    "vi": "Đặt ngân sách cho mỗi session cao hơn hẳn p99, khi chạm thì dừng session và báo cho nhà khoa học."
+   },
+   {
+    "en": "Review the invoice at the end of each month and investigate any session that looks unusual.",
+    "vi": "Xem hoá đơn cuối mỗi tháng và điều tra các session có vẻ bất thường."
+   },
+   {
+    "en": "Set a workspace spend limit at the ceiling as the final backstop in case other controls fail.",
+    "vi": "Đặt spend limit của workspace bằng mức trần làm chốt chặn cuối khi các kiểm soát khác không chặn được."
+   },
+   {
+    "en": "Move every session to the smallest model tier so that a looping session costs much less.",
+    "vi": "Chuyển mọi session sang bậc model nhỏ nhất để một session lặp vòng tốn ít hơn nhiều."
+   }
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "keywords": [
+   "per-session budget",
+   "workspace spend limit"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D — Ngân sách mỗi session chặn vòng lặp; spend limit của workspace là chốt chặn cuối cho trần tháng.",
+   "why_correct_vi": "Chi phí bình thường ổn (trung vị 3,10 USD, p99 48 USD); rủi ro là một session lặp vòng tốn 1.900 USD, đủ đẩy tháng vượt trần. Ngân sách mỗi session đặt trên p99 chặn đúng đuôi bất thường mà không chạm phiên bình thường. Spend limit của workspace là cơ chế cứng đảm bảo trần không bị vượt kể cả khi lớp trên lọt.",
+   "why_wrong_vi": "A: câu dặn trong prompt không đảm bảo được giới hạn phải đúng mọi lần. C: xem hoá đơn cuối tháng là phát hiện sau khi trần đã bị vượt. E: đổi model là đánh đổi chất lượng cho mọi phiên, trong khi vấn đề chỉ nằm ở đuôi; một vòng lặp vẫn có thể chạy mãi.",
+   "concept_vi": "Ngân sách mỗi session là đòn bẩy giới hạn đuôi chi phí; spend limit của workspace là chốt chặn cuối cho mọi nhóm đòn bẩy.",
+   "tip_vi": "Code thắng lời dặn: giới hạn cứng (budget, spend limit) chứ không phải câu nhắc trong prompt hay xem xét sau."
+  }
+ }
+]

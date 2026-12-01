@@ -1,0 +1,432 @@
+[
+ {
+  "id": "D7.2-011",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "disallowedTools for broad subagent",
+  "difficulty": 2,
+  "q_en": "A bank's developer-experience team defines a \"dependency-doctor\" subagent that diagnoses build problems. It legitimately needs almost every tool the main session has, including several MCP tools that teams add over time, but it must never use WebFetch or the deployment MCP tool. The team does not want to update an explicit tool list every time a new MCP tool is added. Which subagent definition approach fits best?",
+  "q_vi": "Đội developer experience của một ngân hàng định nghĩa subagent 'dependency-doctor' để chẩn đoán lỗi build. Nó thật sự cần gần như mọi tool của session chính, kể cả vài MCP tool mà các đội thêm dần theo thời gian, nhưng không bao giờ được dùng WebFetch hay MCP tool triển khai. Đội không muốn cập nhật danh sách tool mỗi khi có MCP tool mới. Cách định nghĩa subagent nào phù hợp nhất?",
+  "options": [
+   {
+    "en": "Use disallowedTools to exclude WebFetch and the deployment tool, inheriting the rest.",
+    "vi": "Dùng disallowedTools để loại WebFetch và tool triển khai, kế thừa phần còn lại."
+   },
+   {
+    "en": "Set permissionMode: plan so the subagent cannot deploy.",
+    "vi": "Đặt permissionMode: plan để subagent không triển khai được."
+   },
+   {
+    "en": "List every current tool explicitly in tools and ask each team to remember to update the list.",
+    "vi": "Liệt kê rõ mọi tool hiện có trong tools và nhờ từng đội nhớ cập nhật danh sách."
+   },
+   {
+    "en": "Tell the subagent in its prompt never to fetch web pages or deploy.",
+    "vi": "Dặn subagent trong prompt là không bao giờ tải trang web hay triển khai."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "disallowedTools"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Dùng disallowedTools cho trường hợp 'mọi tool trừ vài tool'.",
+   "why_correct_vi": "Khi subagent cần mọi tool trừ vài tool, disallowedTools diễn đạt đúng ý đó và không phải sửa mỗi khi có tool mới. Giới hạn nằm trong cấu hình nên giữ được mọi lần, không phụ thuộc lời dặn.",
+   "why_wrong_vi": "B: permissionMode có thể bị bỏ qua khi session chính ở acceptEdits, auto hay bypassPermissions, và plan còn chặn cả việc chẩn đoán cần sửa. C: liệt kê thủ công chính là gánh nặng đội muốn tránh và dễ thiếu sót. D: lời dặn không đảm bảo được điều phải đúng mọi lần.",
+   "concept_vi": "tools = danh sách cho phép (hẹp); disallowedTools = danh sách loại trừ (rộng trừ vài tool).",
+   "tip_vi": "Chọn cách diễn đạt giới hạn khớp với hình dạng yêu cầu: 'chỉ những tool này' hay 'mọi thứ trừ những tool này'."
+  }
+ },
+ {
+  "id": "D7.2-012",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Agent SDK setting sources",
+  "difficulty": 3,
+  "q_en": "An HR-tech company builds a morning bot with the Claude Agent SDK that reads last night's failing tests and drafts a summary. The repo's .claude/settings.json holds deny rules for reading secrets/ and a PreToolUse hook. During a review the security engineer sees the bot's options:\n```\noptions = ClaudeAgentOptions(\n    permission_mode=\"dontAsk\",\n    allowed_tools=[\"Read\", \"Grep\", \"Glob\"],\n    setting_sources=[\"user\"],\n)\n```\nA test run shows the bot read secrets/payroll-key.pem. Managed settings contain no rule about secrets/. What is the cause and fix?",
+  "q_vi": "Một công ty HR-tech xây bot buổi sáng bằng Claude Agent SDK, đọc các test hỏng của đêm trước và soạn tóm tắt. File .claude/settings.json của repo có deny rule chặn đọc secrets/ và một hook PreToolUse. Khi review, kỹ sư bảo mật thấy option của bot như artifact phía trên. Một lần chạy thử cho thấy bot đã đọc secrets/payroll-key.pem. Managed settings không có rule nào về secrets/. Nguyên nhân và cách sửa là gì?",
+  "options": [
+   {
+    "en": "dontAsk ignores deny rules; switch the bot to default mode.",
+    "vi": "dontAsk bỏ qua deny rule; chuyển bot sang mode default."
+   },
+   {
+    "en": "setting_sources omits \"project\", so the repo's rules are not loaded; add \"project\".",
+    "vi": "setting_sources thiếu \"project\" nên rule của repo không được nạp; thêm \"project\"."
+   },
+   {
+    "en": "The Agent SDK never reads settings files, so the deny rules must be rewritten as a system prompt.",
+    "vi": "Agent SDK không bao giờ đọc file settings, nên deny rule phải viết lại thành system prompt."
+   },
+   {
+    "en": "allowed_tools overrides deny rules; remove Read from allowed_tools.",
+    "vi": "allowed_tools ghi đè deny rule; bỏ Read khỏi allowed_tools."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "\"project\""
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — setting_sources thiếu \"project\"; thêm vào để nạp rule của repo.",
+   "why_correct_vi": "Agent SDK chỉ nạp những nguồn settings được liệt kê trong setting_sources (riêng managed settings thì luôn được nạp). Thiếu \"project\" nên deny rule và hook trong .claude/settings.json không có mặt, bot đọc được secrets/. Thêm \"project\" để bot dùng cùng chính sách với repo.",
+   "why_wrong_vi": "A: deny rule chặn ở mọi mode, kể cả dontAsk; vấn đề là rule không được nạp. C: Agent SDK đọc được settings qua setting_sources; viết lại thành prompt là đổi kiểm soát cứng thành lời dặn. D: allow không vượt được deny; bỏ Read còn làm bot không đọc được log test.",
+   "concept_vi": "Ở Agent SDK, managed luôn được nạp; user/project/local chỉ nạp khi có trong setting_sources.",
+   "tip_vi": "Khi một rule 'có trong file mà không có tác dụng', kiểm tra file đó có được nạp không trước khi đổi mode."
+  }
+ },
+ {
+  "id": "D7.2-013",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Headless run cost tracking",
+  "difficulty": 2,
+  "q_en": "A public-sector agency runs Claude Code headless in CI to update API documentation on each merge. The finance office asks for the cost of every run without anyone opening a dashboard. The current command is:\n```\nclaude -p \"Update docs/api for the changes in this merge\" \\\n  --permission-mode dontAsk \\\n  --allowedTools \"Read\" \"Edit(./docs/**)\" \"Bash(npm run docs:build)\"\n```\nThe repo's deny rules and hooks must keep applying. Which change meets the finance request?",
+  "q_vi": "Một cơ quan nhà nước chạy Claude Code headless trong CI để cập nhật tài liệu API sau mỗi lần merge. Phòng tài chính muốn biết chi phí của từng lần chạy mà không ai phải mở dashboard. Lệnh hiện tại như artifact phía trên. Deny rule và hook của repo vẫn phải được áp dụng. Thay đổi nào đáp ứng yêu cầu của phòng tài chính?",
+  "options": [
+   {
+    "en": "Switch to bypassPermissions to reduce turns and therefore cost.",
+    "vi": "Chuyển sang bypassPermissions để giảm số lượt và do đó giảm chi phí."
+   },
+   {
+    "en": "Ask Claude in the prompt to print an estimate of its own token cost at the end.",
+    "vi": "Nhờ Claude trong prompt in ra ước tính chi phí token của chính nó ở cuối."
+   },
+   {
+    "en": "Add --output-format json and record the total_cost_usd field from each result.",
+    "vi": "Thêm --output-format json và ghi lại field total_cost_usd từ kết quả mỗi lần chạy."
+   },
+   {
+    "en": "Run the job with --settings pointing to an empty file so no hooks add overhead.",
+    "vi": "Chạy job với --settings trỏ tới file rỗng để không hook nào làm tăng chi phí."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "--output-format json",
+   "total_cost_usd"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — --output-format json và ghi total_cost_usd.",
+   "why_correct_vi": "Với --output-format json, kết quả headless có field total_cost_usd, nên pipeline ghi chi phí từng lần chạy mà không cần dashboard. Thay đổi này không đụng tới mode, rule hay hook, nên deny rule và hook của repo vẫn áp dụng.",
+   "why_wrong_vi": "A: bypass bỏ qua kiểm soát, không phải công cụ đo chi phí, và trái yêu cầu giữ rule. B: con số do model tự ước tính không đáng tin để báo cáo tài chính. D: đi vòng qua hook là phá ràng buộc giữ kiểm soát, lại không tạo ra số liệu chi phí.",
+   "concept_vi": "claude -p chạy một lần từ script; --output-format json cho kết quả có cấu trúc kèm chi phí; rule và hook của project vẫn áp dụng.",
+   "tip_vi": "Đo bằng số liệu hệ thống trả về, không bằng con số model tự báo."
+  }
+ },
+ {
+  "id": "D7.2-014",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Diagnosing an unexpected denial",
+  "difficulty": 2,
+  "q_en": "An airline developer runs a script that calls claude -p to tidy a feature branch and push it. The output ends with:\n```\n[09:14:22] tool_call Bash: git push origin feature/seat-map-v2\n[09:14:22] permission: denied (no matching allow rule; prompt unavailable in -p)\n[09:14:23] assistant: I could not push the branch.\n```\nThe developer asks the platform team to \"just allow Bash\" for the script. Rules exist in managed, project and user settings. What should the platform team do first?",
+  "q_vi": "Một lập trình viên ở hãng hàng không chạy script gọi claude -p để dọn một nhánh tính năng rồi push. Output kết thúc như artifact phía trên. Lập trình viên nhờ đội nền tảng 'cứ allow Bash' cho script. Rule đang có ở managed, project và user settings. Đội nền tảng nên làm gì trước?",
+  "options": [
+   {
+    "en": "Grant unrestricted Bash in the developer's user settings so this script and similar ones stop failing.",
+    "vi": "Cho Bash không giới hạn trong user settings của lập trình viên để script này và các script tương tự hết lỗi."
+   },
+   {
+    "en": "Switch the script to bypassPermissions, since it runs on the developer's own laptop.",
+    "vi": "Chuyển script sang bypassPermissions, vì nó chạy trên laptop của chính lập trình viên."
+   },
+   {
+    "en": "Disable all permission rules temporarily and re-enable them after the release.",
+    "vi": "Tạm tắt mọi permission rule và bật lại sau đợt phát hành."
+   },
+   {
+    "en": "Run /permissions to see the rules in effect across scopes and their source files, then decide on a narrow allow rule.",
+    "vi": "Chạy /permissions để xem rule đang áp dụng ở mọi scope và file nguồn, rồi mới quyết có thêm allow rule hẹp không."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "/permissions"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Xem rule ở mọi scope bằng /permissions rồi mới quyết sửa hẹp.",
+   "why_correct_vi": "Log cho thấy không có allow rule khớp và claude -p không có ai để hỏi, nên một lệnh lẽ ra phải hỏi bị từ chối. Bước đầu đúng là xem toàn bộ rule đang áp dụng ở mọi scope và file chứa từng rule bằng /permissions, rồi mới quyết thêm allow rule hẹp cho đúng lệnh push hay giữ nguyên.",
+   "why_wrong_vi": "A: allow Bash không giới hạn bỏ cả chính sách chỉ để gỡ một lần từ chối. B: bypass chỉ dành cho container/VM cô lập, laptop không phải. C: tắt mọi rule là làm quá tay, mở toàn bộ rủi ro.",
+   "concept_vi": "Bị từ chối bất ngờ → chẩn đoán trước (rule nào, ở scope nào), sửa hẹp sau.",
+   "tip_vi": "Đáp án 'cho rộng ra để hết lỗi' gần như luôn sai ở domain này."
+  }
+ },
+ {
+  "id": "D7.2-015",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "MCP connected with zero tools",
+  "difficulty": 1,
+  "q_en": "An agricultural cooperative's dev team adds an MCP server for its harvest-forecast service. In the session, /mcp shows:\n```\nharvest-forecast   connected   tools: 0\n```\nThe server is registered correctly and the service is up. What is the right first step?",
+  "q_vi": "Đội phát triển của một hợp tác xã nông nghiệp thêm MCP server cho dịch vụ dự báo sản lượng. Trong session, /mcp hiển thị như artifact phía trên. Server đã đăng ký đúng và dịch vụ đang chạy. Bước đầu đúng là gì?",
+  "options": [
+   {
+    "en": "Choose Reconnect for the server in /mcp; if tools still show 0, run claude --debug=mcp to read the MCP logs.",
+    "vi": "Chọn Reconnect cho server trong /mcp; nếu số tool vẫn là 0 thì chạy claude --debug=mcp để xem log MCP."
+   },
+   {
+    "en": "Replace the MCP server with direct curl calls to the forecast service, allowed through a Bash rule.",
+    "vi": "Thay MCP server bằng lệnh curl gọi thẳng dịch vụ dự báo, cho phép qua một rule Bash."
+   },
+   {
+    "en": "Switch the session to bypassPermissions so that tools hidden by permission checks become visible.",
+    "vi": "Chuyển session sang bypassPermissions để các tool bị kiểm tra quyền che đi hiện ra."
+   },
+   {
+    "en": "Remove all the other MCP servers from the configuration in case one of them conflicts with it.",
+    "vi": "Gỡ mọi MCP server khác khỏi cấu hình phòng trường hợp một server xung đột với nó."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "Reconnect",
+   "--debug=mcp"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Reconnect trong /mcp, chưa được thì xem log bằng claude --debug=mcp.",
+   "why_correct_vi": "Server đã connected nhưng không có tool: bước đầu rẻ nhất là Reconnect server đó trong /mcp. Nếu vẫn 0 tool thì chạy claude --debug=mcp để xem log của phần MCP và tìm nguyên nhân.",
+   "why_wrong_vi": "B: đổi kiến trúc kết nối và mở Bash cho curl chỉ vì một lỗi chưa chẩn đoán. C: permission mode không quyết định tool nào được liệt kê. D: gỡ mọi server khác là thay đổi nhiều biến cùng lúc, trái nguyên tắc chẩn đoán từng biến.",
+   "concept_vi": "Server không xuất hiện → kiểm đăng ký (claude mcp list, /mcp). Connected mà 0 tool → Reconnect, rồi --debug=mcp.",
+   "tip_vi": "Chẩn đoán bắt đầu bằng bước rẻ nhất, mỗi lần đổi một biến."
+  }
+ },
+ {
+  "id": "D7.2-016",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "multi",
+  "topic": "Autocompact thrashing on large logs",
+  "difficulty": 2,
+  "q_en": "A telecom operations team asks Claude Code to find the cause of a call-drop spike by reading an entire 55,000-line switch log. The session shows:\n```\nAutocompact is thrashing: the context refilled to the limit...\n[compaction 1] ... [compaction 2] ... [compaction 3]\n```\nThe team still needs the analysis from this log. Which actions address the problem? (Choose TWO.)",
+  "q_vi": "Đội vận hành của một nhà mạng nhờ Claude Code tìm nguyên nhân đợt tăng rớt cuộc gọi bằng cách đọc cả file log tổng đài 55.000 dòng. Session báo như artifact phía trên. Đội vẫn cần phân tích từ log này. Những hành động nào giải quyết được vấn đề? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Have Claude read the log in chunks, such as line ranges, instead of all at once.",
+    "vi": "Nhờ Claude đọc log theo từng đoạn, như theo khoảng dòng, thay vì đọc cả một lần."
+   },
+   {
+    "en": "Delegate the log reading to a subagent so it runs in its own context window and returns a summary.",
+    "vi": "Giao việc đọc log cho một subagent để nó chạy trong context window riêng và trả về tóm tắt."
+   },
+   {
+    "en": "Disable compaction so the log stays in context in full.",
+    "vi": "Tắt compaction để log nằm nguyên trong context."
+   },
+   {
+    "en": "Switch to a smaller model tier so compaction runs faster.",
+    "vi": "Chuyển sang bậc model nhỏ hơn để compaction chạy nhanh hơn."
+   },
+   {
+    "en": "Restart the session and paste the whole log into the first message.",
+    "vi": "Khởi động lại session và dán cả file log vào tin nhắn đầu tiên."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "in chunks",
+   "subagent"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Đọc theo đoạn, hoặc giao cho subagent có context riêng.",
+   "why_correct_vi": "Thrashing xảy ra vì file log làm đầy context lại ngay sau mỗi lần compaction. Đọc theo khoảng dòng giữ mỗi lần chỉ một phần nhỏ trong context; giao cho subagent thì việc đọc diễn ra trong context window riêng và session chính chỉ nhận kết quả. (Có thể thêm /compact kèm chỉ dẫn bỏ output lớn.)",
+   "why_wrong_vi": "C: tắt compaction không làm context lớn hơn, log vẫn không vừa. D: đổi model không thay đổi việc log làm đầy context. E: dán cả log lại gây đúng tình trạng cũ ngay từ đầu.",
+   "concept_vi": "Context bị lấp bởi output lớn → chia nhỏ việc đọc hoặc cô lập nó trong subagent.",
+   "tip_vi": "Sửa nguyên nhân (đưa quá nhiều vào context), không sửa triệu chứng (tốc độ compaction)."
+  }
+ },
+ {
+  "id": "D7.2-017",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Side-effect skill auto-invoked",
+  "difficulty": 1,
+  "q_en": "A law firm's internal team has a skill that archives and deletes stale client-matter branches. Several times, Claude invoked it on its own when a developer casually asked to \"clean up the repo,\" deleting branches the developer still needed. The team wants the skill to run only when a person explicitly calls it by name. What should they change?",
+  "q_vi": "Đội nội bộ của một công ty luật có một skill lưu trữ và xoá các nhánh hồ sơ cũ. Vài lần, Claude tự gọi skill này khi lập trình viên chỉ nói qua là 'dọn repo', xoá mất nhánh người đó còn cần. Đội muốn skill chỉ chạy khi có người gọi rõ tên nó. Nên đổi gì?",
+  "options": [
+   {
+    "en": "Rewrite the skill description to be vaguer so Claude matches it less often.",
+    "vi": "Viết mô tả skill mơ hồ hơn để Claude ít khớp hơn."
+   },
+   {
+    "en": "Add disable-model-invocation: true to the skill's frontmatter so only a person can invoke it.",
+    "vi": "Thêm disable-model-invocation: true vào frontmatter của skill để chỉ người mới gọi được."
+   },
+   {
+    "en": "Move the skill into a subagent with maxTurns: 1 so it can only take a single step each time.",
+    "vi": "Chuyển skill vào một subagent với maxTurns: 1 để mỗi lần nó chỉ làm được một bước."
+   },
+   {
+    "en": "Add a deny rule for all git commands so branches can never be deleted.",
+    "vi": "Thêm deny rule cho mọi lệnh git để không bao giờ xoá được nhánh."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "disable-model-invocation: true"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Thêm disable-model-invocation: true.",
+   "why_correct_vi": "disable-model-invocation: true ngăn Claude tự gọi skill; người dùng vẫn gọi bằng tên. Cách này sửa đúng cơ chế: skill có tác dụng phụ chỉ chạy theo chủ ý của người.",
+   "why_wrong_vi": "A: làm mô tả mơ hồ chỉ giảm tần suất, vẫn có lúc khớp, lại làm khó người tìm skill. C: maxTurns giới hạn số lượt, không ngăn việc tự gọi. D: chặn mọi lệnh git là làm quá tay, hỏng cả công việc hợp lệ.",
+   "concept_vi": "Skill có tác dụng phụ (xoá, triển khai, gửi) nên để người gọi chủ động, tắt việc model tự gọi.",
+   "tip_vi": "Sửa cơ chế, không giảm tần suất: chỉnh câu mô tả là giảm tần suất."
+  }
+ },
+ {
+  "id": "D7.2-018",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "multi",
+  "topic": "Locking out broad modes org-wide",
+  "difficulty": 2,
+  "q_en": "A bank's security office decides that on developer machines nobody may run Claude Code in bypassPermissions or in auto mode; developers may still use default, acceptEdits and plan. Some developers have admin rights on their laptops and edit their own settings files. Which configuration items together meet this requirement? (Choose TWO.)",
+  "q_vi": "Văn phòng bảo mật của một ngân hàng quyết định trên máy lập trình viên không ai được chạy Claude Code ở bypassPermissions hay auto; lập trình viên vẫn dùng default, acceptEdits và plan. Một số lập trình viên có quyền admin trên laptop và tự sửa file settings của mình. Những mục cấu hình nào cùng đáp ứng yêu cầu? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Set permissions.disableBypassPermissionsMode to \"disable\" in managed settings.",
+    "vi": "Đặt permissions.disableBypassPermissionsMode là \"disable\" trong managed settings."
+   },
+   {
+    "en": "Set permissions.disableAutoMode to \"disable\" in managed settings.",
+    "vi": "Đặt permissions.disableAutoMode là \"disable\" trong managed settings."
+   },
+   {
+    "en": "Set defaultMode to \"default\" in each developer's user settings.",
+    "vi": "Đặt defaultMode là \"default\" trong user settings của từng lập trình viên."
+   },
+   {
+    "en": "Set defaultMode to \"dontAsk\" in managed settings so no mode can be switched.",
+    "vi": "Đặt defaultMode là \"dontAsk\" trong managed settings để không đổi được mode."
+   },
+   {
+    "en": "Add a CLAUDE.md note forbidding the two modes.",
+    "vi": "Thêm ghi chú trong CLAUDE.md cấm hai mode này."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "disableBypassPermissionsMode",
+   "disableAutoMode"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Tắt bypass và tắt auto, cả hai ở managed settings.",
+   "why_correct_vi": "disableBypassPermissionsMode và disableAutoMode tắt đúng hai mode bị cấm, còn các mode khác vẫn dùng được. Đặt ở managed settings thì người dùng, kể cả có quyền admin sửa file settings của mình, không ghi đè được.",
+   "why_wrong_vi": "C: defaultMode chỉ là mode lúc bắt đầu, người dùng vẫn chuyển được, và user settings tự sửa được. D: dontAsk không khoá việc đổi mode và làm hỏng cách làm việc có người hỏi. E: ghi chú không phải kiểm soát.",
+   "concept_vi": "Muốn cấm hẳn một mode thì dùng key disable tương ứng ở managed; defaultMode chỉ đặt điểm xuất phát.",
+   "tip_vi": "Phân biệt 'mode mặc định' với 'mode bị cấm'; đề hỏi cấm thì đáp án phải là key tắt mode."
+  }
+ },
+ {
+  "id": "D7.2-019",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "multi",
+  "topic": "Mapping policy to config types",
+  "difficulty": 2,
+  "q_en": "A clinical-lab software team translated its security policy into Claude Code configuration. The architect reviews the mapping:\n```\nPOLICY                                              CONFIG\nP1 Never read .env or secrets/                      deny rule\nP2 Each schema change needs human approval          allow rule + note in CLAUDE.md\nP3 Block network downloads even inside chained cmds  PreToolUse hook reading full command\nP4 Unattended jobs use only pre-approved tools      acceptEdits mode in CI\nP5 Read-only reviewer subagent                      tools: Read, Grep, Glob\n```\nWhich two mappings are wrong? (Choose TWO.)",
+  "q_vi": "Một đội phần mềm phòng xét nghiệm đã dịch chính sách bảo mật thành cấu hình Claude Code. Kiến trúc sư soát bảng ánh xạ như artifact phía trên. Hai ánh xạ nào sai? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "P1 as a deny rule",
+    "vi": "P1 bằng deny rule"
+   },
+   {
+    "en": "P2 as an allow rule plus a CLAUDE.md note; it should be an ask rule",
+    "vi": "P2 bằng allow rule kèm ghi chú CLAUDE.md; lẽ ra phải là ask rule"
+   },
+   {
+    "en": "P3 as a PreToolUse hook",
+    "vi": "P3 bằng hook PreToolUse"
+   },
+   {
+    "en": "P4 as acceptEdits in CI; it should be dontAsk with narrow allowed tools",
+    "vi": "P4 bằng acceptEdits trong CI; lẽ ra phải là dontAsk với allowed tools hẹp"
+   },
+   {
+    "en": "P5 as a tools restriction",
+    "vi": "P5 bằng giới hạn tools"
+   }
+  ],
+  "answer": [
+   1,
+   3
+  ],
+  "keywords": [
+   "should be an ask rule",
+   "should be dontAsk"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B, D — P2 phải là ask rule; P4 phải là dontAsk với allowed tools hẹp.",
+   "why_correct_vi": "P2 cần người duyệt từng lần: allow rule cho chạy không hỏi, ghi chú CLAUDE.md chỉ là lời dặn, nên phải dùng ask rule (ở job không người trông, ask thành từ chối). P4 cần job chỉ dùng tool đã duyệt trước: acceptEdits không giới hạn vào danh sách duyệt trước, dontAsk với allowed tools hẹp mới đúng.",
+   "why_wrong_vi": "A: điều tuyệt đối không làm ở mọi mode → deny là đúng. C: điều kiện phụ thuộc toàn bộ câu lệnh → hook PreToolUse là đúng. E: subagent chỉ đọc giới hạn bằng tools là cách chắc nhất.",
+   "concept_vi": "Mỗi loại giới hạn có loại cấu hình mạnh nhất tương ứng: tuyệt đối → deny; cần người duyệt → ask; nội dung lệnh → hook; không người trông → dontAsk + allowedTools; quyền hẹp hơn → subagent tools.",
+   "tip_vi": "Thấy 'ghi chú CLAUDE.md' làm kiểm soát chính cho điều phải đúng mọi lần thì đó là ánh xạ sai."
+  }
+ },
+ {
+  "id": "D7.2-020",
+  "domain": 7,
+  "objective": "D7.2",
+  "type": "single",
+  "topic": "Edit rule covers file-edit tools",
+  "difficulty": 3,
+  "q_en": "A gaming studio wants every change under infra/ (Terraform for game servers) to require a human approval, including when developers work in acceptEdits. A teammate committed:\n```\n\"permissions\": {\n  \"ask\":   [\"Write(./infra/**)\"],\n  \"allow\": [\"Bash(terraform fmt)\"]\n}\n```\nDevelopers report Claude edits infra/main.tf in acceptEdits without any prompt. What is the right fix?",
+  "q_vi": "Một studio game muốn mọi thay đổi trong infra/ (Terraform cho game server) phải có người duyệt, kể cả khi lập trình viên làm việc ở acceptEdits. Một đồng nghiệp đã commit cấu hình như artifact phía trên. Lập trình viên báo Claude sửa infra/main.tf ở acceptEdits mà không hỏi gì. Cách sửa đúng là gì?",
+  "options": [
+   {
+    "en": "Move the ask rule to managed settings, because ask rules from project settings are ignored while in acceptEdits.",
+    "vi": "Chuyển ask rule lên managed settings, vì ask rule ở project settings bị bỏ qua khi đang ở acceptEdits."
+   },
+   {
+    "en": "Add a deny rule for infra/ so Claude can never edit Terraform.",
+    "vi": "Thêm deny rule cho infra/ để Claude không bao giờ sửa được Terraform."
+   },
+   {
+    "en": "Change the rule to Edit(./infra/**): Edit rules cover all file-editing tools, and a Write(...) rule matches no call.",
+    "vi": "Đổi rule thành Edit(./infra/**): rule Edit áp cho mọi tool sửa file, còn rule dạng Write(...) không khớp lời gọi nào."
+   },
+   {
+    "en": "Forbid acceptEdits for the team so that every edit, in infra/ or elsewhere, is prompted in default mode.",
+    "vi": "Cấm acceptEdits cho cả đội để mọi lần sửa, trong infra/ hay chỗ khác, đều được hỏi ở mode default."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Edit(./infra/**)"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Đổi thành Edit(./infra/**): rule Edit áp cho mọi tool sửa file.",
+   "why_correct_vi": "Rule Edit(...) áp cho mọi tool sửa file, còn rule viết dạng Write(...) không khớp lời gọi nào, nên ask rule hiện tại vô tác dụng và acceptEdits tự duyệt. Đổi thành Edit(./infra/**) thì lời gọi khớp ask và được hỏi, kể cả ở acceptEdits, vì ask xét trước mode nền.",
+   "why_wrong_vi": "A: ask rule ở project vẫn có hiệu lực trong acceptEdits; lỗi nằm ở dạng rule. B: deny chặn hẳn, trái yêu cầu là vẫn sửa được khi có người duyệt. D: cấm acceptEdits ảnh hưởng toàn bộ công việc, làm quá tay khi chỉ cần sửa một rule.",
+   "concept_vi": "Viết rule đúng dạng tool: Edit(...) cho mọi thao tác sửa file; rule sai dạng trông như có kiểm soát nhưng không khớp gì.",
+   "tip_vi": "Khi rule 'có mà như không', kiểm tra rule có thật sự khớp lời gọi nào không trước khi đổi scope hay mode."
+  }
+ }
+]

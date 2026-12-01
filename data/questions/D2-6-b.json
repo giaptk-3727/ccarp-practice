@@ -1,0 +1,204 @@
+[
+  {
+    "id": "D2.6-011",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Context rot below the window",
+    "difficulty": 3,
+    "q_en": "An automotive supplier runs a quality-investigation agent that reads inspection logs and sensor exports during shift-long sessions on a model with a 1M-token context window. No context management is configured. Session telemetry:\n```\nhour   context tokens   root-cause accuracy (sampled)\n1      90k              91%\n4      310k             86%\n7      560k             80%\n9      710k             78%\n```\nThe engineering lead argues that nothing needs to change until the context approaches 1M tokens. What should the architect recommend?",
+    "q_vi": "Một nhà cung cấp linh kiện ô tô chạy agent điều tra chất lượng, đọc log kiểm tra và dữ liệu cảm biến trong các session kéo dài cả ca, trên model có context window 1 triệu token. Chưa cấu hình quản context nào. Telemetry của session ở artifact phía trên. Trưởng nhóm kỹ thuật cho rằng chưa cần đổi gì cho tới khi context gần 1 triệu token. Kiến trúc sư nên khuyến nghị gì?",
+    "options": [
+      {"en": "Treat the decline as context rot and add context editing or compaction at a much lower threshold, then re-measure accuracy.", "vi": "Xem việc giảm này là context rot, thêm context editing hoặc compaction ở ngưỡng thấp hơn nhiều, rồi đo lại độ chính xác."},
+      {"en": "Agree with the lead and configure compaction to trigger at 900k tokens, just before the window is reached, to avoid early summaries.", "vi": "Đồng ý với trưởng nhóm và cấu hình compaction chạy ở 900k token, ngay trước khi chạm window, để tránh tóm tắt quá sớm."},
+      {"en": "Move the agent to the largest model tier, which is less affected by long contexts and keeps accuracy flat as sessions grow.", "vi": "Chuyển agent sang bậc model lớn nhất, ít bị ảnh hưởng bởi context dài hơn và giữ độ chính xác ổn định khi session dài ra."},
+      {"en": "Raise effort as the session progresses so that later turns get deeper reasoning and offset the longer context.", "vi": "Tăng effort dần theo session để các lượt sau được suy luận sâu hơn và bù cho context ngày càng dài."}
+    ],
+    "answer": [0],
+    "keywords": ["context rot", "much lower threshold"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Độ chính xác giảm theo số token dù còn xa giới hạn window; phải quản context sớm chứ không chờ chạm giới hạn.",
+      "why_correct_vi": "Độ chính xác giảm đều từ 91% xuống 78% khi context tăng từ 90k lên 710k, đúng kiểu context rot: khả năng nhớ và độ chính xác giảm khi token tăng, không phụ thuộc vào việc đã chạm window hay chưa. Dọn kết quả tool cũ hoặc compaction ở ngưỡng thấp giữ context gọn, rồi đo lại để chọn ngưỡng.",
+      "why_wrong_vi": "B: tới 900k thì độ chính xác đã giảm từ lâu; ngưỡng này chỉ chống tràn window. C: đổi bậc model tốn kém mà không bỏ được phần token thừa gây giảm chất lượng. D: effort không giảm độ dài context, còn làm mỗi lượt dài thêm.",
+      "concept_vi": "Context rot: chất lượng giảm dần khi context dài ra, kể cả khi còn xa giới hạn window; context window lớn không có nghĩa là nên dùng hết.",
+      "tip_vi": "Câu 'chưa chạm window nên chưa cần làm gì' là bẫy; nhìn vào đường cong chất lượng theo token."
+    }
+  },
+  {
+    "id": "D2.6-012",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Clearing old thinking",
+    "difficulty": 2,
+    "q_en": "A game studio's QA agent runs long test-triage sessions with adaptive thinking on a recent model. The API keeps all previous thinking by default, and old thinking blocks now take a large share of the context. A developer proposes enabling clear_thinking_20251015 so that only the latest turn's thinking is ever kept, cleared on every turn. The session relies heavily on prompt caching for cost. What is the key trade-off the architect should point out?",
+    "q_vi": "Agent QA của một studio game chạy các session phân loại lỗi test dài với adaptive thinking trên một model mới. Mặc định API giữ lại mọi thinking cũ, và các block thinking cũ giờ chiếm phần lớn context. Một lập trình viên đề xuất bật clear_thinking_20251015 để chỉ giữ thinking của lượt mới nhất, dọn ở mọi lượt. Session dựa nhiều vào prompt caching để giữ chi phí. Đánh đổi chính kiến trúc sư cần chỉ ra là gì?",
+    "options": [
+      {"en": "There is no trade-off, because thinking blocks are never part of the cached prefix and so cannot affect the cost.", "vi": "Không có đánh đổi gì, vì block thinking không bao giờ thuộc prefix được cache nên không ảnh hưởng chi phí."},
+      {"en": "Each clear invalidates the cache from that point onward, so keep the last few turns' thinking rather than clearing every turn.", "vi": "Mỗi lần dọn làm mất cache từ chỗ đó trở về sau, nên giữ thinking của vài lượt gần nhất thay vì dọn ở mọi lượt."},
+      {"en": "Clearing thinking also lowers the effort level for later turns, which reduces answer quality on long reasoning tasks.", "vi": "Dọn thinking cũng làm hạ mức effort của các lượt sau, giảm chất lượng trả lời ở những tác vụ suy luận dài."},
+      {"en": "Thinking blocks cannot be cleared by the API at all, so the team must fall back on compaction for this purpose instead of context editing.", "vi": "Block thinking hoàn toàn không dọn được bằng API, nên đội phải quay sang dùng compaction cho việc này thay vì context editing."}
+    ],
+    "answer": [1],
+    "keywords": ["invalidates the cache", "last few turns"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Dọn thinking có thêm chỗ trống nhưng mất cache từ chỗ bị dọn; dọn ở mọi lượt là mất cache ở mọi lượt.",
+      "why_correct_vi": "clear_thinking_20251015 cho phép chỉ giữ thinking của vài lượt gần nhất. Nhưng mỗi lần dọn làm đổi phần context từ chỗ bị dọn, nên cache từ đó về sau mất. Session dựa vào cache, nên dọn mỗi lượt sẽ ghi lại phần lớn context ở mọi lượt. Cách cân bằng là giữ thinking của vài lượt và chỉ dọn khi lượng chỗ trống bõ công mất cache.",
+      "why_wrong_vi": "A: thinking cũ nằm trong context và ảnh hưởng tới prefix, nên dọn có hệ quả với cache. C: effort là tham số riêng, không bị thay đổi bởi việc dọn thinking. D: API có chiến lược clear_thinking_20251015 để dọn thinking cũ.",
+      "concept_vi": "Mọi thao tác dọn (kết quả tool hay thinking) đều đổi chỗ trống trong context lấy việc mất cache từ chỗ bị dọn.",
+      "tip_vi": "Đề nhắc 'dựa nhiều vào caching' là gợi ý đánh đổi nằm ở cache."
+    }
+  },
+  {
+    "id": "D2.6-013",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Thinking counts toward max_tokens",
+    "difficulty": 2,
+    "q_en": "A law firm's contract-drafting agent was moved to effort xhigh for complex indemnity clauses after an eval showed clearly better clause quality within the latency limit. Since the change, some drafts end mid-sentence. A trace from one such turn:\n```\neffort=xhigh  max_tokens=8000  stream=false\nusage: output_tokens=8000 (thinking approx. 7,100)\nstop_reason: max_tokens\n```\nWhat should the architect change?",
+    "q_vi": "Agent soạn hợp đồng của một công ty luật được chuyển sang effort xhigh cho các điều khoản bồi hoàn phức tạp, sau khi eval cho thấy chất lượng điều khoản tốt hơn rõ mà vẫn trong giới hạn độ trễ. Từ khi đổi, một số bản nháp bị cắt giữa câu. Trace của một lượt như vậy ở artifact phía trên. Kiến trúc sư nên thay đổi gì?",
+    "options": [
+      {"en": "Replace effort with a thinking budget_tokens of 6,000 so that thinking always leaves enough room in max_tokens for the answer.", "vi": "Thay effort bằng thinking budget_tokens 6.000 để thinking luôn chừa đủ chỗ trong max_tokens cho câu trả lời."},
+      {"en": "Add a prompt instruction asking Claude to keep its reasoning short on indemnity clauses and to skip alternative readings.", "vi": "Thêm câu trong prompt dặn Claude suy luận ngắn gọn với điều khoản bồi hoàn và bỏ qua các cách đọc khác."},
+      {"en": "Raise max_tokens well above expected thinking plus answer length and stream, since thinking tokens count toward max_tokens.", "vi": "Nâng max_tokens cao hơn nhiều so với độ dài dự kiến của thinking cộng câu trả lời và dùng streaming, vì token thinking tính vào max_tokens."},
+      {"en": "Return to medium effort for indemnity clauses, accepting lower clause quality in exchange for avoiding any truncation.", "vi": "Quay lại effort medium cho điều khoản bồi hoàn, chấp nhận chất lượng điều khoản thấp hơn để đổi lấy việc không bị cắt."}
+    ],
+    "answer": [2],
+    "keywords": ["Raise max_tokens", "thinking tokens count toward max_tokens"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Thinking ăn hết max_tokens nên câu trả lời bị cắt; nâng max_tokens và dùng streaming.",
+      "why_correct_vi": "Trace cho thấy stop_reason là max_tokens và khoảng 7.100 trong 8.000 token đầu ra là thinking. Effort ảnh hưởng tới cả thinking lẫn câu trả lời, và token thinking tính vào max_tokens. Nâng max_tokens đủ rộng (với việc dài có thể đặt tới mức tối đa của model) và dùng streaming giữ được chất lượng của xhigh mà không cắt giữa chừng.",
+      "why_wrong_vi": "A: budget_tokens là cách cũ, model mới chỉnh thinking bằng effort. B: lời dặn không bảo đảm và đi ngược mục đích của xhigh. D: bỏ đi lợi ích chất lượng đã đo được chỉ để tránh một giới hạn cấu hình.",
+      "concept_vi": "Effort chỉnh cả thinking lẫn câu trả lời; token thinking tính vào max_tokens, nên mức effort cao cần max_tokens rộng và streaming.",
+      "tip_vi": "stop_reason: max_tokens sau khi nâng effort → nhìn vào max_tokens trước khi hạ effort."
+    }
+  },
+  {
+    "id": "D2.6-014",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Memory path validation",
+    "difficulty": 3,
+    "q_en": "A hospital network deploys a clinical-documentation agent that uses the memory tool to keep ward-handover conventions across shifts. The memory handler was written quickly by passing each requested path straight to the file system. A security review of the handler log found:\n```\n08:02  memory.create path=/memories/ward7/handover-format.md   OK\n08:15  memory.view   path=/memories/ward7/abbreviations.md     OK\n09:41  memory.view   path=/memories/../config/db.env           OK\n```\nThe 09:41 call followed a pasted referral letter containing hidden instructions. What control is missing?",
+    "q_vi": "Một mạng lưới bệnh viện triển khai agent soạn hồ sơ lâm sàng, dùng memory tool để giữ quy ước bàn giao giữa các ca. Handler của memory được viết vội, chuyển thẳng mỗi đường dẫn được yêu cầu xuống hệ thống file. Rà soát bảo mật log của handler thấy như artifact phía trên. Lệnh lúc 09:41 xảy ra sau khi một thư giới thiệu bệnh nhân có chứa chỉ dẫn ẩn được dán vào. Kiểm soát nào đang thiếu?",
+    "options": [
+      {"en": "None in the handler; the API validates memory paths server-side before sending the tool call.", "vi": "Không cần trong handler; API đã kiểm đường dẫn memory phía server trước khi gửi lệnh gọi tool."},
+      {"en": "A system-prompt instruction telling Claude to use only paths inside the memory directory.", "vi": "Một câu trong system prompt dặn Claude chỉ dùng đường dẫn bên trong thư mục memory."},
+      {"en": "Disabling the memory tool and pasting the handover conventions into each session's prompt by hand.", "vi": "Tắt memory tool và dán quy ước bàn giao vào prompt của mỗi session bằng tay."},
+      {"en": "Path validation in the application's handler that resolves each path and rejects any that falls outside the memory directory.", "vi": "Kiểm tra đường dẫn trong handler của ứng dụng, chuẩn hoá từng đường dẫn và từ chối mọi đường dẫn nằm ngoài thư mục memory."}
+    ],
+    "answer": [3],
+    "keywords": ["Path validation", "outside the memory directory"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Memory tool chạy phía client, nên chính ứng dụng phải chặn đường dẫn trỏ ra ngoài thư mục memory.",
+      "why_correct_vi": "Với memory tool, Claude chỉ gửi yêu cầu thao tác file; ứng dụng tự thực hiện trên nơi lưu trữ của mình. Vì vậy trách nhiệm chặn đường dẫn kiểu ../ thuộc về handler. Chuẩn hoá đường dẫn rồi từ chối mọi thứ nằm ngoài thư mục memory chặn được lần đọc file cấu hình, kể cả khi model bị chỉ dẫn ẩn dẫn dắt.",
+      "why_wrong_vi": "A: thao tác file chạy ở phía ứng dụng, handler phải tự kiểm. B: lời dặn trong prompt không chặn được khi có prompt injection như thư giới thiệu này. C: làm quá tay, mất khả năng giữ quy ước qua ca, trong khi chỉ cần kiểm đường dẫn.",
+      "concept_vi": "Memory tool là tool phía client: dữ liệu nằm trên hạ tầng của bạn, và bạn phải chặn mọi đường dẫn ra ngoài thư mục memory.",
+      "tip_vi": "Cơ chế bằng code (kiểm đường dẫn) thắng lời dặn, nhất là khi đề nhắc tới nội dung có chỉ dẫn ẩn."
+    }
+  },
+  {
+    "id": "D2.6-015",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Where memory data lives",
+    "difficulty": 1,
+    "q_en": "A wealth-management firm wants its portfolio-review agent to remember each client's stated preferences across monthly review sessions. Compliance requires that any notes the agent keeps between sessions be stored on infrastructure the firm controls and can audit. Which statement correctly describes how the memory tool fits this requirement?",
+    "q_vi": "Một công ty quản lý tài sản muốn agent rà soát danh mục đầu tư nhớ sở thích mà từng khách đã nêu qua các session rà soát hằng tháng. Bộ phận tuân thủ yêu cầu mọi ghi chú agent giữ giữa các session phải lưu trên hạ tầng công ty kiểm soát và kiểm toán được. Phát biểu nào mô tả đúng cách memory tool đáp ứng yêu cầu này?",
+    "options": [
+      {"en": "The memory tool runs client-side: Claude requests file operations, the firm's app performs them on storage it controls.", "vi": "Memory tool chạy phía client: Claude yêu cầu thao tác file, còn ứng dụng của công ty thực hiện chúng trên nơi lưu trữ do công ty kiểm soát."},
+      {"en": "The memory tool stores notes in a server-side directory managed for the firm, so the firm has no application code to write at all.", "vi": "Memory tool lưu ghi chú trong một thư mục phía server được quản lý thay cho công ty, nên công ty hoàn toàn không phải viết code ứng dụng nào."},
+      {"en": "Compaction summaries are kept on the server between sessions, so the firm does not need the memory tool at all.", "vi": "Bản tóm tắt compaction được giữ trên server giữa các session, nên công ty hoàn toàn không cần memory tool."},
+      {"en": "Context editing keeps the most recent tool results across sessions, which is enough to cover the client preferences.", "vi": "Context editing giữ các kết quả tool gần nhất qua các session, đủ để phủ các sở thích của khách."}
+    ],
+    "answer": [0],
+    "keywords": ["runs client-side", "storage it controls"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Memory tool là tool phía client; dữ liệu nằm trên nơi lưu trữ của chính công ty.",
+      "why_correct_vi": "Khi memory tool bật, Claude xem thư mục memory, ghi và đọc file bằng cách gửi yêu cầu thao tác; ứng dụng của công ty là bên thực hiện trên nơi lưu trữ của mình. Vì vậy dữ liệu nằm trên hạ tầng công ty kiểm soát và kiểm toán được, đúng yêu cầu tuân thủ.",
+      "why_wrong_vi": "B: sai cách hoạt động; ứng dụng phải tự hiện thực thao tác file. C: compaction tóm context trong session, không mang thông tin sang session mới. D: context editing chỉ dọn context trong session, không giữ gì qua session.",
+      "concept_vi": "Memory tool: Claude gửi lệnh thao tác file, ứng dụng thực thi trên lưu trữ của mình; thông tin sống qua nhiều session.",
+      "tip_vi": "Yêu cầu 'dữ liệu nằm trên hạ tầng của mình' + 'qua nhiều session' → memory tool."
+    }
+  },
+  {
+    "id": "D2.6-016",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "multi",
+    "topic": "Keep size and pre-clear saves",
+    "difficulty": 2,
+    "q_en": "A security operations team runs an incident-response agent that queries SIEM logs, endpoint telemetry, and threat-intel feeds. Each investigation step compares results from roughly the last eight queries. Context editing is configured as below, and analysts see the agent re-running identical queries and occasionally losing an indicator it had already found.\n```\n\"edits\": [{\n  \"type\": \"clear_tool_uses_20250919\",\n  \"trigger\": {\"type\": \"input_tokens\", \"value\": 100000},\n  \"clear_at_least\": {\"type\": \"input_tokens\", \"value\": 25000}\n}]\n```\nWhich TWO changes should the architect make? (Choose TWO.)",
+    "q_vi": "Đội vận hành an ninh chạy agent ứng phó sự cố, truy vấn log SIEM, dữ liệu endpoint và nguồn threat-intel. Mỗi bước điều tra so sánh kết quả của khoảng tám truy vấn gần nhất. Context editing được cấu hình như artifact phía trên, và chuyên viên thấy agent chạy lại các truy vấn giống hệt, đôi khi mất một dấu hiệu (indicator) đã tìm ra. Kiến trúc sư nên làm HAI thay đổi nào? (Chọn HAI.)",
+    "options": [
+      {"en": "Set keep to about eight tool uses so the working set of recent query results survives each clear.", "vi": "Đặt keep khoảng tám tool use để nhóm kết quả truy vấn gần nhất đang dùng còn nguyên sau mỗi lần dọn."},
+      {"en": "Enable the memory tool so that, when warned before clearing, Claude records confirmed indicators to memory.", "vi": "Bật memory tool để khi được cảnh báo trước lúc dọn, Claude ghi các indicator đã xác nhận vào memory."},
+      {"en": "Lower the trigger to 10,000 input tokens so clearing keeps the context very small.", "vi": "Hạ trigger xuống 10.000 token đầu vào để việc dọn giữ context thật nhỏ."},
+      {"en": "Raise effort to max so the agent remembers earlier findings without re-querying.", "vi": "Nâng effort lên max để agent nhớ các phát hiện trước mà không cần truy vấn lại."},
+      {"en": "Turn on clear_tool_inputs so the query parameters are cleared along with the results.", "vi": "Bật clear_tool_inputs để tham số truy vấn bị dọn cùng với kết quả."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["keep to about eight tool uses", "memory tool"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — keep mặc định chỉ 3 trong khi mỗi bước cần 8; và memory tool cho Claude kịp ghi phát hiện quan trọng trước khi bị dọn.",
+      "why_correct_vi": "Cấu hình không đặt keep nên dùng mặc định 3, ít hơn tám kết quả mỗi bước cần, nên agent phải chạy lại truy vấn (A). Khi memory tool bật, Claude nhận cảnh báo tự động lúc context gần ngưỡng dọn, nhờ đó kịp ghi các indicator đã xác nhận vào memory trước khi kết quả tool bị dọn (B).",
+      "why_wrong_vi": "C: ngưỡng quá thấp làm dọn liên tục, mất cache và càng mất kết quả cần dùng. D: effort không giữ lại kết quả tool đã bị dọn. E: dọn cả tham số làm Claude không còn biết mình đã truy vấn gì, càng dễ chạy lại.",
+      "concept_vi": "keep quyết định số cặp tool use/result gần nhất được giữ (mặc định 3); memory tool phối hợp với context editing qua cảnh báo trước khi dọn.",
+      "tip_vi": "Không đặt tham số nghĩa là dùng mặc định; kiểm mặc định có khớp với nhu cầu của tác vụ không."
+    }
+  },
+  {
+    "id": "D2.6-017",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "single",
+    "topic": "Routing items to effort levels",
+    "difficulty": 2,
+    "q_en": "An e-commerce marketplace runs a catalog-enrichment agent over 40,000 listings a night. Measurements show simple listings meet the 95% attribute-accuracy target at medium effort, while listings with multiple variants or missing GTINs need high effort to meet it. The nightly window allows an average of 3 seconds per listing, which running everything at high would exceed. The class of a listing is not stored anywhere. What should the architect do?",
+    "q_vi": "Một sàn thương mại điện tử chạy agent bổ sung thông tin catalog cho 40.000 sản phẩm mỗi đêm. Kết quả đo cho thấy sản phẩm đơn giản đạt mục tiêu 95% thuộc tính đúng ở effort medium, còn sản phẩm có nhiều biến thể hoặc thiếu GTIN cần effort high mới đạt. Khung chạy đêm cho phép trung bình 3 giây mỗi sản phẩm, và chạy mọi thứ ở high sẽ vượt. Loại của sản phẩm không được lưu ở đâu cả. Kiến trúc sư nên làm gì?",
+    "options": [
+      {"en": "Run every listing at high effort and simply extend the nightly window so that the longer total processing time fits in it.", "vi": "Chạy mọi sản phẩm ở effort high và cứ kéo dài khung chạy đêm để tổng thời gian xử lý dài hơn vẫn vừa trong đó."},
+      {"en": "Add a cheap pre-step flagging complex listings from deterministic signals; run flagged ones at high and the rest at medium.", "vi": "Thêm một bước trước rẻ, đánh dấu sản phẩm phức tạp dựa trên dấu hiệu xác định; chạy sản phẩm được đánh dấu ở high và phần còn lại ở medium."},
+      {"en": "Run every listing at medium and re-run at xhigh any listing whose self-reported confidence is below 0.8 on a second pass.", "vi": "Chạy mọi sản phẩm ở medium và chạy lại ở xhigh, ở lượt thứ hai, những sản phẩm có độ tin cậy tự báo dưới 0,8."},
+      {"en": "Run every listing at low effort to stay well inside the nightly window, accepting the loss in accuracy that this brings with it.", "vi": "Chạy mọi sản phẩm ở effort low để nằm gọn trong khung giờ đêm, chấp nhận phần độ chính xác bị mất kèm theo."}
+    ],
+    "answer": [1],
+    "keywords": ["deterministic signals", "flagged ones at high"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Muốn gán effort theo loại việc thì phải biết loại trước; một bước quét rẻ dựa trên dấu hiệu xác định làm được điều đó.",
+      "why_correct_vi": "Bộ đo đã chỉ ra mức thấp nhất đạt 95% cho từng loại: medium cho sản phẩm đơn giản, high cho sản phẩm nhiều biến thể hoặc thiếu GTIN. Vì loại không được lưu, cần một bước quét rẻ dựa trên dấu hiệu kiểm được bằng code (số biến thể, có GTIN hay không) để định tuyến. Chi phí của bước này nhỏ so với khoản tiết kiệm khi phần lớn sản phẩm chạy ở medium.",
+      "why_wrong_vi": "A: bỏ qua ràng buộc khung giờ đã nêu. C: độ tin cậy tự báo của model không đáng tin để định tuyến, và xhigh chưa được chứng minh cần thiết. D: low không đạt mục tiêu 95% đã nêu.",
+      "concept_vi": "Phân bổ effort theo loại việc cần một bước phân loại trước; dùng dấu hiệu xác định thay vì độ tin cậy do model tự báo.",
+      "tip_vi": "Loại ngay đáp án dựa vào 'self-reported confidence'."
+    }
+  },
+  {
+    "id": "D2.6-018",
+    "domain": 2,
+    "objective": "D2.6",
+    "type": "multi",
+    "topic": "Compaction as a safety net",
+    "difficulty": 3,
+    "q_en": "A commercial real-estate firm runs a due-diligence agent over leases, title records, and inspection reports in eight-hour sessions. Context editing already clears old tool results, but the context still grows past 450,000 tokens by mid-afternoon because of long discussion turns about disputed clauses, and accuracy declines late in the day. Each document review may take several minutes, so an occasional slower request is acceptable.\n```\n\"context_management\": {\n  \"edits\": [{\n    \"type\": \"clear_tool_uses_20250919\",\n    \"trigger\": {\"type\": \"input_tokens\", \"value\": 150000},\n    \"keep\": {\"type\": \"tool_uses\", \"value\": 5}\n  }]\n}\n```\nWhich TWO steps should the architect take? (Choose TWO.)",
+    "q_vi": "Một công ty bất động sản thương mại chạy agent thẩm định trên hợp đồng thuê, hồ sơ quyền sở hữu và báo cáo kiểm định trong các session tám giờ. Context editing đã dọn kết quả tool cũ, nhưng context vẫn vượt 450.000 token vào giữa chiều do các lượt trao đổi dài về điều khoản tranh chấp, và độ chính xác giảm vào cuối ngày. Mỗi lần rà soát tài liệu có thể mất vài phút, nên thỉnh thoảng có request chậm hơn là chấp nhận được. Cấu hình hiện tại ở artifact phía trên. Kiến trúc sư nên làm HAI bước nào? (Chọn HAI.)",
+    "options": [
+      {"en": "Add a threshold compaction edit (compact_20260112) with a threshold above the clearing trigger, as a safety net behind context editing.", "vi": "Thêm edit compaction theo ngưỡng (compact_20260112) với ngưỡng cao hơn trigger của việc dọn, làm lưới an toàn phía sau context editing."},
+      {"en": "Trial the combined configuration on a representative sample session before production, since how the two edits interact in one request should be verified.", "vi": "Chạy thử cấu hình gộp trên một session mẫu tiêu biểu trước khi đưa vào production, vì cách hai edit tương tác trong một request cần được kiểm chứng."},
+      {"en": "Set the compaction threshold to 30,000 tokens so the context never grows large.", "vi": "Đặt ngưỡng compaction 30.000 token để context không bao giờ lớn."},
+      {"en": "Add the on-demand compaction parameter to the same requests alongside context_management.", "vi": "Thêm tham số compaction theo yêu cầu vào cùng các request đang có context_management."},
+      {"en": "Raise keep to 50 tool uses so fewer results are cleared and the conversation stays shorter.", "vi": "Nâng keep lên 50 tool use để ít kết quả bị dọn hơn và hội thoại ngắn hơn."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["safety net", "Trial the combined configuration"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Phần còn phình là hội thoại, không phải kết quả tool, nên thêm compaction theo ngưỡng làm lưới an toàn và chạy thử cấu hình gộp trước.",
+      "why_correct_vi": "Context editing chỉ dọn kết quả tool; các lượt trao đổi dài vẫn tích lại. Compaction phía server thay các lượt cũ bằng bản tóm tắt, đặt ngưỡng cao hơn trigger dọn để nó chạy sau context editing (A). Request chạm ngưỡng sẽ chậm hơn, nhưng đề cho phép. Vì chưa chắc hai edit chạy chung trong một request ra sao, cần thử trên session mẫu trước (B).",
+      "why_wrong_vi": "C: ngưỡng compaction theo ngưỡng không được thấp hơn 50.000 token, và tóm quá sớm làm mất chi tiết. D: compaction theo yêu cầu không đặt chung request với context_management. E: keep lớn hơn làm context càng to, và không đụng tới phần hội thoại đang phình.",
+      "concept_vi": "Context editing hợp khi cần kiểm soát chi tiết thứ bị dọn (kết quả tool); compaction phía server là chiến lược chính cho hội thoại dài. Hai cái có thể xếp lớp: dọn trước, tóm làm lưới an toàn.",
+      "tip_vi": "Hỏi 'phần nào đang phình': kết quả tool → context editing; lượt hội thoại → compaction; qua session → memory tool."
+    }
+  }
+]

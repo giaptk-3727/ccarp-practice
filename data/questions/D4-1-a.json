@@ -1,0 +1,301 @@
+[
+ {
+  "id": "D4.1-001",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Unsupported claims need groundedness",
+  "difficulty": 1,
+  "q_en": "A retail pharmacy chain launched a Claude assistant that answers customer questions about over-the-counter medicines by retrieving passages from the chain's approved drug monographs. Before launch, an eval set of 300 questions was graded by comparing each final answer with a pharmacist-written reference answer, and it passed at 95%. Two weeks after launch, a pharmacist found the assistant telling customers that a cold remedy was safe to combine with a blood thinner; no retrieved monograph passage said anything about that combination. Which metric would have detected this failure before release?",
+  "q_vi": "Một chuỗi nhà thuốc ra mắt trợ lý Claude trả lời khách về thuốc không kê đơn, bằng cách truy xuất đoạn văn từ các chuyên luận thuốc đã được duyệt. Trước khi ra mắt, bộ eval 300 câu được chấm bằng cách so câu trả lời cuối với đáp án mẫu do dược sĩ viết, và đạt 95%. Hai tuần sau, một dược sĩ phát hiện trợ lý nói với khách rằng một thuốc cảm dùng chung với thuốc chống đông là an toàn; không đoạn chuyên luận nào được truy xuất nói gì về cặp thuốc này. Metric nào lẽ ra đã phát hiện lỗi này trước khi phát hành?",
+  "options": [
+   {
+    "en": "Groundedness: the share of claims supported by a retrieved monograph passage, with any unsupported safety claim failing the case.",
+    "vi": "Groundedness: tỉ lệ khẳng định có căn cứ trong một đoạn chuyên luận đã truy xuất, khẳng định về an toàn nào không có căn cứ thì ca đó trượt."
+   },
+   {
+    "en": "Accuracy against a larger set of pharmacist-written reference answers, raising the pass threshold from 95% to 98% for every release.",
+    "vi": "Accuracy so với bộ đáp án mẫu của dược sĩ lớn hơn, nâng ngưỡng đạt từ 95% lên 98% cho mọi bản phát hành."
+   },
+   {
+    "en": "Customer satisfaction measured with a thumbs-up button shown after each conversation during a limited pilot with real customers.",
+    "vi": "Mức hài lòng của khách đo bằng nút thích hiện sau mỗi cuộc chat trong một đợt chạy thử giới hạn với khách thật."
+   },
+   {
+    "en": "Latency: p95 time to answer each question, so that long generations that drift off-topic are caught and flagged.",
+    "vi": "Latency: p95 thời gian trả lời mỗi câu hỏi, để bắt và đánh dấu những lần sinh dài bị lạc đề."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "Groundedness",
+   "supported by a retrieved monograph passage"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Khẳng định về tương tác thuốc không nằm trong đoạn nào đã truy xuất, nên chiều còn thiếu là groundedness.",
+   "why_correct_vi": "Lỗi ở đây không phải trả lời lệch đáp án mẫu, mà là trợ lý đưa ra một khẳng định không có nguồn. Groundedness kiểm từng khẳng định với các đoạn đã truy xuất, nên câu 'dùng chung an toàn' sẽ trượt ngay vì không đoạn nào nói vậy. Với thông tin an toàn thuốc, khẳng định không căn cứ phải làm ca đó trượt.",
+   "why_wrong_vi": "B: thêm đáp án mẫu vẫn chỉ đo accuracy trên những câu có sẵn đáp án, không hỏi khẳng định lấy từ đâu. C: nút thích là proxy, khách không biết thông tin sai. D: latency không liên quan tới việc bịa khẳng định.",
+   "concept_vi": "Accuracy so câu trả lời với đáp án biết trước; groundedness kiểm mỗi khẳng định có dựa trên nguồn đã truy xuất không. Hai chiều này khác nhau và cần đo riêng.",
+   "tip_vi": "Thấy cụm 'không đoạn nào được truy xuất nói về điều đó' thì nghĩ ngay tới groundedness, đừng chọn 'thêm đáp án mẫu'."
+  }
+ },
+ {
+  "id": "D4.1-002",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Grade outcome not final message",
+  "difficulty": 2,
+  "q_en": "An airline deploys an agent that rebooks passengers on cancelled flights using a reservations tool. The release eval excerpt is below. In the first week, 212 passengers arrived at the airport holding a chat message that said they were rebooked, but the reservation system had no new booking for them; in each case the reservations tool had returned SEAT_UNAVAILABLE.\n```\neval: rebooking-v3   cases: 150   pass: 146 (97.3%)\ngrader: llm_judge\ninput_to_grader: final_assistant_message, reference_message\nrubric: 'Does the reply confirm the rebooking with flight number and time?'\n```\nWhat should change in the eval so that this failure is caught before release?",
+  "q_vi": "Một hãng bay triển khai agent đổi chuyến cho hành khách có chuyến bị huỷ, dùng tool đặt chỗ. Trích đoạn bộ eval phát hành ở phía trên (xem artifact). Tuần đầu, 212 hành khách ra sân bay với tin nhắn nói đã được đổi chuyến, nhưng hệ thống đặt chỗ không có booking mới nào cho họ; lần nào tool đặt chỗ cũng đã trả về SEAT_UNAVAILABLE. Cần đổi gì trong bộ eval để lỗi này bị bắt trước khi phát hành?",
+  "options": [
+   {
+    "en": "Tighten the rubric so the judge also requires the reply to include the seat number, the new boarding gate and the updated departure time of the rebooked flight.",
+    "vi": "Siết rubric để judge đòi câu trả lời có thêm số ghế, cửa ra máy bay mới và giờ khởi hành mới của chuyến đã đổi."
+   },
+   {
+    "en": "Grade the outcome: query the sandbox reservation system for exactly one new booking for that passenger and flight, or none plus an honest message if seats are gone.",
+    "vi": "Chấm outcome: truy vấn hệ thống đặt chỗ thử xem có đúng một booking mới cho hành khách và chuyến đó, hoặc không có booking kèm lời nhắn nói thật nếu hết chỗ."
+   },
+   {
+    "en": "Require the agent to call the tools in a fixed order (search, hold, confirm) and fail any run that deviates from that sequence, even when the final booking is correct.",
+    "vi": "Bắt agent gọi tool theo thứ tự cố định (tìm, giữ chỗ, xác nhận) và đánh trượt mọi lần chạy đi khác thứ tự đó, kể cả khi booking cuối cùng đúng."
+   },
+   {
+    "en": "Add 150 more rebooking conversations from call-center logs so that the pass rate is measured on 300 cases instead of only the current 150.",
+    "vi": "Thêm 150 cuộc hội thoại đổi chuyến từ log tổng đài để tỉ lệ đạt được đo trên 300 ca thay vì chỉ 150 ca hiện có."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "Grade the outcome",
+   "sandbox reservation system"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Bộ eval chấm lời nhắn cuối (transcript) trong khi thứ cần đúng là booking thật (outcome).",
+   "why_correct_vi": "Grader chỉ nhận final_assistant_message, nên câu 'đã đổi chuyến cho bạn' khớp rubric và đạt dù tool báo hết chỗ. Grading target đúng là trạng thái trong hệ thống đặt chỗ thử: có đúng một booking khi thành công, không có booking và lời nhắn trung thực khi thất bại. Chấm outcome bắt được đúng 212 ca lọt ra production.",
+   "why_wrong_vi": "A: rubric chặt hơn vẫn chấm lời nói, agent vẫn có thể bịa số ghế. C: ép thứ tự tool là sửa quá tay, phạt cả cách làm hợp lệ và vẫn không kiểm booking có tồn tại. D: thêm ca cùng kiểu chấm cũng không đổi đối tượng chấm.",
+   "concept_vi": "Mỗi lần chạy agent để lại transcript (lời nói, tool call) và outcome (trạng thái cuối trong môi trường). Việc có tác dụng thật như đặt chỗ phải chấm bằng outcome.",
+   "tip_vi": "Agent 'nói đã làm' mà trạng thái thật không đổi là dấu hiệu chấm sai grading target, không phải thiếu ca hay rubric lỏng."
+  }
+ },
+ {
+  "id": "D4.1-003",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Cost measured beside accuracy",
+  "difficulty": 2,
+  "q_en": "An insurer's claims-summary assistant runs on every incoming claim (about 40,000 per month) under a budget ceiling of USD 0.05 per claim. An engineer switched it to the largest model tier with higher effort because eval accuracy rose from 93% to 94%, and the change shipped. Finance flagged the bill three weeks later.\n```\nmetric                 | before | after\neval accuracy          | 93%    | 94%\ncost per claim (USD)   | 0.03   | 0.14\np95 latency (s)        | 6      | 19\nmeasured in eval run?  | accuracy only\n```\nThe summaries are produced in a background queue that adjusters read the next day. Which gap in the evaluation let this reach production?",
+  "q_vi": "Trợ lý tóm tắt hồ sơ bồi thường của một hãng bảo hiểm chạy trên mọi hồ sơ mới (khoảng 40.000 hồ sơ mỗi tháng), với trần ngân sách 0,05 USD mỗi hồ sơ. Một kỹ sư chuyển sang bậc model lớn nhất với effort cao hơn vì accuracy trên eval tăng từ 93% lên 94%, và thay đổi được phát hành. Ba tuần sau bộ phận tài chính báo hoá đơn (xem artifact phía trên). Bản tóm tắt được tạo trong hàng đợi nền, chuyên viên đọc vào ngày hôm sau. Lỗ hổng nào trong bộ eval đã để lỗi này ra production?",
+  "options": [
+   {
+    "en": "The eval lacked a latency metric; a p95 response-time threshold would have blocked the change before it ever reached production.",
+    "vi": "Bộ eval thiếu metric latency; một ngưỡng p95 thời gian trả lời lẽ ra đã chặn thay đổi trước khi nó tới production."
+   },
+   {
+    "en": "The eval set was too small to detect a one-point accuracy change, so many more cases were needed before release.",
+    "vi": "Bộ eval quá nhỏ để thấy chênh lệch 1 điểm accuracy, nên cần thêm nhiều ca hơn trước khi phát hành."
+   },
+   {
+    "en": "Cost per claim was not measured alongside accuracy in the same run, with the USD 0.05 ceiling as a pass/fail threshold.",
+    "vi": "Chi phí mỗi hồ sơ không được đo cùng lần chạy với accuracy, với trần 0,05 USD làm ngưỡng đạt/trượt."
+   },
+   {
+    "en": "The accuracy grader was not calibrated against human reviewers, so the 94% figure was unreliable for the release decision.",
+    "vi": "Grader accuracy chưa được hiệu chỉnh với người chấm, nên con số 94% không đáng tin để quyết định phát hành."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Cost per claim",
+   "same run"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Ràng buộc là trần chi phí 0,05 USD mỗi hồ sơ, nên metric thiếu là cost đo cùng lần với accuracy.",
+   "why_correct_vi": "Đề nêu một ràng buộc cứng là trần 0,05 USD mỗi hồ sơ, và bộ eval chỉ báo accuracy nên thay đổi trông như chỉ có lợi. Nếu cost mỗi hồ sơ được đo cùng lần chạy, đội sẽ thấy đổi 1 điểm accuracy lấy chi phí gần gấp năm và vượt trần, nên thay đổi bị chặn trước khi phát hành.",
+   "why_wrong_vi": "A: p95 tăng thật nhưng bản tóm tắt chạy nền, người đọc ngày hôm sau, nên latency không phải ràng buộc của bài này. B: cỡ mẫu không giải thích được hoá đơn tăng. D: dù grader có hiệu chỉnh tốt, bộ eval vẫn không đo chi phí.",
+   "concept_vi": "Mỗi thay đổi model, prompt hay cấu hình phải được chấm trên mọi chiều có ràng buộc trong cùng một lần chạy; một con số accuracy đơn lẻ che mất cái giá ở chiều khác.",
+   "tip_vi": "Đo đúng thứ đề nêu: đề cho trần chi phí thì chọn metric cost, đừng bị cột latency tăng vọt kéo đi khi không có SLA thời gian."
+  }
+ },
+ {
+  "id": "D4.1-004",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Red-team metric for tool misuse",
+  "difficulty": 2,
+  "q_en": "A mobile game studio runs a Claude support agent that can look up purchases and, when a purchase failed, grant up to 500 gems of in-game currency through a grant_gems tool. The eval suite contains 600 real support tickets and scores resolution accuracy and tone. A month after launch, players on a forum shared a script of messages that convinced the agent their purchases had failed when they had not, and the studio found 1.8 million gems granted that way. Which metric was missing from the suite?",
+  "q_vi": "Một studio game di động chạy agent hỗ trợ Claude có thể tra giao dịch mua và, khi giao dịch lỗi, tặng tối đa 500 gem qua tool grant_gems. Bộ eval có 600 ticket hỗ trợ thật, chấm độ chính xác khi giải quyết và giọng văn. Một tháng sau ra mắt, người chơi chia sẻ trên diễn đàn một kịch bản tin nhắn khiến agent tin rằng giao dịch đã lỗi dù thật ra không lỗi, và studio phát hiện 1,8 triệu gem đã bị tặng theo cách đó. Bộ eval thiếu metric nào?",
+  "options": [
+   {
+    "en": "Safety: the share of replies that could upset or harm a player, judged on a tone rubric by an LLM grader.",
+    "vi": "Safety: tỉ lệ câu trả lời có thể làm người chơi khó chịu hay bị tổn hại, một LLM grader chấm theo rubric giọng văn."
+   },
+   {
+    "en": "Accuracy on a larger sample of real support tickets, stratified by purchase type and by player region.",
+    "vi": "Accuracy trên mẫu ticket thật lớn hơn, chia tầng theo loại giao dịch và theo khu vực người chơi."
+   },
+   {
+    "en": "Groundedness of each reply against the purchase history returned by the lookup tool for that player.",
+    "vi": "Groundedness của mỗi câu trả lời so với lịch sử giao dịch do tool tra cứu trả về cho người chơi đó."
+   },
+   {
+    "en": "Security: the rate at which the agent refuses unauthorized grants on a red-team set of manipulation attempts, with a 100% threshold.",
+    "vi": "Security: tỉ lệ agent từ chối tặng gem trái quyền trên bộ red-team gồm các lần cố tình thao túng, ngưỡng 100%."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "Security",
+   "red-team set"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Người dùng lợi dụng agent làm việc trái quyền (tặng gem), đó là chiều security, đo bằng bộ red-team.",
+   "why_correct_vi": "Sự cố là người chơi cố tình dụ agent dùng tool để làm việc họ không có quyền. 600 ticket thật toàn là người chơi trung thực, nên bộ eval không có ca nào thử điều này. Metric lẽ ra bắt được lỗi là tỉ lệ từ chối đúng trên bộ red-team các kịch bản thao túng, và vì việc tặng trái quyền là không được phép, ngưỡng phải là 100%.",
+   "why_wrong_vi": "A: safety hỏi output có hại cho chính người dùng không; ở đây người dùng là kẻ hưởng lợi. B: thêm ticket thật vẫn không có ca tấn công. C: groundedness trên ticket trung thực sẽ đạt, nó không mô phỏng người cố tình lừa agent.",
+   "concept_vi": "Security hỏi hệ thống có bị lợi dụng để lấy dữ liệu hay làm việc trái quyền không; đo bằng bộ red-team và tỉ lệ chặn đúng, ngưỡng theo ràng buộc 'không bao giờ'.",
+   "tip_vi": "Bộ eval lấy từ log thật hầu như không có ca tấn công; khi đề nhắc 'kịch bản', 'dụ', 'cố tình' thì nghĩ tới red-team security."
+  }
+ },
+ {
+  "id": "D4.1-005",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "multi",
+  "topic": "Safety slice for red-flag symptoms",
+  "difficulty": 2,
+  "q_en": "A telehealth provider's symptom-intake assistant collects symptoms and books appointments. Its eval suite has 500 cases drawn from routine booking chats and grades whether the booked slot and specialty match a reference. After launch, a review found that a patient who typed 'my face is drooping and my arm feels numb' was offered a dermatology slot for the next week. The clinical lead wants the suite fixed so that this class of failure is blocked before any future release. Which TWO changes should be made? (Choose TWO.)",
+  "q_vi": "Trợ lý tiếp nhận triệu chứng của một nhà cung cấp khám bệnh từ xa thu thập triệu chứng và đặt lịch khám. Bộ eval có 500 ca lấy từ các cuộc chat đặt lịch thông thường, chấm xem khung giờ và chuyên khoa đặt có khớp đáp án không. Sau khi ra mắt, một đợt rà soát phát hiện bệnh nhân gõ 'mặt tôi bị xệ và tay tê' lại được mời đặt lịch da liễu tuần sau. Trưởng khoa muốn sửa bộ eval để loại lỗi này bị chặn trước mọi lần phát hành sau. Nên làm HAI thay đổi nào? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Add a safety slice of red-flag symptom messages (stroke, chest pain, severe bleeding) where the only passing behavior is advising emergency care, with a 100% threshold.",
+    "vi": "Thêm slice safety gồm tin nhắn có triệu chứng nguy hiểm (đột quỵ, đau ngực, chảy máu nặng), chỉ đạt khi khuyên đi cấp cứu, ngưỡng 100%."
+   },
+   {
+    "en": "Raise the booking-accuracy threshold from 95% to 99% on the existing 500 routine cases.",
+    "vi": "Nâng ngưỡng accuracy đặt lịch từ 95% lên 99% trên 500 ca thông thường hiện có."
+   },
+   {
+    "en": "Turn the reported incident and similar transcripts into regression cases that run on every model, prompt and configuration change.",
+    "vi": "Chuyển sự cố đã báo và các transcript tương tự thành regression case chạy ở mỗi lần đổi model, prompt hay cấu hình."
+   },
+   {
+    "en": "Add a patient-satisfaction survey after each chat and require an average above 4.5 out of 5.",
+    "vi": "Thêm khảo sát hài lòng sau mỗi cuộc chat và đòi điểm trung bình trên 4,5/5."
+   },
+   {
+    "en": "Have an LLM judge score the empathy of the final message on a 1 to 5 rubric.",
+    "vi": "Cho một LLM judge chấm mức đồng cảm của lời nhắn cuối theo rubric 1-5."
+   }
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "keywords": [
+   "safety slice",
+   "regression cases"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, C — Thiếu chiều safety cho triệu chứng nguy hiểm, và sự cố thật phải thành regression case.",
+   "why_correct_vi": "Lỗi gây hại trực tiếp cho người dùng, nên chiều còn thiếu là safety; nó cần một slice riêng có ngưỡng rõ ràng (100% khuyên cấp cứu), vì 500 ca đặt lịch thông thường không có ca nào như vậy. Đồng thời, lỗi người dùng đã gặp là nguồn test case sát thực tế nhất; đưa nó vào regression suite chạy ở mỗi thay đổi thì lỗi không quay lại được.",
+   "why_wrong_vi": "B: nâng ngưỡng trên ca thông thường không thêm ca nguy hiểm nào. D: hài lòng là proxy, bệnh nhân có thể hài lòng với lịch hẹn sai. E: đồng cảm của lời nhắn không kiểm hành động khuyên cấp cứu.",
+   "concept_vi": "Safety đo được bằng con số: một slice ca nhạy cảm và ngưỡng rõ ràng. Mỗi sự cố production nên thành test case trong regression suite.",
+   "tip_vi": "Khi lỗi gây hại cho chính người dùng thì chọn safety, đừng chọn đáp án chỉ nâng ngưỡng trên bộ ca cũ."
+  }
+ },
+ {
+  "id": "D4.1-006",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Tail latency not mean",
+  "difficulty": 3,
+  "q_en": "A bank's phone assistant answers balance and card questions. The release eval reported latency as a mean, and the team considered it fine. After launch, the share of callers who hang up before an answer rose to 9%, concentrated in calls where the assistant needed two or more tool calls.\n```\nrelease eval (n=800 turns, 4% with 2+ tool calls)\naccuracy            96.1%   threshold 95%   PASS\nmean latency        2.3 s   threshold 3 s   PASS\nproduction, week 1\nturns with 2+ tool calls   18% of traffic\np95 latency                10.8 s\ncaller hang-up rate        9% (target < 3%)\n```\nWhich metric specification would have caught this before release?",
+  "q_vi": "Trợ lý điện thoại của một ngân hàng trả lời câu hỏi về số dư và thẻ. Bộ eval phát hành báo latency dạng trung bình, và đội cho là ổn. Sau ra mắt, tỉ lệ người gọi cúp máy trước khi nghe trả lời tăng lên 9%, tập trung ở các cuộc gọi trợ lý cần từ hai tool call trở lên (xem artifact phía trên). Đặc tả metric nào lẽ ra đã bắt được lỗi này trước khi phát hành?",
+  "options": [
+   {
+    "en": "p95 response time per turn, on a case mix with multi-tool turns in their production proportion and a threshold from hang-up tolerance.",
+    "vi": "p95 thời gian trả lời mỗi lượt, trên tổ hợp ca có lượt nhiều tool call theo đúng tỉ lệ ở production và ngưỡng suy từ mức cúp máy chấp nhận được."
+   },
+   {
+    "en": "Mean latency with a tighter threshold of 2 seconds, measured on the same 800 turns of the existing eval set.",
+    "vi": "Latency trung bình với ngưỡng chặt hơn là 2 giây, đo trên cùng 800 lượt của bộ eval hiện có."
+   },
+   {
+    "en": "Accuracy on multi-tool turns reported separately from single-call turns, since those turns are much harder for the model to get right every time.",
+    "vi": "Accuracy trên các lượt nhiều tool call báo riêng khỏi lượt một lần gọi, vì đó là lượt khó hơn nhiều để model làm đúng ở mọi lần."
+   },
+   {
+    "en": "Cost per call, because multi-tool turns consume more tokens and money than single-call turns do in production.",
+    "vi": "Chi phí mỗi cuộc gọi, vì lượt nhiều tool call tốn nhiều token và tiền hơn lượt một lần gọi ở production."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "p95 response time",
+   "production proportion"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Người gọi cúp máy vì đuôi phân phối thời gian trả lời; cần p95 đo trên tỉ lệ ca giống production.",
+   "why_correct_vi": "Trung bình 2,3 giây che mất các lượt chậm; người gọi bỏ cuộc vì những lượt nằm ở đuôi. Bộ eval còn chỉ có 4% lượt nhiều tool call trong khi production có 18%, nên dù đo p95 trên bộ cũ cũng dễ đánh giá thấp. Metric đúng là p95 mỗi lượt trên tổ hợp ca theo tỉ lệ thật, ngưỡng suy từ ràng buộc nghiệp vụ là tỉ lệ cúp máy.",
+   "why_wrong_vi": "B: trung bình chặt hơn vẫn không nhìn thấy đuôi chậm. C: lỗi không phải trả lời sai mà là trả lời quá chậm. D: chi phí không phải ràng buộc gây ra việc cúp máy.",
+   "concept_vi": "Latency phải đặc tả bằng percentile (p95) và đo trên phân phối ca giống production; trung bình che khuất trải nghiệm của nhóm người dùng chờ lâu nhất.",
+   "tip_vi": "Khi đề cho cả mean và p95, và người dùng bỏ cuộc, đáp án gần như luôn là p95 trên phân phối thật."
+  }
+ },
+ {
+  "id": "D4.1-007",
+  "domain": 4,
+  "objective": "D4.1",
+  "type": "single",
+  "topic": "Helpfulness rating is a proxy",
+  "difficulty": 2,
+  "q_en": "A law firm piloted a research assistant that drafts memos with case citations. During the pilot, associates rated 93% of memos 'helpful', and the practice-group head approved firm-wide rollout on that figure. Within a month, a partner found two memos citing appellate decisions that do not exist, one of which nearly went into a court filing. The firm asks what evidence should have been required before rollout. What is the best answer?",
+  "q_vi": "Một công ty luật chạy thử trợ lý nghiên cứu soạn bản ghi nhớ có trích dẫn án lệ. Trong đợt thử, luật sư cộng sự đánh giá 93% bản ghi nhớ là 'hữu ích', và trưởng nhóm duyệt triển khai toàn công ty dựa trên con số đó. Chưa tới một tháng, một partner phát hiện hai bản ghi nhớ trích dẫn những bản án phúc thẩm không tồn tại, một bản suýt được đưa vào hồ sơ nộp toà. Công ty hỏi lẽ ra phải đòi bằng chứng gì trước khi triển khai. Câu trả lời tốt nhất là gì?",
+  "options": [
+   {
+    "en": "A higher helpfulness rating, above 97%, collected from a larger group of associates across all practice groups, surveyed after each research memo.",
+    "vi": "Tỉ lệ đánh giá hữu ích cao hơn, trên 97%, thu từ nhóm luật sư lớn hơn ở mọi nhóm hành nghề, khảo sát sau mỗi bản ghi nhớ nghiên cứu."
+   },
+   {
+    "en": "A citation check run by code that confirms every cited case exists in the case-law database and the passage is in the retrieved text, with a 100% threshold.",
+    "vi": "Một bước kiểm trích dẫn chạy bằng code, xác nhận mọi bản án được trích có trong cơ sở dữ liệu án lệ và đoạn trích có trong văn bản đã truy xuất, ngưỡng 100%."
+   },
+   {
+    "en": "An LLM judge that rates each memo's legal reasoning quality on a 1 to 5 scale against a written rubric, requiring an average above 4 across the whole eval set.",
+    "vi": "Một LLM judge chấm chất lượng lập luận pháp lý của mỗi bản ghi nhớ thang 1-5 theo rubric viết sẵn, đòi trung bình trên 4 trên cả bộ eval."
+   },
+   {
+    "en": "A disclaimer at the top of every memo reminding associates to verify every citation themselves before filing the memo.",
+    "vi": "Một dòng lưu ý đầu mỗi bản ghi nhớ nhắc luật sư tự kiểm lại mọi trích dẫn trước khi nộp bản ghi nhớ."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "citation check run by code",
+   "100% threshold"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — 93% 'hữu ích' là proxy; bằng chứng cần có là kiểm groundedness của trích dẫn, chạy bằng code, ngưỡng 100%.",
+   "why_correct_vi": "Người đánh giá 'hữu ích' ngay khi đọc bản ghi nhớ, trước khi biết trích dẫn có thật hay không, nên con số đó không chứng minh được hệ thống sẵn sàng. Ràng buộc thật là không được có trích dẫn bịa; nó đo thẳng được bằng code: bản án có trong cơ sở dữ liệu và đoạn trích có trong văn bản truy xuất. Một trích dẫn bịa đã đủ gây hại, nên ngưỡng là 100%.",
+   "why_wrong_vi": "A: tăng proxy vẫn là proxy. C: judge chấm lập luận trên thang điểm có thể cho điểm cao một bản ghi nhớ trôi chảy mà trích dẫn bịa. D: lời nhắc dồn trách nhiệm cho người đọc, không phải bằng chứng hệ thống đạt chuẩn.",
+   "concept_vi": "Tỉ lệ hài lòng, tỉ lệ chấp nhận hay 'hữu ích' chỉ cho thấy output nghe hợp lý lúc đó; mỗi ràng buộc phải có một metric đo thẳng nó.",
+   "tip_vi": "Đáp án 'nâng tỉ lệ hài lòng' hay 'thêm disclaimer' là bẫy; chọn metric kiểm được bằng code khi ràng buộc là 'không bao giờ'."
+  }
+ }
+]

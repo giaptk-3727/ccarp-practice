@@ -1,0 +1,203 @@
+[
+  {
+    "id": "D3.8-001",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Duplicate SMS after tool re-call",
+    "difficulty": 2,
+    "q_en": "A dental-clinic network's scheduling agent sends appointment reminders through a send_sms tool. The application does not retry tool calls itself. Patients complain about receiving the same reminder two or three times. A trace from one affected appointment:\n```\n09:02:11 tool_use id=toolu_A1 send_sms(appt=55120, kind=24h_reminder)\n09:02:21 gateway timeout after 10s -> tool_result is_error=true\n09:02:23 tool_use id=toolu_B7 send_sms(appt=55120, kind=24h_reminder)\n09:02:24 tool_result ok message_id=SM-8830\n(SMS gateway log: SM-8829 delivered 09:02:22, SM-8830 delivered 09:02:24)\n```\nWhich control prevents the duplicate without losing reminders?",
+    "q_vi": "Agent xếp lịch của một chuỗi nha khoa gửi tin nhắc lịch hẹn qua tool send_sms. Ứng dụng không tự thử lại tool call. Bệnh nhân phàn nàn nhận cùng một tin nhắc hai, ba lần. Trace của một lịch hẹn bị ảnh hưởng ở trên (xem artifact phía trên). Control nào chặn được tin trùng mà không làm mất tin nhắc?",
+    "options": [
+      {"en": "Give send_sms an idempotency key built from the appointment and reminder kind, store the first result, and return it on repeats.", "vi": "Cho send_sms một idempotency key ghép từ lịch hẹn và loại tin nhắc, lưu kết quả lần đầu và trả lại kết quả đó khi bị gọi lặp."},
+      {"en": "Use the tool_use block ID as the idempotency key so each call is deduplicated by the gateway.", "vi": "Dùng ID của block tool_use làm idempotency key để gateway loại trùng từng lời gọi."},
+      {"en": "Raise the gateway timeout to 30 seconds so slow deliveries are no longer reported as errors.", "vi": "Nâng timeout của gateway lên 30 giây để các lần gửi chậm không còn bị báo lỗi."},
+      {"en": "Add a system-prompt instruction telling Claude never to call send_sms twice for the same appointment.", "vi": "Thêm chỉ dẫn vào system prompt yêu cầu Claude không bao giờ gọi send_sms hai lần cho cùng một lịch hẹn."}
+    ],
+    "answer": [0],
+    "keywords": ["idempotency key built from the appointment and reminder kind"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Lặp đến từ việc Claude gọi lại tool sau tool_result lỗi; idempotency key gắn với việc nghiệp vụ trong tool mới chặn được.",
+      "why_correct_vi": "Ứng dụng không retry, nhưng khi tool_result có is_error: true, Claude có thể gọi lại tool bằng một block tool_use mới. Gateway đã gửi SM-8829 dù phía client thấy timeout, nên lần gọi thứ hai thành tin thứ hai. Key ghép từ lịch hẹn và loại tin là cố định cho đúng việc đó, nên tool nhận ra việc đã xong và trả lại kết quả cũ.",
+      "why_wrong_vi": "B: ID của block tool_use đổi ở mỗi lần Claude gọi lại (toolu_A1 khác toolu_B7), nên không loại được trùng. C: tăng timeout chỉ làm lỗi thưa hơn, gateway chậm hơn 30 giây vẫn gây trùng. D: lời dặn trong prompt không đảm bảo mọi lần; việc phải đúng mọi lần cần cơ chế trong code.",
+      "concept_vi": "Claude API không có sẵn idempotency cho client tool; tool có tác dụng phụ tự lưu key (gắn với thực thể nghiệp vụ) cùng kết quả lần đầu.",
+      "tip_vi": "Nhìn hai tool_use ID khác nhau cho cùng một việc: key phải gắn với việc, không gắn với lời gọi."
+    }
+  },
+  {
+    "id": "D3.8-002",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Ramp limit on launch traffic",
+    "difficulty": 2,
+    "q_en": "A ticketing platform's purchase-assistant agent runs synchronously on the Messages API; every request is a live customer, so nothing can be deferred. At 10:00 a stadium tour went on sale and traffic jumped from a quiet baseline within seconds.\n```\n10:00:04 429 rate_limit_error error_code=ramp_limit_exceeded retry-after: 7\n10:00:05 429 rate_limit_error error_code=ramp_limit_exceeded retry-after: 6\n...\nITPM usage at 10:00-10:03: 31% of organization rate limit\n```\nThe next on-sale event is scheduled for Friday at 10:00. What should the team change?",
+    "q_vi": "Agent hỗ trợ mua vé của một nền tảng bán vé chạy đồng bộ trên Messages API; request nào cũng là khách đang chờ, nên không hoãn được gì. Lúc 10:00, một tour diễn sân vận động mở bán và lưu lượng nhảy vọt từ mức nền rất thấp chỉ trong vài giây (xem artifact phía trên). Đợt mở bán tiếp theo là 10:00 thứ Sáu. Đội nên thay đổi gì?",
+    "options": [
+      {"en": "Raise the SDK's max_retries so each request keeps trying until the rate limit window resets and the call finally succeeds.", "vi": "Tăng max_retries của SDK để mỗi request thử mãi cho tới khi cửa sổ rate limit đặt lại và lời gọi cuối cùng thành công."},
+      {"en": "Honor retry-after and ramp traffic up gradually before 10:00, increasing by at most one step per minute from a lower start.", "vi": "Tuân theo retry-after và tăng tải từ từ trước 10:00, mỗi phút tăng tối đa một bước từ mức khởi đầu thấp."},
+      {"en": "Move the purchase-assistant requests to the Message Batches API, which is not subject to ramp limits and avoids the 10:00 spike.", "vi": "Chuyển request của trợ lý mua vé sang Message Batches API, vốn không chịu ramp limit và tránh được đợt tăng đột biến lúc 10:00."},
+      {"en": "Request a higher organization rate limit from the account team, since ITPM is the constraint being hit at 10:00.", "vi": "Xin đội phụ trách tài khoản nâng rate limit của tổ chức, vì ITPM là giới hạn đang bị chạm lúc 10:00."}
+    ],
+    "answer": [1],
+    "keywords": ["ramp traffic up gradually", "Honor retry-after"],
+    "explain": {
+      "answer_vi": "Đáp án: B — 429 ramp_limit_exceeded khi mới dùng 31% rate limit là tăng quá nhanh; tăng tải dần trước giờ cao điểm và theo retry-after.",
+      "why_correct_vi": "Ramp limit giới hạn tốc độ tăng: trần bằng đỉnh dùng gần đây cộng một bước, nên nhảy từ mức nền thấp lên cao trong vài giây sẽ bị 429 dù còn xa rate limit. Workload đồng bộ không chuyển sang batch được, nên cách xử lý là chờ theo retry-after và chủ động nâng mức dùng lên từng bước trước giờ mở bán, để đỉnh gần đây đã cao sẵn.",
+      "why_wrong_vi": "A: retry mạnh hơn chỉ thêm request đúng lúc tổ chức đang tăng quá nhanh. C: Batches API trả kết quả sau, không hợp với khách đang chờ mua vé. D: ITPM mới ở 31%, giới hạn đang chạm là ramp limit chứ không phải rate limit.",
+      "concept_vi": "Có ba loại 429: rate limit (có retry-after), ramp limit (error_code ramp_limit_exceeded, có retry-after, phải tăng dần) và spend cap (enforced_spend_limit_reached, không retry-after).",
+      "tip_vi": "429 khi mức dùng còn thấp xa rate limit, sau một cú tăng đột ngột: nghĩ ngay tới ramp limit."
+    }
+  },
+  {
+    "id": "D3.8-003",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Spend cap 429",
+    "difficulty": 1,
+    "q_en": "An edtech company's essay-feedback service started failing on the 26th of the month. Its generic retry wrapper retries any 429 with exponential backoff, up to 8 attempts. Logs show thousands of retries and no successes for six hours. A sample error:\n```\nHTTP 429\n{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\n \"details\":{\"error_code\":\"enforced_spend_limit_reached\"}},\n \"request_id\":\"req_01H...\"}\n(no retry-after header)\n```\nWhat is the right handling?",
+    "q_vi": "Dịch vụ nhận xét bài luận của một công ty edtech bắt đầu lỗi từ ngày 26 trong tháng. Wrapper retry chung của họ thử lại mọi lỗi 429 với exponential backoff, tối đa 8 lần. Log cho thấy hàng nghìn lần thử lại mà không lần nào thành công trong sáu giờ. Một lỗi mẫu ở trên (xem artifact phía trên). Cách xử lý đúng là gì?",
+    "options": [
+      {"en": "Increase the backoff ceiling so retries spread out over the six-hour window until access comes back.", "vi": "Tăng mức trần backoff để các lần thử lại rải đều trong khoảng sáu giờ cho tới khi có lại quyền truy cập."},
+      {"en": "Ramp traffic down and back up gradually, since the error indicates a sudden surge in request volume.", "vi": "Giảm tải rồi tăng lại từ từ, vì lỗi cho thấy lượng request tăng đột ngột."},
+      {"en": "Stop retrying this error code, alert the owners, and raise the tier or wait until access returns.", "vi": "Ngừng thử lại với error code này, báo động cho người phụ trách, rồi nâng tier hoặc chờ tới khi có lại quyền truy cập."},
+      {"en": "Fail over to a smaller model tier on the same organization so that requests stay under the limit.", "vi": "Chuyển sang bậc model nhỏ hơn trên cùng tổ chức để các request nằm dưới giới hạn."}
+    ],
+    "answer": [2],
+    "keywords": ["Stop retrying", "raise the tier"],
+    "explain": {
+      "answer_vi": "Đáp án: C — enforced_spend_limit_reached, không có retry-after là spend cap; retry lần nào cũng hỏng.",
+      "why_correct_vi": "Spend cap là mức chi tối đa trong tháng của tier; khi chạm, API trả 429 nhưng không có retry-after và mọi lần thử lại đều hỏng tới khi có lại quyền. Wrapper coi mọi 429 như lỗi tạm thời nên đốt hết ngân sách retry vào lỗi không tự hết. Đúng là dừng, báo động, rồi nâng tier hay chờ.",
+      "why_wrong_vi": "A: backoff dài hơn không làm lỗi tự hết. B: giảm rồi tăng dần là cách cho ramp limit (ramp_limit_exceeded), không phải spend cap. D: spend cap áp cho tổ chức, đổi model trên cùng tổ chức vẫn bị chặn.",
+      "concept_vi": "Phân loại 429 bằng error.details.error_code và header retry-after trước khi quyết định có retry hay không.",
+      "tip_vi": "429 không có retry-after là dấu hiệu đừng retry."
+    }
+  },
+  {
+    "id": "D3.8-004",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Stacked retry layers",
+    "difficulty": 3,
+    "q_en": "A logistics company's route-planning agent uses the official Anthropic SDK with default settings. The team also wraps every model call in its own helper that retries up to 4 times with a fixed 1-second delay. During a regional overload event they recorded:\n```\nwindow 14:10-14:50\nmodel calls that hit 529 overloaded_error : 1,240\nHTTP requests sent for those calls        : 13,900\nmean requests per failing call            : 11.2\ncalls that eventually succeeded           : 610\n```\nWhich change best addresses this pattern?",
+    "q_vi": "Agent lập tuyến của một công ty logistics dùng SDK chính thức của Anthropic với cấu hình mặc định. Đội còn bọc mọi lời gọi model trong một helper riêng, thử lại tối đa 4 lần với khoảng chờ cố định 1 giây. Trong một đợt quá tải khu vực, họ ghi được số liệu ở trên (xem artifact phía trên). Thay đổi nào xử lý đúng mẫu này nhất?",
+    "options": [
+      {"en": "Reduce the helper to 2 retries with a 3-second fixed delay to cut the request volume sent during overload.", "vi": "Giảm helper xuống 2 lần thử lại với khoảng chờ cố định 3 giây để giảm số request gửi đi lúc quá tải."},
+      {"en": "Add fallback routing via the fallbacks parameter so that overloaded calls are sent to another model.", "vi": "Thêm định tuyến dự phòng qua tham số fallbacks để các lời gọi bị quá tải được chuyển sang model khác."},
+      {"en": "Disable SDK retries and keep the helper, since the helper's fixed delay is easier to reason about.", "vi": "Tắt retry của SDK và giữ helper, vì khoảng chờ cố định của helper dễ hiểu hơn."},
+      {"en": "Remove the helper's retry for model calls and rely on one SDK retry layer with an explicit max_retries.", "vi": "Bỏ phần thử lại lời gọi model trong helper và chỉ dựa vào một lớp retry của SDK với max_retries đặt rõ."}
+    ],
+    "answer": [3],
+    "keywords": ["one SDK retry layer", "explicit max_retries"],
+    "explain": {
+      "answer_vi": "Đáp án: D — Hai lớp retry chồng nhau nhân số request lên đúng lúc API quá tải; chỉ giữ một lớp có backoff, là lớp của SDK.",
+      "why_correct_vi": "SDK mặc định đã tự thử lại 2 lần với exponential backoff và theo retry-after. Helper gọi tối đa 5 lần, mỗi lần SDK gửi tới 3 request, nên một lời gọi có thể thành 15 request; trung bình 11,2 khớp với mẫu nhân lớp. Bỏ lớp ngoài và đặt max_retries rõ ràng thì mỗi lời gọi tối đa vài request, có backoff đúng cách.",
+      "why_wrong_vi": "A: vẫn hai lớp chồng nhau, chỉ giảm tần suất chứ không sửa cơ chế, và khoảng chờ cố định không có backoff. B: fallbacks áp cho request bị model từ chối, không xử lý 529. C: giữ lớp không có exponential backoff và không theo retry-after, bỏ lớp làm đúng.",
+      "concept_vi": "Retry chỉ nên có một lớp cho lời gọi model; lớp đó dùng exponential backoff và tôn trọng retry-after.",
+      "tip_vi": "Tỉ lệ 'request trên mỗi lời gọi lỗi' cao bất thường là dấu hiệu retry chồng lớp."
+    }
+  },
+  {
+    "id": "D3.8-005",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "multi",
+    "topic": "Refusals invisible to monitoring",
+    "difficulty": 2,
+    "q_en": "An outdoor-equipment retailer's product-advice agent sometimes ends conversations about hunting knives and flare guns with stop_reason \"refusal\". Customer-service leads noticed only because of complaints; the reliability dashboard, which alerts on 5xx rate and timeouts, shows nothing unusual. The retailer wants refused requests handled automatically by another model where possible, and wants to see how often it happens. Which two actions should the architect take? (Choose TWO.)",
+    "q_vi": "Agent tư vấn sản phẩm của một nhà bán lẻ đồ dã ngoại đôi khi kết thúc các cuộc hội thoại về dao săn và súng bắn pháo sáng bằng stop_reason \"refusal\". Trưởng nhóm chăm sóc khách hàng chỉ biết nhờ khiếu nại; dashboard độ tin cậy, vốn cảnh báo theo tỉ lệ 5xx và timeout, không thấy gì bất thường. Nhà bán lẻ muốn request bị từ chối được tự động xử lý bởi model khác khi có thể, và muốn thấy chuyện này xảy ra thường xuyên tới đâu. Kiến trúc sư nên làm hai việc nào? (Chọn HAI.)",
+    "options": [
+      {"en": "Enable fallback for refusals, either server-side via the fallbacks parameter or the SDK middleware, on every request path.", "vi": "Bật fallback cho refusal, hoặc phía server qua tham số fallbacks hoặc SDK middleware, trên mọi đường gửi request."},
+      {"en": "Track refusals and fallback-served responses as two separate metrics and alert when they diverge.", "vi": "Theo dõi số lần refusal và số response do model dự phòng phục vụ thành hai chỉ số riêng, cảnh báo khi chúng lệch nhau."},
+      {"en": "Treat refusals as transient errors and retry the same request with exponential backoff.", "vi": "Coi refusal là lỗi tạm thời và thử lại đúng request đó với exponential backoff."},
+      {"en": "Lower the 5xx alert threshold so the dashboard catches refusals earlier.", "vi": "Hạ ngưỡng cảnh báo 5xx để dashboard bắt được refusal sớm hơn."},
+      {"en": "Enable both server-side fallback and the SDK middleware on each request for double protection.", "vi": "Bật cả server-side fallback lẫn SDK middleware trên mỗi request để bảo vệ hai lớp."}
+    ],
+    "answer": [0, 1],
+    "keywords": ["fallback for refusals", "two separate metrics"],
+    "explain": {
+      "answer_vi": "Đáp án: A, B — Refusal trả HTTP 200 nên cần fallback dành riêng cho refusal và một chỉ số riêng để thấy nó.",
+      "why_correct_vi": "Refusal không phải lỗi HTTP, nên giám sát theo 5xx không bao giờ thấy. Fallback cho refusal (server-side qua fallbacks hoặc SDK middleware) chạy lại request trên model dự phòng; phải áp trên mọi đường gửi, kể cả nhánh retry và worker. Đếm refusal và số response do model dự phòng phục vụ thành hai chỉ số riêng giúp thấy cả tần suất lẫn chỗ fallback không phủ.",
+      "why_wrong_vi": "C: thử lại cùng request trên cùng model không đổi được quyết định từ chối, chỉ tốn thêm request. D: refusal là HTTP 200, ngưỡng 5xx nào cũng không bắt được. E: chỉ dùng một trong hai cơ chế cho một request, không dùng cả hai.",
+      "concept_vi": "Fallback routing cho refusal là cơ chế riêng; nó không xử lý 429 hay 529.",
+      "tip_vi": "Thấy stop_reason refusal mà dashboard 'xanh': đáp án phải có tín hiệu riêng cho refusal."
+    }
+  },
+  {
+    "id": "D3.8-006",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Mid-stream error events",
+    "difficulty": 2,
+    "q_en": "A newspaper's article-summary service streams responses from the Messages API. Editors report that some summaries end abruptly mid-sentence, yet the service logs record every one of them as HTTP 200 success and nothing is retried. A raw stream capture from a truncated response:\n```\nHTTP/1.1 200 OK\nevent: message_start\nevent: content_block_delta  (text...)\nevent: content_block_delta  (text...)\nevent: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",...}}\n```\nWhat is the fix?",
+    "q_vi": "Dịch vụ tóm tắt bài báo của một toà soạn stream response từ Messages API. Biên tập viên báo một số bản tóm tắt dừng đột ngột giữa câu, nhưng log của dịch vụ ghi tất cả là HTTP 200 thành công và không có gì được thử lại. Bản ghi stream của một response bị cắt ở trên (xem artifact phía trên). Cách sửa là gì?",
+    "options": [
+      {"en": "Make the stream reader detect error events, record them as failures, and handle them with the retry policy.", "vi": "Cho phần đọc stream phát hiện event error, ghi thành lỗi và xử lý chúng bằng chính sách retry."},
+      {"en": "Switch from streaming to non-streaming requests so that every error always arrives as an HTTP status code on the response.", "vi": "Chuyển từ streaming sang request không stream để mọi lỗi luôn đến dưới dạng mã trạng thái HTTP của response."},
+      {"en": "Add an output-length check that rejects summaries shorter than a fixed word count before they are saved.", "vi": "Thêm kiểm tra độ dài output, loại các bản tóm tắt ngắn hơn một số từ cố định trước khi lưu."},
+      {"en": "Enable server-side fallbacks so that overloaded streams are rerouted to another model automatically.", "vi": "Bật server-side fallbacks để các stream bị quá tải được tự động chuyển sang model khác."}
+    ],
+    "answer": [0],
+    "keywords": ["detect error events"],
+    "explain": {
+      "answer_vi": "Đáp án: A — Lỗi giữa stream đến sau HTTP 200 dưới dạng event error; code đọc stream phải tự bắt.",
+      "why_correct_vi": "Khi đã trả 200 rồi mới gặp quá tải, API gửi một event error trong stream (overloaded_error, tương đương 529 khi không stream). Code chỉ kiểm mã HTTP sẽ coi là thành công và lưu bản tóm tắt dở dang. Phần đọc stream phải nhận ra event này, ghi lỗi để giám sát thấy, và xử lý theo chính sách retry.",
+      "why_wrong_vi": "B: bỏ streaming có thể gây vấn đề timeout với response dài, và né thay vì xử lý đúng cơ chế. C: kiểm độ dài là heuristic, bỏ sót bản bị cắt nhưng vẫn dài và chặn nhầm bản ngắn hợp lệ. D: fallbacks dành cho refusal, không xử lý overloaded_error.",
+      "concept_vi": "Với streaming, lỗi có thể đến sau 200 dưới dạng event error, không đi qua cơ chế retry thường của HTTP.",
+      "tip_vi": "Output bị cắt mà log ghi 200: nghĩ tới event error giữa stream."
+    }
+  },
+  {
+    "id": "D3.8-007",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Bursts under a token bucket",
+    "difficulty": 2,
+    "q_en": "A property-listing site runs a cron job at the top of every minute that sends 40 listing-description requests at once. Its organization limit for that model class is well above 40 requests per minute, yet a large share of each burst gets 429 rate_limit_error with a short retry-after, while the remaining seconds of each minute are idle.\n```\nhh:mm:00.0-00.8  40 requests sent   -> 22 ok, 18 x 429 (retry-after: 1-2)\nhh:mm:01-59      0 requests\nanthropic-ratelimit-requests-remaining (at :00.0): 51\n```\nWhat is the most appropriate control?",
+    "q_vi": "Một trang đăng tin bất động sản chạy cron job vào đầu mỗi phút, gửi cùng lúc 40 request viết mô tả tin đăng. Giới hạn của tổ chức cho nhóm model đó cao hơn hẳn 40 request mỗi phút, nhưng một phần lớn của mỗi đợt dồn nhận 429 rate_limit_error với retry-after ngắn, còn những giây còn lại của mỗi phút thì bỏ trống (xem artifact phía trên). Control nào phù hợp nhất?",
+    "options": [
+      {"en": "Request a higher RPM limit, because the job clearly needs more requests per minute than it is allowed.", "vi": "Xin nâng giới hạn RPM, vì job rõ ràng cần nhiều request mỗi phút hơn mức được phép."},
+      {"en": "Pace requests evenly across the minute and throttle using the rate-limit remaining headers.", "vi": "Rải đều request trong cả phút và tự giảm tốc dựa trên các header ratelimit remaining."},
+      {"en": "Retry 429s immediately without waiting, since the retry-after values are only 1-2 seconds long.", "vi": "Thử lại 429 ngay mà không chờ, vì giá trị retry-after chỉ dài 1-2 giây."},
+      {"en": "Treat the 429s as a spend cap and pause the job until the start of the next billing cycle.", "vi": "Coi các lỗi 429 là spend cap và tạm dừng job tới đầu chu kỳ thanh toán sau."}
+    ],
+    "answer": [1],
+    "keywords": ["Pace requests evenly"],
+    "explain": {
+      "answer_vi": "Đáp án: B — Rate limit dùng token bucket bù dần liên tục; dồn 40 request trong chưa tới một giây vẫn bị 429 dù tổng mỗi phút còn dư.",
+      "why_correct_vi": "API áp rate limit theo token bucket, hạn mức được bù liên tục chứ không đặt lại theo mốc phút, nên một giới hạn theo phút có thể bị áp thành giới hạn theo giây. Rải đều request trong cả phút và đọc anthropic-ratelimit-requests-remaining/tokens-remaining để tự giảm tốc là sửa đúng hình dạng tải. Tổng số request mỗi phút không đổi.",
+      "why_wrong_vi": "A: tổng mỗi phút chưa vượt giới hạn; vấn đề là dồn trong vài trăm mili giây. C: bỏ qua retry-after chỉ thêm 429. D: spend cap có error_code enforced_spend_limit_reached và không có retry-after, khác hoàn toàn mẫu này.",
+      "concept_vi": "Rate limit đo theo RPM, ITPM, OTPM cho từng nhóm model, áp bằng token bucket; client nên tự điều tốc theo header remaining.",
+      "tip_vi": "429 khi tổng mỗi phút còn thấp và tải dồn vào một thời điểm: sửa hình dạng tải, đừng xin thêm hạn mức."
+    }
+  },
+  {
+    "id": "D3.8-008",
+    "domain": 3,
+    "objective": "D3.8",
+    "type": "single",
+    "topic": "Duplicate fallback mechanisms",
+    "difficulty": 3,
+    "q_en": "A telehealth company added refusal fallback to its symptom-triage assistant. A reviewer finds the request path below and notices refusal-handling latency and fallback counts that do not reconcile.\n```python\nclient = with_fallback_middleware(Anthropic(), models=[\"model-b\", \"model-c\"])\nresp = client.messages.create(\n    model=\"model-a\",\n    fallbacks=\"default\",\n    extra_headers={\"anthropic-beta\": \"server-side-fallback-2026-07-01\"},\n    ...\n)\n```\nWhat should the reviewer require?",
+    "q_vi": "Một công ty khám bệnh từ xa thêm fallback cho refusal vào trợ lý phân loại triệu chứng. Người review thấy đường gửi request ở trên và nhận ra độ trễ xử lý refusal cùng số lần fallback không khớp nhau (xem artifact phía trên). Người review nên yêu cầu gì?",
+    "options": [
+      {"en": "Add a third fallback model to the middleware so every refusal has more chances to be served by some model.", "vi": "Thêm model dự phòng thứ ba vào middleware để mỗi refusal có thêm cơ hội được một model nào đó phục vụ."},
+      {"en": "Remove the beta header but keep fallbacks=\"default\", which works just as well without that header.", "vi": "Bỏ beta header nhưng giữ fallbacks=\"default\", vốn vẫn hoạt động tốt khi không có header đó."},
+      {"en": "Use only one fallback mechanism per request: either server-side fallbacks or the SDK middleware.", "vi": "Mỗi request chỉ dùng một cơ chế fallback: hoặc server-side fallbacks, hoặc SDK middleware."},
+      {"en": "Keep both mechanisms and add retries with backoff on top of them to cover overload as well.", "vi": "Giữ cả hai cơ chế và thêm retry có backoff lên trên chúng để phủ cả trường hợp quá tải."}
+    ],
+    "answer": [2],
+    "keywords": ["only one fallback mechanism per request"],
+    "explain": {
+      "answer_vi": "Đáp án: C — Server-side fallback và SDK middleware làm cùng một việc; chỉ dùng một trong hai cho một request.",
+      "why_correct_vi": "Request đang bật cả server-side fallback (fallbacks=\"default\" kèm beta header) lẫn middleware phía client, nên một refusal có thể bị xử lý hai lần ở hai nơi, khiến độ trễ và số đếm lệch nhau. Quy tắc là chọn một: server-side khi nền tảng hỗ trợ, middleware khi không. Sau đó số đếm refusal và số response do model dự phòng phục vụ mới đối chiếu được.",
+      "why_wrong_vi": "A: thêm model không sửa việc hai cơ chế chồng nhau. B: server-side fallback đang ở beta và cần beta header đi kèm. D: chồng thêm cơ chế làm tình hình phức tạp hơn; quá tải là việc của retry có backoff, nằm ở lớp riêng.",
+      "concept_vi": "Fallback cho refusal: server-side (fallbacks, tối đa ba model tự chọn hoặc \"default\") hoặc SDK middleware phía client, không dùng cả hai.",
+      "tip_vi": "Hai cơ chế cùng mục đích trên một request là dấu hiệu chồng lớp, giống retry chồng lớp."
+    }
+  }
+]

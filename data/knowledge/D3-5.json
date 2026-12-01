@@ -1,0 +1,47 @@
+{
+  "objective": "D3.5",
+  "title_vi": "Chọn kiến trúc truy xuất",
+  "summary_vi": "Mục tiêu này hỏi: với một kho dữ liệu, kiểu câu hỏi và giới hạn độ trễ, chi phí cho trước, nên nạp cả bộ tài liệu vào context, để agent tự tìm bằng tool, hay dựng RAG; và khi đã dựng index thì cấu hình contextual retrieval cùng đường dự phòng ra sao. Đề thường đưa bảng danh mục dữ liệu, bảng eval theo từng bước cấu hình, trace truy xuất hụt hay ADR rồi hỏi chọn gì, sửa gì.",
+  "key_points_vi": [
+    "Xét ba tiêu chí: đặc điểm bộ tài liệu (kích thước, tốc độ thay đổi), kiểu câu hỏi (tra đoạn, lần theo nhiều file, đếm/tổng hợp) và giới hạn độ trễ, chi phí.",
+    "Bộ tài liệu dưới khoảng 200.000 token, ít đổi: nạp cả bộ vào prompt kèm prompt caching; cần trích đúng câu thì gửi dạng document có bật citations. Vừa context window lớn chưa chắc nên nạp, vì context dài làm giảm độ chính xác (context rot) và tăng giá.",
+    "Tài liệu đổi liên tục hay câu hỏi phải lần theo nhiều file, và người hỏi chờ được: để agent tự tìm bằng tool (tìm, liệt kê, đọc) trên dữ liệu sống, không lo index cũ, đổi lại chậm hơn.",
+    "Kho lớn, cần trả lời nhanh, nội dung không đổi từng giờ: RAG dựng sẵn. Chia đoạn theo ranh giới tự nhiên có overlap nhỏ; câu hỏi có mã, số hiệu, từ hiếm thì thêm BM25 cạnh embedding và gộp bằng rank fusion.",
+    "Contextual retrieval: Claude đọc cả tài liệu, viết 50-100 token ngữ cảnh cho mỗi đoạn, thêm vào trước khi tạo embedding và dựng BM25; làm một lần lúc dựng index, prompt caching giữ chi phí thấp. Bản ghi ngắn tự đủ nghĩa thì không cần. Rerank tăng chất lượng nhưng tốn độ trễ lúc hỏi.",
+    "Đường dự phòng: reranker chậm thì dùng thẳng kết quả sau rank fusion; không đoạn nào đủ điểm thì không trả lời từ trí nhớ model mà nạp nguyên tài liệu liên quan (nếu nhỏ, xác định được) hoặc nói không tìm thấy và hỏi lại; tài liệu mới thì đưa vào index ngay, bổ sung ngữ cảnh sau.",
+    "Câu hỏi lọc, đếm, tổng hợp trên dữ liệu có schema thì dùng structured query qua tool, không dùng RAG. Muốn trích nguồn từ tool truy xuất riêng thì trả search result block có bật citations nhất quán; Anthropic không có model embedding riêng nên phải thử nhà cung cấp trên dữ liệu của mình."
+  ],
+  "choose_table": [
+    {"situation_vi": "Khi đề cho câu hỏi kiểu 'bao nhiêu', 'tổng theo vùng/quý' trên CSDL có schema", "choose_vi": "Chọn tool chạy structured query, loại mọi phương án RAG"},
+    {"situation_vi": "Khi bộ tài liệu dưới khoảng 200.000 token, ít đổi, cần trích nguyên văn", "choose_vi": "Chọn nạp cả bộ vào prompt + prompt caching + citations, vẫn đo trên câu hỏi thật"},
+    {"situation_vi": "Khi dữ liệu đổi hàng chục lần mỗi ngày/giờ và người hỏi chờ được vài phút", "choose_vi": "Chọn agent tự tìm bằng tool trên dữ liệu sống, không dựng index"},
+    {"situation_vi": "Khi kho hàng triệu token, cần trả lời trong vài giây", "choose_vi": "Chọn RAG dựng sẵn; có mã/từ hiếm thì tìm lai embedding + BM25"},
+    {"situation_vi": "Khi trace cho thấy đoạn đúng không tự nêu tài liệu, dòng máy, nhánh", "choose_vi": "Chọn contextual embeddings + contextual BM25"},
+    {"situation_vi": "Khi bước nâng cấp đẩy p95 vượt trần SLA", "choose_vi": "Chọn cấu hình tốt nhất còn trong trần (thường bỏ rerank, giữ contextual retrieval), ghi rõ đánh đổi"},
+    {"situation_vi": "Khi reranker chậm/lỗi hay không đoạn nào đủ điểm", "choose_vi": "Chọn dùng thẳng kết quả fusion; nạp nguyên tài liệu liên quan hoặc nói không tìm thấy và hỏi lại"}
+  ],
+  "traps_vi": [
+    "'Vừa context window 1M nên nạp hết': bỏ qua context rot và chi phí mỗi request; ngưỡng thực tế là khoảng 200.000 token.",
+    "'Tăng top_k, đổi model lớn hơn, dặn trong prompt': không sửa được khi đoạn đúng không được lấy ra; phải sửa chia đoạn, BM25 hay contextual retrieval.",
+    "'Dựng lại index thường hơn' cho dữ liệu đổi liên tục: chỉ giảm tần suất cũ; cơ chế đúng là agent tìm trên dữ liệu sống.",
+    "'Tăng timeout, retry reranker' hay 'hạ ngưỡng điểm về 0': phá trần độ trễ hoặc đưa đoạn rác vào prompt; đường dự phòng phải hạ chất lượng có kiểm soát.",
+    "'Dùng endpoint embedding của Anthropic' hay 'chọn theo bảng xếp hạng công khai': endpoint đó không có; phải thử vài nhà cung cấp trên câu hỏi thật của mình."
+  ],
+  "examples": [
+    {
+      "title_vi": "Ba nguồn dữ liệu của một hãng hàng không giá rẻ",
+      "scenario_vi": "Trợ lý cho tổ bay cần trả lời từ: (1) sổ tay quy trình khai thác khoảng 160.000 token, sửa mỗi quý, phải trích đúng câu; (2) kho bản tin kỹ thuật khoảng 20 triệu token, câu hỏi có mã như ATA 21-31, cần trả lời trong 5 giây; (3) CSDL chậm chuyến có schema, câu hỏi kiểu 'tháng trước bao nhiêu chuyến chậm quá 2 giờ ở sân bay X'.",
+      "analysis_vi": "Không có ràng buộc chung cho cả ba, nên xét từng nguồn. Nguồn (3) là đếm trên dữ liệu có schema: tool truy vấn, không RAG. Nguồn (1) nhỏ, ít đổi, cần trích nguyên văn: nạp cả bộ kèm prompt caching và citations. Nguồn (2) lớn và cần 5 giây: RAG dựng sẵn, tìm lai embedding + BM25 vì có mã ATA, thêm contextual retrieval cho bản tin dài. Một index chung cho cả ba (đề xuất hay gặp) vừa thừa cho nguồn (1) vừa sai cho nguồn (3)."
+    },
+    {
+      "title_vi": "Rerank vượt trần độ trễ ở ứng dụng ngân hàng số",
+      "scenario_vi": "Trợ lý FAQ trong app ngân hàng có trần p95 3 giây ghi trong cam kết dịch vụ. Đo trên 300 câu hỏi thật:\n```\ncấu hình                         hụt@20   p95\ntìm lai                           8%      1,9 s\n+ contextual retrieval            5%      2,0 s\n+ rerank 150 -> 20                3%      3,4 s\n```",
+      "analysis_vi": "Ràng buộc cứng là 3 giây, loại ngay dòng có rerank dù tỉ lệ hụt thấp nhất. Contextual retrieval chạy ở lúc dựng index nên gần như không thêm độ trễ lúc hỏi, giữ lại. Chọn tìm lai + contextual retrieval, chấp nhận hụt 5% thay vì 3%, và ghi đánh đổi này vào ADR. Có thể thử lại rerank với ít đoạn ứng viên hơn sau, nhưng phải đo lại trước khi bật."
+    },
+    {
+      "title_vi": "Đường dự phòng cho trợ lý hợp đồng thuê nhà",
+      "scenario_vi": "Một công ty quản lý bất động sản có index trên 9.000 hợp đồng thuê, mỗi hợp đồng 10-25 trang. Người thuê hỏi qua cổng thông tin, hệ thống biết họ đang ở hợp đồng nào. Khi đoạn tốt nhất dưới ngưỡng, trợ lý hiện vẫn trả lời và đôi khi nêu sai mức phạt chấm dứt sớm.",
+      "analysis_vi": "Lỗi là trả lời khi truy xuất không có căn cứ. Vì mỗi hợp đồng ngắn và đã biết hợp đồng nào, đường dự phòng là nạp nguyên hợp đồng đó vào context rồi trả lời kèm trích dẫn; nếu hợp đồng không đề cập thì nói rõ và chuyển cho nhân viên. Hạ ngưỡng điểm hay để model 'tự chấm độ tin cậy' đều không sửa cơ chế. Đây là ví dụ index và full-corpus bổ sung cho nhau."
+    }
+  ]
+}

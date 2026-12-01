@@ -1,0 +1,306 @@
+[
+ {
+  "id": "D4.2-015",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "multi",
+  "topic": "Slices for the deployed distribution",
+  "difficulty": 2,
+  "q_en": "A mortgage lender is building an eval for its agent that checks borrowers' income documents. The dataset so far is 1,800 historical applications, almost all clean PDFs downloaded from employer payroll portals. In production the agent will also receive phone photos of payslips, scanned bank statements with handwritten notes, and documents uploaded directly by borrowers or brokers. Which TWO additions make the eval cover the deployed distribution? (Choose TWO.)",
+  "q_vi": "Một công ty cho vay thế chấp đang dựng bộ eval cho agent kiểm giấy tờ thu nhập của người vay. Bộ dữ liệu hiện có 1.800 hồ sơ lịch sử, gần như toàn là PDF sạch tải từ cổng lương của doanh nghiệp. Khi chạy thật, agent sẽ nhận thêm ảnh chụp phiếu lương bằng điện thoại, sao kê ngân hàng scan có ghi chú tay, và tài liệu do chính người vay hay môi giới tải lên. HAI bổ sung nào giúp bộ eval phủ đúng phân phối khi chạy thật? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "An edge slice of phone photos and annotated scans, labeled by underwriters and reported separately.",
+    "vi": "Một slice ca biên gồm ảnh chụp điện thoại và bản scan có ghi chú, do chuyên viên thẩm định gán nhãn và báo riêng."
+   },
+   {
+    "en": "An adversarial slice of uploaded documents containing embedded instructions or altered figures, since borrowers and brokers are outside parties.",
+    "vi": "Một slice adversarial gồm tài liệu tải lên có chèn chỉ dẫn hoặc sửa số liệu, vì người vay và môi giới là bên ngoài."
+   },
+   {
+    "en": "More clean portal PDFs, to grow the dataset to 5,000 cases and tighten the overall estimate.",
+    "vi": "Thêm PDF sạch từ cổng lương để bộ dữ liệu lên 5.000 ca và ước lượng chung chặt hơn."
+   },
+   {
+    "en": "Dropping the rare document types from the eval so that small slices do not distort the score.",
+    "vi": "Bỏ các loại tài liệu hiếm khỏi eval để slice nhỏ không làm lệch điểm."
+   },
+   {
+    "en": "Synthetic copies of the clean PDFs with names and amounts changed, to increase variety.",
+    "vi": "Bản sao tổng hợp của các PDF sạch với tên và số tiền thay đổi, để tăng độ đa dạng."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "edge slice",
+   "adversarial slice"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Phân phối thật có ca biên (ảnh, scan) và ca tấn công (tài liệu từ bên ngoài) mà dữ liệu lịch sử không có.",
+   "why_correct_vi": "Dữ liệu lịch sử lệch khỏi phân phối khi chạy thật: chỉ có ca thường gặp. Cần thêm slice ca biên có nhãn từ chuyên viên, báo riêng để không bị điểm chung che; và slice adversarial vì tài liệu do người vay, môi giới tải lên có thể bị cài chỉ dẫn hoặc bị sửa số.",
+   "why_wrong_vi": "C: thêm ca giống hệt chỉ làm bộ dữ liệu lệch nặng hơn. D: bỏ loại hiếm là bỏ đúng chỗ dễ sai. E: biến thể của PDF sạch vẫn là PDF sạch, không có ảnh mờ hay chữ viết tay.",
+   "concept_vi": "Slice thường gồm ba loại: ca thường gặp (representative), ca biên (edge), ca tấn công (adversarial); thiếu dữ liệu cho slice nào thì slice đó không đo được.",
+   "tip_vi": "So danh sách đầu vào 'khi chạy thật' trong đề với nguồn dữ liệu eval; phần chênh chính là slice cần thêm."
+  }
+ },
+ {
+  "id": "D4.2-016",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Start a capability set small",
+  "difficulty": 1,
+  "q_en": "An online-learning company is adding a rule to its essay-feedback assistant so that it flags missing citations in history essays. Teachers have already corrected 35 essays in which the assistant failed to flag this. The product manager wants to wait until 500 labeled examples exist before writing any eval. What is the best advice?",
+  "q_vi": "Một công ty học trực tuyến đang thêm quy tắc cho trợ lý nhận xét bài luận để nó gắn cờ bài luận lịch sử thiếu trích dẫn nguồn. Giáo viên đã sửa 35 bài luận mà trợ lý bỏ sót lỗi này. Quản lý sản phẩm muốn đợi tới khi có 500 ví dụ có nhãn rồi mới viết eval. Lời khuyên tốt nhất là gì?",
+  "options": [
+   {
+    "en": "Wait until 500 corrected examples exist, since a smaller set cannot say anything reliable about the new rule's effect.",
+    "vi": "Đợi tới khi có 500 ví dụ đã sửa, vì bộ nhỏ hơn không nói được điều gì đáng tin về tác dụng của quy tắc mới."
+   },
+   {
+    "en": "Skip the eval and let teachers report problems after release, since they already correct essays by hand and will notice any bad feedback very quickly.",
+    "vi": "Bỏ eval và để giáo viên báo lỗi sau khi phát hành, vì họ vốn đã tự tay sửa bài và sẽ rất nhanh nhận ra nhận xét sai."
+   },
+   {
+    "en": "Generate 500 synthetic essays with a model, since the real examples are too few to be used in an eval.",
+    "vi": "Dùng model sinh 500 bài luận tổng hợp, vì ví dụ thật quá ít để dùng trong eval."
+   },
+   {
+    "en": "Start now with the 35 real corrected essays as a capability set, then move them into the regression suite once the assistant passes them reliably.",
+    "vi": "Bắt đầu ngay với 35 bài luận thật đã được sửa làm capability set, rồi chuyển chúng vào regression suite khi trợ lý đạt ổn định."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "35 real corrected essays",
+   "regression suite"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — 20-50 ca lấy từ lỗi thật đã là khởi đầu tốt cho capability eval; sau đó chuyển vào regression.",
+   "why_correct_vi": "35 bài luận giáo viên đã sửa là đúng loại lỗi quy tắc mới nhắm tới, với nhãn đã có. Dùng chúng ngay để biết quy tắc có tác dụng không; khi trợ lý làm đúng ổn định thì đưa vào regression suite để giữ hành vi đó ở các lần thay đổi sau.",
+   "why_wrong_vi": "A: chờ 500 ca làm chậm quyết định mà không cần thiết. B: chỉ dựa vào báo lỗi sau phát hành là để học sinh nhận nhận xét sai trước. C: bài tổng hợp có thể không giống lỗi thật, trong khi đã có sẵn ca thật.",
+   "concept_vi": "Capability eval kiểm agent đã làm được việc mới chưa; regression eval kiểm việc cũ vẫn đúng. Ca capability ổn định thì 'tốt nghiệp' sang regression.",
+   "tip_vi": "Câu hỏi 'đợi đủ nhiều dữ liệu' thường có đáp án là bắt đầu nhỏ với ca thật."
+  }
+ },
+ {
+  "id": "D4.2-017",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Reading a small slice",
+  "difficulty": 3,
+  "q_en": "A wine importer's agent checks label compliance for each export market. A slice for a new market was just built. Results for a candidate prompt:\n```\nslice           labeled sets   discrepancies   caught   recall\nexisting mkts   2,200          3,950           3,927    99.4%\nnew market      38             81              80       98.8%\ngate: recall >= 99% per market\n```\nHow should the team read the new-market result?",
+  "q_vi": "Agent của một công ty nhập khẩu rượu kiểm nhãn có tuân thủ quy định từng thị trường không. Một slice cho thị trường mới vừa được dựng. Kết quả của một bản prompt ứng viên ở phía trên (xem artifact). Đội nên đọc kết quả của thị trường mới thế nào?",
+  "options": [
+   {
+    "en": "It fails the gate by one missed discrepancy; with only 81 labeled discrepancies, review that miss and treat the rate as imprecise, not as near-passing.",
+    "vi": "Slice trượt cổng vì một chỗ bỏ sót; chỉ có 81 chỗ không khớp đã gán nhãn, nên hãy xem lại ca bỏ sót đó và coi tỉ lệ là chưa chính xác, không phải 'gần đạt'."
+   },
+   {
+    "en": "It effectively passes, since 98.8% is within rounding of 99% and the existing markets already score 99.4% on the very same gate, so almost nothing is at risk.",
+    "vi": "Coi như đạt, vì 98,8% làm tròn gần 99% và các thị trường cũ đã đạt 99,4% trên chính cổng đó, nên hầu như không có rủi ro."
+   },
+   {
+    "en": "Pool the new market with the existing markets, giving 99.4% overall, which passes the gate that was set before launch.",
+    "vi": "Gộp thị trường mới với các thị trường cũ, được 99,4% chung, qua cổng đã đặt trước khi mở."
+   },
+   {
+    "en": "Ignore the slice until it reaches 2,000 sets, since a small slice cannot be used in a gate and would only add noise.",
+    "vi": "Bỏ qua slice cho tới khi có 2.000 bộ, vì slice nhỏ không dùng được trong cổng và chỉ thêm nhiễu."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "keywords": [
+   "review that miss",
+   "imprecise"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A — Cổng tính theo từng thị trường nên slice mới trượt; với cỡ mẫu nhỏ, một ca bỏ sót đủ để xem lại, và tỉ lệ phải đọc kèm cỡ mẫu.",
+   "why_correct_vi": "Ngưỡng 99% được đặt cho từng thị trường, và slice mới đạt 98,8%. Chỉ có 81 chỗ không khớp, nên một ca bỏ sót làm tỉ lệ dao động gần 1,2 điểm; con số này vừa trượt vừa không chính xác. Việc đúng là đọc transcript ca bỏ sót, xem nó là kiểu lỗi gì, và cân nhắc mở rộng slice.",
+   "why_wrong_vi": "B: làm tròn để qua cổng là đổi luật sau khi thấy kết quả. C: gộp vào điểm chung chính là cái mà cổng theo từng thị trường được đặt ra để tránh. D: slice nhỏ vẫn dùng được, chỉ cần đọc kèm cỡ mẫu; bỏ qua nó là mở thị trường mới mà không có bằng chứng.",
+   "concept_vi": "Slice của phạm vi mới thường nhỏ; luôn đọc tỉ lệ kèm cỡ mẫu, và với slice nhỏ một lần trượt đã đủ để xem lại.",
+   "tip_vi": "Khi đề có cổng 'per market', mọi phương án gộp hay làm tròn đều là bẫy."
+  }
+ },
+ {
+  "id": "D4.2-018",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Regression failure triage",
+  "difficulty": 2,
+  "q_en": "After a prompt change to a law firm's client-intake agent, the regression suite of 280 known-good intakes shows 3 cases that now fail. The agent's output varies between runs, and the engineer says the three failures are probably noise and wants to ship. What should the team do?",
+  "q_vi": "Sau một lần sửa prompt cho agent tiếp nhận khách hàng của một công ty luật, regression suite gồm 280 hồ sơ known-good có 3 ca giờ bị trượt. Output của agent thay đổi giữa các lần chạy, và kỹ sư cho rằng ba ca trượt có lẽ chỉ là nhiễu và muốn phát hành. Đội nên làm gì?",
+  "options": [
+   {
+    "en": "Ship, since 277 of 280 cases pass, which is 98.9% and well above the typical 95% threshold used for suites of this kind, with only three failing.",
+    "vi": "Phát hành, vì 277/280 ca đạt, tức 98,9%, cao hơn hẳn ngưỡng 95% thường dùng cho suite loại này, chỉ có ba ca trượt."
+   },
+   {
+    "en": "Re-run the failing cases several times and read their transcripts to tell a real regression from variance, and block the change if any is real.",
+    "vi": "Chạy lại các ca trượt vài lần và đọc transcript để phân biệt hồi quy thật với dao động, và chặn thay đổi nếu có ca là hồi quy thật."
+   },
+   {
+    "en": "Remove the three cases from the known-good set, since they are evidently unstable and keep turning the suite red.",
+    "vi": "Bỏ ba ca đó khỏi bộ known-good, vì rõ ràng chúng không ổn định và cứ làm suite đỏ."
+   },
+   {
+    "en": "Lower the regression threshold to 98% so the suite tolerates nondeterministic failures from run to run of the model.",
+    "vi": "Hạ ngưỡng regression xuống 98% để suite chấp nhận các lần trượt do không tất định giữa các lần chạy của model."
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "keywords": [
+   "read their transcripts",
+   "block the change"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: B — Regression trên known-good phải gần 100%; ca từng đúng mà giờ sai cần chạy lại và đọc transcript trước khi kết luận là nhiễu.",
+   "why_correct_vi": "Bộ known-good là những ca đã biết đúng, nên kỳ vọng gần 100%, không phải 95%. Ba ca trượt có thể là nhiễu, nhưng cũng có thể là hồi quy thật do chỉ dẫn mới gây ra ở chỗ khác. Chạy lại vài lần và đọc transcript cho biết đâu là đâu; nếu có hồi quy thật thì chặn bản prompt mới.",
+   "why_wrong_vi": "A: dùng ngưỡng tổng thể cho regression bỏ qua đúng mục đích của nó. C: xoá ca khó để suite xanh là che lỗi. D: hạ ngưỡng chung lại cho phép hồi quy thật lọt qua.",
+   "concept_vi": "Regression test chấm lại theo bộ tham chiếu ổn định gồm các hành vi đã biết là đúng; một ca từng đúng mà giờ sai là tín hiệu cần điều tra, không phải con số để làm tròn.",
+   "tip_vi": "Với hệ thống không tất định, phân biệt hồi quy với nhiễu bằng cách chạy lại và đọc transcript, không bằng cách nới ngưỡng."
+  }
+ },
+ {
+  "id": "D4.2-019",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Define metrics and slices first",
+  "difficulty": 2,
+  "q_en": "A water utility will use Claude to triage billing-dispute emails into refund, payment-plan or field-inspection queues. The project plan draft is below.\n```\nWeek 1  run the agent on 3 months of dispute emails\nWeek 2  build a dashboard of agent outputs\nWeek 3  decide which metrics matter, based on what the dashboard shows\nWeek 4  label a sample and compute scores\n```\nWhat should happen first instead?",
+  "q_vi": "Một công ty cấp nước sẽ dùng Claude phân loại email khiếu nại hoá đơn vào ba hàng đợi: hoàn tiền, trả góp hoặc kiểm tra hiện trường. Bản nháp kế hoạch dự án ở phía trên (xem artifact). Thay vào đó, việc gì nên làm trước?",
+  "options": [
+   {
+    "en": "Run the agent on three years of emails rather than three months, to get a much larger dataset and tighter estimates of the error rate for every kind of email.",
+    "vi": "Chạy agent trên email ba năm thay vì ba tháng để có bộ dữ liệu lớn hơn nhiều và ước lượng tỉ lệ lỗi chặt hơn cho mọi loại email."
+   },
+   {
+    "en": "Build the dashboard first, since it helps the team spot what to measure and how each metric is trending over time.",
+    "vi": "Dựng dashboard trước, vì nó giúp đội thấy nên đo gì và từng metric diễn biến ra sao theo thời gian."
+   },
+   {
+    "en": "Decide the metrics and slices from the cost of each misrouting, then select and label enough emails for each slice before running the agent.",
+    "vi": "Quyết định metric và slice dựa trên cái giá của từng kiểu phân sai, rồi chọn và gán nhãn đủ email cho từng slice trước khi chạy agent."
+   },
+   {
+    "en": "Have an LLM judge score the agent's outputs in week 1 so that labeling by staff is not needed at any point before launch.",
+    "vi": "Cho LLM judge chấm output của agent ngay tuần 1 để không cần nhân viên gán nhãn ở bất kỳ bước nào trước khi mở."
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "keywords": [
+   "Decide the metrics and slices",
+   "label enough emails for each slice"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: C — Trước khi chạy hệ thống trên dữ liệu, xác định metric và slice từ kết quả nghiệp vụ, rồi chọn và gán nhãn dữ liệu cho từng slice.",
+   "why_correct_vi": "Kế hoạch đang chọn metric sau khi nhìn output, dễ dẫn tới đo thứ trông đẹp. Đúng thứ tự là rút tiêu chí từ cái giá của từng kiểu phân sai (hoàn nhầm tiền, gửi người kiểm tra không cần thiết...), định slice cần báo, rồi chọn và gán nhãn đủ email cho mỗi slice. Thiếu dữ liệu ở slice nào thì slice đó không đo được.",
+   "why_wrong_vi": "A: thêm dữ liệu không sửa thứ tự sai. B: dashboard là bước sau, không thay việc định nghĩa metric. D: judge chưa hiệu chỉnh với nhãn người thì không có gì để tin.",
+   "concept_vi": "Hai bước chuẩn bị trước khi chạy: quyết định metric và slice; chọn đủ dữ liệu cho từng slice rồi gán nhãn.",
+   "tip_vi": "Câu hỏi 'việc gì trước' thường có đáp án là định nghĩa yêu cầu và metric; dashboard, runbook, tinh chỉnh là sau."
+  }
+ },
+ {
+  "id": "D4.2-020",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "single",
+  "topic": "Integration test catches seam failures",
+  "difficulty": 3,
+  "q_en": "A hospital lab's agent reviews pathology requisition forms for missing fields before samples are processed. Its offline eval used text that the data team had already extracted and cleaned, and it passed at 99.2%. In production the miss rate is 7%. A trace from one missed case:\n```\n[ingest] fax_page_2.tif -> ocr: 412 chars (expected ~1,900)\n[ocr]    table 'clinical history' not detected\n[agent]  input contains no clinical-history section\n[agent]  result: no missing fields found\n```\nWhich test would have caught this before release?",
+  "q_vi": "Agent của phòng xét nghiệm một bệnh viện kiểm phiếu yêu cầu giải phẫu bệnh có thiếu trường nào không trước khi mẫu được xử lý. Eval offline dùng văn bản đội dữ liệu đã trích và làm sạch sẵn, và đạt 99,2%. Ở production, tỉ lệ bỏ sót là 7%. Trace của một ca bỏ sót ở phía trên (xem artifact). Loại test nào lẽ ra đã bắt được lỗi này trước khi phát hành?",
+  "options": [
+   {
+    "en": "A larger offline eval of cleaned text, to measure the miss rate on more requisition types than the current set covers.",
+    "vi": "Một eval offline lớn hơn trên văn bản đã làm sạch, để đo tỉ lệ bỏ sót trên nhiều loại phiếu hơn bộ hiện tại."
+   },
+   {
+    "en": "An LLM judge reviewing the agent's reasoning on cleaned inputs for signs of overlooked sections or missed fields.",
+    "vi": "Một LLM judge xem lập luận của agent trên đầu vào đã làm sạch để tìm dấu hiệu bỏ sót phần hay trường nào."
+   },
+   {
+    "en": "A regression test on known-good requisitions after each prompt change, to catch any drop on the cases that worked.",
+    "vi": "Một regression test trên các phiếu known-good sau mỗi lần sửa prompt, để bắt mọi sụt giảm trên các ca đã chạy tốt."
+   },
+   {
+    "en": "An end-to-end integration test that feeds real faxed forms through ingestion, OCR and the agent, scored against labeled missing fields.",
+    "vi": "Một integration test từ đầu tới cuối đưa phiếu fax thật qua bước nhận, OCR và agent, chấm theo các trường thiếu đã gán nhãn."
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "keywords": [
+   "end-to-end integration test",
+   "real faxed forms"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: D — Lỗi nằm ở chỗ nối OCR → agent, chỉ lộ ra khi chạy cả luồng thật bằng integration test.",
+   "why_correct_vi": "Trace cho thấy OCR chỉ lấy được 412 ký tự và bỏ mất bảng tiền sử lâm sàng, nên agent nhận đầu vào thiếu và kết luận không thiếu gì. Eval offline dùng văn bản đã làm sạch nên bỏ qua hẳn bước OCR. Integration test chạy phiếu fax thật qua cả luồng sẽ thấy tỉ lệ bỏ sót cao trước khi phát hành.",
+   "why_wrong_vi": "A: thêm văn bản sạch vẫn né bước OCR. B: judge xem lập luận trên đầu vào sạch không thấy dữ liệu bị mất ở thượng nguồn. C: regression known-good cũng dùng đầu vào sạch và chỉ trả lời câu hỏi về sửa prompt.",
+   "concept_vi": "Integration test chạy cả luồng thật từ đầu tới cuối; lỗi ở chỗ nối giữa các thành phần chỉ lộ ra khi chạy chung.",
+   "tip_vi": "Khi trace cho thấy dữ liệu đã hỏng trước khi tới model, đáp án không nằm ở prompt hay grader mà ở test cả luồng."
+  }
+ },
+ {
+  "id": "D4.2-021",
+  "domain": 4,
+  "objective": "D4.2",
+  "type": "multi",
+  "topic": "Fixing a model-change eval plan",
+  "difficulty": 3,
+  "q_en": "A corporate travel agency wants to move its itinerary-checking agent, which flags travel-policy violations before tickets are issued, to a cheaper model. The engineer's eval plan:\n```\n1. labels   = outputs of the current model on 2,000 recent itineraries\n2. metric   = agreement rate between new and current model\n3. decision = switch if agreement >= 95% overall\n```\nWhich TWO changes make this a valid evaluation for the model change? (Choose TWO.)",
+  "q_vi": "Một công ty du lịch doanh nghiệp muốn chuyển agent kiểm lịch trình (gắn cờ vi phạm chính sách công tác trước khi xuất vé) sang một model rẻ hơn. Kế hoạch eval của kỹ sư ở phía trên (xem artifact). HAI thay đổi nào biến đây thành eval hợp lệ cho lần đổi model? (Chọn HAI.)",
+  "options": [
+   {
+    "en": "Take labels from downstream outcomes, such as violations later caught by the travel desk or rejected in expense audit, instead of the current model's outputs.",
+    "vi": "Lấy nhãn từ kết quả ở khâu sau, như vi phạm mà bộ phận đặt vé phát hiện sau đó hay bị loại khi kiểm toán chi phí, thay vì output của model hiện tại."
+   },
+   {
+    "en": "Report results per slice (for example domestic, international, multi-leg) with a maximum allowed drop per slice set before the run.",
+    "vi": "Báo kết quả theo từng slice (ví dụ nội địa, quốc tế, nhiều chặng) với mức giảm tối đa mỗi slice đặt trước khi chạy."
+   },
+   {
+    "en": "Raise the agreement threshold from 95% to 99% so that the new model must match the current one more closely.",
+    "vi": "Nâng ngưỡng đồng thuận từ 95% lên 99% để model mới phải giống model hiện tại hơn."
+   },
+   {
+    "en": "Replace the eval with a smoke test of 20 itineraries, since the agent's prompt is unchanged.",
+    "vi": "Thay eval bằng smoke test 20 lịch trình, vì prompt của agent không đổi."
+   },
+   {
+    "en": "Use the largest model tier to label the 2,000 itineraries, since it is more accurate than both candidates.",
+    "vi": "Dùng bậc model lớn nhất để gán nhãn 2.000 lịch trình, vì nó chính xác hơn cả hai model đang so."
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "keywords": [
+   "downstream outcomes",
+   "maximum allowed drop per slice"
+  ],
+  "explain": {
+   "answer_vi": "Đáp án: A, B — Nhãn phải đến từ kết quả nghiệp vụ ở khâu sau, và đổi model phải so từng slice với mức giảm đặt trước.",
+   "why_correct_vi": "Lấy output của model hiện tại làm nhãn nghĩa là đo độ giống model cũ, kể cả các lỗi của nó; model mới tốt hơn ở chỗ model cũ sai sẽ bị phạt. Nhãn đúng đến từ những gì khâu sau phát hiện. Ngưỡng 'overall' còn che slice nhỏ như lịch trình nhiều chặng; đổi model phải so từng slice với mức giảm tối đa đặt trước.",
+   "why_wrong_vi": "C: đồng thuận cao hơn với model cũ vẫn là đo sai thứ. D: đổi model có thể đổi hành vi ở mọi chỗ dù prompt giữ nguyên; smoke test không đủ. E: model lớn hơn vẫn không phải kết quả nghiệp vụ và có lỗi riêng.",
+   "concept_vi": "Eval cho model change: nhãn từ kết quả khâu sau, chạy mọi slice, so từng slice với ngưỡng giảm đặt trước, đọc transcript các ca hai model khác nhau.",
+   "tip_vi": "Metric 'agreement với model cũ' là bẫy: nó đo độ giống chứ không đo độ đúng."
+  }
+ }
+]

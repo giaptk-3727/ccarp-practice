@@ -1,0 +1,42 @@
+{
+  "objective": "D2.6",
+  "title_vi": "Effort và vòng đời context cho agent chạy dài",
+  "summary_vi": "Mục tiêu này cho một agent chạy dài với độ dài session, yêu cầu độ trễ và độ chính xác, rồi hỏi nên đặt effort ra sao cho từng loại việc và dùng context editing, memory tool hay compaction để agent giữ chất lượng tới cuối session. Đề thường đưa bảng đo theo mức effort, telemetry context theo giờ, cấu hình context_management, log qua nhiều session hay trích ADR.",
+  "key_points_vi": [
+    "Effort quyết định Claude suy luận kỹ tới đâu mỗi lượt (low, medium, high, xhigh, max). Đo từng loại việc ở vài mức, chọn mức thấp nhất đạt độ chính xác trong giới hạn độ trễ; xhigh/max chỉ khi bộ đo cho thấy lợi thật. Muốn gán theo loại việc thì cần một bước phân loại trước dựa trên dấu hiệu xác định.",
+    "Effort không quản độ dài context. Token thinking tính vào max_tokens, nên effort cao cần max_tokens rộng và streaming để không bị cắt giữa chừng.",
+    "Context rot: độ chính xác giảm dần khi context dài ra, kể cả khi còn xa giới hạn window. Đừng chờ chạm window mới quản context.",
+    "Context editing (clear_tool_uses_20250919) dọn kết quả tool cũ khi vượt trigger (mặc định 100.000 token), giữ keep cặp gần nhất (mặc định 3), giữ lệnh gọi và thay kết quả bằng placeholder; clear_at_least tránh dọn vụn vì mỗi lần dọn làm mất cache từ chỗ dọn; exclude_tools chừa tool như memory. clear_thinking_20251015 dọn thinking cũ, cũng đổi lại bằng cache.",
+    "Memory tool (memory_20250818) giữ thông tin qua các session cách nhau nhiều ngày. Nó chạy phía client: ứng dụng tự đọc ghi trên lưu trữ của mình và phải chặn mọi đường dẫn ra ngoài thư mục memory. Khi gần ngưỡng dọn, Claude được cảnh báo để kịp ghi điều quan trọng.",
+    "Compaction phía server thay lượt cũ bằng bản tóm tắt; tham số instructions quy định bản tóm tắt phải giữ gì. Theo ngưỡng (compact_20260112, ngưỡng tối thiểu 50.000): chạy trong request chạm ngưỡng nên request đó chậm. Theo yêu cầu: chạy nền nhưng không đặt chung request với context_management.",
+    "Ba công cụ bổ sung nhau: context editing cho kết quả tool, compaction cho hội thoại dài, memory tool cho thông tin qua session."
+  ],
+  "choose_table": [
+    {"situation_vi": "Các loại việc khác nhau về độ khó, có giới hạn độ trễ", "choose_vi": "Đo từng loại ở vài mức effort, chọn mức thấp nhất đạt cả hai ngưỡng, kèm bước phân loại trước"},
+    {"situation_vi": "Chất lượng giảm dần trong session, context đầy kết quả tool cũ", "choose_vi": "Context editing với trigger, keep, clear_at_least, exclude_tools phù hợp"},
+    {"situation_vi": "Đã dọn kết quả tool mà hội thoại vẫn phình", "choose_vi": "Thêm compaction phía server (ngưỡng cao hơn trigger dọn), chạy thử cấu hình gộp trước"},
+    {"situation_vi": "Agent không được dừng chờ tóm tắt (chat có SLA)", "choose_vi": "Compaction theo yêu cầu chạy nền, chấp nhận bỏ context_management trong request đó"},
+    {"situation_vi": "Session mới quên quyết định của session hôm trước", "choose_vi": "Memory tool, lưu trên hạ tầng mình kiểm soát, chặn đường dẫn ra ngoài thư mục"},
+    {"situation_vi": "Sau compaction agent mất danh sách việc dở", "choose_vi": "Dùng instructions của compaction để bắt bản tóm tắt giữ danh sách đó"},
+    {"situation_vi": "Câu trả lời bị cắt sau khi nâng effort (stop_reason max_tokens)", "choose_vi": "Nâng max_tokens và dùng streaming, không hạ effort"}
+  ],
+  "traps_vi": [
+    "Nâng effort lên max để chữa chất lượng giảm cuối session: effort không làm context ngắn lại, còn làm mỗi lượt dài thêm.",
+    "Tin rằng chưa chạm context window thì chưa cần làm gì: context rot xảy ra sớm hơn nhiều.",
+    "Dùng compaction hay context editing để mang thông tin sang session mới: cả hai chỉ có tác dụng trong một session.",
+    "Ghép compaction theo yêu cầu với context_management trong cùng request, hoặc đặt ngưỡng compaction dưới 50.000 token.",
+    "Dặn Claude trong prompt chỉ dùng thư mục memory thay vì kiểm đường dẫn trong handler phía client."
+  ],
+  "examples": [
+    {
+      "title_vi": "Agent dịch phụ đề phim theo mùa",
+      "scenario_vi": "Một hãng phân phối phim chạy agent dịch phụ đề cả bộ phim truyền hình, mỗi ngày một session 7 giờ, kéo dài hai tuần. Cuối ngày chất lượng giảm; ngày hôm sau agent dịch tên nhân vật khác với hôm trước.\n```\ngiờ 1: 94% câu đạt   context 80k\ngiờ 6: 81% câu đạt   context 480k (chủ yếu file phụ đề đã đọc)\nngày 2: tên 'Mẹ Lành' bị dịch thành 'Bà Lành'\n```",
+      "analysis_vi": "Có hai vấn đề khác nhau. Chất lượng giảm khi context lên 480k token chủ yếu là file đã đọc → context rot, xử lý bằng context editing dọn kết quả tool cũ (giữ vài file gần nhất, clear_at_least đủ lớn để không mất cache vụn). Tên nhân vật lệch giữa hai ngày → thông tin phải sống qua session, cần memory tool lưu bảng thuật ngữ, có exclude_tools để không dọn kết quả memory. Loại 'nâng effort' vì không giải quyết context, và loại 'compaction' cho vấn đề qua ngày vì nó không mang sang session mới."
+    },
+    {
+      "title_vi": "Chatbot hỗ trợ khách hàng ngân hàng không được dừng",
+      "scenario_vi": "Một chatbot hỗ trợ thẻ tín dụng có SLA không dừng quá 5 giây. Đội đang dùng compaction theo ngưỡng cùng context editing; log cho thấy mỗi vài giờ có một phản hồi mất 40 giây đúng lúc context vượt ngưỡng.",
+      "analysis_vi": "Ràng buộc cứng là SLA 5 giây. Compaction theo ngưỡng chạy ngay trong request chạm ngưỡng nên gây khoảng dừng. Chọn compaction theo yêu cầu chạy nền, và ghi rõ đánh đổi: nó không đặt chung request với context_management nên các request đó mất context editing. Loại 'hạ ngưỡng' (vẫn chạy trong request, lại dày hơn) và loại 'bỏ hẳn quản context' (context rot)."
+    }
+  ]
+}

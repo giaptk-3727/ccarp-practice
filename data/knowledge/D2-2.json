@@ -1,0 +1,48 @@
+{
+  "objective": "D2.2",
+  "title_vi": "Chẩn đoán và sửa system prompt",
+  "summary_vi": "Mục tiêu này hỏi: từ output kém hay thiếu nhất quán, tìm chỗ system prompt nói thiếu hoặc tự mâu thuẫn, rồi chọn bản sửa ràng buộc phạm vi, định dạng, hành vi vừa đủ mà không chặn biến thể hợp lệ. Đề thường đưa đoạn prompt, transcript, log lỗi parse, bảng nhóm lỗi, diff prompt hay kết quả kiểm hồi quy.",
+  "key_points_vi": [
+    "Đừng sửa ngay: gom output lỗi thành nhóm theo kiểu, rồi nối mỗi nhóm với chỗ prompt bỏ trống về phạm vi (trả lời gì), định dạng (trả về dạng gì) hay hành vi (làm gì khi thiếu thông tin, khi gặp việc của người).",
+    "Hai chỉ dẫn kéo ngược nhau gây output lúc thế này lúc thế kia; sửa bằng cách bỏ hay viết lại một phía, không thêm câu 'nếu mâu thuẫn thì tự cân nhắc'.",
+    "Viết theo kiểu 'phải làm gì' kèm lý do (app cần parse, khách sẽ hành động theo câu trả lời) thay vì chỉ liệt kê điều cấm; lý do giúp model áp dụng đúng ở tình huống chưa liệt kê.",
+    "Phạm vi tốt gồm: việc trong phạm vi, cách xử lý câu ngoài phạm vi, và chỗ cho biến thể hợp lệ như câu hỏi gộp. Hành vi tốt nói rõ việc nào người quyết và trợ lý làm gì trong lúc đó.",
+    "Tránh bó quá chặt: thu hẹp phạm vi quá mức, cố định độ dài, cấm theo từ khoá đều chặn cả yêu cầu đúng. Chữ IN HOA, CRITICAL, TUYỆT ĐỐI dễ làm model mới áp dụng quá tay.",
+    "Cấu trúc prompt: câu vai trò ở đầu, mỗi phần trong tag XML riêng; tài liệu rất dài đặt trên, câu hỏi ở cuối; dùng prompt template có biến và quản lý phiên bản như code.",
+    "Kiểm bản sửa trên bộ gồm cả chat lỗi lẫn chat bình thường, với tiêu chí cụ thể, đo được đặt trước khi chạy; chat bình thường là thứ bắt được lỗi bó quá chặt."
+  ],
+  "choose_table": [
+    {"situation_vi": "Output lúc A lúc B cho cùng loại câu hỏi", "choose_vi": "Tìm hai chỉ dẫn mâu thuẫn, viết lại hay bỏ một phía"},
+    {"situation_vi": "Code phía sau parse lỗi vì thiếu phần, sai thứ tự", "choose_vi": "Nêu rõ các phần, thứ tự, lý do (hệ thống cần tách)"},
+    {"situation_vi": "Trợ lý trả lời chuyện ngoài phạm vi, có chỗ sai", "choose_vi": "Nêu phạm vi và hành động cụ thể khi gặp câu ngoài phạm vi"},
+    {"situation_vi": "Trợ lý tự hứa kết quả việc do nhân viên quyết", "choose_vi": "Nêu việc nào người quyết, trợ lý giải thích quy định, không hứa, đưa đầu mối"},
+    {"situation_vi": "Output có chi tiết không có trong input", "choose_vi": "Thay câu ép 'điền đủ' bằng hành vi khi thiếu thông tin (đánh dấu, hỏi lại)"},
+    {"situation_vi": "Bản sửa hết lỗi cũ nhưng từ chối hay cắt câu hỏi hợp lệ", "choose_vi": "Nới đúng ràng buộc gây lỗi mới, kiểm lại trên chat bình thường"},
+    {"situation_vi": "Đổi sang model mới thì từ chối quá tay, prompt nhiều chữ in hoa", "choose_vi": "Viết lại bằng giọng bình thường, phân định rõ, kèm lý do"},
+    {"situation_vi": "Không ai biết bản prompt nào đang chạy, chỉ dẫn lẫn dữ liệu", "choose_vi": "Prompt template có biến, tag riêng, quản lý phiên bản"}
+  ],
+  "traps_vi": [
+    "Đổi sang model lớn hơn để 'sửa' prompt nói thiếu — model nào cũng không biết điều prompt không nói.",
+    "Thêm chữ IN HOA, CRITICAL hay 'BE CAREFUL' — không thêm thông tin, còn gây áp dụng quá tay ở model mới.",
+    "Thêm câu phân xử 'nếu mâu thuẫn thì tự cân nhắc' — giữ nguyên nguồn thiếu nhất quán.",
+    "Sửa bằng cách cấm cả chủ đề hay cố định độ dài — chặn luôn biến thể hợp lệ (over-constraining).",
+    "Xác nhận bản sửa bằng cách đọc vài câu, triển khai rồi xem rating, hay để model tự chấm độ tự tin."
+  ],
+  "examples": [
+    {
+      "title_vi": "Trợ lý đặt vé rạp chiếu phim",
+      "scenario_vi": "Trợ lý của một chuỗi rạp phim có prompt: 'Chỉ dựa vào lịch chiếu được cung cấp. Luôn tìm cho khách một suất phù hợp.' Khi lịch chiếu không còn suất nào cho phim khách hỏi, trợ lý lúc báo hết suất, lúc lại bịa ra suất 21:45 không có thật.",
+      "analysis_vi": "Đây là chỉ dẫn mâu thuẫn: 'chỉ dựa vào lịch' và 'luôn tìm được suất' không thể cùng đúng khi lịch đã hết. Không thêm câu 'tự cân nhắc' hay đổi model, mà viết lại phía 'luôn tìm được': nếu không còn suất phù hợp, nói rõ và gợi ý phim khác hay ngày khác có trong lịch, vì khách sẽ ra rạp theo câu trả lời. Sau đó kiểm trên bộ có cả hội thoại lỗi lẫn hội thoại bình thường."
+    },
+    {
+      "title_vi": "Trợ lý thu gom tái chế",
+      "scenario_vi": "Một công ty tái chế có trợ lý trả lời lịch thu gom và cách phân loại rác. App cần câu trả lời gồm khối <tra_loi> và khối <lich_thu>. Kỹ sư sửa lỗi lạc đề bằng bản:\n```\nCHỈ trả lời về lịch thu gom nhựa.\nMỗi câu trả lời ĐÚNG 1 câu.\n```\nSau đó khách hỏi về thu gom pin cũ và hỏi gộp hai ý đều bị từ chối hay trả lời thiếu, còn app vẫn lỗi hiển thị.",
+      "analysis_vi": "Bản sửa vừa bó quá chặt vừa bỏ sót gốc lỗi. Phạm vi chỉ nhựa chặn cả pin, giấy, kim loại vốn là việc của công ty; độ dài một câu cắt câu hỏi gộp; và không nói gì về hai khối mà app cần nên lỗi định dạng vẫn còn. Bản sửa đúng liệt kê đủ dịch vụ thu gom, nói cách xử lý câu ngoài phạm vi, định dạng hai khối kèm lý do app tách hiển thị, độ dài theo số ý, viết giọng bình thường thay vì in hoa."
+    },
+    {
+      "title_vi": "Trợ lý vé bảo tàng tự hứa hoàn tiền",
+      "scenario_vi": "Trợ lý bán vé của một bảo tàng giải thích giờ mở cửa và loại vé. Khi khách đòi hoàn tiền vì triển lãm đóng cửa đột xuất, trợ lý trả lời 'Chắc chắn bạn sẽ được hoàn 100%'. Chính sách hoàn tiền do bộ phận dịch vụ khách quyết theo từng trường hợp; prompt không nhắc gì tới việc này.",
+      "analysis_vi": "Gốc lỗi là thiếu chỉ dẫn hành vi: prompt không nói việc nào trợ lý không được tự quyết. Không nên cấm hẳn chủ đề hoàn tiền (bó quá chặt) hay dặn 'chỉ hứa khi chắc chắn' (dựa vào độ tự tin do model tự báo). Bản sửa nêu: hoàn tiền do bộ phận dịch vụ khách quyết; trợ lý giải thích chính sách và quy trình, nói rõ không quyết được kết quả, và đưa đầu mối liên hệ."
+    }
+  ]
+}
